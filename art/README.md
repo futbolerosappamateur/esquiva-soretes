@@ -86,6 +86,93 @@ por detrás.
 - Los autos estacionados apoyan las ruedas en la línea de **262 u**. Hoy hay 8
   modelos.
 
+### Fondos por capas (un tramo de cuadra entero)
+
+Además de las piezas sueltas, un fondo puede llegar como un **tramo de cuadra
+dibujado entero y separado en capas** (el primero es el de Versalles, pasaje
+Aguaribay: `source/fondos/aguaribay-01/`, del paquete
+`Esquiva_Soretes_Aguaribay_Capas_v01.zip`). El juego lo usa así:
+
+| Capa | Cómo se mueve | Para qué |
+| --- | --- | --- |
+| Cielo | Parallax 0,05 (casi quieto) | Se ve arriba de las casas bajas |
+| Ciudad lejana | Parallax 0,18 | Siluetas detrás de todo |
+| Vegetación de atrás | Parallax 0,40 | Copas que asoman entre las casas |
+| Fachadas | **Con la calle** (en coordenadas del mundo) | Las casas: no patinan contra la vereda |
+| Vereda, cordón y calle | **Con la calle** | El piso por donde se camina |
+| Árboles sueltos | **Con la calle**, ordenados por la profundidad del pie | El pibe pasa por delante o por detrás |
+
+Las fachadas nunca tienen parallax: si la pared se moviera distinto que la
+vereda, el pibe parecería patinar contra las puertas y los árboles.
+
+**Convertir un paquete** (recorta, limpia, vuelve repetibles el cielo, el suelo
+y las capas de atrás, y mide el árbol):
+
+```bash
+npm run fondos -- scripts/fondos/aguaribay-01.json --debug
+```
+
+La configuración (`scripts/fondos/<tramo>.json`) dice dónde están las capas,
+las filas del dibujo donde apoyan las casas, empieza el cordón y empieza la
+calle, una medida conocida (una puerta de 2,2 m) para la escala realista y los
+arreglos de la separación automática (manchas a borrar, parches del cielo, la
+guía del tronco del árbol). Genera las imágenes en
+`public/assets/fondos/<tramo>/`, sus medidas en `src/data/backdrops/<tramo>.json`
+y, con `--debug`, imágenes de control en `art/debug/fondo-<tramo>-*.png` (la
+composición con las líneas marcadas y los empalmes del suelo y del cielo).
+El fondo se declara en `src/data/backdrops.ts` (factores de parallax, calles
+donde va y los árboles propios del tramo).
+
+**Probarlo:**
+
+- `?prueba=fondo` abre la **escena de prueba**: cuatro tramos seguidos, una
+  esquina con su calle transversal y dos tramos más, con el pibe y la cámara
+  del juego. Teclas: `1`–`6` muestran u ocultan cada capa, `B` cambia la escala
+  (`+` y `-` la ajustan de a poco), `F` los factores de parallax, `C` la
+  cámara (la del juego, una sin redondear y una libre), `V` aleja la vista
+  (el recuadro amarillo es la pantalla del juego), `T` lleva al próximo
+  empalme entre tramos (`Mayús`+`T`, al anterior), `O` mece o frena las copas,
+  `L` muestra las guías (líneas del piso, regla de la puerta, la y del pie de
+  cada árbol) y `H` la ayuda.
+- `?level=versalles-1&fondo=aguaribay` juega el nivel con el fondo en las
+  cuadras del pasaje Aguaribay (las de Madero siguen con las fachadas de
+  siempre). Sólo cambia el dibujo: soretes, colisiones, cruces y récords son
+  los mismos. Los árboles del nivel usan el árbol del paquete en el mismo lugar
+  y con la misma huella.
+
+**Lo que mostró el primer paquete (Aguaribay v01) y conviene pedir en el próximo:**
+
+1. **Resolución:** con la escala realista (la puerta de 2,2 m mide 246 px) el
+   dibujo tiene 3,6 px por unidad: en 1920×1080 se agranda un 11 % y en
+   pantallas grandes se ve blando. Para ×4 el mismo tramo tiene que medir
+   **2418 px de ancho** y para ×6, **3626 px**.
+2. **Vereda y calle vistas desde arriba:** la vereda del paquete es una tira de
+   frente de 47 px (13 u) y el juego necesita **86 u de vereda** para caminar en
+   profundidad (344 px ×4, 516 px ×6) y **50 u de calle**. Mientras tanto el
+   juego extiende la tira copiando filas de baldosas cada vez más altas hacia
+   el cordón (se nota en las juntas). Conviene pedir el suelo aparte, como en
+   la tabla de arriba: baldosas vistas desde arriba en ángulo, sin punto de
+   fuga y repetibles a lo ancho.
+3. **Con la escala realista casi no se ve el cielo:** una casa baja de 4 m
+   llena la franja de 128 u y el cielo, la ciudad y las copas de atrás quedan
+   fuera de la pantalla (asoman unas 7 u arriba). El parallax se luce con la
+   escala "encuadre" (todo el dibujo entra en la franja), pero ahí el pibe
+   parece de 1,83 m. Hay que decidir la escala; la escena de prueba muestra las tres.
+4. **La separación automática:** las capas 04 y 05 cortan en filas que no
+   son las de la vereda y la calle (el conversor vuelve a cortar en las líneas
+   reales), había dos nubes pegadas en la capa de fachadas, la última fila de
+   las fachadas venía semitransparente, el cielo tenía un parche y una nube
+   cortada, y el árbol suelto traía pegados la puerta, el murito y la reja de
+   atrás del tronco (y un pedazo de cielo con una antena). Todo eso se arregla
+   en la conversión, pero lo ideal es exportar **cada capa desde el archivo
+   original, con fondo transparente de verdad**, y cada árbol por separado.
+5. **Empalmes:** el tramo 01 repetido une un pilar de ladrillo con un muro de
+   piedra y se lee como dos casas distintas: sirve. Para que no se repita la
+   misma cuadra hacen falta más tramos (02, 03...) de la misma altura y con la
+   base de las casas en la misma fila.
+6. **Esquinas:** siguen siendo las provisionales (el café con cúpula). Faltan
+   las de Aguaribay.
+
 ### Carteleras para publicidad
 
 El juego va a mostrar avisos en el escenario: carteleras en los paredones, la

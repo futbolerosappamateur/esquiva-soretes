@@ -17,6 +17,7 @@ import { pickRandom } from '../core/rng';
 import { createRun, takeUnbankedCoins, type Checkpoint, type LifeMark, type RunState } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { settings } from '../core/settings';
+import { getBackdrop } from '../data/backdrops';
 import type { LevelRef } from '../data/campaign';
 import { getCharacter, isPlayable, type CharacterDef } from '../data/characters';
 import { missionFirstKey, type MissionDef } from '../data/missions';
@@ -43,9 +44,11 @@ import { WaterJetSystem } from '../systems/WaterJetSystem';
 import type { CrossingController, CrossingEvents } from '../world/crossing/CrossingController';
 import { CrossingSystem, type CrossingHudInfo } from '../world/crossing/CrossingSystem';
 import type { Vehicle } from '../world/crossing/TrafficSim';
+import { backdropLoaded, prepareBackdrop, queueBackdrop } from '../world/backdrop/backdropAssets';
+import { backdropSegmentsFor, blocksWithStreets, presetScale } from '../world/backdrop/backdropMath';
 import { buildLevel, speedTargets, starsFor, type BuiltLevel, type SpeedTargets, type StarThresholds } from '../world/levelBuilder';
 import { PROP_DEFS, type DecalPlacement, type LevelLayout } from '../world/LevelLayout';
-import { WorldView } from '../world/WorldView';
+import { WorldView, type WorldViewOptions } from '../world/WorldView';
 
 export interface HudSnapshot {
   score: number;
@@ -255,6 +258,22 @@ export class GameScene extends Phaser.Scene {
       debugFlags.seed !== null || debugFlags.env !== null || debugFlags.traits !== null || debugFlags.hour !== null || (debugFlags.block !== null && debugFlags.block > 0);
   }
 
+  /** ?fondo=aguaribay: las imágenes del fondo por capas (pesan varios MB: sólo se bajan si se piden). */
+  preload(): void {
+    const backdrop = getBackdrop(debugFlags.backdrop);
+    if (backdrop) queueBackdrop(this, backdrop);
+  }
+
+  /** Fondo por capas pedido con ?fondo= (sólo cambia el dibujo de las cuadras de sus calles). */
+  private backdropOption(): WorldViewOptions['backdrop'] {
+    const def = getBackdrop(debugFlags.backdrop);
+    if (!def || !backdropLoaded(this.textures, def)) return undefined;
+    prepareBackdrop(this.textures, def);
+    const segments = backdropSegmentsFor(this.layout, blocksWithStreets(this.layout, def.streets));
+    if (this.built.env.sky === 'day') this.cameras.main.setBackgroundColor(def.pack.layers.sky.topColor);
+    return { def, scale: presetScale(def.pack, def.defaultScale), segments };
+  }
+
   create(): void {
     // Prototipo de luz según la hora (?hora=): de noche se juega con la ambientación de noche.
     const daylight = parseHourParam(debugFlags.hour);
@@ -284,7 +303,7 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(this.built.theme.skyColor);
     if (daylight) applyDaylight(this.cameras.main, daylight.light);
 
-    this.world = new WorldView(this, layout, { env });
+    this.world = new WorldView(this, layout, { env, backdrop: this.backdropOption() });
     this.world.onPigeonScared = () => audio.play('flap');
     this.effects = new EffectsSystem(this);
     this.obstacles = new ObstacleManager(this, layout.obstacles, this.effects);

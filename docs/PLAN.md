@@ -45,6 +45,12 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
    Google y Facebook, las páginas legales y la publicación automática.
 7. **Arte de plastilina:** que el motor cargue fondos en alta resolución (con la primera pieza
    real) y pasar el juego al arte nuevo, barrio por barrio.
+   - ✅ **Fondos por capas** (29 de noviembre de 2026, con el primer paquete: pasaje Aguaribay,
+     tramo 01): conversor (`npm run fondos`), parallax para cielo, ciudad lejana y copas de
+     atrás, fachadas y suelo en coordenadas del mundo, árboles ordenados por profundidad,
+     escena de prueba (`?prueba=fondo`) y prueba en los niveles (`?fondo=aguaribay`). Falta
+     decidir la escala (con la realista casi no se ve el cielo) y pedir la vereda vista desde
+     arriba, más resolución y más tramos (ver "Fondos por capas" en `art/README.md`).
 8. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
    personajes iniciales.
 

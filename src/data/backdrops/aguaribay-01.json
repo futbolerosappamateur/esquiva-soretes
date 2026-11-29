@@ -1,0 +1,93 @@
+{
+  "id": "aguaribay-01",
+  "name": "PASAJE AGUARIBAY · TRAMO 01",
+  "version": "0.1.0-prototipo",
+  "source": {
+    "width": 2172,
+    "height": 724
+  },
+  "lines": {
+    "facadeBase": 623,
+    "curbTop": 670,
+    "streetTop": 697
+  },
+  "reference": {
+    "label": "puerta",
+    "x": 480,
+    "top": 334,
+    "bottom": 580,
+    "meters": 2.2
+  },
+  "layers": {
+    "facades": {
+      "file": "fachadas.png",
+      "x": 0,
+      "y": 0,
+      "width": 2172,
+      "height": 629,
+      "overlapBelow": 6
+    },
+    "ground": {
+      "file": "suelo.png",
+      "x": 0,
+      "y": 623,
+      "width": 1836,
+      "height": 101,
+      "period": 1836,
+      "bands": {
+        "sidewalk": [
+          0,
+          47
+        ],
+        "curb": [
+          47,
+          74
+        ],
+        "street": [
+          74,
+          101
+        ]
+      }
+    },
+    "sky": {
+      "file": "cielo.png",
+      "x": 0,
+      "y": 0,
+      "width": 2039,
+      "height": 724,
+      "period": 2039,
+      "topColor": "#539ee5"
+    },
+    "city": {
+      "file": "ciudad.png",
+      "x": 0,
+      "y": 43,
+      "width": 1972,
+      "height": 269,
+      "period": 1972
+    },
+    "rearTrees": {
+      "file": "vegetacion.png",
+      "x": 0,
+      "y": 39,
+      "width": 2076,
+      "height": 200,
+      "period": 2076
+    },
+    "tree": {
+      "file": "arbol.png",
+      "width": 303,
+      "height": 438,
+      "footX": 193,
+      "footY": 438,
+      "trunkWidth": 12,
+      "canopyBottom": 210,
+      "canopyPivotX": 149
+    }
+  },
+  "notes": [
+    "Prototipo v01: separación automática por color, sin recortes a mano.",
+    "La vereda del dibujo es una tira de frente de 47 px: el juego la extiende hacia el cordón.",
+    "El skyline lejano es una reconstrucción aproximada."
+  ]
+}

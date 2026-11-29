@@ -15,6 +15,8 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?rasgos=villa-lugano  arma el nivel con los rasgos de otro barrio (gente, árboles, vereda rota...)
  *   ?hora=19:30 / ?hora=real  prototipo de luz según la hora (de noche usa la ambientación de noche)
  *   ?unlockall          desbloquea todos los barrios con niveles y todos los personajes (sólo para probar)
+ *   ?prueba=fondo       escena de prueba de los fondos por capas (cámara, escala, profundidad y empalmes)
+ *   ?fondo=aguaribay    en un nivel, dibuja sus cuadras con ese fondo por capas (sólo cambia el dibujo)
  */
 export interface DebugFlags {
   enabled: boolean;
@@ -27,6 +29,10 @@ export interface DebugFlags {
   /** Hora para el prototipo de luz (?hora=19:30 o ?hora=real). */
   hour: string | null;
   unlockAll: boolean;
+  /** Escena de prueba a abrir en vez del menú (?prueba=fondo). */
+  test: string | null;
+  /** Fondo por capas para las cuadras del nivel (?fondo=aguaribay). */
+  backdrop: string | null;
 }
 
 function readFlags(): DebugFlags {
@@ -44,6 +50,8 @@ function readFlags(): DebugFlags {
     traits: params.get('rasgos'),
     hour: params.get('hora'),
     unlockAll: params.has('unlockall'),
+    test: params.get('prueba'),
+    backdrop: params.get('fondo'),
   };
 }
 

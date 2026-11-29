@@ -13,13 +13,25 @@ export class CameraController {
   /** Posición del jugador en pantalla (fracción del ancho). */
   private readonly anchor = 0.36;
 
+  /**
+   * @param subpixel sin redondear el scroll a unidades enteras (más suave con
+   *   los fondos dibujados en alta resolución; el pixel art queda mejor
+   *   redondeado). Apaga el roundPixels de la cámara: con él, Phaser vuelve a
+   *   llevar el scroll a unidades enteras en cada cuadro.
+   */
   constructor(
     private readonly cam: Phaser.Cameras.Scene2D.Camera,
     private readonly worldWidth: number,
     startScroll = 0,
+    private readonly subpixel = false,
   ) {
+    if (subpixel) cam.roundPixels = false;
     this.scroll = clamp(startScroll, 0, Math.max(0, worldWidth - GAME_WIDTH));
-    cam.setScroll(Math.round(this.scroll), 0);
+    this.apply();
+  }
+
+  private apply(): void {
+    this.cam.setScroll(this.subpixel ? this.scroll : Math.round(this.scroll), 0);
   }
 
   get left(): number {
@@ -33,7 +45,7 @@ export class CameraController {
   /** Salto inmediato (checkpoints y depuración). */
   jumpTo(scroll: number): void {
     this.scroll = clamp(scroll, 0, Math.max(0, this.worldWidth - GAME_WIDTH));
-    this.cam.setScroll(Math.round(this.scroll), 0);
+    this.apply();
   }
 
   /** Scroll que correspondería a seguir a un jugador en `x`. */
@@ -49,6 +61,6 @@ export class CameraController {
     if (lookAhead !== null) desired = Math.max(desired, lookAhead);
     if (desired > this.scroll) this.scroll += (desired - this.scroll) * Math.min(1, dt * (lookAhead !== null ? 3.2 : 7));
     this.scroll = clamp(this.scroll, 0, Math.max(0, this.worldWidth - GAME_WIDTH));
-    this.cam.setScroll(Math.round(this.scroll), 0);
+    this.apply();
   }
 }
