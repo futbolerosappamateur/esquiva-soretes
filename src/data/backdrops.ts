@@ -37,6 +37,7 @@ export interface BackdropDef {
   /** Calles que se dibujan con este fondo cuando se lo pide en un nivel. */
   streets: string[];
   parallax: ParallaxFactors;
+  /** Escala con la que se juega (la escena de prueba muestra las otras con B). */
   defaultScale: ScalePreset;
   /**
    * Árboles del tramo. En la escena de prueba están todos; en los niveles sólo
@@ -56,7 +57,10 @@ export const BACKDROPS: Record<string, BackdropDef> = {
     streets: ['PASAJE AGUARIBAY'],
     // Los que propone el paquete (README_PARA_CLAUDE.md): cielo casi quieto, ciudad lenta, copas a mitad de camino.
     parallax: { sky: 0.05, city: 0.18, rearTrees: 0.4 },
-    defaultScale: 'realista',
+    // Decidido el 29 de noviembre de 2026: el dibujo entero (techos, cielo, ciudad y copas
+    // de atrás) entra en la franja de las fachadas. Al lado de las puertas el pibe parece de
+    // 1,83 m en vez de 1,35 m, pero se ven las casas enteras y el parallax.
+    defaultScale: 'encuadre',
     trees: [
       // El de la maqueta del paquete: delante de la casa blanca, contra la fachada.
       { x: 430, y: 133 },

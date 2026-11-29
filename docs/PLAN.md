@@ -19,9 +19,11 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
 - **Objetos que ayudan** (por ejemplo, una lata de espinaca que da turbo): **sí cuentan para el
   ranking**. Como en Royal Match, cuanto más jugás, más facilidades conseguís: la idea es que den
   ganas de seguir jugando. El servidor valida cada partida sabiendo qué objetos se usaron.
-- **Estética:** plastilina, con los fondos de frente y **proporciones realistas**. Las piezas
-  del escenario llegan por separado, con una hoja de personajes para ver las proporciones
-  ([art/README.md](../art/README.md)).
+- **Estética:** plastilina, con los fondos de frente. **Proporciones:** las de la escala
+  "encuadre" (29 de noviembre de 2026): se ven las casas enteras, con el techo y el cielo, y
+  el pibe parece un poco más alto que en la realidad (1,83 m al lado de las puertas). Las
+  piezas del escenario llegan por separado, con una hoja de personajes para ver las
+  proporciones ([art/README.md](../art/README.md)).
 - **Barrios del lanzamiento:** San Telmo, el centro, La Boca, Palermo y Lugano. El primero, de
   prueba, es **Versalles**: ahí se empiezan a sacar las fotos.
 
@@ -48,9 +50,9 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
    - ✅ **Fondos por capas** (29 de noviembre de 2026, con el primer paquete: pasaje Aguaribay,
      tramo 01): conversor (`npm run fondos`), parallax para cielo, ciudad lejana y copas de
      atrás, fachadas y suelo en coordenadas del mundo, árboles ordenados por profundidad,
-     escena de prueba (`?prueba=fondo`) y prueba en los niveles (`?fondo=aguaribay`). Falta
-     decidir la escala (con la realista casi no se ve el cielo) y pedir la vereda vista desde
-     arriba, más resolución y más tramos (ver "Fondos por capas" en `art/README.md`).
+     escena de prueba (`?prueba=fondo`) y prueba en los niveles (`?fondo=aguaribay`). Escala
+     decidida: encuadre. Falta pedir la vereda vista desde arriba, más resolución para
+     pantallas grandes y más tramos (ver "Fondos por capas" en `art/README.md`).
 8. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
    personajes iniciales.
 

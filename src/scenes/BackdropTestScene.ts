@@ -106,7 +106,7 @@ export class BackdropTestScene extends Phaser.Scene {
   private freeScroll = 0;
   private zoomIndex = 0;
   /** Escala elegida de las de prueba (null = ajustada a mano con + y -). */
-  private preset: ScalePreset | null = 'realista';
+  private preset: ScalePreset | null = 'encuadre';
   private backdropScale = 0.25;
   private parallaxIndex = 0;
   private sway = true;

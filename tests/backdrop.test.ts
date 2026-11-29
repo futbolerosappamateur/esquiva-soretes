@@ -3,6 +3,7 @@ import { GAME_HEIGHT, GAME_WIDTH, LAYOUT } from '../src/config/constants';
 import { BACKDROPS } from '../src/data/backdrops';
 import { buildLevel } from '../src/world/levelBuilder';
 import {
+  artPixelsPerUnit,
   backdropSegmentsFor,
   blocksWithStreets,
   canopySwayAngle,
@@ -91,6 +92,12 @@ describe('Fondos por capas: escala', () => {
     expect(c).toBe(framingScale(pack));
     expect(b).toBeLessThan(a);
     expect(b).toBeGreaterThan(c);
+  });
+
+  it('cada fondo, con la escala con que se juega, se ve nítido en 1920×1080 (4 px del dibujo por unidad o más)', () => {
+    for (const d of Object.values(BACKDROPS)) {
+      expect(artPixelsPerUnit(presetScale(d.pack, d.defaultScale))).toBeGreaterThanOrEqual(4);
+    }
   });
 
   it('con cualquier escala, la base de las casas cae donde empieza la vereda', () => {
