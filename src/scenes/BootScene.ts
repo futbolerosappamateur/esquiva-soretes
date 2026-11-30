@@ -78,6 +78,11 @@ export class BootScene extends Phaser.Scene {
     createAnimations(this.anims);
     // Los definitivos reemplazan a los provisionales (y pueden redefinir animaciones).
     applyManifest(this.textures, this.anims);
+    // ?prueba=fondo abre la escena de prueba de los fondos por capas.
+    if (debugFlags.test === 'fondo' || debugFlags.test === 'fondos') {
+      this.scene.start(SCENES.BACKDROP_TEST);
+      return;
+    }
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
     if (debugFlags.level) {
       for (const barrio of BARRIOS) {

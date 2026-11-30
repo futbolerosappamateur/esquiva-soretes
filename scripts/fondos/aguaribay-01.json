@@ -1,0 +1,71 @@
+// Pasaje Aguaribay, tramo 01 (Versalles): capas del paquete v01 y suelo del paquete v02 (prototipos).
+// npm run fondos -- scripts/fondos/aguaribay-01.json [--debug]
+// Medidas en píxeles del dibujo (2172 × 724). Ver "Fondos por capas" en art/README.md.
+{
+  "id": "aguaribay-01",
+  "name": "PASAJE AGUARIBAY · TRAMO 01",
+  "version": "0.2.0-prototipo",
+  // Carpeta con las capas del paquete (README_PARA_CLAUDE.md, manifest.json y layers/).
+  "source": "art/source/fondos/aguaribay-01",
+  "output": "public/assets/fondos/aguaribay-01",
+  "data": "src/data/backdrops/aguaribay-01.json",
+  // El dibujo completo (sin el árbol de adelante): de acá salen la base de las fachadas y el suelo.
+  "composite": "AGUARIBAY_tramo01_base_sin_arbol.png",
+  // Filas donde termina cada cosa en el dibujo: apoyan las casas (empieza la vereda), empieza el
+  // cordón y empieza la calle. Las capas 04 y 05 del paquete cortan en otras filas (593 y 659).
+  "lines": { "facadeBase": 623, "curbTop": 670, "streetTop": 697 },
+  // Medida conocida para la escala realista: la puerta blanca, con el marco, de 2,2 m.
+  "reference": { "label": "puerta", "x": 480, "top": 334, "bottom": 580, "meters": 2.2 },
+  "layers": {
+    "sky": {
+      "file": "layers/00_cielo.png",
+      // Parches de la separación automática: se tapan con el cielo de al lado (misma altura,
+      // mismo degradé). Primero el pedazo de techo suelto, después la nube cortada al medio.
+      "fix": [
+        { "copy": [1718, 50, 80, 46], "to": [1798, 50] },
+        { "copy": [1806, 62, 96, 56], "to": [1902, 62] }
+      ]
+    },
+    // La ciudad se repite cortada en un hueco entre edificios; la vegetación, con los bordes fundidos.
+    "city": { "file": "layers/01_edificios_lejanos.png", "tile": "gap" },
+    "rearTrees": { "file": "layers/02_vegetacion_trasera.png", "tile": "blend", "blend": 96, "minArea": 80 },
+    "facades": {
+      "file": "layers/03_fachadas_completas.png",
+      // Las dos nubes quedaron pegadas en la capa de fachadas (se moverían con las casas).
+      "erase": [[272, 0, 160, 74], [1745, 0, 122, 64]],
+      "minArea": 150
+    },
+    // Suelo del paquete v02 ("suelo técnico", 29/11): vereda, cordón y calle vistos desde arriba,
+    // dibujados aparte con las medidas del juego a ×6 (86, 6 y 50 u) y repetibles cada 960 px
+    // (160 u). Es un patrón de prueba, provisorio hasta que llegue el de plastilina. Sin `parts`,
+    // el suelo sale de la tira del dibujo (47 px de vereda) y el juego la extiende.
+    "ground": {
+      "source": "art/source/fondos/aguaribay-suelo-v02",
+      "pxPerUnit": 6,
+      "parts": ["vereda_tile_960.png", "cordon_tile_960.png", "calle_tile_960.png"]
+    },
+    "tree": {
+      "file": "layers/arbol_individual.png",
+      // La máscara del paquete se llevó cielo (arriba a la izquierda) y, alrededor del tronco, la
+      // puerta, el murito y la reja de atrás. El tronco de verdad es la franja de corteza oscura
+      // que sigue esta guía (x, y en píxeles del archivo, de arriba hacia abajo).
+      "removeSky": true,
+      "trunk": {
+        "forkTop": 205,
+        "top": 232,
+        "halfWidth": 9,
+        "guide": [[158, 232], [160, 240], [172, 255], [181, 270], [188, 300], [192, 320], [197, 350], [200, 380], [203, 410], [203, 430], [202, 450], [201, 460]]
+      },
+      // Restos de una antena que quedaron en el cielo recortado, a la izquierda de la copa.
+      "erase": [[50, 44, 34, 20], [27, 111, 15, 17]],
+      "minArea": 40
+    }
+  },
+  // Dónde se para el árbol en las imágenes de control (x en píxeles del tramo).
+  "debugTreeX": 430,
+  "notes": [
+    "Prototipo v01: separación automática por color, sin recortes a mano.",
+    "El suelo es el del paquete v02 (suelo técnico): un patrón de prueba visto desde arriba, provisorio.",
+    "El skyline lejano es una reconstrucción aproximada."
+  ]
+}

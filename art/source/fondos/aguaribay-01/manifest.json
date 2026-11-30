@@ -1,0 +1,47 @@
+{
+  "version": "0.1.0-prototype",
+  "scene": "Versalles / Aguaribay / tramo 01",
+  "size": {
+    "w": 2172,
+    "h": 724
+  },
+  "source": "a_highly_detailed_clay_stop_motion_polymer_clay_s.png",
+  "layers": [
+    {
+      "file": "00_cielo.png",
+      "scroll_factor": 0.05,
+      "depth": -300
+    },
+    {
+      "file": "01_edificios_lejanos.png",
+      "scroll_factor": 0.18,
+      "depth": -250
+    },
+    {
+      "file": "02_vegetacion_trasera.png",
+      "scroll_factor": 0.4,
+      "depth": -200
+    },
+    {
+      "file": "03_fachadas_completas.png",
+      "scroll_factor": 1,
+      "depth": -100
+    },
+    {
+      "file": "04_vereda_y_cordon.png",
+      "scroll_factor": 1,
+      "depth": -70
+    },
+    {
+      "file": "05_calle_adoquinada.png",
+      "scroll_factor": 1,
+      "depth": -80
+    },
+    {
+      "file": "06_arbol_cercano.png",
+      "scroll_factor": 1,
+      "depth": "dynamic"
+    }
+  ],
+  "notes": "Skyline is approximate; masked assets require edge inspection."
+}
