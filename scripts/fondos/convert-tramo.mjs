@@ -14,6 +14,8 @@
 //    pedacitos sueltos más chicos que `minArea` píxeles.
 //  - El suelo (vereda + cordón + calle) sale del dibujo completo, debajo de esa
 //    línea, y se vuelve repetible: lo que sale por la derecha sigue por la izquierda.
+//    Si el paquete trae su propio suelo visto desde arriba (`ground.parts`, ya en
+//    unidades del juego: `pxPerUnit` píxeles por unidad), se usa ese, sin estirar.
 //  - El cielo se arregla copiando cielo limpio sobre los parches (`fix`) y
 //    también se vuelve repetible.
 //  - La ciudad lejana y la vegetación se recortan en un hueco (una franja sin
@@ -438,8 +440,67 @@ const write = (name, img, file) => {
   console.log(`fachadas: ${W}×${out.height} px (desde la fila ${box.y}, ${below} filas por debajo de la base); ${specks.groups} pedacitos sueltos borrados (${specks.removed} px)`);
 }
 
-// 2) Suelo: vereda + cordón + calle, del dibujo completo, repetible.
-{
+// 2) Suelo: vereda + cordón + calle.
+if (L.ground.parts) {
+  // Suelo propio, dibujado aparte y visto desde arriba (Aguaribay v02): ya viene con las medidas
+  // del juego (`pxPerUnit` píxeles por unidad), así que no se estira. Se apilan las partes, se
+  // revisa que midan lo que pide el juego y que empalmen, y se vuelve opaco (el cordón venía
+  // semitransparente: se respeta su color).
+  const ppu = L.ground.pxPerUnit;
+  if (!(ppu > 0)) throw new Error('ground.pxPerUnit tiene que ser un número positivo');
+  const dir = path.resolve(ROOT, L.ground.source ?? config.source);
+  const parts = L.ground.parts.map((file) => {
+    const png = PNG.sync.read(fs.readFileSync(path.join(dir, file)));
+    return { file, width: png.width, height: png.height, data: png.data };
+  });
+  const W0 = parts[0].width;
+  if (parts.some((p) => p.width !== W0)) throw new Error(`las partes del suelo tienen anchos distintos: ${parts.map((p) => `${p.file} ${p.width}`).join(', ')}`);
+  // Alto de cada franja en el juego (src/config/constants.ts, LAYOUT): vereda 128–214, cordón 214–220 y calle 220–270.
+  const UNITS = [86, 6, 50];
+  parts.forEach((p, i) => {
+    if (UNITS[i] !== undefined && p.height !== UNITS[i] * ppu) warnings.push(`${p.file} mide ${p.height} px de alto y a ×${ppu} el juego pide ${UNITS[i] * ppu} px`);
+  });
+  const H0 = parts.reduce((a, p) => a + p.height, 0);
+  const tile = blank(W0, H0);
+  let y0 = 0;
+  let clear = 0;
+  for (const p of parts) {
+    p.data.copy(tile.data, y0 * W0 * 4);
+    y0 += p.height;
+  }
+  for (let o = 3; o < tile.data.length; o += 4) {
+    if (tile.data[o] === 0) clear++;
+    tile.data[o] = 255;
+  }
+  if (clear > 0) warnings.push(`el suelo tiene ${clear} píxeles transparentes del todo (quedan con su color, opacos)`);
+  // Empalme: el borde derecho tiene que seguir en el izquierdo (se compara con dos columnas vecinas del medio).
+  const lum = (x, y) => {
+    const o = (y * W0 + x) * 4;
+    return 0.299 * tile.data[o] + 0.587 * tile.data[o + 1] + 0.114 * tile.data[o + 2];
+  };
+  let edge = 0;
+  let inner = 0;
+  for (let y = 0; y < H0; y++) {
+    edge += Math.abs(lum(0, y) - lum(W0 - 1, y));
+    inner += Math.abs(lum(W0 >> 1, y) - lum((W0 >> 1) - 1, y));
+  }
+  if (edge > inner * 2 + H0 * 4) warnings.push(`el suelo no parece repetible: el empalme difiere ${(edge / H0).toFixed(1)} y dos columnas del medio, ${(inner / H0).toFixed(1)}`);
+  write('ground', tile, 'suelo.png');
+  const sw = parts[0].height;
+  const cb = sw + (parts[1]?.height ?? 0);
+  layers.ground = {
+    file: 'suelo.png',
+    x: 0,
+    y: 0,
+    width: W0,
+    height: H0,
+    period: W0,
+    pxPerUnit: ppu,
+    bands: { sidewalk: [0, sw], curb: [sw, cb], street: [cb, H0] },
+  };
+  console.log(`suelo propio: ${W0}×${H0} px a ×${ppu} (repetible cada ${W0} px = ${W0 / ppu} u; vereda ${sw} px, cordón ${cb - sw} px, calle ${H0 - cb} px)`);
+} else {
+  // Del dibujo completo, debajo de la base de las casas, repetible (el juego lo extiende: groundPlan).
   const strip = crop(base, 0, lines.facadeBase, W, H - lines.facadeBase);
   if (!opaqueRows(strip, 0, strip.height)) warnings.push('el suelo tiene partes transparentes');
   const { img: tile } = makeTileable(strip, L.ground.blend ?? 64, L.ground.search ?? 320);
@@ -608,6 +669,8 @@ if (debug) {
   const comp = checker(W, H);
   for (const name of order) {
     const info = layers[name];
+    // El suelo propio está en unidades del juego, no en píxeles del dibujo: se revisa aparte (cuadritos y empalme).
+    if (info.pxPerUnit) continue;
     const img = read(info.file);
     if (info.period) for (let x = info.x; x < W; x += info.period) place(comp, img, x, info.y);
     else place(comp, img, info.x, info.y);

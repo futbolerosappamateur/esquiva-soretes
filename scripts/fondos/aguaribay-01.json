@@ -1,10 +1,10 @@
-// Pasaje Aguaribay, tramo 01 (Versalles): primer paquete de capas, prototipo v01.
+// Pasaje Aguaribay, tramo 01 (Versalles): capas del paquete v01 y suelo del paquete v02 (prototipos).
 // npm run fondos -- scripts/fondos/aguaribay-01.json [--debug]
 // Medidas en píxeles del dibujo (2172 × 724). Ver "Fondos por capas" en art/README.md.
 {
   "id": "aguaribay-01",
   "name": "PASAJE AGUARIBAY · TRAMO 01",
-  "version": "0.1.0-prototipo",
+  "version": "0.2.0-prototipo",
   // Carpeta con las capas del paquete (README_PARA_CLAUDE.md, manifest.json y layers/).
   "source": "art/source/fondos/aguaribay-01",
   "output": "public/assets/fondos/aguaribay-01",
@@ -35,7 +35,15 @@
       "erase": [[272, 0, 160, 74], [1745, 0, 122, 64]],
       "minArea": 150
     },
-    "ground": { "blend": 64 },
+    // Suelo del paquete v02 ("suelo técnico", 29/11): vereda, cordón y calle vistos desde arriba,
+    // dibujados aparte con las medidas del juego a ×6 (86, 6 y 50 u) y repetibles cada 960 px
+    // (160 u). Es un patrón de prueba, provisorio hasta que llegue el de plastilina. Sin `parts`,
+    // el suelo sale de la tira del dibujo (47 px de vereda) y el juego la extiende.
+    "ground": {
+      "source": "art/source/fondos/aguaribay-suelo-v02",
+      "pxPerUnit": 6,
+      "parts": ["vereda_tile_960.png", "cordon_tile_960.png", "calle_tile_960.png"]
+    },
     "tree": {
       "file": "layers/arbol_individual.png",
       // La máscara del paquete se llevó cielo (arriba a la izquierda) y, alrededor del tronco, la
@@ -57,7 +65,7 @@
   "debugTreeX": 430,
   "notes": [
     "Prototipo v01: separación automática por color, sin recortes a mano.",
-    "La vereda del dibujo es una tira de frente de 47 px: el juego la extiende hacia el cordón.",
+    "El suelo es el del paquete v02 (suelo técnico): un patrón de prueba visto desde arriba, provisorio.",
     "El skyline lejano es una reconstrucción aproximada."
   ]
 }

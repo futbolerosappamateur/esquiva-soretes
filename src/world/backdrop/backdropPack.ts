@@ -29,6 +29,13 @@ export interface PackGround extends PackLayer {
   period: number;
   /** Franjas del suelo (filas [desde, hasta) dentro de la imagen del suelo). */
   bands: { sidewalk: [number, number]; curb: [number, number]; street: [number, number] };
+  /**
+   * Suelo propio, dibujado aparte y visto desde arriba, ya con las medidas del
+   * juego: cuántos píxeles mide cada unidad (6 = ×6). Así no depende de la
+   * escala de las fachadas y se usa tal cual. Sin este dato, el suelo es la
+   * tira del dibujo (en píxeles del dibujo) y el juego la extiende (groundPlan).
+   */
+  pxPerUnit?: number;
 }
 
 export interface PackTree {

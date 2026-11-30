@@ -45,7 +45,7 @@ import type { CrossingController, CrossingEvents } from '../world/crossing/Cross
 import { CrossingSystem, type CrossingHudInfo } from '../world/crossing/CrossingSystem';
 import type { Vehicle } from '../world/crossing/TrafficSim';
 import { backdropLoaded, prepareBackdrop, queueBackdrop } from '../world/backdrop/backdropAssets';
-import { backdropSegmentsFor, blocksWithStreets, presetScale } from '../world/backdrop/backdropMath';
+import { backdropSegmentsFor, blocksWithStreets, presetScale, SCALE_PRESETS, type ScalePreset } from '../world/backdrop/backdropMath';
 import { buildLevel, speedTargets, starsFor, type BuiltLevel, type SpeedTargets, type StarThresholds } from '../world/levelBuilder';
 import { PROP_DEFS, type DecalPlacement, type LevelLayout } from '../world/LevelLayout';
 import { WorldView, type WorldViewOptions } from '../world/WorldView';
@@ -271,7 +271,10 @@ export class GameScene extends Phaser.Scene {
     prepareBackdrop(this.textures, def);
     const segments = backdropSegmentsFor(this.layout, blocksWithStreets(this.layout, def.streets));
     if (this.built.env.sky === 'day') this.cameras.main.setBackgroundColor(def.pack.layers.sky.topColor);
-    return { def, scale: presetScale(def.pack, def.defaultScale), segments };
+    // ?escala= cambia sólo el dibujo (para comparar las escalas en un nivel de verdad).
+    const asked = debugFlags.backdropScale as ScalePreset | null;
+    const preset = asked && SCALE_PRESETS.includes(asked) ? asked : def.defaultScale;
+    return { def, scale: presetScale(def.pack, preset), segments };
   }
 
   create(): void {

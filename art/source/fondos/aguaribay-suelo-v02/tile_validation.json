@@ -1,0 +1,26 @@
+{
+  "vereda": {
+    "tile_size": [
+      960,
+      516
+    ],
+    "period_x_px": 960,
+    "repeat_3_times": true
+  },
+  "cordon": {
+    "tile_size": [
+      960,
+      36
+    ],
+    "period_x_px": 960,
+    "repeat_3_times": true
+  },
+  "calle": {
+    "tile_size": [
+      960,
+      300
+    ],
+    "period_x_px": 960,
+    "repeat_3_times": true
+  }
+}

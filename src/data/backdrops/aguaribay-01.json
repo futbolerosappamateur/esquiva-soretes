@@ -1,7 +1,7 @@
 {
   "id": "aguaribay-01",
   "name": "PASAJE AGUARIBAY · TRAMO 01",
-  "version": "0.1.0-prototipo",
+  "version": "0.2.0-prototipo",
   "source": {
     "width": 2172,
     "height": 724
@@ -30,22 +30,23 @@
     "ground": {
       "file": "suelo.png",
       "x": 0,
-      "y": 623,
-      "width": 1836,
-      "height": 101,
-      "period": 1836,
+      "y": 0,
+      "width": 960,
+      "height": 852,
+      "period": 960,
+      "pxPerUnit": 6,
       "bands": {
         "sidewalk": [
           0,
-          47
+          516
         ],
         "curb": [
-          47,
-          74
+          516,
+          552
         ],
         "street": [
-          74,
-          101
+          552,
+          852
         ]
       }
     },
@@ -87,7 +88,7 @@
   },
   "notes": [
     "Prototipo v01: separación automática por color, sin recortes a mano.",
-    "La vereda del dibujo es una tira de frente de 47 px: el juego la extiende hacia el cordón.",
+    "El suelo es el del paquete v02 (suelo técnico): un patrón de prueba visto desde arriba, provisorio.",
     "El skyline lejano es una reconstrucción aproximada."
   ]
 }

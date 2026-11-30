@@ -39,7 +39,7 @@ capas, de atrás para adelante (medidas en píxeles):
 | Cielo | Fijo, atrás de todo. Se ve arriba de las casas bajas y en las esquinas. Uno por ambiente: día, atardecer, noche y nublado. | 480 × 270 u | 1920 × 1080 | 2880 × 1620 |
 | Ciudad lejana | Siluetas de edificios, cúpulas y tanques. Se mueve más lento que la calle y se repite a lo ancho. | 480 × 128 u | 1920 × 512 | 2880 × 768 |
 | Fachadas | Una casa por imagen, de frente, con el cielo transparente y la base recta. | 92–128 u de ancho; se ven los 128 u de abajo | 368–512 de ancho; 512 de alto visibles | 552–768 de ancho; 768 visibles |
-| Vereda | Baldosas vistas desde arriba, en ángulo (como ahora). Se repite a lo ancho. | 86 u de alto | 344 de alto | 516 de alto |
+| Vereda | Baldosas vistas desde arriba, en ángulo (como ahora), de 16 × 8 u (la grilla de las baldosas flojas). Se repite a lo ancho. | 86 u de alto | 344 de alto | 516 de alto |
 | Cordón | El frente del cordón. Se repite a lo ancho. | 6 u | 24 | 36 |
 | Calle | Adoquines. Se repite a lo ancho; los autos van aparte. | 50 u | 200 | 300 |
 | Esquina (fin de cuadra) | La calle que cruza, con la senda peatonal, vista desde arriba. | 112 × 170 u | 448 × 680 | 672 × 1020 |
@@ -53,14 +53,15 @@ Vereda, cordón y calle pueden venir juntos, en una sola tira de 142 u de alto
 - Se ve la franja de abajo, de **128 u**: la base de las casas está en la línea
   de 128 u y lo que sobresale por arriba de la pantalla no se ve.
 - **Proporciones** (decidido el 29 de noviembre de 2026, con el primer fondo por
-  capas): un metro son unas **23 u**. Una puerta de 2,2 m mide unas 51 u (202 px
-  ×4, 303 px ×6) y una planta baja de 4 m, unas 92 u: en la franja de 128 u
-  entran unos 5,6 m, así que se ven las casas bajas enteras, con el techo y algo
-  de cielo. Al lado de las puertas el pibe (42 u) parece más alto que en la
-  realidad (1,83 m en vez de 1,35 m): es a propósito, para ver las casas
-  enteras. Con las proporciones reales (31 u por metro) una casa baja llenaba
-  la franja y el cielo quedaba afuera. La hoja de proporciones (abajo) sirve
-  para chequearlo.
+  capas): las **reales**, las del pibe (42 u, un chico de 1,35 m): un metro son
+  unas **31 u**. Una puerta de 2,2 m mide unas 68 u (274 px ×4, 411 px ×6) y una
+  planta baja de 4 m, unas 124 u: en la franja de 128 u entran unos 4,1 m, así
+  que una casa baja llena casi toda la franja, del cielo se ve apenas una tira y
+  las casas de dos pisos quedan cortadas arriba. Es a propósito: el pibe tiene
+  que verse como un chico. Con la escala de encuadre (23 u por metro) se veían
+  las casas enteras, con el techo y el cielo, pero al lado de las puertas el
+  pibe parecía de 1,83 m. La hoja de proporciones (abajo) sirve para
+  chequearlo.
 - Las fachadas provisionales de pixel art todavía usan las proporciones viejas
   (planta baja de 46 u y pisos de 32 u, con puertas de la mitad del pibe): no
   sirven de modelo para el arte nuevo.
@@ -120,7 +121,10 @@ La configuración (`scripts/fondos/<tramo>.json`) dice dónde están las capas,
 las filas del dibujo donde apoyan las casas, empieza el cordón y empieza la
 calle, una medida conocida (una puerta de 2,2 m) para medir las proporciones y los
 arreglos de la separación automática (manchas a borrar, parches del cielo, la
-guía del tronco del árbol). Genera las imágenes en
+guía del tronco del árbol). Si el paquete trae su propio suelo visto desde
+arriba, `ground.parts` nombra sus partes (vereda, cordón y calle, en ese orden) y
+`ground.pxPerUnit` cuántos píxeles mide cada unidad (6 = ×6): ese suelo se usa
+tal cual, con cualquier escala de las fachadas. Genera las imágenes en
 `public/assets/fondos/<tramo>/`, sus medidas en `src/data/backdrops/<tramo>.json`
 y, con `--debug`, imágenes de control en `art/debug/fondo-<tramo>-*.png` (la
 composición con las líneas marcadas y los empalmes del suelo y del cielo).
@@ -138,6 +142,8 @@ donde va y los árboles propios del tramo).
   empalme entre tramos (`Mayús`+`T`, al anterior), `O` mece o frena las copas,
   `L` muestra las guías (líneas del piso, regla de la puerta, la y del pie de
   cada árbol) y `H` la ayuda.
+- `&escala=realista` (o `intermedia`, o `encuadre`) cambia la escala del fondo
+  en un nivel, para comparar (sólo cambia el dibujo).
 - `?level=versalles-1&fondo=aguaribay` juega el nivel con el fondo en las
   cuadras del pasaje Aguaribay (las de Madero siguen con las fachadas de
   siempre). Sólo cambia el dibujo: soretes, colisiones, cruces y récords son
@@ -146,27 +152,40 @@ donde va y los árboles propios del tramo).
 
 **Lo que mostró el primer paquete (Aguaribay v01) y conviene pedir en el próximo:**
 
-1. **Resolución:** con la escala elegida (encuadre, punto 3) el dibujo tiene
-   4,9 px por unidad: alcanza para 1920×1080 (×4 pide 4). Para pantallas
-   grandes (×6) la base de las casas tiene que quedar a **768 px** del borde de
-   arriba del dibujo (en este paquete está a 623 px): el mismo tramo, de unos
-   **2680 px de ancho**.
-2. **Vereda y calle vistas desde arriba:** la vereda del paquete es una tira de
-   frente de 47 px (13 u) y el juego necesita **86 u de vereda** para caminar en
-   profundidad (344 px ×4, 516 px ×6) y **50 u de calle**. Mientras tanto el
-   juego extiende la tira copiando filas de baldosas cada vez más altas hacia
-   el cordón (se nota en las juntas). Conviene pedir el suelo aparte, como en
-   la tabla de arriba: baldosas vistas desde arriba en ángulo, sin punto de
-   fuga y repetibles a lo ancho.
-3. **Escala: encuadre** (decidido el 29 de noviembre de 2026). Todo el dibujo,
-   del borde de arriba a la base de las casas, entra en la franja de 128 u: se
-   ven los techos, el cielo, la ciudad y las copas de atrás, y el parallax se
-   luce. Al lado de las puertas el pibe parece de 1,83 m: es el precio de ver
-   las casas enteras (con la escala realista, una casa baja de 4 m llenaba la
-   franja y del cielo asomaban unas 7 u). Para que todos los tramos tengan la
-   misma proporción, cada dibujo tiene que abarcar unos **5,6 m de alto** desde
-   la base de las casas hasta el borde de arriba (ver "Fachadas", arriba). La
-   escena de prueba sigue mostrando las otras dos escalas con la tecla `B`.
+1. **Resolución:** con la escala elegida (realista, punto 3) este paquete
+   tiene 3,6 px por unidad: no llega a los 4 que pide 1920×1080, así que el
+   juego lo agranda y se ve apenas borroso. El próximo tiene que venir más
+   grande: la **puerta de 2,2 m, de 274 px** para ×4 (el mismo tramo, de unos
+   **2420 px de ancho**) y **de 411 px** para pantallas grandes (×6: unos
+   **3630 px de ancho**). En este paquete la puerta mide 246 px y el tramo,
+   2172 px.
+2. **Vereda y calle vistas desde arriba:** la vereda del paquete v01 era una
+   tira de frente de 47 px (13 u) y el juego necesita **86 u de vereda** para
+   caminar en profundidad (344 px ×4, 516 px ×6) y **50 u de calle**. Llegó
+   aparte en el **paquete v02 ("suelo técnico", 29 de noviembre de 2026)**:
+   vereda, cordón y calle de adoquines vistos desde arriba, a ×6 y repetibles
+   cada 960 px (160 u). El juego ya lo usa (sus fuentes están en
+   `source/fondos/aguaribay-suelo-v02/`), pero es un **patrón de prueba**, no
+   de plastilina. Para el definitivo:
+   - De plastilina, con la misma luz que las fachadas.
+   - **Baldosas de 16 × 8 u** (96 × 48 px ×6, 64 × 32 px ×4), con la primera
+     fila apoyada en el borde de arriba de la vereda: es la grilla de las
+     baldosas flojas del juego. Las del v02 miden unas 13 × 11 u y las flojas
+     (los rectángulos grises) no coinciden con las dibujadas.
+   - **La baldosa floja dibujada aparte**, igual a las de la vereda (quieta y
+     levantada), y las cazuelas de los árboles.
+3. **Escala: realista** (decidido el 29 de noviembre de 2026, después de
+   probar las tres). Las puertas y las casas miden lo que medirían al lado del
+   pibe, que así se ve como un chico de 1,35 m. El precio: la franja de 128 u
+   muestra 4,1 m de alto, así que en este tramo la casa baja la llena casi
+   entera, del cielo asoman unas 7 u y la ciudad y las copas de atrás casi no
+   se ven. Con la escala de encuadre se veían los techos, el cielo y el
+   parallax, pero el pibe parecía de 1,83 m. Para que todos los tramos tengan
+   la misma proporción, **un metro tiene que medir lo mismo en todos los
+   dibujos** (la puerta de 2,2 m, 411 px ×6) y la base de las casas tiene que
+   quedar en la misma fila. Lo que pase de 4,1 m por encima de la base no se
+   ve al jugar. La escena de prueba sigue mostrando las otras dos escalas con
+   la tecla `B`.
 4. **La separación automática:** las capas 04 y 05 cortan en filas que no
    son las de la vereda y la calle (el conversor vuelve a cortar en las líneas
    reales), había dos nubes pegadas en la capa de fachadas, la última fila de

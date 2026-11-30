@@ -58,6 +58,16 @@ export function artPixelsPerUnit(scale: number): number {
   return 1 / scale;
 }
 
+/**
+ * Unidades del juego por píxel de la imagen del suelo. Un suelo propio
+ * (`pxPerUnit`) ya viene en unidades del juego y no cambia con la escala de
+ * las fachadas; la tira del dibujo se arma con la escala del dibujo.
+ */
+export function groundScaleFor(pack: BackdropPack, scale: number): number {
+  const ppu = pack.layers.ground.pxPerUnit;
+  return ppu && ppu > 0 ? 1 / ppu : scale;
+}
+
 /** Fila del dibujo → y del mundo: la base de las fachadas cae en la línea donde empieza la vereda. */
 export function worldYOf(pack: BackdropPack, scale: number, artY: number): number {
   return LAYOUT.facadeBaseY + (artY - pack.lines.facadeBase) * scale;

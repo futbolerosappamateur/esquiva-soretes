@@ -33,6 +33,8 @@ export interface DebugFlags {
   test: string | null;
   /** Fondo por capas para las cuadras del nivel (?fondo=aguaribay). */
   backdrop: string | null;
+  /** Escala de ese fondo, para compararlas en un nivel (?escala=realista, intermedia o encuadre). */
+  backdropScale: string | null;
 }
 
 function readFlags(): DebugFlags {
@@ -52,6 +54,7 @@ function readFlags(): DebugFlags {
     unlockAll: params.has('unlockall'),
     test: params.get('prueba'),
     backdrop: params.get('fondo'),
+    backdropScale: params.get('escala'),
   };
 }
 

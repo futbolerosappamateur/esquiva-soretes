@@ -53,6 +53,8 @@ export const GROUND_PAD = 8;
  * del alto de vereda + cordón + calle. Se arma una vez por escala.
  */
 export function groundTextureFor(textures: Phaser.Textures.TextureManager, def: BackdropDef, scale: number, inUse: readonly string[] = []): string {
+  const g = def.pack.layers.ground;
+  if (g.pxPerUnit) return ownGroundTexture(textures, def);
   const key = backdropKey(def, `suelo@${scale.toFixed(4)}`);
   if (textures.exists(key)) return key;
   const plan = groundPlan(def.pack, scale);
@@ -89,5 +91,26 @@ export function groundTextureFor(textures: Phaser.Textures.TextureManager, def: 
     groundCache.splice(groundCache.indexOf(old), 1);
     if (textures.exists(old)) textures.remove(old);
   }
+  return key;
+}
+
+/**
+ * Suelo propio del paquete (ya en unidades del juego): la imagen tal cual, con
+ * las GROUND_PAD columnas de más a la derecha. Sirve para cualquier escala de
+ * las fachadas, así que se arma una sola vez.
+ */
+function ownGroundTexture(textures: Phaser.Textures.TextureManager, def: BackdropDef): string {
+  const key = backdropKey(def, 'suelo@propio');
+  if (textures.exists(key)) return key;
+  const g = def.pack.layers.ground;
+  const src = textures.get(backdropKey(def, 'ground')).getSourceImage() as CanvasImageSource;
+  const canvas = document.createElement('canvas');
+  canvas.width = g.period + GROUND_PAD;
+  canvas.height = g.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return backdropKey(def, 'ground');
+  ctx.drawImage(src, 0, 0, g.period, g.height, 0, 0, g.period, g.height);
+  ctx.drawImage(src, 0, 0, GROUND_PAD, g.height, g.period, 0, GROUND_PAD, g.height);
+  textures.addCanvas(key, canvas)?.setFilter(Phaser.Textures.FilterMode.LINEAR);
   return key;
 }

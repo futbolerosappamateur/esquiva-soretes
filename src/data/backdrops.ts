@@ -57,10 +57,10 @@ export const BACKDROPS: Record<string, BackdropDef> = {
     streets: ['PASAJE AGUARIBAY'],
     // Los que propone el paquete (README_PARA_CLAUDE.md): cielo casi quieto, ciudad lenta, copas a mitad de camino.
     parallax: { sky: 0.05, city: 0.18, rearTrees: 0.4 },
-    // Decidido el 29 de noviembre de 2026: el dibujo entero (techos, cielo, ciudad y copas
-    // de atrás) entra en la franja de las fachadas. Al lado de las puertas el pibe parece de
-    // 1,83 m en vez de 1,35 m, pero se ven las casas enteras y el parallax.
-    defaultScale: 'encuadre',
+    // Decidido el 29 de noviembre de 2026: la escala realista. Las puertas miden lo que
+    // medirían al lado del pibe, así se ve como un chico de 1,35 m; casi no se ve el cielo.
+    // (Con la de encuadre se veían las casas enteras, pero el pibe parecía de 1,83 m.)
+    defaultScale: 'realista',
     trees: [
       // El de la maqueta del paquete: delante de la casa blanca, contra la fachada.
       { x: 430, y: 133 },

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH, GAME_WIDTH, LAYOUT } from '../../config/constants';
 import type { BackdropDef, ParallaxFactors } from '../../data/backdrops';
 import { backdropKey, groundTextureFor } from './backdropAssets';
-import { canopySwayAngle, depthForFoot, layerTopY, parallaxCopies, swayAmplitudeFor, tileSpans, type BackdropSegment } from './backdropMath';
+import { canopySwayAngle, depthForFoot, groundScaleFor, layerTopY, parallaxCopies, swayAmplitudeFor, tileSpans, type BackdropSegment } from './backdropMath';
 
 export type BackdropLayerId = 'sky' | 'city' | 'rearTrees' | 'facades' | 'ground' | 'trees';
 export const BACKDROP_LAYERS: readonly BackdropLayerId[] = ['sky', 'city', 'rearTrees', 'facades', 'ground', 'trees'];
@@ -92,6 +92,8 @@ export interface PlacedTree {
  */
 export class BackdropView {
   readonly scale: number;
+  /** Unidades por píxel de la imagen del suelo (un suelo propio no cambia con la escala de las fachadas). */
+  readonly groundScale: number;
   readonly trees: PlacedTree[] = [];
   /** Comienzo de cada copia del tramo (para marcar los empalmes en la escena de prueba). */
   readonly tramoStarts: number[] = [];
@@ -116,6 +118,7 @@ export class BackdropView {
     this.sway = opts.sway ?? true;
     this.tramoWidth = def.pack.layers.facades.width * this.scale;
     this.swayAmplitude = swayAmplitudeFor(def.pack.layers.tree.canopyBottom);
+    this.groundScale = groundScaleFor(def.pack, this.scale);
     this.groundKey = groundTextureFor(scene.textures, def, this.scale);
     this.buildParallax();
     this.buildWorld();
@@ -127,10 +130,10 @@ export class BackdropView {
   // -------------------------------------------------------------------------
 
   /** Una imagen del fondo. Con `overlap`, se estira esas unidades para meterse debajo de la copia siguiente. */
-  private image(layer: BackdropLayerId, x: number, y: number, key: string, factor: number, depth: number, tint?: number, overlap = 0): Phaser.GameObjects.Image {
+  private image(layer: BackdropLayerId, x: number, y: number, key: string, factor: number, depth: number, tint?: number, overlap = 0, scale = this.scale): Phaser.GameObjects.Image {
     const img = this.scene.add.image(x, y, key).setOrigin(0, 0).setScrollFactor(factor, 1).setDepth(depth);
-    const scaleX = this.scale * (1 + overlap / (img.width * this.scale));
-    img.setScale(scaleX, this.scale);
+    const scaleX = scale * (1 + overlap / (img.width * scale));
+    img.setScale(scaleX, scale);
     if (tint !== undefined && tint !== 0xffffff) img.setTint(tint);
     if (this.hidden.has(layer)) img.setVisible(false);
     this.pieces.push({ img, layer, x0: x, x1: x + img.width * scaleX, factor, scaleX });
@@ -161,7 +164,7 @@ export class BackdropView {
     const pack = this.def.pack;
     const facadeKey = backdropKey(this.def, 'facades');
     const facadeY = layerTopY(pack, this.scale, pack.layers.facades);
-    const groundPeriod = pack.layers.ground.period * this.scale;
+    const groundPeriod = pack.layers.ground.period * this.groundScale;
     for (const seg of this.opts.segments) {
       const spans = tileSpans(seg.facadeX0, seg.facadeX1, this.tramoWidth);
       spans.forEach((span, i) => {
@@ -174,7 +177,7 @@ export class BackdropView {
       // El suelo trae sus propias columnas de más (GROUND_PAD), iguales a las primeras: no hace falta estirarlo.
       const ground = tileSpans(seg.groundX0, seg.groundX1, groundPeriod);
       ground.forEach((span, i) => {
-        const img = this.image('ground', span.x, LAYOUT.sidewalkTop, this.groundKey, 1, BACKDROP_DEPTH.ground, this.opts.tint);
+        const img = this.image('ground', span.x, LAYOUT.sidewalkTop, this.groundKey, 1, BACKDROP_DEPTH.ground, this.opts.tint, 0, this.groundScale);
         this.cropTo(img, i < ground.length - 1 ? Infinity : span.width);
       });
     }
