@@ -39,8 +39,26 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
    **Faltan las esquinas** (entre qué calles está cada cuadra): mientras tanto se muestra sólo
    la calle. Va tercero en la campaña, después de Monserrat, para no cambiar el progreso
    guardado ni las reglas del servidor; se prueba directo con `?level=versalles-1`.
-3. **Dificultad:** que cada barrio presente su mecánica propia de a poco (como hoy el primer
-   nivel presenta cada obstáculo) y que la dificultad suba de barrio en barrio.
+3. ✅ **Dificultad** (29 de noviembre de 2026):
+   - **Sube de barrio en barrio.** Cada barrio con niveles ocupa un paso de una curva
+     (`DIFFICULTY_CURVE` en `src/config/balance.ts`): su primer nivel arranca con un
+     respiro y su último termina más arriba que el del barrio anterior, sin llegar nunca al
+     máximo, así queda lugar para los barrios que se sumen. San Telmo va de 0 a 0,70,
+     Monserrat de 0,35 a 0,78 y Versalles de 0,39 a 0,84 (antes los tres llegaban a 0,92–0,98).
+     Un nivel puede fijar su propia dificultad en `src/data/campaign.ts`.
+   - **Sube parejo dentro de cada nivel.** El generador lleva la cuenta de las "decisiones"
+     (cada vez que hay que elegir por dónde pasar) y del esquive (cuánto hay que moverse en
+     profundidad): si se adelanta deja un tramo libre o pone menos paredes; si se atrasa, al
+     revés. Lo que una cuadra pone de más o de menos lo compensa la siguiente.
+   - **Cada barrio presenta su mecánica.** En el primer nivel de cada barrio, la gente que
+     camina por la vereda aparece de a poco (en Monserrat 1, de 4 personas en la primera
+     cuadra a 20 en la quinta), la primera viene sola y atenta hacia el pibe, los que van con
+     el celular llegan recién en la tercera cuadra (con el aviso "LOS DEL CELULAR NO TE VEN") y
+     las baldosas flojas de una vereda rota (Lugano) también llegan de a poco.
+   - `npm run dificultad` muestra, nivel por nivel y cuadra por cuadra, las decisiones, el
+     esquive, los soretes y la gente.
+   - Cambiaron todos los niveles: los récords locales anteriores ya no se pueden comparar y
+     hay una migración nueva de reglas para el servidor.
 4. **Puntos y tienda:** destrabar por puntos, objetos que ayudan y su validación en el servidor.
 5. **Publicidad en el juego:** carteleras que traen los avisos del servidor, con avisos de la
    casa hasta que haya anunciantes, y un conteo de cuántas veces se vio cada uno.

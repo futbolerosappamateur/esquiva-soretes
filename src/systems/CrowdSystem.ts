@@ -62,6 +62,11 @@ export class CrowdSystem {
     return this.people.length;
   }
 
+  /** ¿Viene alguien con el celular (que no ve al pibe) a menos de `range` px por delante de él, a su altura? */
+  distractedAhead(x: number, y: number, range: number): boolean {
+    return this.people.some((p) => p.logic.placement.distracted && p.logic.x > x + 16 && p.logic.x < x + range && Math.abs(p.logic.y - y) < 40);
+  }
+
   /** Posición de cada persona (para pruebas y depuración). */
   positions(): { x: number; y: number; dir: number; distracted: boolean }[] {
     return this.people.map((p) => ({ x: p.logic.x, y: p.logic.y, dir: p.logic.dir, distracted: p.logic.placement.distracted }));

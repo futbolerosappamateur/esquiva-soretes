@@ -201,6 +201,8 @@ export class GameScene extends Phaser.Scene {
   private npcs!: NpcSystem;
   private water!: WaterJetSystem;
   private crowd!: CrowdSystem;
+  /** Primer nivel de un barrio con gente: falta avisar que los del celular no ven al pibe. */
+  private distractedTipPending = false;
   private dogs?: CompanionDogs;
   private solids: Solid[] = [];
   private leafPiles: DecalPlacement[] = [];
@@ -347,7 +349,9 @@ export class GameScene extends Phaser.Scene {
     this.crowd = new CrowdSystem(this, layout.crowd, crowdBlockers, env.actorTint, {
       onBump: () => this.onCrowdBump(),
     });
-    // Primer nivel de un barrio con mucha gente: un aviso apenas se empieza a caminar.
+    // Primer nivel de un barrio con mucha gente: un aviso apenas se empieza a caminar y otro
+    // cuando se acerca el primero que viene mirando el celular.
+    this.distractedTipPending = this.built.traits.crowd >= 0.3 && this.run.levelRef.levelIndex === 0;
     if (this.built.traits.crowd >= 0.3 && this.run.levelRef.levelIndex === 0 && !cp) {
       this.time.delayedCall(4200, () => {
         if (this.mode === 'playing') this.showPhrase(TEXTS2.game.crowdTip, UI_COLORS.orange, true);
@@ -583,6 +587,10 @@ export class GameScene extends Phaser.Scene {
       this.cameraCtl.right,
     );
     this.crowd.update(dt, { x: p.x, y: p.y, footprint: p.footprint }, this.mode === 'playing' && p.canBeHit, this.cameraCtl.left, this.cameraCtl.right);
+    if (this.distractedTipPending && this.mode === 'playing' && this.crowd.distractedAhead(p.x, p.y, 240)) {
+      this.distractedTipPending = false;
+      this.showPhrase(TEXTS2.game.distractedTip, UI_COLORS.orange, true);
+    }
 
     const lookAhead = zoneCtl && !zoneCtl.completed ? zoneCtl.geo.x0 + CROSSING_TUNING.width / 2 - GAME_WIDTH / 2 + 24 : null;
     this.cameraCtl.update(dt, this.player.x, lookAhead);
