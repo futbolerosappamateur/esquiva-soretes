@@ -17,6 +17,7 @@ import { pickRandom } from '../core/rng';
 import { createRun, takeUnbankedCoins, type Checkpoint, type LifeMark, type RunState } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { settings } from '../core/settings';
+import { getBackdrop } from '../data/backdrops';
 import type { LevelRef } from '../data/campaign';
 import { getCharacter, isPlayable, type CharacterDef } from '../data/characters';
 import { missionFirstKey, type MissionDef } from '../data/missions';
@@ -43,9 +44,11 @@ import { WaterJetSystem } from '../systems/WaterJetSystem';
 import type { CrossingController, CrossingEvents } from '../world/crossing/CrossingController';
 import { CrossingSystem, type CrossingHudInfo } from '../world/crossing/CrossingSystem';
 import type { Vehicle } from '../world/crossing/TrafficSim';
+import { backdropLoaded, prepareBackdrop, queueBackdrop } from '../world/backdrop/backdropAssets';
+import { backdropSegmentsFor, blocksWithStreets, presetScale, SCALE_PRESETS, type ScalePreset } from '../world/backdrop/backdropMath';
 import { buildLevel, speedTargets, starsFor, type BuiltLevel, type SpeedTargets, type StarThresholds } from '../world/levelBuilder';
 import { PROP_DEFS, type DecalPlacement, type LevelLayout } from '../world/LevelLayout';
-import { WorldView } from '../world/WorldView';
+import { WorldView, type WorldViewOptions } from '../world/WorldView';
 
 export interface HudSnapshot {
   score: number;
@@ -198,6 +201,8 @@ export class GameScene extends Phaser.Scene {
   private npcs!: NpcSystem;
   private water!: WaterJetSystem;
   private crowd!: CrowdSystem;
+  /** Primer nivel de un barrio con gente: falta avisar que los del celular no ven al pibe. */
+  private distractedTipPending = false;
   private dogs?: CompanionDogs;
   private solids: Solid[] = [];
   private leafPiles: DecalPlacement[] = [];
@@ -255,6 +260,25 @@ export class GameScene extends Phaser.Scene {
       debugFlags.seed !== null || debugFlags.env !== null || debugFlags.traits !== null || debugFlags.hour !== null || (debugFlags.block !== null && debugFlags.block > 0);
   }
 
+  /** ?fondo=aguaribay: las imágenes del fondo por capas (pesan varios MB: sólo se bajan si se piden). */
+  preload(): void {
+    const backdrop = getBackdrop(debugFlags.backdrop);
+    if (backdrop) queueBackdrop(this, backdrop);
+  }
+
+  /** Fondo por capas pedido con ?fondo= (sólo cambia el dibujo de las cuadras de sus calles). */
+  private backdropOption(): WorldViewOptions['backdrop'] {
+    const def = getBackdrop(debugFlags.backdrop);
+    if (!def || !backdropLoaded(this.textures, def)) return undefined;
+    prepareBackdrop(this.textures, def);
+    const segments = backdropSegmentsFor(this.layout, blocksWithStreets(this.layout, def.streets));
+    if (this.built.env.sky === 'day') this.cameras.main.setBackgroundColor(def.pack.layers.sky.topColor);
+    // ?escala= cambia sólo el dibujo (para comparar las escalas en un nivel de verdad).
+    const asked = debugFlags.backdropScale as ScalePreset | null;
+    const preset = asked && SCALE_PRESETS.includes(asked) ? asked : def.defaultScale;
+    return { def, scale: presetScale(def.pack, preset), segments };
+  }
+
   create(): void {
     // Prototipo de luz según la hora (?hora=): de noche se juega con la ambientación de noche.
     const daylight = parseHourParam(debugFlags.hour);
@@ -284,7 +308,7 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(this.built.theme.skyColor);
     if (daylight) applyDaylight(this.cameras.main, daylight.light);
 
-    this.world = new WorldView(this, layout, { env });
+    this.world = new WorldView(this, layout, { env, backdrop: this.backdropOption() });
     this.world.onPigeonScared = () => audio.play('flap');
     this.effects = new EffectsSystem(this);
     this.obstacles = new ObstacleManager(this, layout.obstacles, this.effects);
@@ -325,7 +349,9 @@ export class GameScene extends Phaser.Scene {
     this.crowd = new CrowdSystem(this, layout.crowd, crowdBlockers, env.actorTint, {
       onBump: () => this.onCrowdBump(),
     });
-    // Primer nivel de un barrio con mucha gente: un aviso apenas se empieza a caminar.
+    // Primer nivel de un barrio con mucha gente: un aviso apenas se empieza a caminar y otro
+    // cuando se acerca el primero que viene mirando el celular.
+    this.distractedTipPending = this.built.traits.crowd >= 0.3 && this.run.levelRef.levelIndex === 0;
     if (this.built.traits.crowd >= 0.3 && this.run.levelRef.levelIndex === 0 && !cp) {
       this.time.delayedCall(4200, () => {
         if (this.mode === 'playing') this.showPhrase(TEXTS2.game.crowdTip, UI_COLORS.orange, true);
@@ -561,6 +587,10 @@ export class GameScene extends Phaser.Scene {
       this.cameraCtl.right,
     );
     this.crowd.update(dt, { x: p.x, y: p.y, footprint: p.footprint }, this.mode === 'playing' && p.canBeHit, this.cameraCtl.left, this.cameraCtl.right);
+    if (this.distractedTipPending && this.mode === 'playing' && this.crowd.distractedAhead(p.x, p.y, 240)) {
+      this.distractedTipPending = false;
+      this.showPhrase(TEXTS2.game.distractedTip, UI_COLORS.orange, true);
+    }
 
     const lookAhead = zoneCtl && !zoneCtl.completed ? zoneCtl.geo.x0 + CROSSING_TUNING.width / 2 - GAME_WIDTH / 2 + 24 : null;
     this.cameraCtl.update(dt, this.player.x, lookAhead);

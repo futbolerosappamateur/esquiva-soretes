@@ -13,6 +13,12 @@ import { errorOf, SupabaseTestDb } from './pgliteSupabase';
 const RULES = computeLevelRules();
 const L1 = RULES.find((l) => l.id === 'san-telmo-1')!;
 const L2 = RULES.find((l) => l.id === 'san-telmo-2')!;
+/**
+ * Monedas de una partida completa del nivel 1: las del nivel menos el bonus de primera vez, más
+ * las de la misión y ese bonus. Coincide justo con el tope de una partida repetida (monedas del
+ * nivel + misión, sin el bonus): así las pruebas no dependen de cuántas monedas arme el generador.
+ */
+const BANKED = L1.coins - L1.missionFirstBonus + L1.missionCoins + L1.missionFirstBonus;
 
 let db: SupabaseTestDb;
 let nickCounter = 0;
@@ -83,7 +89,7 @@ function baseRun(over: Record<string, unknown>): Record<string, unknown> {
       crossings: 4,
       carHits: 0,
       missions: 1,
-      coinsBanked: 30 + 6 + 15,
+      coinsBanked: BANKED,
       achievements: { trashDeposited: 3, safeCrossings: 4, poopsDodged: 100, levelsCompleted: 1, flawlessLevels: 1, waterJetsDodged: 1 },
     },
     splits: [40000, 80000, 120000, 160000],
@@ -251,9 +257,9 @@ describe('partidas: validación y recompensas', () => {
     expect(res.reasons).toEqual([]);
     expect(res.official).toBe(true);
     expect(res.ranks.speed).toBe(1);
-    expect(res.rewards).toMatchObject({ coins: 51, starCoins: 20, newStars: 2 });
+    expect(res.rewards).toMatchObject({ coins: BANKED, starCoins: 20, newStars: 2 });
     expect(res.state.levels[L1.id]).toMatchObject({ completed: true, stars: 2, bestScore: 19000, plays: 1, source: 'game' });
-    expect(res.state.stats).toMatchObject({ coins: 71, runsPlayed: 1, runsCompleted: 1, levelsCompleted: 1, crossings: 4, poopsDodged: 100 });
+    expect(res.state.stats).toMatchObject({ coins: BANKED + 20, runsPlayed: 1, runsCompleted: 1, levelsCompleted: 1, crossings: 4, poopsDodged: 100 });
     expect(res.state.achievements).toMatchObject({ trashDeposited: 3, safeCrossings: 4, levelsCompleted: 1, flawlessLevels: 1, waterJetsDodged: 1 });
     expect(res.state.missionRewards).toEqual([`trash-to-bin@${L1.id}`]);
   });
@@ -264,7 +270,7 @@ describe('partidas: validación y recompensas', () => {
     await submit(uid, profileId, run);
     const again = await submit(uid, profileId, run);
     expect(again.duplicate).toBe(true);
-    expect(again.state.stats.coins).toBe(71);
+    expect(again.state.stats.coins).toBe(BANKED + 20);
     expect(again.state.levels[L1.id].plays).toBe(1);
   });
 
@@ -272,13 +278,14 @@ describe('partidas: validación y recompensas', () => {
     const { uid, profileId } = await newPlayer();
     await submit(uid, profileId, cleanRun());
     const second = await submit(uid, profileId, cleanRun());
-    // Sin bonus de primera vez el tope es 45 + 6: llegan 51 → se recorta y queda sospechosa.
-    expect(second.rewards.coins).toBe(51);
+    // Sin bonus de primera vez el tope son las monedas del nivel + las de la misión: justo BANKED.
+    expect(second.rewards.coins).toBe(BANKED);
     expect(second.status).toBe('valid');
-    const third = await submit(uid, profileId, cleanRun({ attempt: { ...(cleanRun().attempt as object), coinsBanked: 52 } }));
+    // Una moneda de más: se recorta al tope y queda sospechosa.
+    const third = await submit(uid, profileId, cleanRun({ attempt: { ...(cleanRun().attempt as object), coinsBanked: BANKED + 1 } }));
     expect(third.status).toBe('suspicious');
     expect(third.reasons).toContain('coins_high');
-    expect(third.rewards.coins).toBe(51);
+    expect(third.rewards.coins).toBe(BANKED);
   });
 
   it('rechaza lo imposible: nivel bloqueado, personaje bloqueado, tiempo y puntaje', async () => {
