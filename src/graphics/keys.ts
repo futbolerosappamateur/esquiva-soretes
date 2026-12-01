@@ -30,8 +30,6 @@ export const TEX = {
   lamp: 'lamp',
   newsKiosk: 'news-kiosk',
   cornerSign: (street: string) => `corner-sign-${street}`,
-  car: (n: number) => `car-${n}`,
-  container: 'container',
 
   pigeon: 'pigeon',
   npcWalker: 'npc-walker',

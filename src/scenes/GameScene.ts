@@ -13,7 +13,7 @@ import { clamp } from '../core/math';
 import { applyLevelResult, creditCoins, isTimeTrialUnlocked, type LevelResultOutcome } from '../core/progress';
 import { records } from '../core/records';
 import { recordsRepo } from '../core/recordsRepository';
-import { pickRandom } from '../core/rng';
+import { pickRandom, randomSeed, RNG } from '../core/rng';
 import { createRun, takeUnbankedCoins, type Checkpoint, type LifeMark, type RunState } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { settings } from '../core/settings';
@@ -49,6 +49,13 @@ import { backdropSegmentsFor, blocksWithStreets, presetScale, SCALE_PRESETS, typ
 import { buildLevel, speedTargets, starsFor, type BuiltLevel, type SpeedTargets, type StarThresholds } from '../world/levelBuilder';
 import { PROP_DEFS, type DecalPlacement, type LevelLayout } from '../world/LevelLayout';
 import { WorldView, type WorldViewOptions } from '../world/WorldView';
+import { TRAFFIC_TUNING } from '../data/traffic';
+import { multiplyColor } from '../graphics/color';
+import { SpecialEventManager, type SpecialContext, type SpecialReaction } from '../world/traffic/SpecialEvents';
+import { isSpecialId, loadSpecialHistory, markSpecialShown, planSpecials, saveSpecialHistory, specialArt } from '../world/traffic/specialPlan';
+import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
+import { loadVehicleArt, TrafficSystem } from '../world/traffic/TrafficSystem';
+import { chooseLevelModels } from '../world/traffic/trafficRules';
 
 export interface HudSnapshot {
   score: number;
@@ -208,6 +215,10 @@ export class GameScene extends Phaser.Scene {
   private leafPiles: DecalPlacement[] = [];
   private playerFlies?: FlySwarm;
   private debugOverlay?: DebugOverlay;
+  /** Tránsito de la calle (autos que circulan) y acontecimientos especiales. */
+  private traffic?: TrafficSystem;
+  private specials?: SpecialEventManager;
+  private vehicleTint = 0xffffff;
   private mode: Mode = 'playing';
   private freeze = 0;
   private phraseCooldown = 0;
@@ -264,6 +275,8 @@ export class GameScene extends Phaser.Scene {
   preload(): void {
     const backdrop = getBackdrop(debugFlags.backdrop);
     if (backdrop) queueBackdrop(this, backdrop);
+    // Árboles, faroles, tachos y soretes de plastilina (los autos se bajan después, sin frenar el nivel).
+    queueUrbanAtlas(this, 'urbanos');
   }
 
   /** Fondo por capas pedido con ?fondo= (sólo cambia el dibujo de las cuadras de sus calles). */
@@ -308,7 +321,7 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(this.built.theme.skyColor);
     if (daylight) applyDaylight(this.cameras.main, daylight.light);
 
-    this.world = new WorldView(this, layout, { env, backdrop: this.backdropOption() });
+    this.world = new WorldView(this, layout, { env, backdrop: this.backdropOption(), barrioId: this.built.barrio.id });
     this.world.onPigeonScared = () => audio.play('flap');
     this.effects = new EffectsSystem(this);
     this.obstacles = new ObstacleManager(this, layout.obstacles, this.effects);
@@ -320,6 +333,7 @@ export class GameScene extends Phaser.Scene {
       onEvents: (ctl, i, ev) => this.handleCrossingEvents(ctl, i, ev),
     });
     this.crossings.skipBefore(startX);
+    this.setupTraffic();
     this.coins = new CoinSystem(this, layout.coins, startX, env.actorTint);
 
     const missionBehind = !!layout.mission && !!cp && layout.mission.blockIndex < cp.blocksCompleted;
@@ -442,6 +456,68 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 18, 12, 24);
   }
 
+  /**
+   * Tránsito de la calle: los modelos del nivel (se bajan en segundo plano) y
+   * los acontecimientos especiales sorteados para este nivel. ?transito=prueba
+   * deja un auto por carril; ?evento= fuerza uno (en desarrollo o con ?debug).
+   */
+  private setupTraffic(): void {
+    const devTools = import.meta.env.DEV || debugFlags.enabled;
+    const mode = devTools ? debugFlags.traffic : null;
+    if (mode === 'no') return;
+    const env = this.built.env;
+    const models = chooseLevelModels(new RNG((this.built.seed ^ 0x7a11c0) >>> 0));
+    const history = loadSpecialHistory();
+    const forced = devTools && isSpecialId(debugFlags.event) ? debugFlags.event : null;
+    const plan = mode === 'prueba' ? [] : planSpecials(history, Date.now(), Math.random, forced);
+    saveSpecialHistory(history);
+    // La calle es ambiente (no dificultad): depende del barrio y la ambientación, no del nivel.
+    const density = (TRAFFIC_TUNING.barrio[this.built.barrio.id] ?? 1) * env.traffic;
+    // De noche los autos se oscurecen menos que el fondo (se tienen que ver).
+    this.vehicleTint = env.worldTint !== 0xffffff ? multiplyColor(env.worldTint, 0xffffff, 0.55) : 0xffffff;
+    this.traffic = new TrafficSystem(this, {
+      controllers: this.crossings.controllers,
+      density,
+      models,
+      seed: randomSeed(),
+      tint: this.vehicleTint,
+      testPair: mode === 'prueba',
+    });
+    const span = { startX: this.layout.startX, length: this.layout.length - this.layout.startX };
+    this.specials = new SpecialEventManager(plan, span, (id) => {
+      markSpecialShown(id, history, Date.now());
+      saveSpecialHistory(history);
+    });
+    const queued = loadVehicleArt(this, [...models, ...specialArt(plan)]) + (queueUrbanAtlas(this, 'frente') ? 1 : 0);
+    if (queued > 0) this.load.start();
+  }
+
+  /** Lo que el tránsito especial necesita de la escena en este cuadro. */
+  private specialContext(): SpecialContext | null {
+    if (!this.traffic) return null;
+    return {
+      scene: this,
+      traffic: this.traffic,
+      controllers: this.crossings.controllers,
+      left: this.cameraCtl.left,
+      right: this.cameraCtl.right,
+      tint: this.vehicleTint,
+      react: (kind, x0, x1) => this.onSpecialReaction(kind, x0, x1),
+      sound: (name) => audio.play(name),
+    };
+  }
+
+  /** El barrio reacciona a lo que pasa por la calle: sólo lo que está en la pantalla. */
+  private onSpecialReaction(kind: SpecialReaction, x0: number, x1: number): void {
+    const from = kind === 'flyby' ? x1 : kind === 'chase' ? x0 : (x0 + x1) / 2;
+    if (this.world.scarePigeons(x0 - 40, x1 + 40, from) > 0) audio.play('flap');
+    if (this.world.dogsNear(x0 - 60, x1 + 60)) this.time.delayedCall(250, () => audio.play('woof'));
+    // El Mach 5 levanta hojas del cordón (en otoño, o si hay montones de hojas cerca).
+    if (kind === 'flyby' && (this.built.env.fallingLeaves || this.leafPiles.some((p) => p.x > x0 && p.x < x1))) {
+      for (let k = 0; k < 4; k++) this.effects.leafBurst(x0 + ((k + 0.5) * (x1 - x0)) / 4, LAYOUT.propFrontY);
+    }
+  }
+
   /** ?block=N: arranca en la esquina anterior a la cuadra N (como un checkpoint). */
   private applyDebugStart(): void {
     if (debugFlags.block === null || debugFlags.block <= 0 || this.run.checkpoint || this.run.continues > 0) return;
@@ -474,6 +550,10 @@ export class GameScene extends Phaser.Scene {
     this.dogs?.destroy();
     this.world.destroy();
     this.crossings.destroy();
+    this.specials?.destroy();
+    this.specials = undefined;
+    this.traffic?.destroy();
+    this.traffic = undefined;
     this.coins.destroy();
     this.mission.destroy();
     this.npcs.destroy();
@@ -595,6 +675,9 @@ export class GameScene extends Phaser.Scene {
     const lookAhead = zoneCtl && !zoneCtl.completed ? zoneCtl.geo.x0 + CROSSING_TUNING.width / 2 - GAME_WIDTH / 2 + 24 : null;
     this.cameraCtl.update(dt, this.player.x, lookAhead);
     this.world.update(dt, this.cameraCtl.left, this.player.x, this.player.y);
+    this.traffic?.update(dt, this.cameraCtl.left, this.cameraCtl.right);
+    const specialCtx = this.specials ? this.specialContext() : null;
+    if (specialCtx) this.specials?.update(dt, this.player.x, specialCtx);
     this.obstacles.cull(this.cameraCtl.left, this.cameraCtl.right);
     this.effects.update(dt);
     this.phraseCooldown = Math.max(0, this.phraseCooldown - dt);

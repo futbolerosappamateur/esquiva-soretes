@@ -2,6 +2,9 @@ import Phaser from 'phaser';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH, LAYOUT } from '../config/constants';
 import type { BackdropDef } from '../data/backdrops';
 import { ENVIRONMENTS, type EnvironmentDef } from '../data/environments';
+import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, FOREGROUND_TREES, spotHash, URBAN_ART, URBAN_KEYS } from '../data/urban';
+import { RNG } from '../core/rng';
+import { chooseClayTree, visibleBoxes, type Box } from './clayTrees';
 import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
@@ -27,6 +30,20 @@ interface LampLight {
   base: number;
 }
 
+/** Dónde está la luz de cada farol (para prenderlos o apagarlos). */
+interface LampSpot {
+  x: number;
+  y: number;
+  headX: number;
+  headY: number;
+}
+
+/** Árbol de primer plano (entre la cámara y la calle). */
+interface ForegroundTree {
+  img: Phaser.GameObjects.Image;
+  halfW: number;
+}
+
 interface FallingLeaf {
   sprite: Phaser.GameObjects.Image;
   vx: number;
@@ -44,6 +61,8 @@ export interface WorldViewOptions {
    * Sólo cambia el dibujo: el nivel es el mismo.
    */
   backdrop?: { def: BackdropDef; scale: number; segments: BackdropSegment[] };
+  /** Barrio (para los árboles de primer plano, que sólo están en los arbolados). */
+  barrioId?: string;
 }
 
 /**
@@ -60,6 +79,14 @@ export class WorldView {
   private readonly pigeons: Pigeon[] = [];
   private readonly npcs: Npc[] = [];
   private readonly lamps: LampLight[] = [];
+  private readonly lampSpots: LampSpot[] = [];
+  private lampsLit = false;
+  private readonly fgTrees: ForegroundTree[] = [];
+  /** Los árboles de primer plano se arman cuando llega su dibujo (se baja después de empezar). */
+  private fgPending: [number, number] | null = null;
+  private readonly layout: LevelLayout;
+  /** Lo que los árboles de plastilina no pueden tapar (soretes, monedas, la misión). */
+  private visible?: Box[];
   private readonly leaves: FallingLeaf[] = [];
   /** Montones de hojas (para que la escoba y la manguera los puedan correr). */
   private readonly leafPiles: { img: Phaser.GameObjects.Image; x: number; y: number; cleared: boolean }[] = [];
@@ -77,6 +104,7 @@ export class WorldView {
     opts: WorldViewOptions = {},
   ) {
     const env = (this.env = opts.env ?? ENVIRONMENTS.day);
+    this.layout = layout;
     const worldTint = env.worldTint;
     const skyKey = env.sky === 'night' ? TEX.skyNight : env.sky === 'dusk' ? TEX.skyDusk : env.sky === 'overcast' ? TEX.skyOvercast : TEX.sky;
     scene.add.image(0, 0, scene.textures.exists(skyKey) ? skyKey : TEX.sky).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.sky);
@@ -164,11 +192,9 @@ export class WorldView {
       else this.track(img, d.x - img.width / 2, d.x + img.width / 2);
     }
 
-    for (const c of layout.cars) {
-      const key = c.container ? TEX.container : TEX.car(c.variant);
-      const img = scene.add.image(c.x, LAYOUT.carBaseY + 4, key).setOrigin(0.5, 1).setDepth(LAYOUT.carBaseY).setFlipX(c.flip).setTint(worldTint);
-      this.track(img, c.x - img.width / 2, c.x + img.width / 2);
-    }
+    // En la calle no hay autos estacionados: los que circulan los maneja el tránsito (world/traffic).
+    this.setLampsLit(env.lampsLit);
+    this.fgPending = (opts.barrioId && FOREGROUND_TREES.barrios[opts.barrioId]) || null;
 
     for (const p of layout.pigeons) this.pigeons.push(new Pigeon(scene, p.x, p.y));
     for (const n of layout.npcs) this.npcs.push(new Npc(scene, n));
@@ -197,23 +223,134 @@ export class WorldView {
   }
 
   private addProp(p: PropPlacement): void {
+    if (this.addClayProp(p)) return;
     const def = PROP_DEFS[p.kind];
     const texture = p.kind === 'tree' ? this.treeTexture(p.variant) : def.texture(p.variant);
     const img = this.scene.add.image(p.x, p.y, texture, def.frame).setOrigin(0.5, def.originY).setDepth(p.y);
     // Los props se tiñen menos que el fondo: son obstáculos y se tienen que ver bien.
     if (this.env.worldTint !== 0xffffff) img.setTint(multiplyColor(this.env.worldTint, 0xffffff, p.kind === 'tree' ? 0.8 : 0.55));
     this.track(img, p.x - img.width / 2, p.x + img.width / 2);
-    if (p.kind === 'lamp' && this.env.lampsLit) this.addLampLight(p);
+    if (p.kind === 'lamp') this.lampSpots.push({ x: p.x, y: p.y, headX: p.x, headY: p.y - 68 });
   }
 
-  /** Farol encendido: halo en la farola y charco de luz en la vereda. */
-  private addLampLight(p: PropPlacement): void {
-    const head = this.scene.add.image(p.x, p.y - 68, TEX.glow).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffd98a).setScale(1.6).setDepth(p.y + 0.4);
-    const pool = this.scene.add.image(p.x, p.y - 22, TEX.glow).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffcf7a).setScale(3.4, 1.5).setAlpha(0.5).setDepth(DEPTH.groundDecal);
-    const flicker = ((p.x * 7919) % 100) / 100 < this.env.flickerRatio;
-    this.lamps.push({ head, pool, x: p.x, flicker, phase: (p.x % 97) / 15, base: 0.9 });
-    this.track(head, p.x - 30, p.x + 30);
-    this.track(pool, p.x - 60, p.x + 60);
+  /**
+   * Árboles, faroles y tachos de plastilina (si su atlas está cargado). El
+   * lugar y la huella son los de siempre; el dibujo se elige por la posición,
+   * así varía sin cambiar el nivel. En invierno quedan los árboles pelados.
+   */
+  private addClayProp(p: PropPlacement): boolean {
+    if (!this.scene.textures.exists(URBAN_KEYS.urbanos)) return false;
+    const h = spotHash(p.x, p.y);
+    let id: string | undefined;
+    let size = 1;
+    let flip = p.kind !== 'bin' && (h >>> 3) % 2 === 1;
+    if (p.kind === 'tree' && this.env.foliage !== 'bare') {
+      // El modelo y el tamaño que no tapen soretes, monedas ni la misión.
+      const choice = chooseClayTree(p, (this.visible ??= visibleBoxes(this.layout)));
+      id = choice.id;
+      size = choice.scale;
+      flip = choice.flip;
+    } else if (p.kind === 'lamp') id = CLAY_LAMPS[h % CLAY_LAMPS.length];
+    else if (p.kind === 'bin') id = CLAY_BINS[h % CLAY_BINS.length];
+    const art = id ? URBAN_ART[id] : undefined;
+    if (!art) return false;
+    // flipX espeja dentro de la misma caja: con el apoyo corrido del centro, el origen va del otro lado.
+    const img = this.scene.add
+      .image(p.x, p.y, URBAN_KEYS.urbanos, art.frame)
+      .setOrigin(flip ? 1 - art.foot.x / art.w : art.foot.x / art.w, art.foot.y / art.h)
+      .setScale(size / art.ppu)
+      .setFlipX(flip)
+      .setDepth(p.y);
+    let tint = this.env.worldTint !== 0xffffff ? multiplyColor(this.env.worldTint, 0xffffff, p.kind === 'tree' ? 0.8 : 0.55) : 0xffffff;
+    if (p.kind === 'tree' && this.env.foliage === 'autumn') tint = multiplyColor(tint, 0xffc488);
+    if (tint !== 0xffffff) img.setTint(tint);
+    const halfW = (art.w * size) / art.ppu / 2;
+    this.track(img, p.x - halfW, p.x + halfW);
+    if (p.kind === 'lamp' && art.head) {
+      const headX = p.x + ((art.head.x - art.foot.x) / art.ppu) * (flip ? -1 : 1);
+      const headY = p.y + (art.head.y - art.foot.y) / art.ppu;
+      this.lampSpots.push({ x: p.x, y: p.y, headX, headY });
+    }
+    return true;
+  }
+
+  /** Prende o apaga los faroles (de noche están prendidos; sirve para los niveles que anochecen). */
+  setLampsLit(on: boolean): void {
+    if (on === this.lampsLit) return;
+    this.lampsLit = on;
+    if (on) {
+      for (const spot of this.lampSpots) this.addLampLight(spot);
+      return;
+    }
+    for (const l of this.lamps) {
+      for (const obj of [l.head, l.pool]) {
+        const i = this.cullables.findIndex((c) => c.obj === obj);
+        if (i >= 0) this.cullables.splice(i, 1);
+        obj.destroy();
+      }
+    }
+    this.lamps.length = 0;
+  }
+
+  get lampsOn(): boolean {
+    return this.lampsLit;
+  }
+
+  /** Farol encendido: halo en la farola y charco de luz en la vereda (efectos simples, sin luces costosas). */
+  private addLampLight(spot: LampSpot): void {
+    const head = this.scene.add.image(spot.headX, spot.headY, TEX.glow).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffd98a).setScale(1.6).setDepth(spot.y + 0.4);
+    const pool = this.scene.add.image(spot.x, spot.y - 22, TEX.glow).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffcf7a).setScale(3.4, 1.5).setAlpha(0.5).setDepth(DEPTH.groundDecal);
+    const flicker = ((spot.x * 7919) % 100) / 100 < this.env.flickerRatio;
+    this.lamps.push({ head, pool, x: spot.x, flicker, phase: (spot.x % 97) / 15, base: 0.9 });
+    this.track(head, Math.min(spot.x, spot.headX) - 30, Math.max(spot.x, spot.headX) + 30);
+    this.track(pool, spot.x - 60, spot.x + 60);
+    this.cullables.sort((a, b) => a.x0 - b.x0);
+  }
+
+  /**
+   * Árboles de primer plano (sólo la copa, colgando desde arriba): se mueven
+   * más rápido que la calle (están más cerca) y no chocan con nada. Lejos de
+   * las esquinas, para no tapar los semáforos.
+   */
+  private createForegroundTrees(every: [number, number]): void {
+    const f = FOREGROUND_TREES;
+    const layout = this.layout;
+    const rng = new RNG((layout.worldWidth * 7919) ^ 0xf0e7);
+    let spot = 600 + rng.range(0, every[0]);
+    while (spot < layout.length - 300) {
+      const nearCorner = layout.crossings.some((c) => Math.abs((c.x0 + c.x1) / 2 - spot) < f.avoidCrossing);
+      const id = CLAY_CANOPIES[rng.int(0, CLAY_CANOPIES.length - 1)];
+      const flip = rng.chance(0.5);
+      const art = URBAN_ART[id];
+      if (!nearCorner && art) {
+        // Un poco más grande que su tamaño en la vereda: está más cerca de la cámara.
+        const s = f.scale;
+        // Con parallax, x es tal que la copa queda en el centro de la pantalla cuando la cámara pasa por "spot".
+        const x = GAME_WIDTH / 2 + f.parallax * (spot - GAME_WIDTH / 2);
+        const img = this.scene.add
+          .image(x, f.bottomY, URBAN_KEYS.frente, art.frame)
+          .setOrigin(0.5, 1)
+          .setScale(s / art.ppu)
+          .setFlipX(flip)
+          .setScrollFactor(f.parallax, 1)
+          .setDepth(DEPTH.foreground)
+          .setTint(multiplyColor(f.shade, this.env.worldTint));
+        this.fgTrees.push({ img, halfW: (art.w * img.scaleX) / 2 });
+      }
+      spot += rng.range(every[0], every[1]);
+    }
+  }
+
+  /** Espanta las palomas de un tramo (cuando pasa algo raro por la calle). Devuelve cuántas. */
+  scarePigeons(x0: number, x1: number, fromX: number): number {
+    let n = 0;
+    for (const p of this.pigeons) if (p.alive && p.posX > x0 && p.posX < x1 && p.scare(fromX)) n++;
+    return n;
+  }
+
+  /** ¿Hay alguien paseando perros en ese tramo? */
+  dogsNear(x0: number, x1: number): boolean {
+    return this.npcs.some((n) => n.hasDogs && n.posX > x0 && n.posX < x1);
   }
 
   private createFallingLeaves(): void {
@@ -253,6 +390,15 @@ export class WorldView {
     const sx = Math.round(scrollX);
     for (const layer of this.groundLayers) layer.tilePositionX = sx;
     this.backdrop?.update(dt, scrollX);
+    if (this.fgPending && this.scene.textures.exists(URBAN_KEYS.frente)) {
+      this.createForegroundTrees(this.fgPending);
+      this.fgPending = null;
+    }
+    for (const t of this.fgTrees) {
+      // Posición en la pantalla (se mueve más rápido que la calle).
+      const sx = t.img.x - scrollX * FOREGROUND_TREES.parallax;
+      t.img.setVisible(sx + t.halfW > -20 && sx - t.halfW < GAME_WIDTH + 20);
+    }
 
     const left = scrollX - 40;
     const right = scrollX + GAME_WIDTH + 40;
@@ -294,6 +440,7 @@ export class WorldView {
 
   destroy(): void {
     this.pigeons.forEach((p) => p.destroy());
+    this.fgTrees.forEach((t) => t.img.destroy());
     this.npcs.forEach((n) => n.destroy());
     this.backdrop?.destroy();
   }

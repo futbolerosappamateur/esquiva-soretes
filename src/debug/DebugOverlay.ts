@@ -17,6 +17,9 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?unlockall          desbloquea todos los barrios con niveles y todos los personajes (sólo para probar)
  *   ?prueba=fondo       escena de prueba de los fondos por capas (cámara, escala, profundidad y empalmes)
  *   ?fondo=aguaribay    en un nivel, dibuja sus cuadras con ese fondo por capas (sólo cambia el dibujo)
+ *   ?transito=prueba    sólo dos autos, uno por carril (para revisar alturas, tamaño y perspectiva); ?transito=no, sin autos
+ *   ?evento=mach5       fuerza un acontecimiento especial (mach5, delorean, kombi o jurassic) y lo repite
+ *   (estos dos últimos, sólo en desarrollo o con ?debug)
  */
 export interface DebugFlags {
   enabled: boolean;
@@ -35,6 +38,10 @@ export interface DebugFlags {
   backdrop: string | null;
   /** Escala de ese fondo, para compararlas en un nivel (?escala=realista, intermedia o encuadre). */
   backdropScale: string | null;
+  /** Tránsito de la calle: 'prueba' (un auto por carril) o 'no' (sin autos). */
+  traffic: string | null;
+  /** Acontecimiento especial forzado (?evento=). */
+  event: string | null;
 }
 
 function readFlags(): DebugFlags {
@@ -55,6 +62,8 @@ function readFlags(): DebugFlags {
     test: params.get('prueba'),
     backdrop: params.get('fondo'),
     backdropScale: params.get('escala'),
+    traffic: params.get('transito'),
+    event: params.get('evento'),
   };
 }
 

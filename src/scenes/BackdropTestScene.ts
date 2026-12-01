@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH, LAYOUT, SCENES } from '../config/constants';
+import { TRAFFIC_TUNING } from '../data/traffic';
 import { UI_COLORS } from '../config/palette';
 import { clamp } from '../core/math';
 import { BACKDROPS, DEFAULT_BACKDROP, getBackdrop, type BackdropDef, type ParallaxFactors } from '../data/backdrops';
@@ -74,7 +75,8 @@ const GUIDE_LINES: { y: number; label: string; color: number; slot: number }[] =
   { y: LAYOUT.walkMaxY, label: 'PIES: CORDÓN', color: 0x6ad8ff, slot: 0 },
   { y: LAYOUT.curbTop, label: 'CORDÓN', color: 0xffd23f, slot: 1 },
   { y: LAYOUT.streetTop, label: 'CALLE', color: 0x7be07b, slot: 2 },
-  { y: LAYOUT.carBaseY, label: 'RUEDAS', color: 0x7be07b, slot: 3 },
+  { y: TRAFFIC_TUNING.lanes[0].baseY, label: 'RUEDAS (CARRIL DEL CORDÓN)', color: 0x7be07b, slot: 3 },
+  { y: TRAFFIC_TUNING.lanes[1].baseY, label: 'RUEDAS (CARRIL DE ADELANTE)', color: 0x7be07b, slot: 0 },
 ];
 const LABEL_SLOT_WIDTH = 96;
 
@@ -234,14 +236,12 @@ export class BackdropTestScene extends Phaser.Scene {
       { x: startB, label: 'ESQUINA PROVISIONAL' },
     ];
 
-    // Referencias de escala y profundidad: soretes, un farol y un auto estacionado (los de siempre).
+    // Referencias de escala y profundidad: soretes y un farol (los de siempre; en la calle no hay autos estacionados).
     const poop = (x: number, y: number, frame: string) => add(this.add.image(x, y, TEX.poops, frame).setOrigin(0.5, 0.85).setDepth(y));
     poop(190, 150, POOP_FRAMES.pile);
     poop(300, 196, POOP_FRAMES.giant);
     poop(tramo + 160, 170, POOP_FRAMES.log);
     add(this.add.image(560, LAYOUT.propFrontY, TEX.lamp).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY));
-    add(this.add.image(410, LAYOUT.carBaseY + 4, TEX.car(1)).setOrigin(0.5, 1).setDepth(LAYOUT.carBaseY));
-    add(this.add.image(tramo * 2 + 300, LAYOUT.carBaseY + 4, TEX.car(4)).setOrigin(0.5, 1).setDepth(LAYOUT.carBaseY).setFlipX(true));
 
     // Los troncos son sólidos (del ancho del tronco dibujado), como los árboles de los niveles.
     const trunk = Math.max(4, this.def.pack.layers.tree.trunkWidth * s + 2);

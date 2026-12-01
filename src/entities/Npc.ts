@@ -80,6 +80,11 @@ export class Npc {
     this.dogs.forEach((d) => d.setTint(tint));
   }
 
+  /** Pasea perros (para que ladren si pasa algo raro por la calle). */
+  get hasDogs(): boolean {
+    return this.dogs.length > 0;
+  }
+
   get posX(): number {
     return this.x;
   }

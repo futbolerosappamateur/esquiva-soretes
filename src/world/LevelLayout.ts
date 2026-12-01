@@ -37,13 +37,6 @@ export interface FacadePlacement {
   width: number;
 }
 
-export interface CarPlacement {
-  variant: number;
-  x: number;
-  flip: boolean;
-  container?: boolean;
-}
-
 export interface PigeonPlacement {
   x: number;
   y: number;
@@ -149,7 +142,6 @@ export interface LevelLayout {
   props: PropPlacement[];
   decals: DecalPlacement[];
   facades: FacadePlacement[];
-  cars: CarPlacement[];
   pigeons: PigeonPlacement[];
   npcs: NpcPlacement[];
   /** Gente caminando por la zona jugable (según los rasgos del barrio). */
