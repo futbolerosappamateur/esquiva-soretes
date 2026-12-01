@@ -14,8 +14,6 @@ export interface NeighborhoodTheme {
   cornerEndId: string;
   /** Texturas de árboles disponibles con su peso de aparición. */
   trees: { variant: number; weight: number }[];
-  /** Cantidad de estilos de autos estacionados. */
-  carVariants: number;
   skyColor: number;
 }
 
@@ -36,7 +34,6 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
       { variant: 1, weight: 3 },
       { variant: 2, weight: 1 },
     ],
-    carVariants: 8,
     skyColor: 0x8fd0f2,
   },
   'san-telmo': {
@@ -51,7 +48,6 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
       { variant: 1, weight: 3 },
       { variant: 2, weight: 2 },
     ],
-    carVariants: 8,
     skyColor: 0x8fd0f2,
   },
   // Provisional: reutiliza las fachadas de San Telmo con otra mezcla de árboles.
@@ -67,7 +63,6 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
       { variant: 1, weight: 4 },
       { variant: 2, weight: 1 },
     ],
-    carVariants: 8,
     skyColor: 0x8fd0f2,
   },
 };

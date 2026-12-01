@@ -54,6 +54,8 @@ export const CROSSWALK_Y1 = LAYOUT.walkMaxY + 4;
 /** Los vehículos aparecen/desaparecen fuera de cámara (arriba entre los edificios, abajo de la pantalla). */
 export const TRAFFIC_FAR_Y = 52;
 export const TRAFFIC_NEAR_Y = 340;
+/** Los que vienen desde la cámara frenan antes de la calle principal (fuera de la pantalla), no adentro de ella. */
+export const TRAFFIC_NEAR_STOP_Y = 280;
 
 /**
  * Lógica de un cruce peatonal: semáforo, tránsito, choques y premios.
@@ -85,6 +87,7 @@ export class CrossingController {
         crosswalkY0: CROSSWALK_Y0,
         crosswalkY1: CROSSWALK_Y1,
         stopMargin: t.stopMargin,
+        stopNearY: TRAFFIC_NEAR_STOP_Y,
         spawnY: geo.dir === 1 ? TRAFFIC_FAR_Y : TRAFFIC_NEAR_Y,
         despawnY: geo.dir === 1 ? TRAFFIC_NEAR_Y : TRAFFIC_FAR_Y,
       },

@@ -1,0 +1,69 @@
+{
+  "pxPerUnit": 4,
+  "outDir": "public/assets/vehiculos",
+  "dataFile": "src/data/vehicleArt.json",
+  "defaults": { "minAlpha": 40, "minArea": 40, "gap": 0.06, "rotor": 0.62, "diff": 0.32, "cabin": [0.06, -0.4, 0.96, 0.6] },
+  "vehicles": [
+    { "id": "fiat600-charla", "source": "art/source/vehiculos/hojas/autos-1.png", "grid": [4, 2], "base": 0, "trustCells": true, "faces": "right", "height": 42 },
+    { "id": "fiat500-saludo", "source": "art/source/vehiculos/hojas/autos-2.png", "grid": [4, 2], "base": 0, "trustCells": true, "faces": "right", "height": 40 },
+    { "id": "sedan-enojado", "source": "art/source/vehiculos/hojas/autos-3.png", "grid": [4, 2], "base": 0, "trustCells": true, "faces": "right", "height": 43 },
+    { "id": "citroen-risas", "source": "art/source/vehiculos/hojas/autos-4.png", "grid": [4, 2], "base": 0, "trustCells": true, "faces": "right", "height": 44, "rotor": [0.45, 0.62] },
+    { "id": "combi-familia", "source": "art/source/vehiculos/hojas/autos-5.png", "grid": [4, 2], "base": 0, "trustCells": true, "faces": "right", "height": 56 },
+    { "id": "mini-musica", "source": "art/source/vehiculos/hojas/autos-6.png", "grid": [4, 2], "base": 0, "trustCells": true, "faces": "right", "height": 41 },
+
+    { "id": "fiat500-amarillo", "source": "art/source/vehiculos/paquete-con-conductores/fiat_500_amarillo.png", "faces": "right", "height": 39, "wheels": [[142.5, 324, 59, 0.8, 0.69], [435, 328, 58, 0.86, 0.6]] },
+    { "id": "sedan-familiar-turquesa", "source": "art/source/vehiculos/paquete-con-conductores/sedan_familiar_turquesa.png", "faces": "right", "height": 44 },
+    { "id": "combi-naranja", "source": "art/source/vehiculos/paquete-con-conductores/combi_naranja_crema.png", "faces": "right", "height": 62, "wheels": [[181.5, 393, 65, 0.91, 0.62], [546.5, 401, 57, 0.77, 0.72]] },
+    { "id": "mini-bordo", "source": "art/source/vehiculos/paquete-con-conductores/mini_bordo.png", "faces": "right", "height": 41, "wheels": [[160, 300, 75, 1, 0.64], [572, 305.5, 70, 0.82, 0.61]] },
+    { "id": "fiat600-celeste", "source": "art/source/vehiculos/paquete-con-conductores/fiat_600_celeste.png", "faces": "right", "height": 41 },
+    { "id": "sedan-rojo-familia", "source": "art/source/vehiculos/paquete-con-conductores/sedan_rojo_familia.png", "faces": "right", "height": 44 },
+    { "id": "combi-crema", "source": "art/source/vehiculos/paquete-con-conductores/combi_crema_viaje.png", "faces": "right", "height": 62 },
+    { "id": "fiat500-mostaza", "source": "art/source/vehiculos/paquete-con-conductores/fiat_500_mostaza.png", "faces": "right", "height": 39 },
+
+    { "id": "compacto-celeste", "source": "art/source/vehiculos/paquete-con-conductores/compacto_celeste.png", "faces": "left", "height": 42, "erase": [[436, 203, 506, 248]] },
+    { "id": "escarabajo-rojo", "source": "art/source/vehiculos/paquete-con-conductores/escarabajo_rojo.png", "faces": "left", "height": 43, "erase": [[486, 224, 560, 268]] },
+    { "id": "sedan-turquesa", "source": "art/source/vehiculos/paquete-con-conductores/sedan_turquesa.png", "faces": "left", "height": 43, "erase": [[512, 212, 586, 252]] },
+    { "id": "sedan-naranja", "source": "art/source/vehiculos/paquete-con-conductores/sedan_naranja.png", "faces": "left", "height": 43, "erase": [[515, 203, 591, 245]] },
+    { "id": "dos-cv-crema", "source": "art/source/vehiculos/paquete-con-conductores/dos_cv_crema.png", "faces": "left", "height": 44, "rotor": [0.62, 0.45], "erase": [[495, 222, 562, 256], [517, 205, 562, 222]] },
+    { "id": "rural-azul", "source": "art/source/vehiculos/paquete-con-conductores/rural_azul.png", "faces": "left", "height": 48, "erase": [[515, 230, 590, 275]] },
+    { "id": "compacto-verde", "source": "art/source/vehiculos/paquete-con-conductores/compacto_verde.png", "faces": "left", "height": 44, "erase": [[500, 220, 566, 263]] },
+    { "id": "camioneta-carga", "source": "art/source/vehiculos/paquete-con-conductores/camioneta_carga.png", "faces": "left", "height": 46, "erase": [[501, 222, 574, 257]] },
+    { "id": "taxi-clasico", "source": "art/source/vehiculos/paquete-con-conductores/taxi_clasico.png", "faces": "left", "height": 46, "erase": [[514, 228, 590, 273]] },
+
+    { "id": "autito-celeste", "source": "art/source/vehiculos/paquete-solo-conductor/01_autito_celeste.png", "faces": "right", "height": 41 },
+    { "id": "sedan-naranja-2", "source": "art/source/vehiculos/paquete-solo-conductor/02_sedan_naranja.png", "faces": "right", "height": 43 },
+    { "id": "escarabajo-bordo", "source": "art/source/vehiculos/paquete-solo-conductor/03_escarabajo_bordo.png", "faces": "right", "height": 43 },
+    { "id": "citroen-crema", "source": "art/source/vehiculos/paquete-solo-conductor/04_citroen_2cv_crema.png", "faces": "right", "height": 44, "rotor": [0.45, 0.62] },
+    { "id": "sedan-turquesa-2", "source": "art/source/vehiculos/paquete-solo-conductor/05_sedan_turquesa.png", "faces": "right", "height": 43 },
+    { "id": "familiar-verde", "source": "art/source/vehiculos/paquete-solo-conductor/06_familiar_verde_oliva.png", "faces": "right", "height": 46 },
+    { "id": "taxi-negro", "source": "art/source/vehiculos/paquete-solo-conductor/07_taxi_negro_amarillo.png", "faces": "right", "height": 46, "readable": [[208, 0, 282, 28]] },
+    { "id": "combi-turquesa", "source": "art/source/vehiculos/paquete-solo-conductor/08_combi_crema_turquesa.png", "faces": "right", "height": 56 },
+    { "id": "mini-rojo", "source": "art/source/vehiculos/paquete-solo-conductor/09_mini_rojo.png", "faces": "right", "height": 41 },
+    { "id": "familiar-mostaza", "source": "art/source/vehiculos/paquete-solo-conductor/10_familiar_mostaza.png", "faces": "right", "height": 46 },
+    { "id": "coupe-azul", "source": "art/source/vehiculos/paquete-solo-conductor/11_coupe_azul_oscuro.png", "faces": "right", "height": 43 },
+    { "id": "camioneta-menta", "source": "art/source/vehiculos/paquete-solo-conductor/12_camioneta_verde_menta.png", "faces": "right", "height": 46 },
+
+    { "id": "kombi-amarilla", "source": "art/source/vehiculos/especiales/kombi.png", "grid": [4, 2], "base": 0, "faces": "right", "height": 62 },
+    { "id": "mach5", "source": "art/source/vehiculos/especiales/mach5.png", "grid": [4, 2], "base": 1, "use": [0, 2, 3], "faces": "left", "height": 42, "rotor": 0.74, "wheels": [[132.5, 302.5, 37], [347.5, 305, 37.5]], "eraseFrames": { "1": [[384, 296, 444, 350]] }, "full": [7], "frameOptions": { "7": { "keepFar": true, "minArea": 200 } } },
+    {
+      "id": "delorean",
+      "source": "art/source/vehiculos/especiales/delorean.png",
+      "grid": [4, 2],
+      "base": 7,
+      "use": [4, 5, 6],
+      "full": [0, 1, 2, 3],
+      "faces": "right",
+      "height": 46,
+      "wheels": [[122.5, 314, 41], [343, 314, 41]],
+      "eraseFrames": { "7": [[20, 318, 80, 362]] },
+      "frameOptions": {
+        "0": { "minAlpha": 24, "decontaminate": false, "keepFar": true },
+        "1": { "minAlpha": 24, "decontaminate": false, "keepFar": true },
+        "2": { "minAlpha": 24, "decontaminate": false, "keepFar": true },
+        "3": { "minAlpha": 24, "decontaminate": false, "keepFar": true }
+      }
+    },
+    { "id": "jeep-safari", "source": "art/source/vehiculos/especiales/jurassic-1.png", "grid": [4, 2], "base": 0, "faces": "right", "height": 60 },
+    { "id": "tiranosaurio", "kind": "creature", "source": "art/source/vehiculos/especiales/jurassic-2.png", "grid": [4, 2], "faces": "right", "height": 52 }
+  ]
+}
