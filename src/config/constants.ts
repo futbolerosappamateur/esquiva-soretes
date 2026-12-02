@@ -27,6 +27,9 @@ export const SCENES = {
   LEADERBOARD: 'Leaderboard',
   /** Prueba de los fondos por capas (?prueba=fondo). */
   BACKDROP_TEST: 'BackdropTest',
+  /** Prueba de los animales (?prueba=animales). */
+  ANIMAL_TEST: 'AnimalTest',
+  TREE_TEST: 'TreeTest',
 } as const;
 
 /**

@@ -2,9 +2,11 @@ import Phaser from 'phaser';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH, LAYOUT } from '../config/constants';
 import type { BackdropDef } from '../data/backdrops';
 import { ENVIRONMENTS, type EnvironmentDef } from '../data/environments';
+import type { SfxName } from '../audio/sfx';
+import { ANIMATED_TREES, TREE_TUNING, treeArtUrl, treeCycle, treeFrameAt, type AnimatedTreeArt } from '../data/trees';
 import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, FOREGROUND_TREES, spotHash, URBAN_ART, URBAN_KEYS } from '../data/urban';
 import { RNG } from '../core/rng';
-import { chooseClayTree, visibleBoxes, type Box } from './clayTrees';
+import { chooseClayTree, planLevelTrees, plannedTree, visibleBoxes, type Box, type LevelTreePlan } from './clayTrees';
 import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
@@ -19,6 +21,24 @@ interface Cullable {
   obj: Phaser.GameObjects.Image;
   x0: number;
   x1: number;
+}
+
+/** Un árbol animado del nivel (data/trees). Hasta que llega su dibujo, en su lugar está el quieto. */
+interface AnimatedTree {
+  /** Su lugar en la lista de lo que se esconde fuera de cámara (primero tiene al quieto). */
+  entry: Cullable;
+  art: AnimatedTreeArt;
+  x: number;
+  y: number;
+  scale: number;
+  flip: boolean;
+  tint: number;
+  sprite: Phaser.GameObjects.Image | null;
+  /** Desfase (s), así no se mecen todos a la vez. */
+  phase: number;
+  frame: number;
+  /** Eventos: cuándo arrancó (reloj del mundo). */
+  started: number | null;
 }
 
 interface LampLight {
@@ -63,6 +83,13 @@ export interface WorldViewOptions {
   backdrop?: { def: BackdropDef; scale: number; segments: BackdropSegment[] };
   /** Barrio (para los árboles de primer plano, que sólo están en los arbolados). */
   barrioId?: string;
+  /** Palomas provisorias (false: las del nivel las dibuja el sistema de animales, en plastilina). */
+  pigeons?: boolean;
+  /**
+   * Árboles animados: la semilla del nivel (siempre los mismos en el mismo
+   * nivel) y lo que fuerza ?arbol= para probar. Sin esto, todos quietos.
+   */
+  trees?: { seed: number; forced?: string | null };
 }
 
 /**
@@ -97,6 +124,11 @@ export class WorldView {
   private readonly backdropTrees: BackdropTree[] = [];
   /** Se llama cuando una paloma se espanta (para el sonido). */
   onPigeonScared?: () => void;
+  /** Los árboles animados del nivel (se cambian por el quieto cuando llega su dibujo). */
+  private readonly animatedTrees: AnimatedTree[] = [];
+  private treePlan: LevelTreePlan | null = null;
+  /** Un sonido de un árbol con evento (el pájaro, el gato), con el volumen según la distancia al pibe. */
+  onTreeSound?: (sound: SfxName, volume: number) => void;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -158,8 +190,15 @@ export class WorldView {
 
     // Con fondo por capas, los árboles de esas cuadras usan el árbol del fondo (sin hojas en invierno quedan los de siempre).
     const clayTrees = segments.length > 0 && env.foliage !== 'bare';
+    const inBackdrop = (p: PropPlacement) => clayTrees && segments.some((s) => p.x >= s.groundX0 && p.x < s.groundX1);
+    // Árboles animados: entre los de plastilina (no los del fondo por capas ni los pelados del invierno).
+    if (opts.trees && env.foliage !== 'bare') {
+      const spots = layout.props.filter((p) => p.kind === 'tree' && !inBackdrop(p));
+      const span = { x0: layout.startX, x1: layout.length };
+      this.treePlan = planLevelTrees(opts.trees.seed, spots, (this.visible ??= visibleBoxes(layout)), span, opts.trees.forced ?? null);
+    }
     for (const p of layout.props) {
-      if (clayTrees && p.kind === 'tree' && segments.some((s) => p.x >= s.groundX0 && p.x < s.groundX1)) {
+      if (p.kind === 'tree' && inBackdrop(p)) {
         this.backdropTrees.push({ x: p.x, y: p.y, flip: p.variant % 2 === 1 });
       } else {
         this.addProp(p);
@@ -196,7 +235,7 @@ export class WorldView {
     this.setLampsLit(env.lampsLit);
     this.fgPending = (opts.barrioId && FOREGROUND_TREES.barrios[opts.barrioId]) || null;
 
-    for (const p of layout.pigeons) this.pigeons.push(new Pigeon(scene, p.x, p.y));
+    if (opts.pigeons !== false) for (const p of layout.pigeons) this.pigeons.push(new Pigeon(scene, p.x, p.y));
     for (const n of layout.npcs) this.npcs.push(new Npc(scene, n));
     if (env.actorTint !== 0xffffff) {
       this.pigeons.forEach((p) => p.setTint(env.actorTint));
@@ -265,7 +304,8 @@ export class WorldView {
     if (p.kind === 'tree' && this.env.foliage === 'autumn') tint = multiplyColor(tint, 0xffc488);
     if (tint !== 0xffffff) img.setTint(tint);
     const halfW = (art.w * size) / art.ppu / 2;
-    this.track(img, p.x - halfW, p.x + halfW);
+    const entry = this.track(img, p.x - halfW, p.x + halfW);
+    if (p.kind === 'tree' && this.treePlan) this.planAnimatedTree(p, entry, tint);
     if (p.kind === 'lamp' && art.head) {
       const headX = p.x + ((art.head.x - art.foot.x) / art.ppu) * (flip ? -1 : 1);
       const headY = p.y + (art.head.y - art.foot.y) / art.ppu;
@@ -378,8 +418,101 @@ export class WorldView {
     return out;
   }
 
-  private track(obj: Phaser.GameObjects.Image, x0: number, x1: number): void {
-    this.cullables.push({ obj, x0, x1 });
+  private track(obj: Phaser.GameObjects.Image, x0: number, x1: number): Cullable {
+    const entry = { obj, x0, x1 };
+    this.cullables.push(entry);
+    return entry;
+  }
+
+  /**
+   * Si al árbol le toca un dibujo animado en este nivel, lo anota: el quieto
+   * queda hasta que llega el animado (se baja en segundo plano).
+   */
+  private planAnimatedTree(p: PropPlacement, entry: Cullable, tint: number): void {
+    if (!this.treePlan) return;
+    const choice = plannedTree(p, (this.visible ??= visibleBoxes(this.layout)), this.treePlan);
+    const art = ANIMATED_TREES[choice.id];
+    if (!art) return;
+    const phase = (((spotHash(p.x, p.y) >>> 7) % 1000) / 1000) * treeCycle(art);
+    const tree: AnimatedTree = { entry, art, x: p.x, y: p.y, scale: choice.scale, flip: choice.flip, tint, sprite: null, phase, frame: -1, started: null };
+    this.animatedTrees.push(tree);
+    // Si su dibujo ya está (otro intento del nivel), va directo: todavía no se dibujó nada.
+    if (this.scene.textures.exists(art.key)) this.swapInAnimatedTree(tree);
+  }
+
+  /** Pone a bajar (en segundo plano) los dibujos de los árboles animados del nivel. Devuelve cuántos faltaban. */
+  queueAnimatedTreeArt(): number {
+    let n = 0;
+    for (const art of new Set(this.animatedTrees.map((t) => t.art))) {
+      if (this.scene.textures.exists(art.key)) continue;
+      const url = treeArtUrl(art);
+      this.scene.load.atlas(art.key, url.png, url.json);
+      n++;
+    }
+    return n;
+  }
+
+  /** Los árboles animados del nivel: cuáles, dónde, si ya llegó su dibujo y en qué cuadro van (para pruebas). */
+  get animatedTreeInfo(): { id: string; x: number; ready: boolean; frame: number; started: boolean }[] {
+    return this.animatedTrees.map((t) => ({ id: t.art.id, x: t.x, ready: t.sprite !== null, frame: t.frame, started: t.started !== null }));
+  }
+
+  /**
+   * Cambia el árbol quieto por el animado, cuando ya llegó su dibujo y el árbol
+   * no se ve (así el cambio no se nota). Mece los que se ven y, si un árbol con
+   * evento entró en la pantalla, lo arranca.
+   */
+  private updateAnimatedTrees(scrollX: number, listenerX: number): void {
+    for (const t of this.animatedTrees) {
+      if (!t.sprite) {
+        if (!t.entry.obj.visible && this.scene.textures.exists(t.art.key)) this.swapInAnimatedTree(t);
+        continue;
+      }
+      // Fuera de cámara no se anima.
+      if (!t.sprite.visible) continue;
+      let time: number;
+      if (t.art.loop) time = this.clock + t.phase;
+      else {
+        if (t.started === null) {
+          // Arranca cuando casi toda la copa ya entró en la pantalla (el pájaro se posa arriba, a un costado).
+          const halfW = (t.art.w * t.scale) / t.art.ppu / 2;
+          if (t.x - scrollX > GAME_WIDTH - Math.max(TREE_TUNING.eventTriggerMargin, halfW * 0.8)) continue;
+          t.started = this.clock;
+        }
+        time = this.clock - t.started;
+      }
+      const frame = treeFrameAt(t.art, time);
+      if (frame === t.frame) continue;
+      if (!t.art.loop && t.art.sonidos) {
+        const volume = TREE_TUNING.eventVolume * Math.max(0, 1 - Math.abs(t.x - listenerX) / TREE_TUNING.eventHearing);
+        for (let k = t.frame + 1; k <= frame; k++) {
+          const sound = t.art.sonidos[String(k)];
+          if (sound && volume > 0.05) this.onTreeSound?.(sound, volume);
+        }
+      }
+      t.frame = frame;
+      t.sprite.setFrame(t.art.frames[frame]);
+    }
+  }
+
+  private swapInAnimatedTree(t: AnimatedTree): void {
+    const art = t.art;
+    // El pie está en el centro del lienzo: se da vuelta sin correrse.
+    const img = this.scene.add
+      .image(t.x, t.y, art.key, art.frames[0])
+      .setOrigin(0.5, art.foot.y / art.h)
+      .setScale(t.scale / art.ppu)
+      .setFlipX(t.flip)
+      .setDepth(t.y)
+      .setVisible(false);
+    if (t.tint !== 0xffffff) img.setTint(t.tint);
+    t.entry.obj.destroy();
+    t.entry.obj = img;
+    const halfW = (art.w * t.scale) / art.ppu / 2;
+    t.entry.x0 = t.x - halfW;
+    t.entry.x1 = t.x + halfW;
+    t.sprite = img;
+    t.frame = 0;
   }
 
   update(dt: number, scrollX: number, threatX: number, threatY: number): void {
@@ -404,6 +537,7 @@ export class WorldView {
     const right = scrollX + GAME_WIDTH + 40;
     for (const c of this.cullables) c.obj.setVisible(c.x1 > left && c.x0 < right);
     for (const p of this.leafPiles) if (!p.cleared) p.img.setVisible(p.x > left - 20 && p.x < right + 20);
+    if (this.animatedTrees.length) this.updateAnimatedTrees(scrollX, threatX);
 
     for (const p of this.pigeons) {
       if (!p.alive) continue;

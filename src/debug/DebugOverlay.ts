@@ -20,6 +20,9 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?transito=prueba    sólo dos autos, uno por carril (para revisar alturas, tamaño y perspectiva); ?transito=no, sin autos
  *   ?evento=mach5       fuerza un acontecimiento especial (mach5, delorean, kombi o jurassic) y lo repite
  *   (estos dos últimos, sólo en desarrollo o con ?debug)
+ *   ?prueba=arboles     todos los árboles animados, junto a los quietos de siempre (en desarrollo o con ?debug)
+ *   ?arbol=todos        en un nivel, todos los dibujos con brisa; ?arbol=evento (o el id de uno) pone un árbol
+ *                       con evento después de la primera pantalla; ?arbol=no, todos quietos (en desarrollo o con ?debug)
  */
 export interface DebugFlags {
   enabled: boolean;
@@ -42,6 +45,10 @@ export interface DebugFlags {
   traffic: string | null;
   /** Acontecimiento especial forzado (?evento=). */
   event: string | null;
+  /** Animales: una especie, una variante, 'perseguidor', 'todos' o 'no' (?animal=). */
+  animal: string | null;
+  /** Árboles animados: 'todos', 'evento', el id de uno o 'no' (?arbol=). */
+  tree: string | null;
 }
 
 function readFlags(): DebugFlags {
@@ -64,6 +71,8 @@ function readFlags(): DebugFlags {
     backdropScale: params.get('escala'),
     traffic: params.get('transito'),
     event: params.get('evento'),
+    animal: params.get('animal'),
+    tree: params.get('arbol'),
   };
 }
 

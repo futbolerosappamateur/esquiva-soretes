@@ -103,6 +103,36 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
        - el sorete pisado;
        - árboles con más resolución y de otoño e invierno.
        - Ver "Objetos de la vereda de plastilina" y "Vehículos" en `art/README.md`.
+   - ✅ **Animales del barrio** (1 de diciembre de 2026):
+     - **8 gatos, 3 perros, palomas, gorriones, ratas y lagartijas** de plastilina, con
+       comportamientos propios: pasean, duermen, miran, juegan, se espantan, vuelan y aterrizan,
+       se asoman de sus escondites, trepan por las paredes. Reaccionan al pibe (no todos igual)
+       y entre ellos: un ladrido hace volar a las palomas, un perro que corre espanta a los gatos,
+       el gatito salta sobre los pájaros.
+     - **El perro que persigue:** algunos niveles tienen un perro grande que ve venir al pibe, le
+       ladra y sale corriendo detrás. Se escapa corriendo, con el poder del personaje, saltándolo
+       o cruzando la calle; el perro se cansa a los pocos segundos. Si lo alcanza, resta puntos y
+       frena, como llevarse puesto a alguien (no quita vidas).
+     - **Cuántos y cuáles, por barrio** (`ANIMAL_MIX` en `src/data/animals.ts`): Versalles, con
+       muchos gatos y perros; el centro, más palomas y ratas; de noche, más ratas y sin gorriones.
+     - Usan su propio sorteo: **los niveles no cambiaron** (los récords siguen valiendo, sin
+       migración de reglas). Las palomas del nivel quedan en sus lugares, ahora en plastilina.
+     - **Para probar:** `?prueba=animales` (todas las animaciones) y `?animal=gato` (`perro`,
+       `paloma`, `gorrion`, `rata`, `lagartija`, una variante, `perseguidor` o `todos`), en
+       desarrollo o con `?debug`.
+     - **Falta:** la misión del gato en el árbol ("Michi en apuros", con su dibujo) y las
+       animaciones que no vinieron. Ver "Animales" en `art/README.md`.
+     - Los gatos quedaron un 25 % más grandes que de verdad (2 de diciembre: se veían chicos).
+   - ✅ **Árboles animados** (2 de diciembre de 2026):
+     - Los árboles de la vereda se mecen con la brisa: cada nivel tiene 3 dibujos con brisa
+       (los mismos cada vez que se juega) y los demás siguen quietos.
+     - A veces, un **árbol con evento**: un pájaro que se posa y un gato que trepa. Se ve una
+       vez, cuando el árbol entra en la pantalla.
+     - Son sólo dibujo: no cambian el nivel ni las reglas, y no tapan soretes, monedas ni la
+       misión.
+     - **Para probar:** `?prueba=arboles` y `?arbol=todos|evento|no`, en desarrollo o con `?debug`.
+     - **Falta:** los tres árboles grandes con la copa entera (vienen cortados) y las versiones
+       de otoño e invierno. Ver "Árboles animados" en `art/README.md`.
 8. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
    personajes iniciales.
 

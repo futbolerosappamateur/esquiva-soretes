@@ -1,0 +1,15 @@
+{
+  "nota": "Árboles animados de la vereda (paquete Esquiva_Soretes_Arboles_Animados_Pack01; de dónde sale cada lámina y qué se descartó: art/source/arboles/README.md). Cada lámina es una grilla de columnas × filas con los cuadros en orden, fila por fila. 'alto' = alto del árbol en unidades del juego (el del cuadro 0, del pie a lo más alto de la copa); los gemelos de los árboles quietos llevan el mismo alto que ellos en scripts/urbanos/urbanos.json. 'ms' = duración de cada cuadro (la del manifest del paquete). 'tipo': 'brisa' se repite siempre; 'evento' se ve una sola vez y queda en su último cuadro. 'registrar': los cuadros redibujados se alinean con el primero por el tronco (los de brisa ya vienen con el pie quieto). 'gemelo' = el árbol quieto de la vereda que tiene el mismo dibujo. 'sonidos' = cuadro → sonido (en los eventos).",
+  "fuente": "art/source/arboles",
+  "salida": "public/assets/arboles",
+  "datos": "src/data/treeArt.json",
+  "arboles": [
+    { "id": "brisa-amarillo", "lamina": "01_copa_verde_amarilla_3x4.png", "grilla": [4, 3], "tipo": "brisa", "alto": 190, "ms": 180, "gemelo": "arbol-amarillo" },
+    { "id": "brisa-rosa", "lamina": "02_flores_rosas_alto_3x4.png", "grilla": [4, 3], "tipo": "brisa", "alto": 170, "ms": 180, "gemelo": "arbol-rosa" },
+    { "id": "brisa-verde", "lamina": "03_copa_redonda_verde_3x4.png", "grilla": [4, 3], "tipo": "brisa", "alto": 160, "ms": 180, "gemelo": "arbol-verde" },
+    { "id": "brisa-jacaranda", "lamina": "04_flores_violetas_3x4.png", "grilla": [4, 3], "tipo": "brisa", "alto": 152, "ms": 180, "gemelo": "arbol-jacaranda" },
+    { "id": "viento-amarillo", "lamina": "10_viento_flores_amarillas_3x4.png", "grilla": [4, 3], "tipo": "brisa", "alto": 176, "ms": 220, "registrar": true },
+    { "id": "evento-pajaro-gato", "lamina": "08_pajaro_y_gato_naranja_3x4.png", "grilla": [4, 3], "tipo": "evento", "alto": 170, "ms": 240, "registrar": true, "sonidos": { "2": "chirp", "3": "chirp", "9": "meow" } },
+    { "id": "evento-gato-trepa", "lamina": "09_gato_trepa_pajaro_3x4.png", "grilla": [4, 3], "tipo": "evento", "alto": 182, "ms": 240, "registrar": true, "sonidos": { "2": "chirp", "4": "chirp", "8": "meow" } }
+  ]
+}

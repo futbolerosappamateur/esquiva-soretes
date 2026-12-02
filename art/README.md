@@ -116,6 +116,91 @@ antes del nivel) y `frente` (las copas de primer plano: se bajan después).
   unidad (la mitad de lo mínimo para 1920×1080). Un árbol de 6 m mide 190 u:
   760 px de alto a ×4, 1140 a ×6.
 
+### Árboles animados
+
+`npm run arboles` convierte las hojas de `source/arboles/` en un atlas por
+árbol (`public/assets/arboles/<id>.png|json`) y en `src/data/treeArt.json`. De
+dónde sale cada hoja y qué se descartó está en `source/arboles/README.md`; la
+configuración, en `scripts/arboles/arboles.json`. El dibujo no se re-muestrea:
+queda a la resolución del paquete, la misma de los árboles quietos. Todos los
+cuadros comparten un lienzo con el pie en el centro, así se pueden dar vuelta.
+`--debug` deja en `art/debug/arboles/` los cuadros de cada uno con su pie y su
+base, y `_todos.png` con todos juntos.
+
+En el juego (`src/world/clayTrees.ts` y `src/world/WorldView.ts`):
+
+- **Cuántos hay por nivel:** cada nivel elige **3 dibujos con brisa** (siempre
+  los mismos para ese nivel) y, la mitad de las veces, **un árbol con evento**.
+- **Cómo se mezclan:** el de brisa reemplaza a su gemelo quieto y los dibujos
+  sin brisa en ese nivel siguen quietos. Por eso hay de los dos: según el nivel,
+  se mece entre el 42 % y el 73 % de los árboles.
+- **Qué pueden tapar:** como los quietos, cada árbol elige un dibujo y un tamaño
+  que no tapen soretes, monedas ni la misión. La silueta junta todos los
+  cuadros, sin las hojas que caen.
+- **Cómo se cargan:** se bajan en segundo plano (unos 4,5 MB de memoria de video
+  y 1,4 MB de descarga cada uno). Hasta que llegan queda el árbol quieto, y el
+  cambio se hace fuera de la pantalla. Fuera de cámara no se mueven.
+- **Los eventos:** arrancan cuando el árbol entra en la pantalla, se ven una vez
+  y quedan en su último cuadro. Llevan el piar y el maullido sintetizados de los
+  animales.
+- **Dónde no hay:** en las cuadras con fondo por capas (ahí está el árbol del
+  dibujo) y en invierno (árboles pelados).
+
+**Para probar** (en desarrollo o con `?debug`): `?prueba=arboles` muestra cada
+animado junto a su gemelo quieto. En un nivel, `?arbol=todos` usa todos los
+dibujos con brisa; `?arbol=evento`, o el id de un evento, pone uno después de la
+primera pantalla; `?arbol=no` los deja todos quietos.
+
+**Para los próximos**: los tres árboles grandes (05, 06 y 07) con la copa
+entera, sin el corte recto de los costados (servirían en la vereda y en primer
+plano), y versiones de otoño e invierno.
+
+### Animales
+
+`npm run animales` convierte las láminas de `source/animales/` (de dónde sale
+cada una y qué se descartó: `source/animales/README.md`; configuración:
+`scripts/animales/animales.json`) en un atlas por animal
+(`public/assets/animales/<id>.png|json`) y `src/data/animalArt.json`. Limpia la
+bruma del fondo, separa cada cuadro por su figura, registra los cuadros por su
+celda, los apoya en el piso y escala todo el animal con una sola medida (el alto
+de la cabeza, o el largo), nunca cada cuadro por separado. Todos los cuadros de
+un animal comparten un lienzo con el punto de apoyo en el mismo lugar.
+`--debug` deja en `art/debug/animales/` cada animación con su piso y su apoyo, y
+`_todos.png` con todos a la escala del juego junto al alto del pibe.
+
+En el juego (`?prueba=animales` muestra todas las animaciones; `?animal=gato`,
+`perro`, `paloma`, `gorrion`, `rata`, `lagartija`, una variante como
+`gato-tuxedo`, `perseguidor` o `todos` los pone delante del pibe; en desarrollo
+o con `?debug`): 8 gatos, 3 perros, palomas, gorriones, ratas y lagartijas, a
+tamaño real. Los gatos, en cambio, son un **25 % más grandes** que de verdad,
+porque se veían chicos (2 de diciembre de 2026): la cabeza queda a unos 35 cm del
+piso, casi a la rodilla del pibe. Al agrandarlos también se agranda su
+`velocidad` en `animales.json`, para que las patas no patinen.
+
+**Para los próximos dibujos de animales**:
+
+- **Una sola lámina por animal** con todas sus animaciones, en la **misma
+  grilla** y a la **misma escala**, mirando a la derecha, con fondo
+  transparente de verdad (los de ChatGPT traen una bruma de fondo que se limpia,
+  pero algunos bordes quedan teñidos).
+- **Cuadros enteros**, sin cortar contra el borde de la celda, y el animal en el
+  mismo lugar de cada celda (las patas sobre la misma línea).
+- **Ciclos que cierren**: el último cuadro tiene que llevar al primero.
+- **Faltan** (cada animal hace sólo lo que tiene animado):
+  - gatos que caminan: **sentarse, acostarse, dormir, lavarse la cara,
+    bostezar, erizarse y arquear el lomo, correr y trepar**; el gato
+    **atrapado en el árbol** para la misión "Michi en apuros";
+  - perrita: **sentarse, acostarse, ladrar y correr**; perro grande:
+    **caminar, ladrar y sentarse** (la alerta es un solo cuadro); perro chico:
+    **caminar**; el perro mediano hay que **rehacerlo** (cambia de tamaño);
+  - palomas y gorriones: **posado y despegue** con las proporciones de la
+    lámina 4, y el gorrión **saltando** (los saltitos los hace el código);
+  - rata: **asomarse** desde un escondite;
+  - lagartija: **trepando de lomo** (hoy se gira la de la pared) y
+    **entrando en una grieta**;
+  - los **perros de los paseadores** y el perro perdido (Toby) siguen siendo los
+    provisionales.
+
 ### Vehículos
 
 `npm run vehiculos` convierte los dibujos de `source/vehiculos/` (configuración:
