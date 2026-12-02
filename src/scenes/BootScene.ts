@@ -83,6 +83,16 @@ export class BootScene extends Phaser.Scene {
       this.scene.start(SCENES.BACKDROP_TEST);
       return;
     }
+    // ?prueba=animales: todas las animaciones de los animales (en desarrollo o con ?debug).
+    if (debugFlags.test === 'animales' && (import.meta.env.DEV || debugFlags.enabled)) {
+      this.scene.start(SCENES.ANIMAL_TEST);
+      return;
+    }
+    // ?prueba=arboles: los árboles animados junto a los quietos (en desarrollo o con ?debug).
+    if (debugFlags.test === 'arboles' && (import.meta.env.DEV || debugFlags.enabled)) {
+      this.scene.start(SCENES.TREE_TEST);
+      return;
+    }
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
     if (debugFlags.level) {
       for (const barrio of BARRIOS) {

@@ -8,6 +8,8 @@ import { createRun } from './core/RunState';
 import { saveStore } from './core/save';
 import { debugFlags } from './debug/DebugOverlay';
 import { BackdropTestScene } from './scenes/BackdropTestScene';
+import { AnimalTestScene } from './scenes/AnimalTestScene';
+import { TreeTestScene } from './scenes/TreeTestScene';
 import { BarrioCompleteScene } from './scenes/BarrioCompleteScene';
 import { BarrioScene } from './scenes/BarrioScene';
 import { BootScene } from './scenes/BootScene';
@@ -77,6 +79,8 @@ const game = new Phaser.Game({
     GameOverScene,
     LevelCompleteScene,
     BackdropTestScene,
+    AnimalTestScene,
+    TreeTestScene,
   ],
 });
 

@@ -56,6 +56,10 @@ import { isSpecialId, loadSpecialHistory, markSpecialShown, planSpecials, saveSp
 import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
 import { loadVehicleArt, TrafficSystem } from '../world/traffic/TrafficSystem';
 import { chooseLevelModels } from '../world/traffic/trafficRules';
+import { ANIMAL_ART, CHASE_TUNING, forcedVariants } from '../data/animals';
+import { AnimalSystem, loadAnimalArt } from '../systems/AnimalSystem';
+import type { Hideout, WallSpan } from '../world/animals/animalCore';
+import { planAnimals } from '../world/animals/animalPlan';
 
 export interface HudSnapshot {
   score: number;
@@ -219,6 +223,8 @@ export class GameScene extends Phaser.Scene {
   private traffic?: TrafficSystem;
   private specials?: SpecialEventManager;
   private vehicleTint = 0xffffff;
+  /** Animales del barrio (gatos, perros, palomas, gorriones, ratas y lagartijas). */
+  private animals?: AnimalSystem;
   private mode: Mode = 'playing';
   private freeze = 0;
   private phraseCooldown = 0;
@@ -268,7 +274,12 @@ export class GameScene extends Phaser.Scene {
     this.clock = new LevelClock();
     // Atajos de depuración que cambian el nivel o la posición: la partida no cuenta para los rankings.
     this.debugTainted =
-      debugFlags.seed !== null || debugFlags.env !== null || debugFlags.traits !== null || debugFlags.hour !== null || (debugFlags.block !== null && debugFlags.block > 0);
+      debugFlags.seed !== null ||
+      debugFlags.env !== null ||
+      debugFlags.traits !== null ||
+      debugFlags.hour !== null ||
+      (debugFlags.block !== null && debugFlags.block > 0) ||
+      ((import.meta.env.DEV || debugFlags.enabled) && debugFlags.animal !== null);
   }
 
   /** ?fondo=aguaribay: las imágenes del fondo por capas (pesan varios MB: sólo se bajan si se piden). */
@@ -277,6 +288,13 @@ export class GameScene extends Phaser.Scene {
     if (backdrop) queueBackdrop(this, backdrop);
     // Árboles, faroles, tachos y soretes de plastilina (los autos se bajan después, sin frenar el nivel).
     queueUrbanAtlas(this, 'urbanos');
+    // Las palomas del nivel ya están al empezar (el resto de los animales se baja después).
+    if (!this.animalsDisabled()) loadAnimalArt(this, ['paloma']);
+  }
+
+  /** ?animal=no (en desarrollo o con ?debug): sin animales nuevos (quedan las palomas provisorias). */
+  private animalsDisabled(): boolean {
+    return (import.meta.env.DEV || debugFlags.enabled) && debugFlags.animal === 'no';
   }
 
   /** Fondo por capas pedido con ?fondo= (sólo cambia el dibujo de las cuadras de sus calles). */
@@ -321,8 +339,21 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(this.built.theme.skyColor);
     if (daylight) applyDaylight(this.cameras.main, daylight.light);
 
-    this.world = new WorldView(this, layout, { env, backdrop: this.backdropOption(), barrioId: this.built.barrio.id });
+    // Las palomas de plastilina reemplazan a las provisorias (si su dibujo llegó).
+    const clayPigeons = !this.animalsDisabled() && this.textures.exists(ANIMAL_ART.paloma.key);
+    // Árboles animados: siempre los mismos en el mismo nivel (sólo dibujo); ?arbol= los fuerza para probar.
+    const treeFlag = import.meta.env.DEV || debugFlags.enabled ? debugFlags.tree : null;
+    this.world = new WorldView(this, layout, {
+      env,
+      backdrop: this.backdropOption(),
+      barrioId: this.built.barrio.id,
+      pigeons: !clayPigeons,
+      trees: { seed: this.built.seed, forced: treeFlag },
+    });
     this.world.onPigeonScared = () => audio.play('flap');
+    this.world.onTreeSound = (name, volume) => audio.play(name, volume);
+    // Sus dibujos se bajan en segundo plano: hasta que llegan quedan los árboles quietos.
+    if (this.world.queueAnimatedTreeArt() > 0) this.load.start();
     this.effects = new EffectsSystem(this);
     this.obstacles = new ObstacleManager(this, layout.obstacles, this.effects);
     this.obstacles.skipBefore(startX);
@@ -333,6 +364,7 @@ export class GameScene extends Phaser.Scene {
       onEvents: (ctl, i, ev) => this.handleCrossingEvents(ctl, i, ev),
     });
     this.crossings.skipBefore(startX);
+    this.setupAnimals(clayPigeons, startX, startY);
     this.setupTraffic();
     this.coins = new CoinSystem(this, layout.coins, startX, env.actorTint);
 
@@ -510,8 +542,9 @@ export class GameScene extends Phaser.Scene {
   /** El barrio reacciona a lo que pasa por la calle: sólo lo que está en la pantalla. */
   private onSpecialReaction(kind: SpecialReaction, x0: number, x1: number): void {
     const from = kind === 'flyby' ? x1 : kind === 'chase' ? x0 : (x0 + x1) / 2;
-    if (this.world.scarePigeons(x0 - 40, x1 + 40, from) > 0) audio.play('flap');
-    if (this.world.dogsNear(x0 - 60, x1 + 60)) this.time.delayedCall(250, () => audio.play('woof'));
+    const birds = this.world.scarePigeons(x0 - 40, x1 + 40, from) + (this.animals?.scareRange(x0 - 40, x1 + 40, from) ?? 0);
+    if (birds > 0) audio.play('flap');
+    if (this.world.dogsNear(x0 - 60, x1 + 60) || this.animals?.dogsNear(x0 - 60, x1 + 60)) this.time.delayedCall(250, () => audio.play('woof'));
     // El Mach 5 levanta hojas del cordón (en otoño, o si hay montones de hojas cerca).
     if (kind === 'flyby' && (this.built.env.fallingLeaves || this.leafPiles.some((p) => p.x > x0 && p.x < x1))) {
       for (let k = 0; k < 4; k++) this.effects.leafBurst(x0 + ((k + 0.5) * (x1 - x0)) / 4, LAYOUT.propFrontY);
@@ -554,6 +587,8 @@ export class GameScene extends Phaser.Scene {
     this.specials = undefined;
     this.traffic?.destroy();
     this.traffic = undefined;
+    this.animals?.destroy();
+    this.animals = undefined;
     this.coins.destroy();
     this.mission.destroy();
     this.npcs.destroy();
@@ -675,6 +710,7 @@ export class GameScene extends Phaser.Scene {
     const lookAhead = zoneCtl && !zoneCtl.completed ? zoneCtl.geo.x0 + CROSSING_TUNING.width / 2 - GAME_WIDTH / 2 + 24 : null;
     this.cameraCtl.update(dt, this.player.x, lookAhead);
     this.world.update(dt, this.cameraCtl.left, this.player.x, this.player.y);
+    this.animals?.update(dt, { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy }, this.cameraCtl.left, this.cameraCtl.right);
     this.traffic?.update(dt, this.cameraCtl.left, this.cameraCtl.right);
     const specialCtx = this.specials ? this.specialContext() : null;
     if (specialCtx) this.specials?.update(dt, this.player.x, specialCtx);
@@ -965,6 +1001,101 @@ export class GameScene extends Phaser.Scene {
     this.effects.exclaim(this.player.x + 8, this.player.y - 50);
     if (lost > 0) this.effects.popup(this.player.x, this.player.y - 50, `-${lost}`, UI_COLORS.orange);
     this.showPhrase(pickRandom(PHRASES.bump), UI_COLORS.orange, true);
+  }
+
+  // -------------------------------------------------------------------------
+  // Animales
+  // -------------------------------------------------------------------------
+
+  /**
+   * Los animales del barrio: su propio sorteo (el nivel no cambia), escondites
+   * en tachos, bolsas, hojas y árboles, paredes para las lagartijas (las
+   * fachadas, sin la parte de la puerta) y las calles que cruzan, donde no se
+   * meten. ?animal= fuerza una especie, una variante, "perseguidor" o "todos"
+   * (en desarrollo o con ?debug).
+   */
+  private setupAnimals(clayPigeons: boolean, startX: number, startY: number): void {
+    if (this.animalsDisabled()) return;
+    const layout = this.layout;
+    const env = this.built.env;
+    const hideouts: Hideout[] = [];
+    for (const pr of layout.props) {
+      const kind = pr.kind === 'bin' ? 'tacho' : pr.kind === 'binBags' ? 'bolsas' : pr.kind === 'tree' ? 'arbol' : null;
+      if (kind) hideouts.push({ x: pr.x, y: pr.y, kind });
+    }
+    for (const d of layout.decals) if (d.texture === TEX.leafPile) hideouts.push({ x: d.x, y: d.y, kind: 'hojas' });
+    for (const b of layout.blocks) for (let x = b.startX + 90; x < b.endX - 60; x += 170) hideouts.push({ x, y: LAYOUT.facadeBaseY + 3, kind: 'pared' });
+    const walls: WallSpan[] = [];
+    for (const f of layout.facades) {
+      walls.push({ x0: f.x + 6, x1: f.x + f.width * 0.36 });
+      walls.push({ x0: f.x + f.width * 0.64, x1: f.x + f.width - 6 });
+    }
+    const gaps = layout.crossings.map((c) => ({ x0: c.roadX0, x1: c.roadX1 }));
+    const avoid = [
+      ...layout.obstacles.map((o) => {
+        const fp = variantOf(o.type, o.variant).footprint;
+        return { x: o.x, y: o.y, w: fp.w, h: fp.h };
+      }),
+      ...layout.coins.map((c) => ({ x: c.x, y: c.y, w: 8, h: 4 })),
+      ...(layout.mission?.items ?? []).map((it) => ({ x: it.x, y: it.y, w: 12, h: 6 })),
+    ];
+    const spots = planAnimals({
+      seed: this.built.seed,
+      barrioId: this.built.barrio.id,
+      night: env.id === 'night',
+      blocks: layout.blocks,
+      start: { x: startX, y: startY },
+      levelStartX: layout.startX,
+      levelLength: layout.length - layout.startX,
+      avoid,
+      solids: this.solids,
+      hideouts,
+      walls,
+      pigeons: clayPigeons ? layout.pigeons : [],
+    });
+    this.animals = new AnimalSystem(this, {
+      spots,
+      solids: this.solids,
+      hideouts,
+      walls,
+      gaps,
+      smells: () => this.obstacles.list.filter((o) => o.state === 'active').map((o) => ({ x: o.x, y: o.y })),
+      barrioId: this.built.barrio.id,
+      night: env.id === 'night',
+      tint: env.actorTint,
+      shadowAlpha: env.shadowAlpha,
+      seed: randomSeed(),
+      events: {
+        onCaught: () => this.onDogCaught(),
+        onEscaped: () => {
+          if (this.mode === 'playing') this.showPhrase(TEXTS2.game.dogEscaped, UI_COLORS.yellow, true);
+        },
+        onChaseStart: () => {
+          if (this.mode === 'playing') this.showPhrase(TEXTS2.game.dogChase, UI_COLORS.orange, true);
+        },
+        onAlert: (x, y) => this.effects.exclaim(x, y),
+        onLeaves: (x, y) => {
+          this.effects.leafBurst(x, y);
+          audio.play('rustle', 0.7);
+        },
+        onSound: (name, volume) => audio.play(name, volume),
+      },
+    });
+    const forced = (import.meta.env.DEV || debugFlags.enabled) && debugFlags.animal ? debugFlags.animal : null;
+    if (forced && forcedVariants(forced).length) this.animals.forced = forced;
+    const queued = loadAnimalArt(this, AnimalSystem.variantsOf(spots, forced ? forcedVariants(forced) : []));
+    if (queued > 0) this.load.start();
+  }
+
+  /** El perro alcanzó al pibe: como llevarse puesto a alguien (resta puntos y frena; no quita vidas). */
+  private onDogCaught(): void {
+    if (this.mode !== 'playing' || !this.player.canBeHit) return;
+    const lost = this.score.deduct(CHASE_TUNING.penalty);
+    this.player.slowDown();
+    audio.play('growl');
+    this.effects.exclaim(this.player.x + 8, this.player.y - 50);
+    if (lost > 0) this.effects.popup(this.player.x, this.player.y - 50, `-${lost}`, UI_COLORS.orange);
+    this.showPhrase(pickRandom(PHRASES.dogBite), UI_COLORS.orange, true);
   }
 
   private onWaterDodged(x: number, y: number): void {

@@ -20,6 +20,8 @@
     "fondos": "node scripts/fondos/convert-tramo.mjs",
     "vehiculos": "node scripts/vehiculos/convert-vehiculos.mjs",
     "urbanos": "node scripts/urbanos/convert-urbanos.mjs",
+    "animales": "node scripts/animales/convert-animales.mjs",
+    "arboles": "node scripts/arboles/convert-arboles.mjs",
     "dificultad": "node scripts/dificultad.mjs"
   },
   "dependencies": {
