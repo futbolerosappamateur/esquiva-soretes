@@ -6,7 +6,10 @@
 //                                pie y la base) y _todos.png (el primer cuadro de cada uno, a la misma escala)
 //
 // Para cada árbol:
-//  1. Corta la lámina en su grilla (los cuadros vienen en orden, fila por fila).
+//  0. Si la lámina viene de un "quitar fondo" ('limpiar'), le saca la bruma casi invisible y los bordes
+//     teñidos, y lleva el dibujo a opaco (viene con alfa 248 a 253).
+//  1. Corta la lámina en su grilla (los cuadros vienen en orden, fila por fila). Si las celdas no son
+//     exactas ('celdas': 'sueltas'), cada pieza del dibujo va a la celda donde cae su centro.
 //  2. Los cuadros redibujados ("registrar") se alinean con el primero por el tronco y la base: se busca
 //     el corrimiento que más superpone lo opaco de la parte de abajo. Los de brisa ya traen el pie quieto.
 //  3. La escala sale del alto del primer cuadro ('alto', en unidades). El dibujo no se re-muestrea: queda
@@ -18,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bbox, blank, crop, fill, keepMain, load, over, pack, resample, save } from '../vehiculos/imagen.mjs';
+import { bbox, blank, cleanAlpha, components, crop, fill, keepMain, load, over, pack, resample, save } from '../vehiculos/imagen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEBUG = process.argv.includes('--debug');
@@ -36,7 +39,61 @@ const KEEP = 8;
 /** La silueta, con el mismo umbral que la de los árboles quietos (scripts/urbanos). */
 const ROW_ALPHA = 140;
 
+/** Al cortar por piezas: margen alrededor de cada celda (lo que se pasa de la suya no se pierde) y motas que se descartan (px). */
+const CELL_PAD = 48;
+const MIN_PIECE = 40;
+
 const alpha = (img, x, y) => img.data[(y * img.w + x) * 4 + 3];
+
+/**
+ * Láminas sacadas de un "quitar fondo": queda una bruma casi invisible llena de colores (alfa 1 a 12)
+ * y el dibujo no llega a opaco (alfa 248 a 253). Se borra la bruma, los bordes toman el color del
+ * dibujo de al lado y el alfa se estira hasta 255.
+ */
+function cleanSheet(sheet) {
+  cleanAlpha(sheet, { minAlpha: 24, solid: 236, radius: 2 });
+  for (let i = 3; i < sheet.data.length; i += 4) sheet.data[i] = Math.min(255, Math.round(sheet.data[i] * 1.06));
+}
+
+/**
+ * Los cuadros de una lámina, en orden. Con la grilla exacta se corta derecho. Si no ('sueltas': la
+ * lámina no se divide justo, o los dibujos no están centrados en su celda), cada pieza del dibujo va
+ * entera a la celda donde cae su centro, en un lienzo con margen.
+ */
+function cutCells(sheet, cols, rows, loose, id) {
+  const cw = sheet.w / cols;
+  const ch = sheet.h / rows;
+  const cells = [];
+  if (!loose) {
+    if (!Number.isInteger(cw) || !Number.isInteger(ch)) throw new Error(`${id}: la lámina (${sheet.w}×${sheet.h}) no se divide en ${cols}×${rows} (¿"celdas": "sueltas"?)`);
+    for (let i = 0; i < cols * rows; i++) cells.push(crop(sheet, (i % cols) * cw, Math.floor(i / cols) * ch, cw, ch));
+    return cells;
+  }
+  const W = Math.ceil(cw) + 2 * CELL_PAD;
+  const H = Math.ceil(ch) + 2 * CELL_PAD;
+  for (let i = 0; i < cols * rows; i++) cells.push(blank(W, H));
+  const { label, comps } = components(sheet);
+  const cellOf = new Int32Array(comps.length + 1).fill(-1);
+  for (const c of comps) {
+    if (c.area < MIN_PIECE) continue;
+    const col = Math.min(cols - 1, Math.floor((c.x0 + c.x1 + 1) / 2 / cw));
+    const row = Math.min(rows - 1, Math.floor((c.y0 + c.y1 + 1) / 2 / ch));
+    cellOf[c.id] = row * cols + col;
+  }
+  for (let y = 0; y < sheet.h; y++) {
+    for (let x = 0; x < sheet.w; x++) {
+      const k = cellOf[label[y * sheet.w + x]];
+      if (k < 0) continue;
+      const dx = x - (Math.round((k % cols) * cw) - CELL_PAD);
+      const dy = y - (Math.round(Math.floor(k / cols) * ch) - CELL_PAD);
+      if (dx < 0 || dy < 0 || dx >= W || dy >= H) continue;
+      const s4 = (y * sheet.w + x) * 4;
+      const d4 = (dy * W + dx) * 4;
+      for (let c = 0; c < 4; c++) cells[k].data[d4 + c] = sheet.data[s4 + c];
+    }
+  }
+  return cells;
+}
 
 function mask(img) {
   const m = new Uint8Array(img.w * img.h);
@@ -48,9 +105,9 @@ function mask(img) {
  * Corrimiento (dx, dy) que más superpone la parte de abajo del cuadro (tronco y base) con la del primero:
  * el contenido del cuadro en (x, y) va a (x + dx, y + dy) del primero. Devuelve también la superposición (0..1).
  */
-function register(ref, refMask, refBox, img, maxDx = 16, maxDy = 24) {
+function register(ref, refMask, refBox, img, maxDx = 16, maxDy = 24, from = 0.55) {
   const m = mask(img);
-  const y0 = Math.round(refBox.y + refBox.h * 0.55);
+  const y0 = Math.round(refBox.y + refBox.h * from);
   const y1 = refBox.y + refBox.h;
   const x0 = refBox.x;
   const x1 = refBox.x + refBox.w;
@@ -103,6 +160,35 @@ function footX(img, box) {
   return n ? sx / n : img.w / 2;
 }
 
+/**
+ * Pie por el tronco ('pie': 'tronco'): el centro del tronco justo arriba de las raíces, en la mediana
+ * de todos los cuadros (ya alineados). Sirve cuando en la base hay algo más que el árbol (un gato
+ * sentado al pie corre el centro de la franja de abajo).
+ */
+function trunkX(cells, shifts, refBox) {
+  const base = refBox.y + refBox.h;
+  const centers = [];
+  cells.forEach((c, i) => {
+    for (let y = Math.round(base - refBox.h * 0.16); y < Math.round(base - refBox.h * 0.08); y++) {
+      const sy = y - shifts[i].dy;
+      if (sy < 0 || sy >= c.h) continue;
+      let best = null;
+      let start = -1;
+      for (let x = 0; x <= c.w; x++) {
+        const on = x < c.w && alpha(c, x, sy) >= SOLID;
+        if (on && start < 0) start = x;
+        if (!on && start >= 0) {
+          if (!best || x - start > best[1] - best[0]) best = [start, x];
+          start = -1;
+        }
+      }
+      if (best) centers.push((best[0] + best[1]) / 2 + shifts[i].dx);
+    }
+  });
+  centers.sort((a, b) => a - b);
+  return centers.length ? centers[Math.floor(centers.length / 2)] : null;
+}
+
 const art = { nota: 'Generado por scripts/arboles/convert-arboles.mjs (npm run arboles): no editar a mano.', arboles: [] };
 const firsts = [];
 let totalGpu = 0;
@@ -111,33 +197,34 @@ let totalKb = 0;
 for (const t of cfg.arboles) {
   const sheet = load(path.join(SRC, t.lamina));
   const [cols, rows] = t.grilla;
-  const cw = sheet.w / cols;
-  const ch = sheet.h / rows;
-  if (!Number.isInteger(cw) || !Number.isInteger(ch)) throw new Error(`${t.id}: la lámina (${sheet.w}×${sheet.h}) no se divide en ${cols}×${rows}`);
+  if (t.limpiar) cleanSheet(sheet);
 
-  // 1) Los cuadros, en orden.
-  const cells = [];
-  for (let i = 0; i < cols * rows; i++) {
-    const c = crop(sheet, (i % cols) * cw, Math.floor(i / cols) * ch, cw, ch);
-    for (let k = 3; k < c.data.length; k += 4) if (c.data[k] < KEEP) c.data[k - 3] = c.data[k - 2] = c.data[k - 1] = c.data[k] = 0;
-    cells.push(c);
-  }
+  // 1) Los cuadros de la lámina y cuáles se usan, en el orden en que se ven ('secuencia'; si no, todos).
+  const sheetCells = cutCells(sheet, cols, rows, t.celdas === 'sueltas', t.id);
+  for (const c of sheetCells) for (let k = 3; k < c.data.length; k += 4) if (c.data[k] < KEEP) c.data[k - 3] = c.data[k - 2] = c.data[k - 1] = c.data[k] = 0;
+  const order = t.secuencia ?? sheetCells.map((_, i) => i);
+  for (const i of order) if (!sheetCells[i]) throw new Error(`${t.id}: la secuencia pide el cuadro ${i} y la lámina tiene ${sheetCells.length}`);
+  const used = [...new Set(order)].sort((a, b) => a - b);
+  const cells = used.map((i) => sheetCells[i]);
 
-  // 2) Alineación con el primero (sólo los redibujados).
-  const ref = cells[0];
+  // 2) Alineación con el primero que se ve (sólo los redibujados).
+  const first = used.indexOf(order[0]);
+  const ref = cells[first];
   const refBox = bbox(ref, SOLID);
   const refMask = mask(ref);
-  const shifts = cells.map((c, i) => (i === 0 || !t.registrar ? { dx: 0, dy: 0, s: 1 } : register(ref, refMask, refBox, c)));
+  const [maxDx, maxDy] = t.buscar ?? [16, 24];
+  const shifts = cells.map((c, i) => (i === first || !t.registrar ? { dx: 0, dy: 0, s: 1 } : register(ref, refMask, refBox, c, maxDx, maxDy, t.registrarDesde ?? 0.55)));
 
   // 3) Escala y pie (del primer cuadro: todos quedan apoyados en su base).
   const base = refBox.y + refBox.h;
-  const fx = t.pieX ?? footX(ref, refBox);
+  const fx = t.pieX ?? (t.pie === 'tronco' ? trunkX(cells, shifts, refBox) : null) ?? footX(ref, refBox);
+  const footNote = t.pie === 'tronco' ? `  pie por el tronco: ${(fx - footX(ref, refBox)).toFixed(1)} px del centro de la base` : '';
   const ppu = refBox.h / t.alto;
 
   // 4) Lienzo común con el pie en el centro.
   const frames = cells.map((c, i) => {
     const b = bbox(c, KEEP);
-    return { name: `${t.id}-${i}`, img: crop(c, b.x, b.y, b.w, b.h), x: b.x + shifts[i].dx, y: b.y + shifts[i].dy };
+    return { name: `${t.id}-${used[i]}`, img: crop(c, b.x, b.y, b.w, b.h), x: b.x + shifts[i].dx, y: b.y + shifts[i].dy };
   });
   const minX = Math.min(...frames.map((f) => f.x));
   const maxX = Math.max(...frames.map((f) => f.x + f.img.w));
@@ -187,7 +274,8 @@ for (const t of cfg.arboles) {
   const widest = Math.max(...frames.map((f) => f.img.w));
   const { atlas, rects } = pack(frames.map((f) => ({ name: f.name, img: f.img })), cols * (widest + 2) + 2, 2);
   save(atlas, path.join(OUT, `${t.id}.png`));
-  const json = { frames: {}, meta: { image: `${t.id}.png`, size: { w: atlas.w, h: atlas.h }, scale: '1' } };
+  // meta.smooth: dibujos con sombreado (plastilina); el juego los filtra suave en vez de por píxeles.
+  const json = { frames: {}, meta: { image: `${t.id}.png`, size: { w: atlas.w, h: atlas.h }, scale: '1', smooth: true } };
   for (const f of frames) {
     const r = rects[f.name];
     json.frames[f.name] = {
@@ -205,9 +293,10 @@ for (const t of cfg.arboles) {
     tipo: t.tipo,
     key: `arbol-${t.id}`,
     file: t.id,
-    frames: frames.map((f) => f.name),
+    frames: order.map((i) => `${t.id}-${i}`),
     ms: t.ms,
     loop: t.tipo === 'brisa',
+    ...(t.repite ? { repite: t.repite } : {}),
     w: canvas.w,
     h: canvas.h,
     ppu: +ppu.toFixed(3),
@@ -221,12 +310,12 @@ for (const t of cfg.arboles) {
   const gpu = (atlas.w * atlas.h * 4) / 1048576;
   totalGpu += gpu;
   totalKb += kb;
-  const moved = shifts.slice(1);
+  const moved = shifts.filter((_, i) => i !== first);
   const reg = t.registrar
     ? `  alineado: corrimiento máx ${Math.max(...moved.map((s) => Math.abs(s.dx)))}×${Math.max(...moved.map((s) => Math.abs(s.dy)))} px, superposición mín ${Math.min(...moved.map((s) => s.s)).toFixed(2)}`
     : '';
   console.log(
-    `${t.id.padEnd(20)} ${frames.length} cuadros  lienzo ${canvas.w}×${canvas.h} (${(canvas.w / ppu).toFixed(0)}×${(canvas.h / ppu).toFixed(0)} u, ${ppu.toFixed(2)} px/u)  atlas ${atlas.w}×${atlas.h} (${kb} KB, ${gpu.toFixed(1)} MB en memoria)${reg}`,
+    `${t.id.padEnd(22)} ${frames.length} cuadros (${order.length} en la secuencia)  lienzo ${canvas.w}×${canvas.h} (${(canvas.w / ppu).toFixed(0)}×${(canvas.h / ppu).toFixed(0)} u, ${ppu.toFixed(2)} px/u)  atlas ${atlas.w}×${atlas.h} (${kb} KB, ${gpu.toFixed(1)} MB en memoria)${reg}${footNote}`,
   );
 
   if (DEBUG) {
@@ -243,7 +332,7 @@ for (const t of cfg.arboles) {
     });
     save(sheetOut, path.join(DBG, `${t.id}.png`));
     const f0 = blank(canvas.w, canvas.h);
-    over(f0, frames[0].img, frames[0].ox, frames[0].oy);
+    over(f0, frames[first].img, frames[first].ox, frames[first].oy);
     firsts.push({ img: resample(f0, 2 / ppu), foot: { x: foot.x * (2 / ppu), y: foot.y * (2 / ppu) } });
   }
 }

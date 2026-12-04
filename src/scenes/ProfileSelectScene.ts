@@ -52,25 +52,31 @@ export class ProfileSelectScene extends Phaser.Scene {
     profiles.forEach((p) => {
       const stars = BARRIOS.filter((b) => b.levels.length).reduce((acc, b) => acc + barrioStars(p.data as never, b).stars, 0);
       const b = new Button(this, cx - 30, y, p.nickname, { width: 160, height: 19, onClick: () => this.choose(p.id) });
+      // Los números, a la altura del medio de su ícono (la celda de la letra empieza más arriba que las mayúsculas).
       addIcon(this, cx + 64, y, ICON_FRAMES.starSmall);
-      addText(this, cx + 71, y - 4, `${stars}`, { color: UI_COLORS.yellow });
+      addText(this, cx + 71, y - 6, `${stars}`, { color: UI_COLORS.yellow });
       addIcon(this, cx + 96, y, ICON_FRAMES.coin);
-      addText(this, cx + 103, y - 4, `${p.data.wallet.coins}`, { color: UI_COLORS.yellow });
-      if (p.id === active) addText(this, cx - 116, y - 4, '>', { color: UI_COLORS.green, origin: [1, 0] });
+      addText(this, cx + 103, y - 6, `${p.data.wallet.coins}`, { color: UI_COLORS.yellow });
+      // A la izquierda de la flecha del menú (que se para pegada al botón): antes era un «>» que quedaba debajo de ella.
+      if (p.id === active) addText(this, cx - 128, y - 5, t.current, { outline: false, color: UI_COLORS.green, origin: [1, 0] });
       if (p.online) {
         const connected = online.status === 'signedIn' && online.user?.id === p.online.accountId;
-        addText(this, cx + 132, y - 4, TEXTS2.online.tag, { outline: false, color: connected ? UI_COLORS.green : UI_COLORS.gray });
+        addText(this, cx + 132, y - 5, TEXTS2.online.tag, { outline: false, color: connected ? UI_COLORS.green : UI_COLORS.gray });
       }
       items.push({ button: b });
       y += 22;
     });
     const initial = Math.max(0, profiles.findIndex((p) => p.id === active));
     y = Math.max(y + 6, 192);
-    if (saveStore.canCreateProfile()) {
-      items.push({ button: new Button(this, cx - 112, y, t.create, { width: 106, height: 17, onClick: () => this.toNameEntry('create') }) });
-    }
-    items.push({ button: new Button(this, cx, y, t.rename, { width: 106, height: 17, onClick: () => this.rename() }) });
-    if (profiles.length > 1) items.push({ button: new Button(this, cx + 112, y, t.remove, { width: 106, height: 17, onClick: () => this.confirmDelete() }) });
+    // Las acciones que haya (crear, cambiar el apodo, borrar), centradas como grupo.
+    const actions: [string, () => void][] = [];
+    if (saveStore.canCreateProfile()) actions.push([t.create, () => this.toNameEntry('create')]);
+    actions.push([t.rename, () => this.rename()]);
+    if (profiles.length > 1) actions.push([t.remove, () => this.confirmDelete()]);
+    actions.forEach(([label, onClick], i) => {
+      const x = cx + (i - (actions.length - 1) / 2) * 112;
+      items.push({ button: new Button(this, x, y, label, { width: 106, height: 17, onClick }) });
+    });
     if (online.configured) {
       items.push({ button: new Button(this, cx - 75, GAME_HEIGHT - 24, t.back, { width: 140, height: 17, onClick: () => this.back() }) });
       items.push({ button: new Button(this, cx + 75, GAME_HEIGHT - 24, TEXTS2.online.account, { width: 140, height: 17, onClick: () => this.openAccount() }) });

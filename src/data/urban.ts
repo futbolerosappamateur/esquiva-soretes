@@ -37,8 +37,8 @@ export function urbanAtlasUrl(name: 'urbanos' | 'frente'): { png: string; json: 
 
 /** Árboles de la vereda (con tronco fino: la misma huella que los de siempre). */
 export const CLAY_TREES = ['arbol-amarillo', 'arbol-verde', 'arbol-rosa', 'arbol-jacaranda'];
-/** Copas de los árboles grandes, para el primer plano (el tronco viene desvanecido). */
-export const CLAY_CANOPIES = ['copa-amarilla', 'copa-rosa', 'copa-verde'];
+/** Copas para el primer plano: las de los árboles de la vereda, enteras, sin tronco y fuera de foco. */
+export const CLAY_CANOPIES = ['copa-amarilla', 'copa-rosa', 'copa-verde', 'copa-jacaranda'];
 export const CLAY_LAMPS = ['farol-colonial', 'farol-globo', 'farol-colonial-2', 'farol-globo-2'];
 export const CLAY_BINS = ['tacho-naranja', 'tacho-malla'];
 
@@ -80,19 +80,22 @@ export function clayPoopFor(type: string, variant: number, x: number, y: number)
  * Árboles de primer plano: los que están entre la cámara y la calle. Se ven
  * sólo sus copas, colgando desde arriba de la pantalla (el tronco quedaría
  * cruzando la vereda y taparía los soretes): entran y salen con la cámara, más
- * rápido que el resto (parallax), y nunca tapan la zona donde se juega. Pocos,
- * y sólo en los barrios arbolados.
+ * rápido que el resto (parallax), y nunca tapan la vereda. Como están pegadas
+ * al lente se ven fuera de foco (el dibujo ya viene desenfocado), más grandes
+ * y a contraluz. Pocos, y sólo en los barrios arbolados.
  */
 export const FOREGROUND_TREES = {
   /** Cada cuánto (unidades del recorrido) aparece uno, por barrio. */
   barrios: { versalles: [1400, 2400] } as Record<string, [number, number]>,
   parallax: 1.32,
   /** Cuánto más grandes que en la vereda (están más cerca de la cámara). */
-  scale: 1.15,
-  /** Fila (y) donde queda el borde de abajo de la copa (el tronco ya desvanecido). */
-  bottomY: 104,
+  scale: 1.5,
+  /** Fila (y) hasta donde baja la copa: tapa cielo y techos, nunca la vereda (que empieza en 128). */
+  bottomY: 86,
   /** Más oscuras: están a contraluz, entre la cámara y la calle. */
-  shade: 0xa9adb8,
+  shade: 0x9aa1ae,
+  /** Cuánto se corren las hojas de abajo al mecerse (unidades). */
+  sway: 1.6,
   /** Lejos de las esquinas (no tapan los semáforos). */
   avoidCrossing: 420,
 };

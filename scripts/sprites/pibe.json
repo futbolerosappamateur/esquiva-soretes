@@ -23,7 +23,8 @@
       "source": "art/source/pibe-plastilina-caminar.png"
     },
     "correr": {
-      "source": "art/source/pibe-plastilina-correr.png"
+      "source": "art/source/pibe-plastilina-correr.png",
+      "baseline": "row"
     },
     "saltar": {
       "source": "art/source/pibe-plastilina-saltar.png",
@@ -44,6 +45,7 @@
       0
     ]
   },
+  "note": "Correr: un paso en 4 cuadros (aterriza 0.3, apoyo 0.0, impulso 1.1 y en el aire 0.2), que se repite: de perfil las dos piernas se ven iguales. En cada cuadro el pie de apoyo retrocede unas 7,5 u; con \"distance\": 33 el ciclo avanza 8,25 u por cuadro (casi sin patinar) y a 124 u/s da 15 cuadros por segundo: 4 refrescos justos de una pantalla de 60 Hz, sin tironeos. Las otras poses de la hoja repiten el apoyo o apoyan los dos pies a la vez. Caminar: dos pasos en 8 cuadros; el pie de apoyo retrocede unas 15 u por paso (\"distance\": 30). En el juego se camina más rápido de lo que dan esos pasos y el ciclo queda con su ritmo de siempre; la distancia la usa la portada, donde el pibe pasea despacio, para que no patine.",
   "frames": {
     "idle0": [
       "poder",
@@ -103,42 +105,22 @@
     "run0": [
       "correr",
       0,
-      0
+      3
     ],
     "run1": [
       "correr",
       0,
-      1
+      0
     ],
     "run2": [
       "correr",
-      0,
-      2
+      1,
+      1
     ],
     "run3": [
       "correr",
       0,
-      3
-    ],
-    "run4": [
-      "correr",
-      1,
-      0
-    ],
-    "run5": [
-      "correr",
-      1,
-      1
-    ],
-    "run6": [
-      "correr",
-      1,
       2
-    ],
-    "run7": [
-      "correr",
-      1,
-      3
     ],
     "jumpPrep": [
       "saltar",
@@ -195,5 +177,45 @@
       0,
       2
     ]
+  },
+  "cycles": {
+    "walk": {
+      "frames": [
+        "walk0",
+        "walk1",
+        "walk2",
+        "walk3",
+        "walk4",
+        "walk5",
+        "walk6",
+        "walk7"
+      ],
+      "distance": 30
+    },
+    "run": {
+      "frames": [
+        "run0",
+        "run1",
+        "run2",
+        "run3"
+      ],
+      "distance": 33
+    }
+  },
+  "shoes": {
+    "band": 0.4,
+    "accent": {
+      "hue": [
+        340,
+        12
+      ],
+      "minSat": 0.3,
+      "minVal": 0.3
+    },
+    "body": {
+      "maxSat": 0.32,
+      "minVal": 0.5
+    },
+    "minAccent": 0.15
   }
 }

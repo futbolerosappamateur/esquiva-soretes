@@ -356,8 +356,9 @@ export class WorldMapScene extends Phaser.Scene {
   private buildUi(): void {
     const depth = 20;
     const bar = this.add.graphics().setDepth(depth);
-    bar.fillStyle(0x120c18, 0.82).fillRect(0, 0, GAME_WIDTH, TOP_BAR);
-    bar.fillStyle(0x120c18, 0.88).fillRect(0, GAME_HEIGHT - PANEL_H, GAME_WIDTH, PANEL_H);
+    // La de arriba, opaca: transparente, los carteles claros del mapa (RÍO DE LA PLATA...) se leían a medias detrás de los botones.
+    bar.fillStyle(0x120c18, 1).fillRect(0, 0, GAME_WIDTH, TOP_BAR);
+    bar.fillStyle(0x120c18, 0.95).fillRect(0, GAME_HEIGHT - PANEL_H, GAME_WIDTH, PANEL_H);
     bar.fillStyle(0xffd23f, 1).fillRect(0, GAME_HEIGHT - PANEL_H, GAME_WIDTH, 1);
 
     const back = this.add.image(12, 10, TEX.icons, ICON_FRAMES.back).setDepth(depth).setInteractive({ useHandCursor: true });

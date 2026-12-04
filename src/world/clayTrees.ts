@@ -15,7 +15,8 @@ import type { LevelLayout, PropPlacement } from './LevelLayout';
  *
  * Los árboles animados (data/trees) entran igual: cada nivel elige unos pocos
  * dibujos con brisa, que reemplazan a su gemelo quieto (o se suman, si no lo
- * tienen), y a veces un árbol con evento. Los demás dibujos siguen quietos.
+ * tienen), y unos pocos con evento (el pájaro, el gato), que se turnan cada
+ * tanto a lo largo del recorrido. Los demás dibujos siguen quietos.
  */
 
 /** Lo que hace falta de un dibujo para saber qué tapa (los quietos y los animados lo tienen). */
@@ -139,8 +140,8 @@ export interface LevelTreePlan {
   wind: string[];
   /** Entre qué dibujos se eligen los árboles (levelTreeDesigns). */
   designs: string[];
-  /** El árbol con evento, si al nivel le toca uno. */
-  event: EventTreeSpot | null;
+  /** Los árboles con evento, de izquierda a derecha. */
+  events: EventTreeSpot[];
 }
 
 /**
@@ -150,7 +151,8 @@ export interface LevelTreePlan {
  * `spots`: los árboles de plastilina del nivel (los de las cuadras con fondo
  * por capas no cuentan: usan el árbol del dibujo). `span`: dónde empieza y
  * termina el recorrido. `forced` (?arbol=, para probar): 'no' (ninguno),
- * 'todos' (todos los de brisa), 'evento' o el id de uno.
+ * 'todos' (todos los de brisa), o el id de uno (si es de evento, todos los
+ * eventos del nivel son ese).
  */
 export function planLevelTrees(
   seed: number,
@@ -159,41 +161,50 @@ export function planLevelTrees(
   span: { x0: number; x1: number },
   forced: string | null = null,
 ): LevelTreePlan {
-  if (forced === 'no') return { wind: [], designs: [...CLAY_TREES], event: null };
+  if (forced === 'no') return { wind: [], designs: [...CLAY_TREES], events: [] };
   const rng = new RNG((seed ^ 0xa7b0e5) >>> 0);
   let wind = rng.shuffle([...WIND_TREES]).slice(0, TREE_TUNING.windPerLevel);
   if (forced === 'todos') wind = [...WIND_TREES];
   else if (forced && WIND_TREES.includes(forced) && !wind.includes(forced)) wind = [forced, ...wind.slice(0, TREE_TUNING.windPerLevel - 1)];
 
-  const forcedEvent = forced === 'evento' || (forced !== null && EVENT_TREES.includes(forced));
-  const wantsEvent = rng.chance(TREE_TUNING.eventChance) || forcedEvent;
-  const eventId = forced && EVENT_TREES.includes(forced) ? forced : rng.pick(EVENT_TREES);
-  let event: EventTreeSpot | null = null;
-  const art = eventId ? ANIMATED_TREES[eventId] : undefined;
-  if (wantsEvent && art) {
+  // Los de evento: unos pocos dibujos por nivel, que se turnan. De izquierda a derecha, cada tanto, el
+  // primer árbol donde no tape nada el dibujo que menos veces salió (o, si no entra, el que le sigue).
+  const ids = forced !== null && EVENT_TREES.includes(forced) ? [forced] : rng.shuffle([...EVENT_TREES]).slice(0, TREE_TUNING.eventsPerLevel);
+  const events: EventTreeSpot[] = [];
+  if (ids.length > 0) {
     const len = span.x1 - span.x0;
     const [a, b] = TREE_TUNING.eventSpan;
-    // Para probar, el primero fuera de la primera pantalla; si no, uno cualquiera del medio del nivel.
-    const candidates = forcedEvent
-      ? spots.filter((p) => p.x >= span.x0 + TREE_TUNING.forcedEventFrom).sort((p, q) => p.x - q.x)
-      : rng.shuffle(spots.filter((p) => p.x >= span.x0 + len * a && p.x <= span.x0 + len * b));
-    search: for (const p of candidates) {
+    const [every0, every1] = TREE_TUNING.eventEvery;
+    const to = span.x0 + len * b;
+    // Al probar uno (?arbol=), el primero aparece enseguida; si no, a una distancia que cambia con el nivel.
+    let next = span.x0 + len * a + (ids.length === 1 && ids[0] === forced ? 0 : rng.range(0, every0 / 2));
+    const placed = new Map(ids.map((id) => [id, 0]));
+    for (const p of [...spots].sort((p, q) => p.x - q.x)) {
+      if (p.x < next) continue;
+      if (p.x > to) break;
       const flip = (spotHash(p.x, p.y) >>> 3) % 2 === 1;
       const near = boxesNear(p, boxes);
-      for (const scale of TREE_SCALES) {
-        if (treeOverlap(art, scale, flip, p.x, p.y, near) === 0) {
-          event = { id: art.id, x: p.x, y: p.y, scale, flip };
+      // El orden del sorteo desempata (sort es estable).
+      const byTurn = [...ids].sort((p1, p2) => (placed.get(p1) ?? 0) - (placed.get(p2) ?? 0));
+      search: for (const id of byTurn) {
+        const art = ANIMATED_TREES[id];
+        if (!art) continue;
+        for (const scale of TREE_SCALES) {
+          if (treeOverlap(art, scale, flip, p.x, p.y, near) > 0) continue;
+          events.push({ id, x: p.x, y: p.y, scale, flip });
+          placed.set(id, (placed.get(id) ?? 0) + 1);
+          next = p.x + rng.range(every0, every1);
           break search;
         }
       }
     }
   }
-  return { wind, designs: levelTreeDesigns(wind), event };
+  return { wind, designs: levelTreeDesigns(wind), events };
 }
 
-/** Qué dibujo lleva un árbol del nivel: el del evento si es ese lugar; si no, el que le toca entre los del nivel. */
+/** Qué dibujo lleva un árbol del nivel: el de un evento si es su lugar; si no, el que le toca entre los del nivel. */
 export function plannedTree(p: PropPlacement, boxes: readonly Box[], plan: LevelTreePlan): ClayTreeChoice {
-  const e = plan.event;
-  if (e && e.x === p.x && e.y === p.y) return { id: e.id, scale: e.scale, flip: e.flip, overlap: 0 };
+  const e = plan.events.find((ev) => ev.x === p.x && ev.y === p.y);
+  if (e) return { id: e.id, scale: e.scale, flip: e.flip, overlap: 0 };
   return chooseClayTree(p, boxes, plan.designs);
 }

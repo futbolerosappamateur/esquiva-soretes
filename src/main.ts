@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { applySmoothFilter } from './assets/AssetLoader';
 import { audio } from './audio/AudioManager';
 import { loadGameFont } from './graphics/BitmapFontBuilder';
 import { canvasSizeFor, installRenderScale, renderScale, watchRenderScale } from './graphics/renderScale';
@@ -83,6 +84,10 @@ const game = new Phaser.Game({
     TreeTestScene,
   ],
 });
+
+// Los dibujos con sombreado (plastilina: árboles, autos, animales...) se filtran suave, se carguen
+// cuando se carguen: con el filtro por píxeles del pixel art quedan serruchados al agrandarlos.
+game.textures.on(Phaser.Textures.Events.ADD, (_key: string, texture: Phaser.Textures.Texture) => applySmoothFilter(texture));
 
 // La resolución sigue al tamaño de la ventana (y baja sola si el equipo no da abasto).
 watchRenderScale(game);

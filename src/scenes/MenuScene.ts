@@ -8,7 +8,7 @@ import { records } from '../core/records';
 import { saveStore } from '../core/save';
 import { applyPlayerCharacter } from '../graphics/characterTextures';
 import { ObstacleManager } from '../entities/obstacles/ObstacleManager';
-import { ANIM } from '../graphics/animations';
+import { ANIM, cycleDistance } from '../graphics/animations';
 import { FX_FRAMES, TEX, UI_FRAMES } from '../graphics/keys';
 import { isTouchPrimary } from '../input/device';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
@@ -28,7 +28,7 @@ import { THEMES } from '../world/themes';
 import { WorldView } from '../world/WorldView';
 
 const UI_DEPTH = DEPTH.overlay;
-const WALK_SPEED = 26;
+const WALK_SPEED = 30;
 const WALKER_SCREEN_X = 104;
 const WALKER_Y = 199;
 
@@ -68,6 +68,11 @@ export class MenuScene extends Phaser.Scene {
       .setDepth(WALKER_Y + 0.5);
     fitToTexture(this.walker);
     this.walker.play(ANIM.player(0, 'walk'));
+    // Acá pasea más lento que en el juego: el paso se frena en la misma medida, para que los pies no patinen
+    // (si el arte dice cuánto avanza en una vuelta del ciclo; si no, queda con su ritmo).
+    const stride = cycleDistance(this.textures, TEX.player(0), 'walk');
+    const walk = this.walker.anims.currentAnim;
+    if (stride && walk) this.walker.anims.timeScale = (WALK_SPEED * walk.frames.length) / (stride * walk.frameRate);
 
     this.buildUi();
     audio.playMusic('menu');

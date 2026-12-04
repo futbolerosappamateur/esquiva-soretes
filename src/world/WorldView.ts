@@ -12,7 +12,7 @@ import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
 import { FX_FRAMES, TEX } from '../graphics/keys';
 import { ensureCornerSign } from '../graphics/textures/propTextures';
-import type { BackdropSegment } from './backdrop/backdropMath';
+import { canopySwayAngle, swayAmplitudeFor, type BackdropSegment } from './backdrop/backdropMath';
 import { BackdropView, type BackdropTree } from './backdrop/BackdropView';
 import { CROSS_STREET_WIDTH } from './LevelGenerator';
 import { PROP_DEFS, type LevelLayout, type PropPlacement } from './LevelLayout';
@@ -37,7 +37,7 @@ interface AnimatedTree {
   /** Desfase (s), así no se mecen todos a la vez. */
   phase: number;
   frame: number;
-  /** Eventos: cuándo arrancó (reloj del mundo). */
+  /** Eventos: cuándo arrancó la última vez (reloj del mundo). */
   started: number | null;
 }
 
@@ -62,7 +62,25 @@ interface LampSpot {
 interface ForegroundTree {
   img: Phaser.GameObjects.Image;
   halfW: number;
+  /** Desfase y amplitud (grados) del vaivén: cuelga de arriba y se mece apenas. */
+  phase: number;
+  sway: number;
 }
+
+/** Cartel con el nombre de la calle, en la esquina. */
+interface CornerSign {
+  img: Phaser.GameObjects.Image;
+  x: number;
+  halfW: number;
+  alpha: number;
+}
+
+/**
+ * Los carteles de esquina están junto al cordón, por delante del pibe, y la chapa queda a la altura
+ * de su cabeza justo donde se espera el semáforo: mientras pasa por detrás se aclaran. Cuánto,
+ * con qué margen a los costados (unidades) y qué tan rápido (por segundo).
+ */
+const CORNER_SIGN_FADE = { alpha: 0.35, margin: 10, speed: 5 };
 
 interface FallingLeaf {
   sprite: Phaser.GameObjects.Image;
@@ -107,6 +125,7 @@ export class WorldView {
   private readonly npcs: Npc[] = [];
   private readonly lamps: LampLight[] = [];
   private readonly lampSpots: LampSpot[] = [];
+  private readonly cornerSigns: CornerSign[] = [];
   private lampsLit = false;
   private readonly fgTrees: ForegroundTree[] = [];
   /** Los árboles de primer plano se arman cuando llega su dibujo (se baja después de empezar). */
@@ -233,7 +252,8 @@ export class WorldView {
 
     // En la calle no hay autos estacionados: los que circulan los maneja el tránsito (world/traffic).
     this.setLampsLit(env.lampsLit);
-    this.fgPending = (opts.barrioId && FOREGROUND_TREES.barrios[opts.barrioId]) || null;
+    // Copas de primer plano: sólo en los barrios arbolados y nunca en invierno (los árboles de la vereda están pelados).
+    this.fgPending = (env.foliage !== 'bare' && opts.barrioId && FOREGROUND_TREES.barrios[opts.barrioId]) || null;
 
     if (opts.pigeons !== false) for (const p of layout.pigeons) this.pigeons.push(new Pigeon(scene, p.x, p.y));
     for (const n of layout.npcs) this.npcs.push(new Npc(scene, n));
@@ -252,7 +272,9 @@ export class WorldView {
     const key = ensureCornerSign(this.scene.textures, street);
     const sign = this.scene.add.image(x, LAYOUT.propFrontY + 1, key).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY + 1);
     if (this.env.worldTint !== 0xffffff) sign.setTint(multiplyColor(this.env.worldTint, 0xdde0f0));
-    this.track(sign, x - 50, x + 50);
+    const halfW = sign.width / 2;
+    this.track(sign, x - halfW, x + halfW);
+    this.cornerSigns.push({ img: sign, x, halfW, alpha: 1 });
   }
 
   private treeTexture(variant: number): string {
@@ -348,14 +370,17 @@ export class WorldView {
   }
 
   /**
-   * Árboles de primer plano (sólo la copa, colgando desde arriba): se mueven
-   * más rápido que la calle (están más cerca) y no chocan con nada. Lejos de
-   * las esquinas, para no tapar los semáforos.
+   * Árboles de primer plano (sólo la copa, colgando desde arriba y fuera de
+   * foco): se mueven más rápido que la calle (están más cerca) y no chocan con
+   * nada. Lejos de las esquinas, para no tapar los semáforos.
    */
   private createForegroundTrees(every: [number, number]): void {
     const f = FOREGROUND_TREES;
     const layout = this.layout;
     const rng = new RNG((layout.worldWidth * 7919) ^ 0xf0e7);
+    // Como los árboles de la vereda: en otoño, las hojas doradas (en invierno no hay copas).
+    let tint = multiplyColor(f.shade, this.env.worldTint);
+    if (this.env.foliage === 'autumn') tint = multiplyColor(tint, 0xffc488);
     let spot = 600 + rng.range(0, every[0]);
     while (spot < layout.length - 300) {
       const nearCorner = layout.crossings.some((c) => Math.abs((c.x0 + c.x1) / 2 - spot) < f.avoidCrossing);
@@ -363,19 +388,21 @@ export class WorldView {
       const flip = rng.chance(0.5);
       const art = URBAN_ART[id];
       if (!nearCorner && art) {
-        // Un poco más grande que su tamaño en la vereda: está más cerca de la cámara.
-        const s = f.scale;
+        // Más grande que en la vereda: está más cerca de la cámara.
+        const s = f.scale / art.ppu;
+        const height = art.h * s;
         // Con parallax, x es tal que la copa queda en el centro de la pantalla cuando la cámara pasa por "spot".
         const x = GAME_WIDTH / 2 + f.parallax * (spot - GAME_WIDTH / 2);
+        // Cuelga de su borde de arriba (fuera de la pantalla): al mecerse se mueven las hojas de abajo, que son las que se ven.
         const img = this.scene.add
-          .image(x, f.bottomY, URBAN_KEYS.frente, art.frame)
-          .setOrigin(0.5, 1)
-          .setScale(s / art.ppu)
+          .image(x, f.bottomY - height, URBAN_KEYS.frente, art.frame)
+          .setOrigin(0.5, 0)
+          .setScale(s)
           .setFlipX(flip)
           .setScrollFactor(f.parallax, 1)
           .setDepth(DEPTH.foreground)
-          .setTint(multiplyColor(f.shade, this.env.worldTint));
-        this.fgTrees.push({ img, halfW: (art.w * img.scaleX) / 2 });
+          .setTint(tint);
+        this.fgTrees.push({ img, halfW: (art.w * s) / 2 + f.sway, phase: (spot * 0.37) % (Math.PI * 2), sway: swayAmplitudeFor(height, f.sway) });
       }
       spot += rng.range(every[0], every[1]);
     }
@@ -460,7 +487,7 @@ export class WorldView {
   /**
    * Cambia el árbol quieto por el animado, cuando ya llegó su dibujo y el árbol
    * no se ve (así el cambio no se nota). Mece los que se ven y, si un árbol con
-   * evento entró en la pantalla, lo arranca.
+   * evento entró en la pantalla, lo arranca (y lo repite cada tanto, si su dibujo lo pide).
    */
   private updateAnimatedTrees(scrollX: number, listenerX: number): void {
     for (const t of this.animatedTrees) {
@@ -473,10 +500,13 @@ export class WorldView {
       let time: number;
       if (t.art.loop) time = this.clock + t.phase;
       else {
-        if (t.started === null) {
-          // Arranca cuando casi toda la copa ya entró en la pantalla (el pájaro se posa arriba, a un costado).
-          const halfW = (t.art.w * t.scale) / t.art.ppu / 2;
-          if (t.x - scrollX > GAME_WIDTH - Math.max(TREE_TUNING.eventTriggerMargin, halfW * 0.8)) continue;
+        // Los que se repiten vuelven a empezar después de un rato quietos en el último cuadro.
+        const again = t.started !== null && t.art.repite !== undefined && this.clock - t.started >= treeCycle(t.art) + t.art.repite;
+        if (t.started === null || again) {
+          // Arranca cuando casi toda la copa ya entró en la pantalla (el pájaro asoma arriba, a un costado).
+          const margin = Math.max(TREE_TUNING.eventTriggerMargin, ((t.art.w * t.scale) / t.art.ppu / 2) * 0.8);
+          const sx = t.x - scrollX;
+          if (sx > GAME_WIDTH - margin || (again && sx < margin)) continue;
           t.started = this.clock;
         }
         time = this.clock - t.started;
@@ -531,6 +561,7 @@ export class WorldView {
       // Posición en la pantalla (se mueve más rápido que la calle).
       const sx = t.img.x - scrollX * FOREGROUND_TREES.parallax;
       t.img.setVisible(sx + t.halfW > -20 && sx - t.halfW < GAME_WIDTH + 20);
+      if (t.img.visible) t.img.setAngle(canopySwayAngle(this.clock * 0.6, t.phase, t.sway));
     }
 
     const left = scrollX - 40;
@@ -538,6 +569,16 @@ export class WorldView {
     for (const c of this.cullables) c.obj.setVisible(c.x1 > left && c.x0 < right);
     for (const p of this.leafPiles) if (!p.cleared) p.img.setVisible(p.x > left - 20 && p.x < right + 20);
     if (this.animatedTrees.length) this.updateAnimatedTrees(scrollX, threatX);
+
+    for (const s of this.cornerSigns) {
+      if (!s.img.visible) continue;
+      const behind = threatY < s.img.y && Math.abs(threatX - s.x) < s.halfW + CORNER_SIGN_FADE.margin;
+      const target = behind ? CORNER_SIGN_FADE.alpha : 1;
+      if (s.alpha === target) continue;
+      const step = dt * CORNER_SIGN_FADE.speed;
+      s.alpha = target > s.alpha ? Math.min(target, s.alpha + step) : Math.max(target, s.alpha - step);
+      s.img.setAlpha(s.alpha);
+    }
 
     for (const p of this.pigeons) {
       if (!p.alive) continue;

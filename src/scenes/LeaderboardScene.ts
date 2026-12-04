@@ -22,6 +22,15 @@ import { addPanel } from '../ui/Panel';
 import { addText } from '../ui/text';
 
 type Tab = 'speed' | 'score' | 'character';
+/** Renglones del ranking (hasta diez) y lo que va debajo: la ayuda, la nota y los botones, sin pisarse. */
+const ROWS_Y = 72;
+const ROW_H = 13;
+const HINT_Y = 216;
+const NOTE_Y = GAME_HEIGHT - 39;
+const BUTTONS_Y = GAME_HEIGHT - 18;
+const BUTTON_W = 124;
+const BUTTON_STEP = 132;
+
 const TABS: Tab[] = ['speed', 'score', 'character'];
 type Source = 'device' | 'global';
 
@@ -83,7 +92,7 @@ export class LeaderboardScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#1d1424');
     addPanel(this, cx, 135, 440, 258);
     const found = getLevel(this.data0.levelRef);
-    addText(this, cx, 10, found ? `${TEXTS2.barrio.level} ${found.level.number} — ${found.barrio.name}` : t.title, { scale: 2, color: UI_COLORS.yellow, origin: [0.5, 0] });
+    addText(this, cx, 10, found ? `${TEXTS2.barrio.level} ${found.level.number} · ${found.barrio.name}` : t.title, { scale: 2, color: UI_COLORS.yellow, origin: [0.5, 0] });
     this.modeText = addText(this, cx, 30, '', { color: UI_COLORS.orange, origin: [0.5, 0] });
 
     TABS.forEach((tab, i) => {
@@ -92,12 +101,13 @@ export class LeaderboardScene extends Phaser.Scene {
       txt.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setTab(tab));
       this.tabTexts.push(txt);
     });
-    const modeBtn = new Button(this, cx - 148, GAME_HEIGHT - 16, t.switchMode, { width: 136, height: 17, onClick: () => this.toggleMode() });
+    // Los botones, adentro del cartel: sin llegar a los adornos de las esquinas (antes los tapaban a medias).
+    const modeBtn = new Button(this, cx - BUTTON_STEP, BUTTONS_Y, t.switchMode, { width: BUTTON_W, height: 17, onClick: () => this.toggleMode() });
     modeBtn.setEnabled(this.timeTrialAvailable);
-    this.sourceBtn = new Button(this, cx, GAME_HEIGHT - 16, '', { width: 136, height: 17, onClick: () => this.toggleSource() });
+    this.sourceBtn = new Button(this, cx, BUTTONS_Y, '', { width: BUTTON_W, height: 17, onClick: () => this.toggleSource() });
     this.sourceBtn.setEnabled(online.configured);
-    new Button(this, cx + 148, GAME_HEIGHT - 16, t.back, { width: 136, height: 17, onClick: () => this.back() });
-    this.noteText = addText(this, cx, GAME_HEIGHT - 35, '', { outline: false, color: 0x8a7f96, origin: [0.5, 0] });
+    new Button(this, cx + BUTTON_STEP, BUTTONS_Y, t.back, { width: BUTTON_W, height: 17, onClick: () => this.back() });
+    this.noteText = addText(this, cx, NOTE_Y, '', { outline: false, color: 0x8a7f96, origin: [0.5, 0] });
 
     this.input.keyboard?.on('keydown', uniqueKeyEvents((e: KeyboardEvent) => {
       if (isPanelOpen()) return;
@@ -179,18 +189,19 @@ export class LeaderboardScene extends Phaser.Scene {
     if (list.length === 0) return this.message(t.empty);
     const hx = [44, 70, 170, GAME_WIDTH - 44];
     list.forEach((e, i) => {
-      const y = 72 + i * 14;
+      const y = ROWS_Y + i * ROW_H;
       const mine = e.profileId === me;
       const color = i === 0 ? UI_COLORS.yellow : mine ? UI_COLORS.celeste : UI_COLORS.white;
       const charName = e.characterId === 'desconocido' ? '-' : getCharacter(e.characterId).name;
       const value = this.tab === 'score' ? formatThousands(e.score) + (e.assisted ? '*' : '') : formatTime(e.timeMs);
       this.rows.push(addText(this, hx[0], y, `${i + 1}.`, { color, origin: [1, 0] }));
       this.rows.push(addText(this, hx[1], y, e.nickname, { color }));
-      this.rows.push(addText(this, hx[2], y, charName, { outline: false, color: mine ? UI_COLORS.celeste : UI_COLORS.cream }));
+      // La letra sin borde empieza una unidad más arriba que la que lo tiene: se baja para que el renglón quede parejo.
+      this.rows.push(addText(this, hx[2], y + 1, charName, { outline: false, color: mine ? UI_COLORS.celeste : UI_COLORS.cream }));
       this.rows.push(addText(this, hx[3], y, value, { color, origin: [1, 0] }));
     });
     if (this.tab === 'score' && list.some((e) => e.assisted)) {
-      this.rows.push(addText(this, GAME_WIDTH / 2, 72 + list.length * 14 + 2, t.assistedNote, { outline: false, color: UI_COLORS.gray, origin: [0.5, 0] }));
+      this.rows.push(addText(this, GAME_WIDTH / 2, ROWS_Y + list.length * ROW_H + 3, t.assistedNote, { outline: false, color: UI_COLORS.gray, origin: [0.5, 0] }));
     }
   }
 
@@ -225,21 +236,21 @@ export class LeaderboardScene extends Phaser.Scene {
     const hx = [44, 70, 170, GAME_WIDTH - 44];
     const value = (r: LeaderboardRow) => (this.tab === 'score' ? formatThousands(r.score) : formatTime(r.timeMs));
     data.rows.forEach((r, i) => {
-      const y = 72 + i * 14;
+      const y = ROWS_Y + i * ROW_H;
       const color = r.rank === 1 ? UI_COLORS.yellow : r.isMe ? UI_COLORS.celeste : UI_COLORS.white;
       this.rows.push(addText(this, hx[0], y, `${r.rank}.`, { color, origin: [1, 0] }));
       const name = addText(this, hx[1], y, r.nickname, { color }).setInteractive({ useHandCursor: true });
       name.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.openProfile(r.profileId));
       this.rows.push(name);
-      this.rows.push(addText(this, hx[2], y, getCharacter(r.characterId).name, { outline: false, color: r.isMe ? UI_COLORS.celeste : UI_COLORS.cream }));
+      this.rows.push(addText(this, hx[2], y + 1, getCharacter(r.characterId).name, { outline: false, color: r.isMe ? UI_COLORS.celeste : UI_COLORS.cream }));
       this.rows.push(addText(this, hx[3], y, value(r), { color, origin: [1, 0] }));
     });
-    let y = 72 + data.rows.length * 14 + 2;
+    let y = ROWS_Y + data.rows.length * ROW_H + 3;
     if (data.me && !data.rows.some((r) => r.isMe)) {
       this.rows.push(addText(this, GAME_WIDTH / 2, y, `${o.myRank}: ${data.me.rank} · ${value(data.me)}`, { color: UI_COLORS.celeste, origin: [0.5, 0] }));
       y += 12;
     }
-    this.rows.push(addText(this, GAME_WIDTH / 2, Math.max(y, 214), o.tapHint, { outline: false, color: UI_COLORS.gray, origin: [0.5, 0] }));
+    this.rows.push(addText(this, GAME_WIDTH / 2, Math.max(y, HINT_Y), o.tapHint, { outline: false, color: UI_COLORS.gray, origin: [0.5, 0] }));
   }
 
   private openProfile(profileId: string): void {

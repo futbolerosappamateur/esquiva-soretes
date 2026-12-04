@@ -67,10 +67,11 @@ export class CharacterSelectScene extends Phaser.Scene {
     const found = getLevel(this.levelRef);
     if (found) {
       const modeLabel = this.mode === 'timeTrial' ? TEXTS2.hud.timeTrial : 'NORMAL';
-      addText(this, GAME_WIDTH - 8, 8, `${found.barrio.name} · NIVEL ${found.level.number} · ${modeLabel}`, { outline: false, color: UI_COLORS.gray, origin: [1, 0] });
+      addText(this, GAME_WIDTH - 8, 5, `${found.barrio.name} · NIVEL ${found.level.number} · ${modeLabel}`, { outline: false, color: UI_COLORS.gray, origin: [1, 0] });
     }
-    addIcon(this, GAME_WIDTH - 60, 22, ICON_FRAMES.coin);
-    addText(this, GAME_WIDTH - 52, 18, `${saveStore.get().wallet.coins}`, { color: UI_COLORS.yellow });
+    // Las monedas, despegadas del cartel de abajo (antes los números apoyaban en su borde).
+    addIcon(this, GAME_WIDTH - 60, 19, ICON_FRAMES.coin);
+    addText(this, GAME_WIDTH - 52, 15, `${saveStore.get().wallet.coins}`, { color: UI_COLORS.yellow });
 
     const save = saveStore.get();
     CHARACTERS.forEach((c, i) => {
@@ -87,7 +88,14 @@ export class CharacterSelectScene extends Phaser.Scene {
         addIcon(this, x + 12, y + 12, ICON_FRAMES.lock);
         if (c.unlock.kind === 'future') addText(this, x - 14, y + 4, '?', { color: UI_COLORS.gray });
       } else if (!save.seenCharacters.includes(c.id)) {
-        addText(this, x, y + 2, '¡NUEVO!', { outline: true, color: UI_COLORS.green, origin: [0.5, 0] });
+        // Etiqueta al pie de la ficha: arriba le tapaba la cabeza al personaje.
+        const top = y + CELL_H - 13;
+        const tag = addText(this, x, top - 1, '¡NUEVO!', { outline: false, color: 0x120c18, origin: [0.5, 0] });
+        const w = Math.min(CELL_W - 4, Math.ceil(tag.width) + 4);
+        const band = this.add.graphics();
+        band.fillStyle(0x120c18, 1).fillRoundedRect(x - w / 2 - 1, top - 1, w + 2, 11, 3);
+        band.fillStyle(0x6fe07a, 1).fillRoundedRect(x - w / 2, top, w, 9, 2);
+        this.children.bringToTop(tag);
       }
       frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => (this.index === i ? this.confirm() : this.setIndex(i, true)));
       this.cells.push({ frame, sprite });

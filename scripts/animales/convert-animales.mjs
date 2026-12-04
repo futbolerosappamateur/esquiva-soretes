@@ -204,7 +204,8 @@ for (const v of cfg.variantes) {
   const { atlas, rects } = pack(frames.map((f) => ({ name: f.name, img: f.img })), 1024, 2);
   const key = `animal-${v.id}`;
   save(atlas, path.join(OUT_DIR, `${v.id}.png`));
-  const json = { frames: {}, meta: { image: `${v.id}.png`, size: { w: atlas.w, h: atlas.h }, scale: '1' } };
+  // meta.smooth: dibujos con sombreado (plastilina); el juego los filtra suave en vez de por píxeles.
+  const json = { frames: {}, meta: { image: `${v.id}.png`, size: { w: atlas.w, h: atlas.h }, scale: '1', smooth: true } };
   for (const f of frames) {
     const r = rects[f.name];
     json.frames[f.name] = {

@@ -109,6 +109,12 @@ export const ASSET_MANIFEST: AssetEntry[] = [
   // El Pibe de la Gorra, de plastilina (estética definitiva): art/source/pibe-plastilina-*.png.
   ...characterArt('pibe', [4, 6]),
   characterPortrait('pibe'),
+  // La Nena del Barrio: art/source/piba-plastilina-*.png.
+  ...characterArt('piba', [4, 6]),
+  characterPortrait('piba'),
+  // La Nena del Monopatín: art/source/skater-plastilina-*.png.
+  ...characterArt('skater', [4, 6]),
+  characterPortrait('skater'),
   // Ejemplos (descomentar cuando existan los archivos):
   // { kind: 'atlas', key: 'char-pibe-0', url: 'assets/characters/pibe-0.png', atlasUrl: 'assets/characters/pibe-0.json', origin: { x: 0.5, y: 47 / 48 } },
   // { kind: 'image', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },

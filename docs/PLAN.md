@@ -126,13 +126,33 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
    - ✅ **Árboles animados** (2 de diciembre de 2026):
      - Los árboles de la vereda se mecen con la brisa: cada nivel tiene 3 dibujos con brisa
        (los mismos cada vez que se juega) y los demás siguen quietos.
-     - A veces, un **árbol con evento**: un pájaro que se posa y un gato que trepa. Se ve una
-       vez, cuando el árbol entra en la pantalla.
+     - Además, **árboles con evento**: un pájaro o un gato que aparecen cuando el árbol entra en
+       la pantalla.
      - Son sólo dibujo: no cambian el nivel ni las reglas, y no tapan soretes, monedas ni la
        misión.
-     - **Para probar:** `?prueba=arboles` y `?arbol=todos|evento|no`, en desarrollo o con `?debug`.
-     - **Falta:** los tres árboles grandes con la copa entera (vienen cortados) y las versiones
-       de otoño e invierno. Ver "Árboles animados" en `art/README.md`.
+     - **3 de diciembre: frutales y árboles con animales.** Diez árboles nuevos (un naranjo, un
+       limonero, un frutal y siete con flores) reemplazaron al de viento y a los dos con evento.
+       Ahora cada nivel tiene 3 dibujos con evento que se turnan, uno cada 1200 a 2000 unidades:
+       asoma un pájaro, trepa un gato o se posa una paloma cuando el árbol entra en la pantalla,
+       y se repite si el pibe se queda cerca.
+     - **Para probar:** `?prueba=arboles` y `?arbol=todos|<id>|no`, en desarrollo o con `?debug`.
+     - **Falta:** la lámina del naranjo sin cortar (vino partida y se reparó), los tres árboles
+       grandes con la copa entera (vienen cortados) y las versiones de otoño e invierno. Ver
+       "Árboles animados" en `art/README.md`.
+   - ✅ **La Nena del Barrio y la Nena del Monopatín** (3 de diciembre de 2026): ya son de
+     plastilina, como el pibe, en todo el juego (partida, portada, selección de personaje, barra
+     de progreso y avatar).
+     - La del monopatín va siempre arriba del monopatín: se desliza, se da impulso con un pie,
+       salta con él y hace un caballito mientras dura el turbo. Lo que se le embarra son las
+       ruedas.
+     - **Zapatillas sucias:** el conversor ahora las ubica por color y el barro es de
+       plastilina (antes eran cuadraditos). De paso se arregló al pibe: con dos soretes pisados,
+       la segunda mancha le caía en la remera.
+     - **Para probar:** `?level=versalles-1&personaje=skater` (o `piba`), en desarrollo o con
+       `?debug`.
+     - **Falta:** la Corredora (la cuarta del comienzo) y los personajes que se destraban; una
+       pose de pie y tranquila para la Nena del Barrio (hoy espera en guardia) y otra para su
+       doble salto. Ver "Personajes" en `art/README.md`.
 8. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
    personajes iniciales.
 
@@ -172,8 +192,9 @@ reales** de quien juega.
 - **Cuentas:** Supabase, Google Cloud (para entrar con Google), Meta (para entrar con Facebook),
   y el hosting con la delegación del dominio en NIC Argentina. Algunas aprobaciones, como la de
   la red de anuncios, tardan semanas y piden el sitio publicado.
-- **Arte:** las piezas del escenario por separado, la hoja de proporciones y los otros 3
-  personajes iniciales en plastilina.
+- **Arte:** las piezas del escenario por separado, la hoja de proporciones y la Corredora, la
+  que falta de los 4 personajes iniciales en plastilina (las dos nenas llegaron el 3 de
+  diciembre de 2026).
 - **Revisión legal** antes de lanzar con publicidad: juegan chicos, así que los avisos tienen que
   ser no personalizados, la ley de etiquetado frontal (27.642) prohíbe publicitarles alimentos
   con sellos, y hacen falta las condiciones y la política de privacidad.

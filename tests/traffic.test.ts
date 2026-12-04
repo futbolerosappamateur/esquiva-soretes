@@ -13,7 +13,7 @@ import {
   type LaneDef,
 } from '../src/data/traffic';
 import { BARRIOS } from '../src/data/campaign';
-import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, CLAY_POOPS, CLAY_TREES, clayPoopFor, spotHash, URBAN_ART } from '../src/data/urban';
+import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, CLAY_POOPS, CLAY_TREES, clayPoopFor, FOREGROUND_TREES, spotHash, URBAN_ART } from '../src/data/urban';
 import { chooseClayTree, treeOverlap, visibleBoxes } from '../src/world/clayTrees';
 import { OBSTACLE_TYPES } from '../src/entities/obstacles/ObstacleTypes';
 import { CrossingController, TRAFFIC_NEAR_STOP_Y, type CrossingGeometry } from '../src/world/crossing/CrossingController';
@@ -694,6 +694,21 @@ describe('Objetos de plastilina', () => {
       });
     }
     expect(clayPoopFor('looseTile', 0, 10, 10)).toBeNull();
+  });
+
+  it('las copas de primer plano cuelgan desde arriba de la pantalla y no llegan a la vereda', () => {
+    const f = FOREGROUND_TREES;
+    // Tapan cielo y techos, nunca donde se juega.
+    expect(f.bottomY).toBeLessThan(LAYOUT.sidewalkTop);
+    for (const id of CLAY_CANOPIES) {
+      const art = URBAN_ART[id];
+      expect(art.atlas, id).toBe('frente');
+      // Más altas que lo que se ve de ellas: el borde de arriba queda fuera de la pantalla aunque se mezan.
+      const height = (art.h * f.scale) / art.ppu;
+      expect(height, id).toBeGreaterThan(f.bottomY + 2 * f.sway);
+      // Enteras de lado a lado: salen de los árboles chicos de la vereda, no de los grandes (que venían cortados).
+      expect((art.w * f.scale) / art.ppu, id).toBeLessThan(GAME_WIDTH * 0.6);
+    }
   });
 });
 

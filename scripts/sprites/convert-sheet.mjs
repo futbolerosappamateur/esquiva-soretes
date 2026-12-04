@@ -19,10 +19,30 @@
 // Los dibujos pueden venir en una hoja ("source") o en varias ("sheets": una
 // por animación, cada una con su escala, porque cada hoja suele venir dibujada
 // a un tamaño distinto).
+//
+// Ciclos (caminar, correr): "cycles" dice qué cuadros forman cada uno. Esos
+// cuadros se registran por la cabeza (así no tiembla de un cuadro al otro) y,
+// con "distance", el juego sabe cuánto avanza el personaje en una vuelta del
+// ciclo: la corrida se anima a esa velocidad (los pies no patinan) y la
+// caminata de la portada, que es un paseo lento, también. En una hoja con
+// "baseline": "row", cada dibujo conserva su altura sobre la línea del piso de
+// su fila: el cuadro en el aire de una corrida queda en el aire en vez de
+// apoyarse en el piso.
+//
+// Sobre ruedas (la nena del monopatín): no da pasos, así que su ciclo lleva
+// "seconds" (lo que dura una vuelta a la velocidad normal) y, si repite
+// cuadros, "sequence" (el orden en que se muestran). Con "anchor" (un color en
+// la parte de abajo del dibujo: la tabla), todos los cuadros se acomodan por
+// ahí y no por el torso o la cabeza: el monopatín no se le corre por debajo.
+//
+// Suciedad: "shoes" dice de qué color son las zapatillas (o las ruedas) y el
+// barro se pinta sólo ahí. Sin "shoes" se usa el método anterior (lo claro o
+// rojo de la parte de abajo), que alcanza para el pixel art.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
+import { dilate, erode } from '../vehiculos/imagen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
@@ -168,6 +188,8 @@ function segment(img, region, minArea, gap) {
     } else rows.push({ top: s.y, bottom: s.y + s.h, items: [s] });
   }
   rows.sort((a, b) => a.top - b.top);
+  // La línea del piso de la fila: donde apoya el dibujo que llega más abajo.
+  for (const r of rows) for (const s of r.items) s.rowBottom = r.bottom;
   return rows.map((r) => r.items.sort((a, b) => a.x - b.x));
 }
 
@@ -318,7 +340,73 @@ function torsoCenter(small) {
   return n ? sum / n : small.w / 2;
 }
 
-function place(small, palette, c, flip, nudge) {
+/**
+ * Centro horizontal de lo que tiene el color del ancla en la parte de abajo del dibujo
+ * ("anchor": { band, color }): la tabla del monopatín. Quien anda sobre ruedas se apoya ahí, no en
+ * el cuerpo: si se centrara por el torso o por la cabeza, al inclinarse para impulsarse el
+ * monopatín se le correría por debajo. Devuelve null si no encuentra ese color.
+ */
+function anchorCenter(small, anchor) {
+  const test = colorTest(anchor.color);
+  const top = topRow(small);
+  if (top < 0) return null;
+  let bottom = top;
+  for (let y = small.h - 1; y > top; y--) {
+    let any = false;
+    for (let x = 0; x < small.w && !any; x++) any = small.rgba[(y * small.w + x) * 4 + 3] >= 0.5;
+    if (any) {
+      bottom = y;
+      break;
+    }
+  }
+  const from = Math.round(bottom - (bottom - top) * (anchor.band ?? 0.16));
+  let x0 = small.w;
+  let x1 = -1;
+  for (let y = from; y <= bottom; y++) {
+    for (let x = 0; x < small.w; x++) {
+      const k = (y * small.w + x) * 4;
+      if (small.rgba[k + 3] < 0.5 || !test(small.rgba[k], small.rgba[k + 1], small.rgba[k + 2])) continue;
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+    }
+  }
+  return x1 < 0 ? null : (x0 + x1) / 2;
+}
+
+/** Primera fila con algo dibujado (o -1). */
+function topRow(small) {
+  for (let y = 0; y < small.h; y++) {
+    for (let x = 0; x < small.w; x++) if (small.rgba[(y * small.w + x) * 4 + 3] >= 0.5) return y;
+  }
+  return -1;
+}
+
+/**
+ * Centro horizontal de la cabeza: lo dibujado en la franja de arriba, de un
+ * alto fijo (`band`, en píxeles del cuadro). La cabeza es rígida: sirve para
+ * registrar los cuadros de un ciclo aunque los brazos y las piernas cambien.
+ */
+function headCenter(small, band) {
+  const top = topRow(small);
+  if (top < 0) return small.w / 2;
+  let sum = 0;
+  let n = 0;
+  for (let y = top; y < Math.min(small.h, top + band); y++) {
+    for (let x = 0; x < small.w; x++) {
+      if (small.rgba[(y * small.w + x) * 4 + 3] >= 0.5) {
+        sum += x;
+        n++;
+      }
+    }
+  }
+  return n ? sum / n : small.w / 2;
+}
+
+/**
+ * Ubica un dibujo en su cuadro. `shiftX` lo corre (px del cuadro, con
+ * decimales: se redondea junto con el centrado) y `lift` lo levanta del piso.
+ */
+function place(small, palette, c, flip, nudge, shiftX = 0, lift = 0) {
   const frame = blank(FRAME, FRAME);
   // Fila más baja con algo dibujado: ahí van los pies. En pixel art queda una fila
   // por encima del piso (el contorno ocupa la del piso); en suave, sobre el piso.
@@ -326,9 +414,10 @@ function place(small, palette, c, flip, nudge) {
   for (let y = small.h - 1; y >= 0 && lowest < 0; y--) {
     for (let x = 0; x < small.w; x++) if (small.rgba[(y * small.w + x) * 4 + 3] >= 0.5) lowest = y;
   }
-  const cx = flip ? small.w - 1 - torsoCenter(small) : torsoCenter(small);
-  const ox = Math.round(FRAME / 2 - cx) + (nudge?.[0] ?? 0) * RS;
-  const oy = GROUND - (OUTLINE ? RS : 0) - lowest + (nudge?.[1] ?? 0) * RS;
+  const centre = (c.anchor ? anchorCenter(small, c.anchor) : null) ?? torsoCenter(small);
+  const cx = flip ? small.w - 1 - centre : centre;
+  const ox = Math.round(FRAME / 2 - cx + shiftX) + (nudge?.[0] ?? 0) * RS;
+  const oy = GROUND - (OUTLINE ? RS : 0) - lowest - Math.round(lift) + (nudge?.[1] ?? 0) * RS;
   // Suave: se conservan los bordes semitransparentes (lo casi invisible se descarta).
   const minAlpha = SMOOTH ? 0.08 : 0.5;
   let clipped = 0;
@@ -376,11 +465,16 @@ function outline(frame, color) {
 }
 
 /**
- * Zapatillas sucias: busca las zapatillas (píxeles claros o rojos en la parte
- * de abajo del dibujo), las separa en dos y pinta de marrón la suela y la punta.
+ * Zapatillas sucias. Si la configuración dice de qué color son ("shoes"), las
+ * ubica por color y las embarra con `muddy` (más abajo). Si no, el método
+ * anterior: busca píxeles claros o rojos en la parte de abajo del dibujo, los
+ * separa en dos grupos y pinta de marrón la suela y la punta, en cuadraditos
+ * (sirve para el pixel art; en un dibujo con remera rayada o pantalón con
+ * raya, mancha lo que no es).
  */
 function dirty(frame, level, c) {
   if (level === 0) return frame;
+  if (c.shoes) return muddy(frame, level, c.shoes);
   const out = { w: FRAME, h: FRAME, data: new Uint8ClampedArray(frame.data) };
   let top = FRAME;
   let bottom = 0;
@@ -449,6 +543,226 @@ function dirty(frame, level, c) {
       out.data[j * 4 + 2] = Math.round(col[2] * mix + frame.data[j * 4 + 2] * (1 - mix));
     }
   }
+  return out;
+}
+
+// ------------------------------------- zapatillas sucias, ubicadas por color
+
+const toHsv = (r, g, b) => {
+  const mx = Math.max(r, g, b);
+  const d = mx - Math.min(r, g, b);
+  let h = 0;
+  if (d) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, mx ? d / mx : 0, mx / 255];
+};
+
+/** Prueba de color: { hue: [desde, hasta] (en grados; puede pasar por 360), minSat, maxSat, minVal, maxVal }. */
+function colorTest(def) {
+  if (!def) return () => false;
+  return (r, g, b) => {
+    const [h, s, v] = toHsv(r, g, b);
+    if (def.hue) {
+      const [a, z] = def.hue;
+      if (a <= z ? h < a || h > z : h < a && h > z) return false;
+    }
+    return s >= (def.minSat ?? 0) && s <= (def.maxSat ?? 1) && v >= (def.minVal ?? 0) && v <= (def.maxVal ?? 1);
+  };
+}
+
+const hash2 = (x, y) => {
+  let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+};
+/** Ruido suave (0..1), siempre el mismo para el mismo punto. */
+function noise(x, y) {
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const tx = x - x0;
+  const ty = y - y0;
+  const sx = tx * tx * (3 - 2 * tx);
+  const sy = ty * ty * (3 - 2 * ty);
+  const a = hash2(x0, y0);
+  const b = hash2(x0 + 1, y0);
+  const c = hash2(x0, y0 + 1);
+  const d = hash2(x0 + 1, y0 + 1);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+const smooth = (a, b, v) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Lo que se embarra de un dibujo ("shoes" en la configuración): las zapatillas
+ * o, en un personaje que anda sobre ruedas, las ruedas. Se ubican por color,
+ * en la parte de abajo de la figura (`band`): `accent` es el color propio (el
+ * rojo o el rosa de la zapatilla, el amarillo de la rueda) y `body`, el resto
+ * (la puntera y la suela blancas). Lo fino se descarta (`open`, en unidades:
+ * la raya blanca de un pantalón no es una zapatilla) y una mancha cuenta sólo
+ * si tiene bastante del color propio (`minAccent`): así la remera rayada o una
+ * mano no pasan por zapatilla. Devuelve las manchas, de adelante hacia atrás.
+ */
+function findShoes(frame, sc) {
+  const N = FRAME * FRAME;
+  const d = frame.data;
+  let top = FRAME;
+  let bottom = -1;
+  for (let y = 0; y < FRAME; y++) {
+    for (let x = 0; x < FRAME; x++) {
+      if (!d[(y * FRAME + x) * 4 + 3]) continue;
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  if (bottom < 0) return { mask: new Uint8Array(N), shoes: [] };
+  const from = Math.max(0, Math.round(bottom - (bottom - top) * (sc.band ?? 0.5)));
+  const isAccent = colorTest(sc.accent);
+  const isBody = colorTest(sc.body);
+  const mask = new Uint8Array(N);
+  const accent = new Uint8Array(N);
+  for (let y = from; y <= bottom; y++) {
+    for (let x = 0; x < FRAME; x++) {
+      const i = y * FRAME + x;
+      if (d[i * 4 + 3] < 128) continue;
+      if (isAccent(d[i * 4], d[i * 4 + 1], d[i * 4 + 2])) mask[i] = accent[i] = 1;
+      else if (isBody(d[i * 4], d[i * 4 + 1], d[i * 4 + 2])) mask[i] = 1;
+    }
+  }
+  // Primero se tapan los huequitos (el surco entre la suela y la capellada, un brillo) y después se
+  // descarta lo fino.
+  const r = Math.max(1, Math.round((sc.open ?? 0.75) * RS));
+  const fillR = Math.max(1, Math.round((sc.fill ?? 0.3) * RS));
+  const filled = erode(dilate(mask, FRAME, FRAME, fillR), FRAME, FRAME, fillR);
+  const core = dilate(erode(filled, FRAME, FRAME, r), FRAME, FRAME, r);
+  const seen = new Uint8Array(N);
+  const shoes = [];
+  for (let i = 0; i < N; i++) {
+    if (!core[i] || seen[i]) continue;
+    const px = [];
+    const st = [i];
+    seen[i] = 1;
+    const box = { x0: FRAME, y0: FRAME, x1: -1, y1: -1 };
+    let acc = 0;
+    while (st.length) {
+      const j = st.pop();
+      px.push(j);
+      acc += accent[j];
+      const x = j % FRAME;
+      const y = (j - x) / FRAME;
+      box.x0 = Math.min(box.x0, x);
+      box.x1 = Math.max(box.x1, x);
+      box.y0 = Math.min(box.y0, y);
+      box.y1 = Math.max(box.y1, y);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= FRAME || ny >= FRAME) continue;
+          const k = ny * FRAME + nx;
+          if (!core[k] || seen[k]) continue;
+          seen[k] = 1;
+          st.push(k);
+        }
+      }
+    }
+    const big = px.length >= (sc.minArea ?? 6) * RS * RS;
+    const coloured = acc / px.length >= (sc.minAccent ?? 0.12);
+    if (process.env.SHOES_LOG) console.log(`    ${frame.name ?? ''} mancha ${(px.length / RS / RS).toFixed(1)} u², color propio ${((100 * acc) / px.length).toFixed(0)} %, x ${(box.x0 / RS).toFixed(1)}-${(box.x1 / RS).toFixed(1)}, y ${(box.y0 / RS).toFixed(1)}-${(box.y1 / RS).toFixed(1)}${big && coloured ? '' : ' (descartada)'}`);
+    if (!big || !coloured) continue;
+    // Lo que se pinta: la mancha y su borde (lo que la apertura le había redondeado).
+    const own = new Uint8Array(N);
+    for (const j of px) own[j] = 1;
+    const grown = dilate(own, FRAME, FRAME, r + 1);
+    const paint = [];
+    for (let j = 0; j < N; j++) if (grown[j] && (mask[j] || (filled[j] && d[j * 4 + 3] >= 128))) paint.push(j);
+    // Dos zapatillas superpuestas (un pie pasa por delante del otro) forman una sola mancha, más grande
+    // que una zapatilla: se parte al medio, a lo largo, para que "una sucia" siga siendo una.
+    const pieces = px.length > (sc.maxArea ?? 48) * RS * RS ? splitInTwo(paint, box) : [paint];
+    for (const piece of pieces) shoes.push({ ...boxOf(piece), px: piece, area: px.length / pieces.length });
+  }
+  shoes.sort((a, b) => b.x1 - a.x1);
+  return { mask, shoes };
+}
+
+function boxOf(px) {
+  const box = { x0: FRAME, y0: FRAME, x1: -1, y1: -1 };
+  for (const j of px) {
+    const x = j % FRAME;
+    const y = (j - x) / FRAME;
+    box.x0 = Math.min(box.x0, x);
+    box.x1 = Math.max(box.x1, x);
+    box.y0 = Math.min(box.y0, y);
+    box.y1 = Math.max(box.y1, y);
+  }
+  return box;
+}
+
+/** Parte una mancha en dos por la mitad de su lado más largo. */
+function splitInTwo(px, box) {
+  const wide = box.x1 - box.x0 >= box.y1 - box.y0;
+  const mid = wide ? (box.x0 + box.x1) / 2 : (box.y0 + box.y1) / 2;
+  const a = [];
+  const b = [];
+  for (const j of px) {
+    const x = j % FRAME;
+    const v = wide ? x : (j - x) / FRAME;
+    (v > mid ? a : b).push(j);
+  }
+  return [a, b].filter((piece) => piece.length > 0);
+}
+
+const MUD_DARK = [92, 52, 22];
+const MUD_LIGHT = [140, 88, 38];
+
+/**
+ * Barro de plastilina sobre las zapatillas (o las ruedas) que encuentra
+ * findShoes: una sucia (la de adelante) o las dos. En la zapatilla embarra la
+ * suela y la punta, con el borde ondulado; en la rueda ("mud": "wheel"), la
+ * banda de rodamiento. El barro conserva el sombreado del dibujo.
+ */
+function muddy(frame, level, sc) {
+  const out = { w: FRAME, h: FRAME, data: new Uint8ClampedArray(frame.data) };
+  const { shoes } = findShoes(frame, sc);
+  const wheel = sc.mud === 'wheel';
+  shoes.slice(0, level).forEach((s, n) => {
+    const bw = s.x1 - s.x0 + 1;
+    const bh = s.y1 - s.y0 + 1;
+    const cx = (s.x0 + s.x1) / 2;
+    const cy = (s.y0 + s.y1) / 2;
+    const radius = Math.max(bw, bh) / 2;
+    const phase = 1.3 + n * 2.9;
+    for (const j of s.px) {
+      const x = j % FRAME;
+      const y = (j - x) / FRAME;
+      // El ruido va pegado a la zapatilla (no al cuadro): la mancha se mueve con ella.
+      const nx = (x - s.x0) / RS;
+      const ny = (y - s.y1) / RS;
+      let m;
+      if (wheel) {
+        const dd = Math.hypot(x - cx, y - cy) / radius;
+        const edge = 0.52 + 0.08 * Math.sin(Math.atan2(y - cy, x - cx) * 3 + phase);
+        m = smooth(edge - 0.1, edge + 0.1, dd);
+      } else {
+        const u = (x - s.x0) / bw;
+        const t = (y - s.y0) / bh;
+        const line = 0.5 - 0.2 * smooth(0.5, 1, u) + 0.07 * Math.sin(u * 8 + phase) + 0.1 * (noise(nx / 1.3 + 11, ny / 1.3 + 5) - 0.5);
+        m = smooth(line - 0.07, line + 0.07, t);
+        // Salpicaduras por encima del borde.
+        const drop = noise(nx / 0.8 + 31, ny / 0.8 + 17);
+        if (t > line - 0.32) m = Math.max(m, 0.85 * smooth(0.74, 0.84, drop));
+      }
+      if (m <= 0.01) continue;
+      const tone = noise(nx / 1.6 + 7, ny / 1.6 + 3);
+      const lum = (0.299 * frame.data[j * 4] + 0.587 * frame.data[j * 4 + 1] + 0.114 * frame.data[j * 4 + 2]) / 255;
+      const shade = 0.6 + 0.55 * lum;
+      const k = m * 0.93;
+      for (let ch = 0; ch < 3; ch++) {
+        const mud = (MUD_DARK[ch] + (MUD_LIGHT[ch] - MUD_DARK[ch]) * tone) * shade;
+        out.data[j * 4 + ch] = Math.round(frame.data[j * 4 + ch] * (1 - k) + mud * k);
+      }
+    }
+  });
   return out;
 }
 
@@ -663,11 +977,42 @@ for (const rs of SCALES) {
   const base = (unitsTall * RS) / (ref.h * refFactor);
   console.log(`Detalle ${RS}: cuadros de ${FRAME}×${FRAME}, escala ${base.toFixed(3)} (el cuadro de referencia mide ${ref.h} px de alto)`);
   // Escala de cada cuadro: la de su hoja y, si hace falta, una propia.
-  const smalls = names.map((name) => {
+  const factors = names.map((name) => {
     const sp = spec(name);
-    const sh = sheets[sp.sheet];
-    return downscale(sh.img, at(sp.sheet, sp.sprite), base * sh.scale * (sp.scale ?? 1));
+    return base * sheets[sp.sheet].scale * (sp.scale ?? 1);
   });
+  const smalls = names.map((name, i) => {
+    const sp = spec(name);
+    return downscale(sheets[sp.sheet].img, at(sp.sheet, sp.sprite), factors[i]);
+  });
+  // Hojas con "baseline": "row": cada dibujo queda a su altura sobre el piso de su fila.
+  const lifts = names.map((name, i) => {
+    const sp = spec(name);
+    if (sheets[sp.sheet].def.baseline !== 'row') return 0;
+    const box = at(sp.sheet, sp.sprite);
+    return (box.rowBottom - (box.y + box.h)) * factors[i];
+  });
+  // Ciclos: la cabeza de todos sus cuadros va a la misma columna (la del medio de las que traían).
+  const shifts = names.map(() => 0);
+  const headBand = Math.round((cfg.headBand ?? 0.3) * unitsTall * RS);
+  for (const [cycleName, cycle] of Object.entries(cfg.cycles ?? {})) {
+    const idx = (cycle.frames ?? []).map((n) => {
+      const i = names.indexOf(n);
+      if (i < 0) throw new Error(`El ciclo "${cycleName}" nombra un cuadro que no está en "frames": ${n}`);
+      return i;
+    });
+    // Con ancla (el monopatín), los cuadros ya quedan registrados por ella: la cabeza se mueve con el cuerpo.
+    if (idx.length === 0 || cfg.anchor) continue;
+    const offsets = idx.map((i) => {
+      const flip = spec(names[i]).flip === true;
+      const mirror = (v) => (flip ? smalls[i].w - 1 - v : v);
+      return mirror(headCenter(smalls[i], headBand)) - mirror(torsoCenter(smalls[i]));
+    });
+    const sorted = [...offsets].sort((a, b) => a - b);
+    const target = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+    idx.forEach((i, k) => (shifts[i] = target - offsets[k]));
+    if (DEBUG) console.log(`  Ciclo ${cycleName}: cabeza corrida ${idx.map((i) => (shifts[i] / RS).toFixed(2)).join(' · ')} u`);
+  }
 
   // Paleta común a todos los cuadros (sólo estilo pixel).
   const samples = [];
@@ -677,7 +1022,8 @@ for (const rs of SCALES) {
 
   const frames = names.map((name, i) => {
     const sp = spec(name);
-    const f = place(smalls[i], palette, cfg, sp.flip === true, sp.nudge);
+    const f = place(smalls[i], palette, cfg, sp.flip === true, sp.nudge, shifts[i], lifts[i]);
+    f.name = name;
     if (f.clipped > 0) console.warn(`  Ojo: "${name}" no entra en el cuadro (${f.clipped} píxeles cortados): achicalo con "scale" o movelo con "nudge".`);
     return OUTLINE ? outline(f, OUTLINE) : f;
   });
@@ -689,6 +1035,25 @@ for (const rs of SCALES) {
     const file = `${cfg.look}-${level}${suffix}`;
     // displayScale: el juego muestra los cuadros a esta escala (1/RS: 0,5 si están dibujados al doble).
     const atlas = { frames: {}, meta: { app: 'esquiva-soretes convert-sheet', image: `${file}.png`, size: { w: sheet.w, h: sheet.h }, scale: '1', displayScale: 1 / RS, smooth: SMOOTH } };
+    // Ciclos con "distance": unidades que avanza el personaje en una vuelta (el juego ajusta la velocidad de la animación).
+    // "seconds": cuánto dura una vuelta a la velocidad normal (para quien no da pasos: el monopatín).
+    // "sequence": el orden en que se muestran los cuadros, si no es de corrido (se pueden repetir).
+    const cycles = Object.fromEntries(
+      Object.entries(cfg.cycles ?? {})
+        .map(([name, c]) => [
+          name,
+          {
+            ...(typeof c.distance === 'number' && c.distance > 0 ? { distance: c.distance } : {}),
+            ...(typeof c.seconds === 'number' && c.seconds > 0 ? { seconds: c.seconds } : {}),
+            ...(Array.isArray(c.sequence) ? { order: c.sequence } : {}),
+          },
+        ])
+        .filter(([, meta]) => Object.keys(meta).length > 0),
+    );
+    for (const [name, c] of Object.entries(cfg.cycles ?? {})) {
+      for (const n of c.sequence ?? []) if (!(c.frames ?? []).includes(n)) throw new Error(`La secuencia del ciclo "${name}" nombra un cuadro que no es suyo: ${n}`);
+    }
+    if (Object.keys(cycles).length) atlas.meta.cycles = cycles;
     frames.forEach((f, i) => {
       const fx = (i % COLUMNS) * FRAME;
       const fy = Math.floor(i / COLUMNS) * FRAME;
@@ -704,6 +1069,32 @@ for (const rs of SCALES) {
     });
     save(sheet, `public/assets/characters/${file}.png`);
     fs.writeFileSync(path.resolve(ROOT, `public/assets/characters/${file}.json`), JSON.stringify(atlas, null, 1));
+    if (DEBUG && cfg.shoes && level === 0 && rs === SCALES[SCALES.length - 1]) {
+      // Imagen de control: qué tomó por zapatilla en cada cuadro (verde, la de adelante; celeste, la otra; violeta, de más).
+      const marks = blank(sheet.w, sheet.h);
+      marks.data.set(sheet.data);
+      const tints = [[70, 220, 90], [70, 190, 240], [200, 90, 230]];
+      frames.forEach((f, i) => {
+        const fx = (i % COLUMNS) * FRAME;
+        const fy = Math.floor(i / COLUMNS) * FRAME;
+        findShoes(f, cfg.shoes).shoes.forEach((s, n) => {
+          const tint = tints[Math.min(n, 2)];
+          for (const j of s.px) {
+            const k = ((fy + Math.floor(j / FRAME)) * sheet.w + fx + (j % FRAME)) * 4;
+            for (let ch = 0; ch < 3; ch++) marks.data[k + ch] = Math.round(marks.data[k + ch] * 0.35 + tint[ch] * 0.65);
+          }
+        });
+      });
+      for (let k = 0; k < marks.data.length; k += 4) {
+        const al = marks.data[k + 3] / 255;
+        const x = (k / 4) % sheet.w;
+        const y = Math.floor(k / 4 / sheet.w);
+        const bg = (Math.floor(x / 24) + Math.floor(y / 24)) % 2 ? [58, 44, 66] : [48, 36, 56];
+        for (let ch = 0; ch < 3; ch++) marks.data[k + ch] = Math.round(marks.data[k + ch] * al + bg[ch] * (1 - al));
+        marks.data[k + 3] = 255;
+      }
+      save(marks, `art/debug/${cfg.look}-shoes.png`);
+    }
     if (DEBUG && rs === SCALES[SCALES.length - 1]) {
       // Imagen de control: los cuadros sobre un damero (achicada si los cuadros son muy grandes).
       const zoom = Math.max(1, 4 / RS);

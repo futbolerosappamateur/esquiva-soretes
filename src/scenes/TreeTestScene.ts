@@ -27,12 +27,12 @@ interface Item {
 /**
  * Prueba de los árboles animados (?prueba=arboles, en desarrollo o con ?debug):
  * cada uno junto al árbol quieto de siempre con el mismo dibujo (si lo tiene),
- * apoyados en la misma línea, a la escala del juego. Los eventos (el pájaro, el
- * gato que trepa) se repiten solos.
+ * apoyados en la misma línea, a la escala del juego. Los eventos (el pájaro que
+ * asoma, el gato que trepa) se repiten solos.
  *
  * Teclas: flechas, rueda o arrastrar = mover · Z = tamaño (×1 es el del juego)
  * · F = dar vuelta · ESPACIO = pausa y cuadro a cuadro con → · E = eventos de
- * nuevo · ESC = menú. En un nivel: ?level=versalles-1&arbol=todos (o =evento).
+ * nuevo · ESC = menú. En un nivel: ?level=versalles-1&arbol=todos (o el id de uno).
  */
 export class TreeTestScene extends Phaser.Scene {
   private items: Item[] = [];

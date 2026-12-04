@@ -2331,12 +2331,12 @@
    "kind": "canopy",
    "atlas": "frente",
    "frame": "copa-amarilla",
-   "w": 387,
-   "h": 244,
-   "ppu": 2.151,
+   "w": 290,
+   "h": 210,
+   "ppu": 1.784,
    "foot": {
-    "x": 190.7,
-    "y": 219
+    "x": 94.8,
+    "y": 201
    }
   },
   {
@@ -2344,12 +2344,12 @@
    "kind": "canopy",
    "atlas": "frente",
    "frame": "copa-rosa",
-   "w": 337,
-   "h": 230,
-   "ppu": 2.111,
+   "w": 301,
+   "h": 206,
+   "ppu": 1.965,
    "foot": {
-    "x": 174.9,
-    "y": 207
+    "x": 87.4,
+    "y": 195
    }
   },
   {
@@ -2357,12 +2357,25 @@
    "kind": "canopy",
    "atlas": "frente",
    "frame": "copa-verde",
-   "w": 344,
-   "h": 239,
-   "ppu": 2.165,
+   "w": 306,
+   "h": 204,
+   "ppu": 2.131,
    "foot": {
-    "x": 161.5,
-    "y": 215
+    "x": 165.3,
+    "y": 194
+   }
+  },
+  {
+   "id": "copa-jacaranda",
+   "kind": "canopy",
+   "atlas": "frente",
+   "frame": "copa-jacaranda",
+   "w": 323,
+   "h": 190,
+   "ppu": 2.243,
+   "foot": {
+    "x": 39.6,
+    "y": 180
    }
   },
   {
