@@ -5,6 +5,9 @@ para pedirlos. El juego no los usa directamente: un conversor los limpia y los
 lleva al tamaño del juego (cada tipo de dibujo tiene el suyo y su carpeta en
 `public/assets/`: personajes, autos, animales, árboles, objetos y fondos).
 
+**Lo que falta dibujar**, todo junto y con el pedido listo para pegar en el generador de
+imágenes: [PEDIDOS.md](PEDIDOS.md).
+
 ## La estética: plastilina
 
 La estética definitiva es la de `source/estetica-fondo.png` y
@@ -436,22 +439,55 @@ colectivo, pantallas en el centro, el costado de los colectivos... Para eso:
 
 ## Logo de la portada
 
-El logo animado (de plastilina: el sorete salta y el farol titila) está en
-`source/logo.gif` y sus cuadros, en `source/logo/`. Para actualizarlo:
+La marca llegó el 8 de diciembre de 2026 y está en `source/marca/`:
+
+- `logo-principal.png` (1254 × 1254): el cartel con el obelisco, el mate, el farol y el
+  sorete sobre la vereda. Es el del menú y la portada.
+- `logo-horizontal.png` (2172 × 724): la versión apaisada. Se usa en la imagen para compartir.
+- `piezas.png`: la versión compacta, el isotipo, la "ES" (los íconos salen de ahí), el sorete,
+  el mate y el farol sueltos.
+- `brand-board.png`: todas las versiones juntas y la paleta: azul marino `#1E315B`, crema
+  `#F2E1C8`, amarillo mostaza `#F6B21A`, celeste `#7EC7E8`, marrón `#8B5A3C`, verde `#6BA24A`,
+  coral `#E67D6F` y verde azulado `#3E7E72`.
+
+El logo principal viene quieto. Para que siga animado como el GIF de antes (`source/logo.gif`:
+el sorete salta y el farol titila), `npm run logo` lo separa en capas y el juego las anima:
+
+- **La placa:** el logo sin el sorete ni sus cuatro chispas. Los huecos se rellenan con lo
+  que los rodea, siguiendo el borde del arco del cartel y las filas de baldosas, porque cuando
+  el sorete salta se ve lo que tenía atrás.
+- **El sorete y las chispas**, cada uno con su sombrita pegada (se mueve con ellos).
+- **La luz del farol** apagándose, y dos manchas hechas por código: la sombra de apoyo del
+  sorete (se achica y se aclara cuando salta) y el brillo del farol.
+
+La animación va de a pasos, a 12 por segundo, como el stop-motion. Los pasos (cuánto sube el
+sorete, cuánto se aplasta y se estira, el tamaño de las chispas y la luz del farol) están en
+`PASOS`, en `scripts/logo/capas-logo.mjs`, y los usan el juego y la portada.
 
 ```bash
-npm run logo                 # arma public/assets/ui/logo.png con los cuadros de source/logo/
+npm run logo                 # o con -- --debug
 ```
 
-El conversor suaviza el borde y avisa si los cuadros son chicos. El juego y la
-portada usan esa misma hoja **en WebP** (pesa la cuarta parte):
-`public/assets/ui/logo.webp` y `sitio/logo-animado.webp`. Se generan a partir
-de `public/assets/ui/logo.png` con cualquier conversor a WebP que conserve la
-transparencia (por ejemplo, squoosh.app). Para que se
-vea nítido en pantallas grandes conviene mandarlo **de 1200 px o más, en PNG
-con fondo transparente** y, si es animado, **un PNG por cuadro** (el GIF tiene
-256 colores y el borde serruchado). En el menú se muestra de 104 unidades de
-alto (`LOGO_UNITS` en `src/assets/manifest.ts`).
+Genera:
+
+- `public/assets/ui/logo-capas.webp|json`: el atlas del juego. El menú muestra el logo de 104
+  unidades de alto; el dibujo alcanza para pantallas ×6.
+- `src/data/logoArt.json`: dónde va cada pieza y los pasos (lo lee `src/ui/clayLogo.ts`).
+- `sitio/logo/`: las capas de la portada en WebP y `logo.css` (posiciones y animación). El HTML
+  lo escribe en `sitio/index.html`, entre `<!-- logo: -->` y `<!-- /logo -->`.
+- Los íconos, en `sitio/` y en `public/`: `favicon-32.png` y `favicon-64.png` (la "ES"),
+  `apple-touch-icon.png` e `icon-512.png` (el logo sobre el azul marino de la marca).
+- `sitio/og-image.jpg`: la imagen para compartir (1200 × 630: el logo horizontal sobre el
+  atardecer de la portada).
+
+Con `--debug` deja en `art/debug/logo/` qué tomó por cada pieza (`1-piezas`), la placa
+rellena (`2-placa` y `2-placa-zona`), los 16 pasos armados como en el juego (`3-pasos`) y el
+ícono (`4-icono-es`). Los WebP y el JPEG los escribe Python con Pillow; si no está, quedan en
+PNG y lo avisa.
+
+Si llega otra versión del logo principal con el mismo dibujo, alcanza con reemplazar
+`logo-principal.png` y correr `npm run logo`. Si el sorete o el farol cambian de lugar, hay que
+revisar las cajas donde los busca el script (`SORETE_BOX`, `SPARK_BOX` y `LAMP_BOX`).
 
 ## Personajes
 

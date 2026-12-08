@@ -163,6 +163,9 @@ y poné el teléfono en horizontal.
   guardado del perfil activo).
 - `?scale=N` (de 1 a 8, admite decimales) fija la resolución interna: `?scale=1` es la original
   de 480×270 y `?scale=4`, 1920×1080 (ver "Resolución" más abajo).
+- `?prueba=musica` abre la prueba de música: el tema del juego en cada género y, con ↑ ↓, la
+  versión de cada barrio. En un nivel, `?musica=tango` hace sonar ese género y
+  `?musica=villa-crespo`, la música de ese barrio (las dos cosas, en desarrollo o con `?debug`).
 
 Los atajos que cambian el nivel o la posición (`?seed`, `?env`, `?block`) marcan la partida como
 asistida: no entra al ranking de velocidad.
@@ -250,6 +253,30 @@ navegador. Las pasivas viven en `PassiveController`. Duraciones, recargas y efec
 en `src/data/characters.ts`. Los poderes no atraviesan sólidos ni vehículos, y el silbatazo sólo
 habilita el paso cuando la senda quedó libre (probado con silbatazos en cualquier momento).
 
+### Música
+
+No hay archivos de audio: la música se sintetiza en el momento (`src/audio/`). Son dos temas
+originales, la **"Milonga del Sorete"** (la de la partida) y el **"Tanguito de la Vereda"** (el
+del menú y el mapa).
+
+**Cada barrio toca la milonga en un género de la música argentina**: San Telmo en tango,
+Monserrat en candombe, La Boca en murga, Balvanera en rock, Chacarita en chamamé... Son 13
+géneros: milonga (la original, que suena en Versalles), tango, vals criollo, candombe, murga,
+chacarera, carnavalito, chamamé, cuarteto, cumbia, rock nacional, cachengue y tango electrónico.
+
+- **La melodía y los acordes son siempre los mismos** (`src/audio/theme.ts`); en los géneros de
+  tres tiempos (vals, chacarera, chamamé) la melodía canta las mismas notas con otras duraciones.
+- **Lo que cambia es el arreglo** (`src/audio/styles.ts`): el compás, el tempo, qué instrumento
+  canta en cada sección y qué hacen el bajo, los acordes y la percusión compás por compás. Los
+  instrumentos (violín, quena, sikus, acordeón, trompetas, coro, guitarras, charango, los
+  tambores del candombe, el bombo legüero, el bombo con platillo de la murga, güiro...) están en
+  `src/audio/synth.ts`.
+- **Qué género le toca a cada barrio** está en `src/data/barrioMusic.ts`. Cuando un género se
+  repite, cada barrio lo toca en otro tono o a otro tempo: no hay dos barrios que suenen igual,
+  y dos barrios seguidos en la campaña nunca comparten género.
+- Las pruebas comprueban que ningún género cambie una nota de la melodía, que el acompañamiento
+  toque notas del acorde de cada compás y que los dos temas originales sigan como se compusieron.
+
 ### Estructura
 
 ```
@@ -260,7 +287,7 @@ src/
   core/                   LocalStorage, perfiles y progreso, cronómetro, rankings, logros, estado de la partida
   abilities/              poderes (uno por personaje) y pasivas
   assets/                 manifiesto y carga de gráficos definitivos
-  audio/                  sintetizador Web Audio: efectos y música
+  audio/                  sintetizador Web Audio: efectos, música y sus versiones por género
   input/                  teclado (KeyboardInputState) + controles táctiles
   graphics/               lienzo de pixel art, fuente, animaciones, looks de personajes
     textures/             generadores de los gráficos provisionales
@@ -282,7 +309,7 @@ docs/PUBLICAR.md          cómo se arma y se sube el sitio (portada pública + d
 sitio/                    la portada de esquivasoretes.com.ar (npm run sitio arma todo en dist-sitio/)
 tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, guardado, mapa, poderes,
                           cronómetro y récords, perfiles y logros, vecinas y perro perdido,
-                          rasgos de barrio y gente caminando)
+                          rasgos de barrio, gente caminando y música de los barrios)
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
                           online-rules.mjs (reglas del servidor) y online-sandbox/ (servidor de prueba)
@@ -298,6 +325,9 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
   vereda, árboles, estado de la vereda, palomas y peatones del fondo; ver
   `src/data/barrioTraits.ts`). Con los valores por defecto los niveles no cambian.
 - **Ambientación:** `src/data/environments.ts`.
+- **Música de un barrio:** su renglón en `src/data/barrioMusic.ts` (género y, si se quiere, otro
+  tono u otro tempo). **Un género nuevo:** una entrada en `STYLES` (`src/audio/styles.ts`), con
+  el patrón de cada instrumento para un compás. Se escuchan en `?prueba=musica`.
 - **Vehículos:** `src/data/vehicles.ts`. **Personajes:** `src/data/characters.ts` + un look en
   `src/graphics/characterLooks.ts`. **NPC:** `src/data/npcs.ts` (se arman combinando
   comportamientos de `src/npc/behaviors.ts`). **Misiones:** `src/data/missions.ts`.

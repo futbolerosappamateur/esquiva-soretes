@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
+import { barrioMusicKey, styleMusicKey, type MusicKey } from '../audio/catalog';
+import { isStyleId } from '../audio/styles';
 import { COIN_TUNING, CROSSING_TUNING, CROWD_TUNING, EFFECTS_TUNING, PLAYER_TUNING, RECORD_RULES, SCORING, SPEED_BONUS, WATER_TUNING } from '../config/balance';
 import { GAME_WIDTH, LAYOUT, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
@@ -18,6 +20,7 @@ import { createRun, takeUnbankedCoins, type Checkpoint, type LifeMark, type RunS
 import { saveStore } from '../core/save';
 import { settings } from '../core/settings';
 import { getBackdrop } from '../data/backdrops';
+import { BARRIO_MUSIC } from '../data/barrioMusic';
 import type { LevelRef } from '../data/campaign';
 import { getCharacter, isPlayable, type CharacterDef } from '../data/characters';
 import { missionFirstKey, type MissionDef } from '../data/missions';
@@ -484,8 +487,19 @@ export class GameScene extends Phaser.Scene {
 
     if (debugFlags.enabled) this.debugOverlay = new DebugOverlay(this);
 
-    audio.playMusic('game');
+    audio.playMusic(this.levelMusic());
     this.cameras.main.fadeIn(300, 18, 12, 24);
+  }
+
+  /**
+   * La música del nivel: la de su barrio. ?musica=tango fuerza un género y ?musica=villa-crespo,
+   * la de otro barrio (en desarrollo o con ?debug).
+   */
+  private levelMusic(): MusicKey {
+    const forced = import.meta.env.DEV || debugFlags.enabled ? debugFlags.music : null;
+    if (forced && isStyleId(forced)) return styleMusicKey(forced);
+    if (forced && Object.prototype.hasOwnProperty.call(BARRIO_MUSIC, forced)) return barrioMusicKey(forced);
+    return barrioMusicKey(this.built.barrio.id);
   }
 
   /**

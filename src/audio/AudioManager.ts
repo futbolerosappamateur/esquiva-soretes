@@ -1,5 +1,6 @@
 import { settings } from '../core/settings';
-import { Sequencer, TRACKS, type TrackName } from './music';
+import { trackFor, type MusicKey } from './catalog';
+import { Sequencer } from './music';
 import { SFX, type SfxName } from './sfx';
 import { createNoiseBuffer, type SynthContext } from './synth';
 
@@ -19,8 +20,8 @@ class AudioManager {
   private sfxBus: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private sequencer: Sequencer | null = null;
-  private currentTrack: TrackName | null = null;
-  private desiredTrack: TrackName | null = null;
+  private currentTrack: MusicKey | null = null;
+  private desiredTrack: MusicKey | null = null;
   private ducked = false;
   private initialized = false;
   private readonly lastPlayed = new Map<SfxName, number>();
@@ -101,7 +102,8 @@ class AudioManager {
     }
   }
 
-  playMusic(track: TrackName): void {
+  /** 'menu', 'game', 'barrio:san-telmo'… (ver audio/catalog.ts). Si ya suena ese, sigue sin cortarse. */
+  playMusic(track: MusicKey): void {
     this.desiredTrack = track;
     this.syncMusic();
   }
@@ -109,6 +111,11 @@ class AudioManager {
   stopMusic(): void {
     this.desiredTrack = null;
     this.syncMusic();
+  }
+
+  /** Qué tema suena y por qué paso va (null si no suena nada): para la prueba de música. */
+  get nowPlaying(): { key: MusicKey; step: number } | null {
+    return this.currentTrack && this.sequencer ? { key: this.currentTrack, step: this.sequencer.position } : null;
   }
 
   /** Baja la música (por ejemplo, durante la pausa). */
@@ -125,7 +132,7 @@ class AudioManager {
     this.sequencer = null;
     this.currentTrack = wanted;
     if (wanted) {
-      this.sequencer = new Sequencer(this.ctx, this.musicBus, this.noiseBuffer, TRACKS[wanted]);
+      this.sequencer = new Sequencer(this.ctx, this.musicBus, this.noiseBuffer, trackFor(wanted));
       this.sequencer.start();
     }
   }

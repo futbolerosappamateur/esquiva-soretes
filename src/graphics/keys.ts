@@ -44,8 +44,8 @@ export const TEX = {
 
   ui: 'ui',
   logo: 'logo',
-  /** Logo definitivo de la portada (animado), si se cargó: ver assets/manifest.ts. */
-  logoArt: 'logo-art',
+  /** Logo definitivo de la portada, por capas (atlas), si se cargó: ver assets/manifest.ts y ui/clayLogo.ts. */
+  logoArt: 'logo-capas',
   mascot: 'mascot',
   /** Flechita que marca la opción elegida en los menús. */
   cursor: 'menu-cursor',

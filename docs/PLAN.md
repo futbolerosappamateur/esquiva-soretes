@@ -153,7 +153,31 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - **Falta:** la Corredora (la cuarta del comienzo) y los personajes que se destraban; una
        pose de pie y tranquila para la Nena del Barrio (hoy espera en guardia) y otra para su
        doble salto. Ver "Personajes" en `art/README.md`.
-8. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
+8. ✅ **La música de cada barrio** (4 de diciembre de 2026): el tema del juego, la "Milonga del
+   Sorete", suena en cada barrio en un género de la música argentina.
+   - **13 géneros:** milonga (la original), tango, vals criollo, candombe, murga, chacarera,
+     carnavalito, chamamé, cuarteto, cumbia, rock nacional, cachengue y tango electrónico. La
+     melodía y los acordes son siempre los mismos; cambia el arreglo: el compás, el tempo, los
+     instrumentos y lo que hacen el bajo, los acordes y la percusión.
+   - **Los tres barrios que se juegan:** San Telmo, tango; Monserrat, candombe (era el "barrio
+     del Tambor"); Versalles, la milonga original.
+   - **Los otros 45 ya tienen el suyo** (`src/data/barrioMusic.ts`), con el motivo anotado
+     donde lo hay: La Boca, murga; Balvanera, rock (La Perla del Once); Constitución, cumbia;
+     Retiro, cuarteto (de ahí sale el tren a Córdoba); Chacarita, chamamé (de Lacroze salían
+     los trenes al Litoral); Mataderos, chacarera (la Feria); Liniers, carnavalito; Palermo,
+     cachengue; Puerto Madero, tango electrónico... Cambiar el de un barrio es cambiar un
+     renglón. Cuando un género se repite, cada barrio lo toca en otro tono o a otro tempo, y dos
+     barrios seguidos en la campaña nunca comparten género.
+   - El menú y el mapa siguen con el "Tanguito de la Vereda", y los dos temas originales
+     suenan igual que antes.
+   - Es sólo sonido: no cambia los niveles ni las reglas.
+   - **Para probar:** `?prueba=musica` (todos los géneros y la versión de cada barrio) y, en
+     un nivel, `?musica=tango` o `?musica=villa-crespo`, en desarrollo o con `?debug`.
+   - **Falta:** escucharlos con calma y ajustar lo que no convenza (están armados con las
+     reglas de cada género y medidos para que suenen igual de fuerte que la original, pero
+     el oído es la prueba que vale), y decidir si el menú y el mapa cambian de música según el
+     barrio elegido.
+9. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
    personajes iniciales.
 
 ## Decidido: el juego en la hora y la estación de la vida real
@@ -187,8 +211,6 @@ reales** de quien juega.
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
   punta del pasaje se dobla a Madero).
-- **Logo:** una versión más grande (1200 px o más, PNG con fondo transparente; si es animado,
-  los cuadros por separado). El de ahora mide 418 px y es GIF (borde serruchado, 256 colores).
 - **Cuentas:** Supabase, Google Cloud (para entrar con Google), Meta (para entrar con Facebook),
   y el hosting con la delegación del dominio en NIC Argentina. Algunas aprobaciones, como la de
   la red de anuncios, tardan semanas y piden el sitio publicado.

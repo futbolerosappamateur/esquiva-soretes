@@ -11,6 +11,7 @@ import { debugFlags } from './debug/DebugOverlay';
 import { BackdropTestScene } from './scenes/BackdropTestScene';
 import { AnimalTestScene } from './scenes/AnimalTestScene';
 import { TreeTestScene } from './scenes/TreeTestScene';
+import { MusicTestScene } from './scenes/MusicTestScene';
 import { BarrioCompleteScene } from './scenes/BarrioCompleteScene';
 import { BarrioScene } from './scenes/BarrioScene';
 import { BootScene } from './scenes/BootScene';
@@ -82,6 +83,7 @@ const game = new Phaser.Game({
     BackdropTestScene,
     AnimalTestScene,
     TreeTestScene,
+    MusicTestScene,
   ],
 });
 
@@ -110,6 +112,7 @@ void online.init();
 if (import.meta.env.DEV || debugFlags.enabled) {
   (window as unknown as { __ESQUIVA__: object }).__ESQUIVA__ = {
     game,
+    audio,
     saveStore,
     recordsRepo,
     createRun,

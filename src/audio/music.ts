@@ -1,17 +1,24 @@
 import { playInstrument, type InstrumentName, type SynthContext } from './synth';
 
 /**
- * Música original en formato de patrones (un token por semicorchea):
+ * Música original en formato de patrones (un token por paso; en la milonga, una semicorchea):
  *   "A4"        nota · "D4+F4+A4" acorde · "-" sostiene la nota anterior
  *   "."         silencio · "x" golpe (percusión)
+ *   "A4!" "x!"  acentuado · "A4," "x,"  suave
+ *
+ * Acá están los dos temas originales, tal como se compusieron. Las versiones de
+ * la milonga en otros géneros (una por barrio) se arman en styles.ts a partir de
+ * ella, y catalog.ts dice qué suena en cada lugar.
  */
 
 export type TrackName = 'menu' | 'game';
 
-interface Channel {
+export interface Channel {
   inst: InstrumentName;
   vol: number;
   steps: string[];
+  /** Cuánto del paso dura la nota (por defecto `DEFAULT_GATE`: casi ligada con la siguiente). */
+  gate?: number;
 }
 
 export interface Track {
@@ -21,7 +28,7 @@ export interface Track {
   channels: Channel[];
 }
 
-function bars(...rows: string[]): string[] {
+export function bars(...rows: string[]): string[] {
   return rows.join(' ').trim().split(/\s+/);
 }
 
@@ -38,7 +45,7 @@ const MILONGA_BASS = {
   C7: 'C2 - - G2 - - C3 -',
   Bb: 'Bb1 - - F2 - - Bb2 -',
 };
-const MILONGA_CHORD = {
+export const MILONGA_CHORD = {
   Dm: '. . D4+F4+A4 . . D4+F4+A4 . .',
   A7: '. . C#4+E4+G4 . . C#4+E4+G4 . .',
   Gm: '. . D4+G4+Bb4 . . D4+G4+Bb4 . .',
@@ -46,13 +53,13 @@ const MILONGA_CHORD = {
   C7: '. . E4+G4+Bb4 . . E4+G4+Bb4 . .',
   Bb: '. . D4+F4+Bb4 . . D4+F4+Bb4 . .',
 };
-const MILONGA_FORM: (keyof typeof MILONGA_BASS)[] = [
+export const MILONGA_FORM: (keyof typeof MILONGA_BASS)[] = [
   'Dm', 'Dm', 'A7', 'A7', 'A7', 'A7', 'Dm', 'Dm',
   'Gm', 'Gm', 'Dm', 'Dm', 'A7', 'A7', 'Dm', 'Dm',
   'F', 'C7', 'F', 'F', 'Bb', 'F', 'C7', 'A7',
 ];
 
-const GAME_TRACK: Track = {
+export const GAME_TRACK: Track = {
   bpm: 118,
   stepsPerBeat: 4,
   length: 8 * MILONGA_FORM.length,
@@ -119,6 +126,39 @@ export const TRACKS: Record<TrackName, Track> = {
   game: GAME_TRACK,
 };
 
+const DEFAULT_GATE = 0.94;
+/** Cuánto más fuerte suena un token acentuado ("!") y cuánto más bajo uno suave (","). */
+const ACCENT = 1.4;
+const SOFT = 0.6;
+
+export function secondsPerStep(track: Track): number {
+  return 60 / track.bpm / track.stepsPerBeat;
+}
+
+/**
+ * Programa lo que suena en un paso del tema, a partir del momento `time` (segundos
+ * del AudioContext). Lo usa el secuenciador en vivo y también sirve para grabar un
+ * tema entero sin tiempo real (OfflineAudioContext).
+ */
+export function scheduleStep(s: SynthContext, track: Track, step: number, time: number): void {
+  const secPerStep = secondsPerStep(track);
+  for (const ch of track.channels) {
+    let token = ch.steps[step % ch.steps.length];
+    if (!token || token === '-' || token === '.') continue;
+    let vol = ch.vol;
+    const mark = token[token.length - 1];
+    if (mark === '!' || mark === ',') {
+      vol *= mark === '!' ? ACCENT : SOFT;
+      token = token.slice(0, -1);
+    }
+    let holds = 0;
+    while (ch.steps[(step + 1 + holds) % ch.steps.length] === '-' && holds < 32) holds++;
+    const dur = (1 + holds) * secPerStep * (ch.gate ?? DEFAULT_GATE);
+    const notes = token === 'x' ? [] : token.split('+');
+    playInstrument(s, ch.inst, notes, time, dur, vol);
+  }
+}
+
 /**
  * Secuenciador con programación anticipada: cada 25 ms agenda las notas de
  * los próximos ~120 ms usando el reloj del AudioContext (timing preciso).
@@ -165,26 +205,19 @@ export class Sequencer {
   }
 
   private tick(): void {
-    const secPerStep = 60 / this.track.bpm / this.track.stepsPerBeat;
+    const secPerStep = secondsPerStep(this.track);
     const now = this.ctx.currentTime;
     if (this.nextTime < now - 0.25) this.nextTime = now + 0.03;
+    const s: SynthContext = { ctx: this.ctx, out: this.bus, noise: this.noiseBuffer, now: 0 };
     while (this.nextTime < now + 0.12) {
-      this.scheduleStep(this.step, this.nextTime, secPerStep);
+      scheduleStep(s, this.track, this.step, this.nextTime);
       this.nextTime += secPerStep;
       this.step = (this.step + 1) % this.track.length;
     }
   }
 
-  private scheduleStep(step: number, time: number, secPerStep: number): void {
-    const s: SynthContext = { ctx: this.ctx, out: this.bus, noise: this.noiseBuffer, now: 0 };
-    for (const ch of this.track.channels) {
-      const token = ch.steps[step % ch.steps.length];
-      if (!token || token === '-' || token === '.') continue;
-      let holds = 0;
-      while (ch.steps[(step + 1 + holds) % ch.steps.length] === '-' && holds < 32) holds++;
-      const dur = (1 + holds) * secPerStep * 0.94;
-      const notes = token === 'x' ? [] : token.split('+');
-      playInstrument(s, ch.inst, notes, time, dur, ch.vol);
-    }
+  /** Por dónde va el tema (paso dentro de la vuelta), para mostrarlo en la prueba de música. */
+  get position(): number {
+    return this.step;
   }
 }

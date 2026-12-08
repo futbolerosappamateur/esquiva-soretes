@@ -21,6 +21,7 @@ import { isPanelOpen } from '../social/ui/overlay';
 import { EffectsSystem } from '../systems/EffectsSystem';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
+import { addClayLogo } from '../ui/clayLogo';
 import { addText } from '../ui/text';
 import { generateMenuLayout } from '../world/LevelGenerator';
 import type { LevelLayout } from '../world/LevelLayout';
@@ -81,15 +82,14 @@ export class MenuScene extends Phaser.Scene {
 
   private buildUi(): void {
     const cx = GAME_WIDTH / 2;
-    // El logo definitivo (de plastilina, animado: el sorete salta y el farol titila)
+    // El logo definitivo (de plastilina, por capas: el sorete salta y el farol titila)
     // o, si no está, el provisional con el sorete al lado.
-    const art = this.textures.exists(TEX.logoArt) && this.anims.exists(ANIM.logoArt);
+    const clay = addClayLogo(this, cx, 3, UI_DEPTH);
+    const art = clay !== null;
     let logoBottom: number;
-    if (art) {
-      const logo = fitToTexture(this.add.sprite(cx, 3, TEX.logoArt, 'f0')).setOrigin(0.5, 0).setScrollFactor(0).setDepth(UI_DEPTH);
-      logo.play(ANIM.logoArt);
-      this.tweens.add({ targets: logo, y: 5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      logoBottom = 3 + logo.displayHeight;
+    if (clay) {
+      this.tweens.add({ targets: clay.container, y: 5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      logoBottom = 3 + clay.height;
     } else {
       const logo = fitToTexture(this.add.image(cx, 7, TEX.logo)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(UI_DEPTH);
       this.tweens.add({ targets: logo, y: 10, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

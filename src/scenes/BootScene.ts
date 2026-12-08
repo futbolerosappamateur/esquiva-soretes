@@ -97,6 +97,11 @@ export class BootScene extends Phaser.Scene {
       this.scene.start(SCENES.TREE_TEST);
       return;
     }
+    // ?prueba=musica: el tema del juego en cada género, para escucharlos (en desarrollo o con ?debug).
+    if (debugFlags.test === 'musica' && (import.meta.env.DEV || debugFlags.enabled)) {
+      this.scene.start(SCENES.MUSIC_TEST);
+      return;
+    }
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
     if (debugFlags.level) {
       // ?personaje=skater (el look o el id) elige con quién, en desarrollo o con ?debug.

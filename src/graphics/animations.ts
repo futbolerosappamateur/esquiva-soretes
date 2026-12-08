@@ -5,8 +5,6 @@ import { WAVING_NPC_LOOKS } from './textures/npcActorTextures';
 
 /** Claves de animación. */
 export const ANIM = {
-  /** Logo definitivo de la portada (la crea el manifiesto si el archivo está). */
-  logoArt: 'logo-art-anim',
   player: (dirt: number, name: PlayerAnim) => `player-${dirt}-${name}`,
   pigeonPeck: 'pigeon-peck',
   pigeonFly: 'pigeon-fly',

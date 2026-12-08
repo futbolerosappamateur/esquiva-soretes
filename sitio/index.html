@@ -13,10 +13,13 @@
     <meta property="og:url" content="https://esquivasoretes.com.ar/" />
     <meta property="og:title" content="Esquiva Soretes · Próximamente" />
     <meta property="og:description" content="Un juego porteño: caminá por las veredas de Buenos Aires sin pisar ni uno. Muy pronto." />
-    <meta property="og:image" content="https://esquivasoretes.com.ar/logo.png" />
-    <meta property="og:image:width" content="418" />
-    <meta property="og:image:height" content="418" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://esquivasoretes.com.ar/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Esquiva Soretes: el logo de plastilina, con el obelisco, un mate, un farol y un sorete sonriente." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- El logo por capas (lo genera npm run logo). -->
+    <link rel="stylesheet" href="logo/logo.css" />
     <style>
       @font-face {
         font-family: 'Geologica';
@@ -50,27 +53,10 @@
         gap: 14px;
         max-width: 640px;
       }
-      /* El logo animado: 9 cuadros en una grilla de 3×3 (el sorete salta y el farol titila). */
+      /* El logo de plastilina, por capas: el sorete salta y el farol titila (logo/logo.css). */
       .logo {
         width: min(80vw, 430px);
-        aspect-ratio: 1;
-        background: url('logo-animado.webp') 0 0 / 300% 300% no-repeat;
-        animation: logo 1.26s step-end infinite;
         filter: drop-shadow(0 18px 22px rgba(20, 10, 30, 0.45));
-      }
-      @keyframes logo {
-        0% { background-position: 0% 0%; }
-        11.11% { background-position: 50% 0%; }
-        22.22% { background-position: 100% 0%; }
-        33.33% { background-position: 0% 50%; }
-        44.44% { background-position: 50% 50%; }
-        55.55% { background-position: 100% 50%; }
-        66.66% { background-position: 0% 100%; }
-        77.77% { background-position: 50% 100%; }
-        88.88% { background-position: 100% 100%; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .logo { animation: none; }
       }
       h1 {
         font-size: clamp(2.3rem, 10vw, 4.4rem);
@@ -92,7 +78,19 @@
   </head>
   <body>
     <main>
-      <div class="logo" role="img" aria-label="Esquiva Soretes"></div>
+      <!-- logo: lo escribe npm run logo (scripts/logo/capas-logo.mjs) -->
+      <div class="logo" role="img" aria-label="Esquiva Soretes">
+        <img class="placa" src="logo/placa.webp" alt="" />
+        <span class="sombra"></span>
+        <img class="sorete" src="logo/sorete.webp" alt="" />
+        <img class="chispa0" src="logo/chispa0.webp" alt="" />
+        <img class="chispa1" src="logo/chispa1.webp" alt="" />
+        <img class="chispa2" src="logo/chispa2.webp" alt="" />
+        <img class="chispa3" src="logo/chispa3.webp" alt="" />
+        <img class="farol-tenue" src="logo/farol-tenue.webp" alt="" />
+        <span class="brillo"></span>
+      </div>
+      <!-- /logo -->
       <h1>Próximamente</h1>
       <p>Un juego porteño para esquivar soretes por las veredas de Buenos Aires.</p>
       <p>Muy pronto, en una vereda cerca tuyo.</p>
