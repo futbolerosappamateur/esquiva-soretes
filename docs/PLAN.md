@@ -59,7 +59,38 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      esquive, los soretes y la gente.
    - Cambiaron todos los niveles: los récords locales anteriores ya no se pueden comparar y
      hay una migración nueva de reglas para el servidor.
-4. **Puntos y tienda:** destrabar por puntos, objetos que ayudan y su validación en el servidor.
+4. ✅ **Puntos y tienda** (24 de diciembre de 2026):
+   - **Los personajes se destraban por monedas o con su desafío,** lo que pase primero. Cuenta el
+     total juntado desde el principio: gastar no los vuelve a trabar. Los totales: el Portero
+     300, la Vieja de la Manguera 500, el Paseador de Perros 700 y el Policía 900. Para
+     compararlos: hacer la campaña entera una vez, con tres estrellas en cada nivel, deja unas 870
+     monedas.
+   - **La tienda del barrio** se abre desde el mapa y desde la selección de personaje (tecla T o su
+     botón). Vende los cuatro objetos, con monedas del juego y nunca con dinero real:
+
+     | Objeto | Precio | Qué hace |
+     | --- | --- | --- |
+     | Broche de ropa | 30 | Si pisás un sorete, el tropezón dura 0,4 segundos en vez de 1,15. Queda puesto hasta el final. |
+     | Lata de espinaca | 40 | Turbo de 5 segundos, cuando se quiera: con la tecla Q o su botón. |
+     | Botas de lluvia | 50 | El primer sorete que se pisa no ensucia, no frena y no corta la racha. |
+     | Alfajor | 60 | Se sale con una cuarta zapatilla, que es la primera que se pierde. |
+
+     Repetir un nivel ya completo da unas 50 monedas: alcanza para un objeto por partida.
+   - **Uno de cada uno por partida, y se gastan recién cuando hacen efecto:** lo que no hizo falta
+     vuelve a casa. En la tienda se elige cuáles llevar y cuáles guardar para un nivel difícil.
+   - **Las partidas con objetos cuentan para el ranking.** El turbo no pasa la velocidad que el
+     servidor da por posible (si además hay un poder, vale el más fuerte de los dos, no se suman).
+     Con el alfajor gastado, el nivel no cuenta como "perfecto".
+   - **Con una cuenta, la compra la hace el servidor,** y cada partida informa qué objetos usó. Si
+     usó uno que el perfil no tiene, la partida queda en revisión y fuera del ranking (ver "La
+     tienda" en [ONLINE.md](ONLINE.md)).
+   - No cambian los niveles: los récords siguen valiendo. Hay dos migraciones nuevas para el
+     servidor.
+   - **Para probar:** `?objetos=todos` (o `=espinaca,botas`) los da sin comprarlos, en desarrollo o
+     con `?debug`.
+   - **Falta:** jugar un rato y ajustar los precios y los totales si se hacen cortos o largos
+     (`src/data/shop.ts` y `src/data/characters.ts`), y los cuatro íconos en plastilina (el pedido
+     está en [art/PEDIDOS.md](../art/PEDIDOS.md)).
 5. **Publicidad en el juego:** carteleras que traen los avisos del servidor, con avisos de la
    casa hasta que haya anunciantes, y un conteo de cuántas veces se vio cada uno.
 6. **Online:** prueba cerrada en esquivasoretes.com.ar: el proyecto de Supabase, entrar con
@@ -242,7 +273,8 @@ refugios de colectivo, el costado de los colectivos que pasan en los cruces, piz
 vereda, pantallas LED en el centro, el cartel de los taxis, y bancos y cestos de plaza. Fuera de
 la partida: la pantalla de carga y la de resultados ("esta cuadra te la trajo…").
 
-## Ideas de objetos para canjear (a confirmar)
+## Los objetos de la tienda
 
-Lata de espinaca (turbo), alfajor (una zapatilla extra), broche para la nariz (el olor no marea)
-y botas de lluvia (pisás uno sin ensuciarte).
+La lata de espinaca, el alfajor, el broche para la nariz y las botas de lluvia ya están (paso 4).
+Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING`
+(`src/config/balance.ts`), lo que hace en `src/scenes/GameScene.ts` y `npm run online:rules`.

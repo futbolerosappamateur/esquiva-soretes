@@ -17,7 +17,8 @@ textura y marcas de dedos, luz cálida de atardecer y colores porteños
 están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
 `piba-plastilina-*.png` y `skater-plastilina-*.png`), los autos, los animales,
 los árboles y los objetos de la vereda. Siguen provisionales, en pixel art, las
-fachadas, el suelo, la gente del barrio y los demás personajes.
+fachadas, el suelo, la gente del barrio y los demás personajes; y dibujados por
+código, los íconos (los de la tienda ya están pedidos en [PEDIDOS.md](PEDIDOS.md)).
 
 **En el juego los fondos van de frente**, no en perspectiva como en esas dos
 imágenes: las fachadas se ven derechas y la vereda, como en el juego de ahora.

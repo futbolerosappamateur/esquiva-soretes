@@ -216,18 +216,6 @@ describe('Partidas, checkpoints y contrarreloj', () => {
   });
 });
 
-describe('Tienda (preparada)', () => {
-  it('está cerrada: nada se puede comprar todavía y nada vende personajes de desafíos', async () => {
-    const { SHOP_ITEMS, SHOP_OPEN, isSellable } = await import('../src/data/shop');
-    expect(SHOP_OPEN).toBe(false);
-    for (const item of SHOP_ITEMS) {
-      expect(item.available, item.id).toBe(false);
-      expect(item.price).toBeGreaterThan(0);
-      expect(isSellable(item)).toBe(true);
-    }
-    expect(isSellable({ id: 'x', category: 'characters', name: 'PORTERO', price: 1, available: false, characterId: 'player_portero' })).toBe(false);
-  });
-});
 
 describe('Récords de la v0.2', () => {
   it('los puntajes por nivel se importan una sola vez como récords de puntuación (sin tiempo)', async () => {

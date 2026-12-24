@@ -25,7 +25,7 @@ está en **[docs/PLAN.md](docs/PLAN.md)**.
 - **Progreso guardado en la nube** y sincronizado: se puede jugar sin conexión y las partidas se
   mandan solas cuando vuelve. **Historial de partidas** y **récords personales**.
 - **Rankings globales** por nivel: menor tiempo, mayor puntaje y mejor marca de cada personaje.
-  Sólo partidas **verificadas por el servidor, completas y sin ayudas**. En el juego:
+  Sólo partidas **verificadas por el servidor, completas y sin retomar desde un checkpoint**. En el juego:
   RANKING → **VER: GLOBAL** (o la tecla **G**). Tocando un apodo se ve su ficha y se puede
   **reportar** o **bloquear**.
 - **Seguridad:** el juego nunca escribe la base directamente; funciones del servidor validan cada
@@ -45,9 +45,11 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
   terminar todos los niveles y ningún poder es obligatorio.
   - Iniciales: **El Pibe de la Gorra** (esquive rápido), **La Nena del Barrio** (salto doble),
     **La Nena del Monopatín** (turbo, siempre en monopatín rosa) y **La Corredora** (sprint).
-  - Por desafíos (sin monedas): **El Portero** (escobazo; depositá 20 residuos), **La Vieja de la
-    Manguera** (manguerazo; esquivá 15 chorros), **El Paseador de Perros** (olfato canino; 10
-    misiones con animales) y **El Policía** (silbatazo que frena el tránsito; 25 cruces seguros).
+  - Con su desafío o juntando monedas, lo que pase primero: **El Portero** (escobazo; depositá 20
+    residuos o juntá 300 monedas), **La Vieja de la Manguera** (manguerazo; esquivá 15 chorros o
+    500), **El Paseador de Perros** (olfato canino; 10 misiones con animales o 700) y **El Policía**
+    (silbatazo que frena el tránsito; 25 cruces seguros o 900). Cuenta todo lo juntado: gastar
+    monedas no los vuelve a trabar.
   - **El Vecino Desconfiado** queda preparado para más adelante (no se puede elegir todavía).
 - **Selección arcade** con estadísticas, poder, pasiva, desventaja y tus mejores marcas con cada
   personaje. Los bloqueados se ven como silueta con candado y lo que falta para desbloquearlos.
@@ -67,8 +69,8 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
 - **Vecinas que riegan la vereda** (avisan antes del chorro y el carril del cordón queda seco) y
   la misión del **perro perdido**.
 - **Logros persistentes** que desbloquean personajes, con aviso en pantalla.
-- **Tienda preparada** (cerrada todavía): las monedas quedan guardadas para ropa, zapatillas y
-  accesorios. Sin dinero real.
+- **La tienda del barrio:** objetos que ayudan en la partida, con las monedas que se juntan jugando
+  y sin dinero real. Está explicada en "Cómo jugar".
 
 ## Novedades de la versión 0.2
 
@@ -99,6 +101,8 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
 | Ir hacia las casas / hacia el cordón | ↑ W / ↓ S | Joystick |
 | Saltar | Espacio, X o K | Tocar la mitad derecha |
 | Poder especial | E | Botón redondo (arriba del salto) |
+| Abrir la lata de espinaca (de la tienda) | Q | Su botón (a la izquierda del salto) |
+| Tienda (en el mapa y en la selección de personaje) | T | Botón TIENDA |
 | Reintentar (contrarreloj) | R | — |
 | Ranking: global / este dispositivo | G | Botón VER |
 | Pausa | Esc o P | Botón ❚❚ |
@@ -112,7 +116,13 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
 - En las esquinas: cruzá con el **hombrecito verde** (+250) y sin que te toque un auto (+150).
   Esperar el rojo no resta puntos ni corta la racha. Si te toca un auto perdés una zapatilla
   y volvés a la ochava.
-- Las **monedas** se guardan al completar cada cuadra (son para la futura tienda; no son puntos).
+- Las **monedas** se guardan al completar cada cuadra. No son puntos: destraban personajes y compran
+  objetos en la tienda.
+- **La tienda** vende un **broche de ropa** (30 monedas: el olor no te marea y el tropezón es más
+  corto), una **lata de espinaca** (40: turbo de 5 segundos, cuando quieras), **botas de lluvia**
+  (50: el primer sorete que pisás no te ensucia ni te frena) y un **alfajor** (60: salís con cuatro
+  zapatillas). A cada partida llevás uno de cada uno y se gastan recién cuando te ayudan. Las
+  partidas con objetos cuentan para los rankings.
 - Las **vecinas que riegan** avisan antes del chorro: mojarse resta 50 puntos y resbala un poco,
   pero no ensucia zapatillas. Pasar sin mojarte da +100 y cuenta para desbloquear a la vieja.
 - **Perro perdido:** tocalo, te sigue, y llevalo con su dueña (que espera más adelante).
@@ -167,8 +177,11 @@ y poné el teléfono en horizontal.
   versión de cada barrio. En un nivel, `?musica=tango` hace sonar ese género y
   `?musica=villa-crespo`, la música de ese barrio (las dos cosas, en desarrollo o con `?debug`).
 
-Los atajos que cambian el nivel o la posición (`?seed`, `?env`, `?block`) marcan la partida como
-asistida: no entra al ranking de velocidad.
+- `?objetos=todos` da los cuatro objetos de la tienda sin comprarlos (o `?objetos=espinaca,botas`,
+  sólo esos). En desarrollo o con `?debug`.
+
+Los atajos que cambian el nivel, la posición o los objetos (`?seed`, `?env`, `?block`, `?objetos`)
+marcan la partida como asistida: no entra al ranking de velocidad.
 
 Se pueden combinar: `http://localhost:5173/?debug&level=monserrat-1&block=2&env=night`
 
@@ -283,7 +296,7 @@ chacarera, carnavalito, chamamé, cuarteto, cumbia, rock nacional, cachengue y t
 src/
   main.ts                 configuración de Phaser y escenas
   config/                 dimensiones, balance, controles, paleta y textos
-  data/                   datos del escenario: campaña, ambientaciones, vehículos, personajes, NPC, misiones
+  data/                   datos del escenario: campaña, ambientaciones, vehículos, personajes, NPC, misiones, tienda
   core/                   LocalStorage, perfiles y progreso, cronómetro, rankings, logros, estado de la partida
   abilities/              poderes (uno por personaje) y pasivas
   assets/                 manifiesto y carga de gráficos definitivos
@@ -297,7 +310,7 @@ src/
   world/                  generador de niveles, vista del mundo, temas
     crossing/             semáforo, tránsito, lógica y vista de los cruces
     map/                  GeoJSON, proyección, rasterizado y dibujo del mapa
-  scenes/                 Boot, Menú, Mapa, Barrio, Personaje, Juego, HUD, Pausa, Resultados...
+  scenes/                 Boot, Menú, Mapa, Barrio, Personaje, Tienda, Juego, HUD, Pausa, Resultados...
   social/                 modo online: sesión, cola de partidas, reglas de apodos, avatares
     rules/                reglas del juego que se exportan al servidor
     ui/                   panel HTML de la cuenta (formularios, perfiles, historial, ficha pública)
@@ -308,7 +321,7 @@ docs/PLAN.md              rumbo acordado y orden de trabajo
 docs/PUBLICAR.md          cómo se arma y se sube el sitio (portada pública + demo con contraseña)
 sitio/                    la portada de esquivasoretes.com.ar (npm run sitio arma todo en dist-sitio/)
 tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, guardado, mapa, poderes,
-                          cronómetro y récords, perfiles y logros, vecinas y perro perdido,
+                          cronómetro y récords, perfiles y logros, tienda, vecinas y perro perdido,
                           rasgos de barrio, gente caminando y música de los barrios)
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
@@ -331,6 +344,9 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 - **Vehículos:** `src/data/vehicles.ts`. **Personajes:** `src/data/characters.ts` + un look en
   `src/graphics/characterLooks.ts`. **NPC:** `src/data/npcs.ts` (se arman combinando
   comportamientos de `src/npc/behaviors.ts`). **Misiones:** `src/data/missions.ts`.
+- **Objetos de la tienda:** nombre, efecto y precio en `src/data/shop.ts`; cuánto dura o cuánto
+  ayuda cada uno, en `ITEM_TUNING` (`src/config/balance.ts`). El total de monedas de cada personaje
+  está en `src/data/characters.ts`. Después de cambiar un precio o un total: `npm run online:rules`.
 - **Gráficos definitivos:** declarar los archivos en `src/assets/manifest.ts` (imágenes,
   spritesheets o atlas con fondo transparente, con nombres de frame y punto de apoyo). Reemplazan
   al gráfico provisional con la misma clave sin tocar la lógica. Cada personaje dibuja su versión de
@@ -360,7 +376,9 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
   manguera, silbato, monopatín). Cada uno tiene una pose de poder provisional; si falta una
   animación, se usa la de reposo sin errores.
 - Otros NPC (paseador, policía, gato...) están definidos como datos pero todavía no aparecen.
-  La lluvia y las otras estaciones están preparadas como estructura. La tienda está cerrada.
+  La lluvia y las otras estaciones están preparadas como estructura.
+- Los íconos de los objetos de la tienda están dibujados por código, hasta que lleguen los de
+  plastilina (pedidos en [art/PEDIDOS.md](art/PEDIDOS.md)).
 
 ## Créditos
 

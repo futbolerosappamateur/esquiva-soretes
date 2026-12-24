@@ -76,13 +76,13 @@ export class HowToPlayScene extends Phaser.Scene {
     this.subtitle.setText(TEXTS.howTo.pageControls);
     this.keep(addText(this, cx, 60, TEXTS.howTo.goal, { color: UI_COLORS.cream, origin: [0.5, 0] }));
     TEXTS.howTo.keyboard.forEach(([key, action], i) => {
-      const y = 74 + i * 11;
+      const y = 73 + i * 10;
       this.keep(addText(this, 58, y, key, { color: UI_COLORS.yellow }));
       this.keep(addText(this, 124, y, action, { color: UI_COLORS.white }));
     });
     this.keep(addText(this, cx, 166, TEXTS.howTo.ghosting, { color: UI_COLORS.orange, origin: [0.5, 0], align: 'center', maxWidth: 380 }));
-    this.keep(addText(this, cx, 184, TEXTS.howTo.touch, { color: UI_COLORS.celeste, origin: [0.5, 0], align: 'center', maxWidth: 380 }));
-    this.keep(addText(this, cx, 208, 'TIP: EL MOVIMIENTO VERTICAL ES PROFUNDIDAD, NO UN SALTO.', { outline: false, color: UI_COLORS.gray, origin: [0.5, 0] }));
+    this.keep(addText(this, cx, 181, TEXTS.howTo.touch, { color: UI_COLORS.celeste, origin: [0.5, 0], align: 'center', maxWidth: 380 }));
+    this.keep(addText(this, cx, 210, 'TIP: EL MOVIMIENTO VERTICAL ES PROFUNDIDAD, NO UN SALTO.', { outline: false, color: UI_COLORS.gray, origin: [0.5, 0] }));
 
     const shadow = this.keep(this.add.image(390, 150, TEX.fx, FX_FRAMES.shadow).setAlpha(0.3));
     const runner = this.keep(fitToTexture(this.add.sprite(390, 150, TEX.player(0), 'run0').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY)));

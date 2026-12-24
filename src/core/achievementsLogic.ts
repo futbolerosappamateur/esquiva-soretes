@@ -28,15 +28,27 @@ export function unlockProgress(save: SaveData, def: CharacterDef): { current: nu
 }
 
 /**
- * Desbloquea los personajes cuyo desafío ya se cumplió. Devuelve los nuevos.
- * Los personajes "futuros" registran su desafío pero no se habilitan todavía.
+ * El otro camino para destrabarlo: el total de monedas juntadas desde el
+ * principio (gastarlas no lo baja). null = no se destraba con monedas.
+ */
+export function coinUnlockProgress(save: SaveData, def: CharacterDef): { current: number; target: number; done: boolean } | null {
+  if (def.unlock.kind !== 'achievement') return null;
+  const { coins } = def.unlock;
+  const current = save.wallet.totalEarned;
+  return { current: Math.min(current, coins), target: coins, done: current >= coins };
+}
+
+/**
+ * Desbloquea los personajes que ya cumplieron su desafío o llegaron a su total
+ * de monedas (lo que pase primero). Devuelve los nuevos. Los personajes
+ * "futuros" registran su desafío pero no se habilitan todavía.
  */
 export function checkCharacterUnlocks(save: SaveData): CharacterDef[] {
   const unlocked: CharacterDef[] = [];
   for (const def of CHARACTERS) {
     if (def.unlock.kind !== 'achievement') continue;
     if (save.unlocks.characters.includes(def.id)) continue;
-    if (unlockProgress(save, def).done) {
+    if (unlockProgress(save, def).done || coinUnlockProgress(save, def)?.done) {
       save.unlocks.characters.push(def.id);
       unlocked.push(def);
     }

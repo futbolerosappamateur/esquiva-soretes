@@ -1,9 +1,11 @@
 import type { GameMode } from '../core/leaderboard';
 import { profileSession } from '../core/profileSession';
-import type { SaveData } from '../core/progress';
+import { consumeItem, type BuyOutcome, type SaveData } from '../core/progress';
 import { recordsRepo } from '../core/recordsRepository';
+import { uniqueId } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { loadRaw, saveJSON } from '../core/storage';
+import type { ItemId } from '../data/shop';
 import { createSupabaseBackend, SocialError, toSocialError, type AuthEventName, type AuthUser, type SocialBackend } from './backend';
 import { CLIENT_VERSION, ONLINE_CONFIG, TERMS_VERSION } from './config';
 import { Outbox } from './outbox';
@@ -40,6 +42,9 @@ export interface Submission {
   result?: RunResult;
   error?: string;
 }
+
+/** Resultado de una compra: además de los de siempre, lo que puede fallar con un perfil online. */
+export type PurchaseResult = BuyOutcome | 'offline' | 'session' | 'error';
 
 export interface ProfileInput {
   nickname: string;
@@ -80,6 +85,8 @@ export class OnlineSession {
   private flushing = false;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private onlineListener = false;
+  /** Compra que se cortó sin respuesta: si se vuelve a apretar COMPRAR, va con el mismo id y el servidor no la cobra dos veces. */
+  private unanswered: { profileId: string; itemId: ItemId; id: string } | null = null;
 
   constructor(private readonly backendFactory: () => Promise<SocialBackend> = () => createSupabaseBackend(ONLINE_CONFIG)) {
     this.status = ONLINE_CONFIG.configured ? 'starting' : 'disabled';
@@ -206,9 +213,24 @@ export class OnlineSession {
   }
 
   private applyMyState(st: MyState): void {
+    // El estado recién traído ya dice si la compra que se cortó llegó a hacerse.
+    this.unanswered = null;
     this.account = st.account ?? null;
     this.profiles = Array.isArray(st.profiles) ? st.profiles : [];
     this.maxProfiles = st.limits?.maxProfiles ?? this.maxProfiles;
+  }
+
+  /**
+   * Progreso de un perfil según el servidor, menos los objetos que ya se
+   * usaron en partidas que todavía están en la cola (el servidor no se enteró).
+   */
+  private localCopy(state: ProfileState, local: SaveData | null): SaveData {
+    const save = saveFromServer(state, local);
+    if (!this.user) return save;
+    for (const entry of this.outbox.pendingFor(this.user.id)) {
+      if (entry.profileId === state.profile.id) entry.report.itemsUsed?.forEach((id) => consumeItem(save, id));
+    }
+    return save;
   }
 
   /** Reemplaza las copias locales de los perfiles de esta cuenta por lo que dice el servidor. */
@@ -217,7 +239,7 @@ export class OnlineSession {
     for (const p of saveStore.profiles()) {
       if (!p.online || p.online.accountId !== this.user.id) continue;
       const state = this.profiles.find((s) => s.profile.id === p.online!.profileId);
-      if (state) saveStore.replaceProfileData(p.id, saveFromServer(state, p.data as SaveData), state.profile.nickname);
+      if (state) saveStore.replaceProfileData(p.id, this.localCopy(state, p.data as SaveData), state.profile.nickname);
       // Lo borraron desde otro dispositivo: la copia queda como perfil local.
       else saveStore.linkProfile(p.id, null);
     }
@@ -228,7 +250,7 @@ export class OnlineSession {
     if (i >= 0) this.profiles[i] = state;
     else this.profiles.push(state);
     const local = saveStore.profiles().find((p) => p.online?.profileId === state.profile.id);
-    if (local) saveStore.replaceProfileData(local.id, saveFromServer(state, local.data as SaveData), state.profile.nickname);
+    if (local) saveStore.replaceProfileData(local.id, this.localCopy(state, local.data as SaveData), state.profile.nickname);
     this.emit();
   }
 
@@ -345,9 +367,9 @@ export class OnlineSession {
     let localId = saveStore.findByOnline(profileId);
     if (localId) {
       const local = saveStore.profiles().find((p) => p.id === localId)!;
-      saveStore.replaceProfileData(localId, saveFromServer(state, local.data as SaveData), state.profile.nickname);
+      saveStore.replaceProfileData(localId, this.localCopy(state, local.data as SaveData), state.profile.nickname);
     } else {
-      localId = saveStore.createLinkedProfile(state.profile.nickname, { profileId, accountId: this.user.id }, saveFromServer(state, null));
+      localId = saveStore.createLinkedProfile(state.profile.nickname, { profileId, accountId: this.user.id }, this.localCopy(state, null));
       if (!localId) return 'no_space';
     }
     saveStore.selectProfile(localId);
@@ -443,6 +465,44 @@ export class OnlineSession {
     } finally {
       this.flushing = false;
       this.emit();
+    }
+  }
+
+  // -------------------------------------------------------------- tienda
+
+  /**
+   * Compra un objeto para el perfil online activo: cobra y entrega el
+   * servidor. Antes manda las partidas pendientes, que pueden traer las
+   * monedas que faltan.
+   */
+  async buyItem(itemId: ItemId): Promise<PurchaseResult> {
+    const link = saveStore.activeProfile().online;
+    if (!link) return 'error';
+    if (this.status === 'offline') {
+      // Se prueba la conexión en el acto, sin esperar el próximo reintento. Si la compra anterior se
+      // cortó, esta es la misma (el jugador no vio que se hiciera): conserva su id.
+      const cut = this.unanswered;
+      await this.refresh();
+      this.unanswered = cut;
+    }
+    if (this.status === 'offline' || this.status === 'starting') return 'offline';
+    if (this.status !== 'signedIn' || this.user?.id !== link.accountId) return 'session';
+    await this.flush();
+    const again = this.unanswered?.profileId === link.profileId && this.unanswered.itemId === itemId ? this.unanswered.id : null;
+    const id = again ?? uniqueId('b');
+    try {
+      const state = await this.rpc<ProfileState>('buy_item', { p_profile: link.profileId, p_item: itemId, p_purchase: id });
+      this.unanswered = null;
+      this.applyProfileState(state);
+      return 'ok';
+    } catch (e) {
+      const err = toSocialError(e);
+      this.unanswered = err.retryable ? { profileId: link.profileId, itemId, id } : null;
+      if (err.retryable) return 'offline';
+      if (err.code === 'not_enough_coins') return 'coins';
+      if (err.code === 'item_limit') return 'full';
+      if (err.code === 'not_authenticated' || err.code === 'forbidden') return 'session';
+      return 'error';
     }
   }
 

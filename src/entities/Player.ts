@@ -242,6 +242,11 @@ export class Player {
     this.timers.push(this.scene.time.delayedCall(ms, fn));
   }
 
+  /** Un ratito sin poder pisar nada (acaba de pisar uno con las botas de lluvia). */
+  protect(seconds: number): void {
+    this.invulnerable = Math.max(this.invulnerable, seconds);
+  }
+
   private recover(): void {
     this.state = 'normal';
     this.invulnerable = PLAYER_TUNING.invulnTime;
@@ -251,15 +256,16 @@ export class Player {
 
   /**
    * Secuencia al pisar un sorete: se frena, levanta el pie, mira la suela,
-   * pone cara de asco y (si le quedan zapatillas) sigue caminando.
+   * pone cara de asco y (si le quedan zapatillas) sigue caminando. Con el
+   * broche en la nariz (`stunTime` más corto) es la misma secuencia, a las apuradas.
    */
-  stepIn(lastLife: boolean, cb: StepCallbacks): void {
+  stepIn(lastLife: boolean, cb: StepCallbacks, stunTime = PLAYER_TUNING.stepStunTime): void {
     this.state = 'stepped';
     this.motor.halt();
     this.motor.ground();
     this.sprite.setAlpha(1);
     this.showFrame('stepShock');
-    const total = PLAYER_TUNING.stepStunTime * 1000;
+    const total = stunTime * 1000;
     this.later(total * 0.28, () => this.showFrame('stepLift'));
     this.later(total * 0.52, () => this.showFrame('stepLook'));
     this.later(total * 0.76, () => {

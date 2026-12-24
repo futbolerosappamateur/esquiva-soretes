@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ITEM_TUNING } from '../../src/config/balance';
+import { ITEMS } from '../../src/data/shop';
 import { BANNED_WORDS, nicknameProblem } from '../../src/social/nicknameRules';
-import { computeLevelRules } from '../../src/social/rules/gameRules';
+import { computeGameRules, computeLevelRules, renderRulesSql } from '../../src/social/rules/gameRules';
 import { errorOf, SupabaseTestDb } from './pgliteSupabase';
 
 /**
@@ -30,6 +32,7 @@ type State = {
   levels: Record<string, { completed: boolean; stars: number; bestScore: number; plays: number; source: string }>;
   achievements: Record<string, number>;
   characters: { id: string; source: string }[];
+  items: Record<string, number>;
   badges: { id: string }[];
   missionRewards: string[];
 };
@@ -121,6 +124,20 @@ describe('reglas cargadas desde el código', () => {
     const [l1] = await db.sql<{ min_time_ms: number; max_score: number }>(`select min_time_ms, max_score from public.game_levels where id = 'san-telmo-1'`);
     expect(l1.min_time_ms).toBe(L1.minTimeMs);
     expect(l1.max_score).toBe(L1.maxScore);
+  });
+
+  it('la tienda: mismos objetos y precios que el juego, y el total de monedas de cada personaje', async () => {
+    const items = await db.sql(`select id, price, max_stock, extra_shoes from public.game_items where active order by price, id`);
+    expect(items).toEqual(
+      ITEMS.map((i) => ({ id: i.id, price: i.price, max_stock: ITEM_TUNING.maxStock, extra_shoes: i.id === 'alfajor' ? ITEM_TUNING.alfajor.extraLives : 0 })),
+    );
+    const totals = await db.sql(`select id, unlock_coins from public.game_characters where unlock_coins is not null order by unlock_coins`);
+    expect(totals).toEqual([
+      { id: 'player_portero', unlock_coins: 300 },
+      { id: 'player_hose', unlock_coins: 500 },
+      { id: 'player_dogwalker', unlock_coins: 700 },
+      { id: 'player_police', unlock_coins: 900 },
+    ]);
   });
 });
 
@@ -385,7 +402,9 @@ describe('partidas: validación y recompensas', () => {
   it('desbloqueo de personajes por desafío (servidor) con insignia', async () => {
     const { uid, profileId } = await newPlayer();
     let last: RunResult | null = null;
-    for (let i = 0; i < 7; i++) last = await submit(uid, profileId, cleanRun());
+    // Sin juntar monedas: el portero también se destraba con 300 (ver «tienda»).
+    const noCoins = { ...(cleanRun().attempt as object), coinsBanked: 0 };
+    for (let i = 0; i < 7; i++) last = await submit(uid, profileId, cleanRun({ attempt: noCoins }));
     expect(last!.state.achievements.trashDeposited).toBe(21);
     // 7 × 4 = 28 cruces seguros: también se desbloquea el policía (25).
     expect(last!.rewards.unlockedCharacters).toEqual(['player_police', 'player_portero']);
@@ -419,6 +438,189 @@ describe('partidas: validación y recompensas', () => {
       [profileId, uid],
     );
     expect(await errorOf(submit(uid, profileId, cleanRun()))).toBe('rate_limited');
+  });
+});
+
+describe('tienda: compras y objetos en las partidas', () => {
+  const buy = (uid: string | null, profileId: string, item: string, purchase = `b-test-${++runCounter}`) =>
+    db.rpc<State>(uid, 'buy_item', { p_profile: profileId, p_item: item, p_purchase: purchase });
+  /** Monedas juntadas en otras partidas. */
+  const give = (profileId: string, coins: number) =>
+    db.sql(`update public.profile_stats set coins = coins + $2, coins_earned = coins_earned + $2 where profile_id = $1`, [profileId, coins]);
+  const stock = (profileId: string, items: Record<string, number>) =>
+    db.sql(`insert into public.profile_items (profile_id, item_id, count) select $1, key, value::int from jsonb_each_text($2::jsonb)`, [profileId, JSON.stringify(items)]);
+  const price = (id: string) => ITEMS.find((i) => i.id === id)!.price;
+
+  it('comprar: baja el saldo (nunca el total juntado) y suma el objeto; reintentar la misma compra no la cobra dos veces', async () => {
+    const { uid, profileId } = await newPlayer();
+    await give(profileId, 200);
+    const first = await buy(uid, profileId, 'botas', 'b-compra-1');
+    expect(first.items).toEqual({ botas: 1 });
+    expect(first.stats).toMatchObject({ coins: 200 - price('botas'), coinsEarned: 200 });
+    const retry = await buy(uid, profileId, 'botas', 'b-compra-1');
+    expect(retry.items).toEqual({ botas: 1 });
+    expect(retry.stats.coins).toBe(200 - price('botas'));
+    await buy(uid, profileId, 'botas');
+    const last = await buy(uid, profileId, 'espinaca');
+    expect(last.items).toEqual({ botas: 2, espinaca: 1 });
+    expect(last.stats).toMatchObject({ coins: 200 - 2 * price('botas') - price('espinaca'), coinsEarned: 200 });
+    const log = await db.sql(`select item_id, price from public.purchases where profile_id = $1 order by created_at`, [profileId]);
+    expect(log).toEqual([
+      { item_id: 'botas', price: price('botas') },
+      { item_id: 'botas', price: price('botas') },
+      { item_id: 'espinaca', price: price('espinaca') },
+    ]);
+  });
+
+  it('sin monedas, con el máximo, algo que no se vende o un pedido mal armado: no cobra nada', async () => {
+    const { uid, profileId } = await newPlayer();
+    await give(profileId, price('broche') - 1);
+    expect(await errorOf(buy(uid, profileId, 'broche'))).toBe('not_enough_coins');
+    await give(profileId, 1);
+    expect(await errorOf(buy(uid, profileId, 'broche', "x'; drop table purchases;--"))).toBe('invalid_payload');
+    expect(await errorOf(buy(uid, profileId, 'broche', 'x'))).toBe('invalid_payload');
+    expect(await errorOf(buy(uid, profileId, 'player_police'))).toBe('unknown_item');
+    await stock(profileId, { broche: ITEM_TUNING.maxStock });
+    expect(await errorOf(buy(uid, profileId, 'broche'))).toBe('item_limit');
+    const [{ coins }] = await db.sql<{ coins: number }>(`select coins from public.profile_stats where profile_id = $1`, [profileId]);
+    expect(coins).toBe(price('broche'));
+    expect(await db.sql(`select 1 from public.purchases where profile_id = $1`, [profileId])).toEqual([]);
+  });
+
+  it('nadie compra para otro ni se regala objetos: cada cuenta ve sólo lo suyo y la lista de precios es pública', async () => {
+    const a = await newPlayer();
+    const b = await newPlayer();
+    await give(b.profileId, 100);
+    await buy(b.uid, b.profileId, 'broche');
+    expect(await errorOf(buy(a.uid, b.profileId, 'broche'))).toBe('profile_not_found');
+    expect(await errorOf(buy(null, b.profileId, 'broche'))).toMatch(/permission denied/);
+    for (const sql of [
+      `insert into public.profile_items (profile_id, item_id, count) values ('${a.profileId}', 'alfajor', 99)`,
+      `update public.profile_items set count = 99`,
+      `insert into public.purchases (profile_id, client_purchase_id, item_id, price) values ('${a.profileId}', 'b-gratis', 'alfajor', 0)`,
+      `update public.game_items set price = 1`,
+    ]) {
+      expect(await errorOf(db.as('authenticated', a.uid, sql))).toMatch(/permission denied/);
+    }
+    expect(await db.as('authenticated', a.uid, 'select * from public.profile_items')).toEqual([]);
+    expect(await db.as('authenticated', a.uid, 'select * from public.purchases')).toEqual([]);
+    expect(await db.as('authenticated', b.uid, 'select item_id, count from public.profile_items')).toEqual([{ item_id: 'broche', count: 1 }]);
+    expect(await errorOf(db.as('anon', null, 'select * from public.profile_items'))).toMatch(/permission denied/);
+    expect(await db.as('anon', null, 'select id from public.game_items')).toHaveLength(ITEMS.length);
+  });
+
+  it('una partida con objetos cuenta para el ranking, y cada objeto se descuenta una sola vez', async () => {
+    const { uid, profileId } = await newPlayer();
+    await stock(profileId, { botas: 2, espinaca: 1, alfajor: 1 });
+    const run = cleanRun({ itemsUsed: ['espinaca', 'botas'] });
+    const res = await submit(uid, profileId, run);
+    expect([res.status, res.reasons, res.official]).toEqual(['valid', [], true]);
+    expect(res.ranks.speed).not.toBeNull();
+    // Los que se agotan ya no figuran; el que no hizo falta sigue ahí.
+    expect(res.state.items).toEqual({ botas: 1, alfajor: 1 });
+    expect(res.state.achievements.flawlessLevels).toBe(1);
+    const again = await submit(uid, profileId, run);
+    expect(again.duplicate).toBe(true);
+    expect(again.state.items).toEqual({ botas: 1, alfajor: 1 });
+    const [saved] = await db.sql<{ items_used: string[] }>(`select items_used from public.runs where profile_id = $1`, [profileId]);
+    expect(saved.items_used).toEqual(['botas', 'espinaca']);
+  });
+
+  it('con un objeto que no tiene, la partida se acredita pero queda en revisión y fuera del ranking', async () => {
+    const { uid, profileId } = await newPlayer();
+    await stock(profileId, { botas: 1 });
+    const res = await submit(uid, profileId, cleanRun({ itemsUsed: ['botas', 'espinaca'] }));
+    expect([res.status, res.reasons, res.official]).toEqual(['suspicious', ['item_not_owned'], false]);
+    expect(res.ranks.speed).toBeNull();
+    expect(res.state.levels[L1.id].completed).toBe(true);
+    expect(res.state.items).toEqual({});
+  });
+
+  it('objetos repetidos o inventados: en revisión; las versiones anteriores del juego, que no mandan la lista, valen igual', async () => {
+    const { uid, profileId } = await newPlayer();
+    await stock(profileId, { botas: 5 });
+    const twice = await submit(uid, profileId, cleanRun({ itemsUsed: ['botas', 'botas'] }));
+    expect(twice.reasons).toEqual(['items_invalid']);
+    expect(twice.state.items).toEqual({ botas: 4 });
+    const invented = await submit(uid, profileId, cleanRun({ itemsUsed: ['jetpack'] }));
+    expect([invented.status, invented.reasons]).toEqual(['suspicious', ['items_invalid']]);
+    const old = await submit(uid, profileId, cleanRun());
+    expect([old.status, old.official]).toEqual(['valid', true]);
+    const odd = await submit(uid, profileId, cleanRun({ itemsUsed: 'botas' }));
+    expect(odd.status).toBe('valid');
+    expect(odd.state.items).toEqual({ botas: 4 });
+  });
+
+  it('una partida rechazada no gasta nada; uno que se dejó de vender no se compra, pero el que ya se tiene se puede usar', async () => {
+    const { uid, profileId } = await newPlayer();
+    await stock(profileId, { botas: 1 });
+    await give(profileId, 100);
+    const bad = await submit(uid, profileId, cleanRun({ timeMs: L1.minTimeMs - 1, itemsUsed: ['botas'] }));
+    expect(bad.status).toBe('rejected');
+    expect(bad.state.items).toEqual({ botas: 1 });
+    await db.sql(`update public.game_items set active = false where id = 'botas'`);
+    try {
+      expect(await errorOf(buy(uid, profileId, 'botas'))).toBe('unknown_item');
+      const res = await submit(uid, profileId, cleanRun({ itemsUsed: ['botas'] }));
+      expect([res.status, res.state.items]).toEqual(['valid', {}]);
+    } finally {
+      await db.sql(`update public.game_items set active = true where id = 'botas'`);
+    }
+  });
+
+  it('con el alfajor gastado el nivel no cuenta como perfecto (alguna zapatilla se perdió)', async () => {
+    const { uid, profileId } = await newPlayer();
+    await stock(profileId, { alfajor: 2 });
+    const honest = cleanRun().attempt as { achievements: Record<string, number> };
+    const { flawlessLevels, ...others } = honest.achievements;
+    expect(flawlessLevels).toBe(1);
+    const res = await submit(uid, profileId, cleanRun({ itemsUsed: ['alfajor'], attempt: { ...honest, achievements: others } }));
+    expect([res.status, res.reasons]).toEqual(['valid', []]);
+    expect(res.state.achievements.flawlessLevels).toBeUndefined();
+    const claims = await submit(uid, profileId, cleanRun({ itemsUsed: ['alfajor'] }));
+    expect(claims.reasons).toEqual(['achievements_high']);
+    expect(claims.state.achievements.flawlessLevels).toBeUndefined();
+  });
+
+  it('juntar monedas destraba personajes sin cumplir el desafío, y gastarlas no los vuelve a trabar', async () => {
+    const { uid, profileId } = await newPlayer();
+    await give(profileId, 290);
+    await buy(uid, profileId, 'alfajor');
+    // Pasa los 300 juntados con las monedas de esta partida, aunque el saldo sea menor.
+    const res = await submit(uid, profileId, cleanRun());
+    expect(res.state.stats.coinsEarned).toBeGreaterThanOrEqual(300);
+    expect(res.state.stats.coins).toBeLessThan(res.state.stats.coinsEarned);
+    expect(res.rewards.unlockedCharacters).toEqual(['player_portero']);
+    expect(res.state.characters).toContainEqual({ id: 'player_portero', source: 'coins' });
+    expect(res.state.badges.map((b) => b.id)).toContain('char:player_portero');
+    while ((await errorOf(buy(uid, profileId, 'broche'))) === '');
+    const portero = await submit(uid, profileId, cleanRun({ characterId: 'player_portero' }));
+    expect(portero.status).toBe('valid');
+    // El que cumple el desafío queda como "por desafío", tenga las monedas que tenga.
+    await db.sql(`insert into public.profile_achievements (profile_id, achievement_id, count) values ($1, 'waterJetsDodged', 15)
+                  on conflict (profile_id, achievement_id) do update set count = 15`, [profileId]);
+    await give(profileId, 500);
+    const both = await submit(uid, profileId, cleanRun());
+    expect(both.state.characters).toContainEqual({ id: 'player_hose', source: 'challenge' });
+  });
+
+  it('si baja el total de un personaje, la migración de reglas se lo da a quien ya llegaba (y puede jugar con él)', async () => {
+    const { uid, profileId } = await newPlayer();
+    const other = await newPlayer();
+    await give(profileId, 150);
+    const rules = computeGameRules();
+    const cheaper = { ...rules, characters: rules.characters.map((c) => (c.id === 'player_portero' ? { ...c, unlockCoins: 150 } : c)) };
+    const charactersOf = async (id: string) => (await db.sql<{ character_id: string; source: string }>(`select character_id, source from public.profile_characters where profile_id = $1 and source <> 'starter'`, [id]));
+    try {
+      await db.exec(renderRulesSql(cheaper));
+      expect(await charactersOf(profileId)).toEqual([{ character_id: 'player_portero', source: 'coins' }]);
+      expect(await charactersOf(other.profileId)).toEqual([]);
+      expect((await submit(uid, profileId, cleanRun({ characterId: 'player_portero' }))).status).toBe('valid');
+    } finally {
+      await db.exec(renderRulesSql());
+    }
+    // Si después vuelve a subir, no se lo saca a nadie.
+    expect(await charactersOf(profileId)).toEqual([{ character_id: 'player_portero', source: 'coins' }]);
   });
 });
 
@@ -595,6 +797,34 @@ describe('importación del progreso local (no verificado)', () => {
     // Lo importado desbloquea la campaña: ya puede jugar el nivel 3 de verdad.
     const l3 = await submit(uid, profileId, cleanRun({ levelId: 'san-telmo-3' }));
     expect(l3.reasons).not.toContain('level_locked');
+  });
+
+  it('la tienda también se importa: saldo, total juntado y objetos, hasta lo que se pudo ganar', async () => {
+    type Imported = State & { imported: { coins: number } };
+    const load = (p: { uid: string; profileId: string }, payload: object) => db.rpc<Imported>(p.uid, 'import_local_progress', { p_profile: p.profileId, p_payload: payload });
+    const level = (plays: number) => ({ [L1.id]: { completed: true, stars: 3, bestScore: 20000, plays } });
+    const most = L1.coins + L1.missionCoins + L1.missionFirstBonus + 30;
+    const value = (items: Record<string, number>) => ITEMS.reduce((sum, i) => sum + (items[i.id] ?? 0) * i.price, 0);
+
+    // Un progreso honesto llega completo: juntó 130, gastó 110 y le quedan 20.
+    const honest = await load(await newPlayer(), { levels: level(2), coins: 20, coinsEarned: 130, items: { alfajor: 1, botas: 1 } });
+    expect(honest.stats).toMatchObject({ coins: 20, coinsEarned: 130 });
+    expect(honest.items).toEqual({ alfajor: 1, botas: 1 });
+    expect(honest.imported.coins).toBe(20);
+
+    // Uno inflado: nunca más que lo que dan esos niveles, sumando saldo y objetos.
+    const inflated = await load(await newPlayer(), { levels: level(1), coins: 10, coinsEarned: 1_000_000, items: { broche: 99, alfajor: 99, jetpack: 5, botas: 'muchas' } });
+    expect(inflated.stats).toMatchObject({ coins: 10, coinsEarned: most });
+    expect(inflated.stats.coins + value(inflated.items)).toBeLessThanOrEqual(most);
+    expect(inflated.items.jetpack).toBeUndefined();
+
+    // Objetos sin monedas que los expliquen: no entran.
+    const gift = await load(await newPlayer(), { levels: level(1), coins: 15, coinsEarned: 15, items: { alfajor: 3 } });
+    expect([gift.stats.coins, gift.items]).toEqual([15, {}]);
+
+    // Si ya había juntado lo suficiente, llega con el personaje destrabado.
+    const veteran = await load(await newPlayer(), { levels: level(10), coins: 0, coinsEarned: 320, items: {} });
+    expect(veteran.characters).toContainEqual({ id: 'player_portero', source: 'import' });
   });
 });
 

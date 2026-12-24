@@ -9,6 +9,7 @@ import { isLevelUnlocked } from '../core/progress';
 import { createRun } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { getCharacter } from '../data/characters';
+import { getItem } from '../data/shop';
 import { ICON_FRAMES } from '../graphics/keys';
 import { Button } from '../ui/Button';
 import { ButtonMenu, type MenuItem } from '../ui/ButtonMenu';
@@ -113,6 +114,10 @@ export class LevelCompleteScene extends Phaser.Scene {
       addText(this, rr, ry, value, { color, origin: [1, 0] });
       ry += 11;
     });
+    if (r.itemsUsed.length > 0) {
+      addText(this, rx, ry, t.itemsUsed, { outline: false, color: UI_COLORS.cream });
+      r.itemsUsed.forEach((id, i) => addIcon(this, rr - 6 - i * 15, ry + 5, getItem(id)!.icon, 0.8));
+    }
 
     // Mensajes de récords (independientes) y desbloqueos.
     // "Récord" a secas es el del nivel (entre todos los perfiles); lo personal se dice aparte.

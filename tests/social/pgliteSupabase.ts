@@ -43,6 +43,11 @@ export class SupabaseTestDb {
     return this.serial(async () => (await this.pg.query<T>(query, params)).rows);
   }
 
+  /** Corre un archivo SQL entero (una migración) como superusuario. */
+  exec(sql: string): Promise<unknown> {
+    return this.serial(() => this.pg.exec(sql));
+  }
+
   async createUser(email = `u${Math.random().toString(36).slice(2)}@test.local`): Promise<string> {
     const [row] = await this.sql<{ id: string }>('insert into auth.users (id, email) values (gen_random_uuid(), $1) returning id', [email]);
     return row.id;

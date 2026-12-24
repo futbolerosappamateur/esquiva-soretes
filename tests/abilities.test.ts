@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityFx, AbilityHost, AbilityWorld } from '../src/abilities/Ability';
-import { BroomAbility, combineMods, createAbility, DashAbility, DoubleJumpAbility, HoseAbility, SniffAbility, SprintAbility, TurboAbility, WhistleAbility } from '../src/abilities/abilities';
+import { BroomAbility, combineMods, createAbility, DashAbility, DoubleJumpAbility, HoseAbility, SniffAbility, SPINACH_MODS, SprintAbility, strongestMods, TurboAbility, WhistleAbility } from '../src/abilities/abilities';
 import { PassiveController } from '../src/abilities/passives';
-import { ABILITY_TUNING, CROSSING_TUNING, PASSIVE_TUNING, PLAYER_TUNING } from '../src/config/balance';
+import { ABILITY_TUNING, CROSSING_TUNING, ITEM_TUNING, PASSIVE_TUNING, PLAYER_TUNING, RECORD_RULES } from '../src/config/balance';
 import { LAYOUT } from '../src/config/constants';
 import { CHARACTERS, getCharacter, isPlayable, type CharacterDef } from '../src/data/characters';
 import { OBSTACLE_TYPES } from '../src/entities/obstacles/ObstacleTypes';
@@ -152,6 +152,46 @@ describe('Sistema de habilidades', () => {
     expect(m.decel).toBeCloseTo(0.5);
     expect(m.frozen).toBe(true);
     expect(combineMods()).toEqual({ speed: 1, accel: 1, decel: 1, depth: 1, frozen: false });
+  });
+
+  it('la espinaca con un poder: vale el turbo más fuerte (no se multiplican) y lo que frena, frena igual', () => {
+    const turbo = new TurboAbility();
+    turbo.tryActivate(makeHost().host);
+    const both = strongestMods(turbo.mods(), SPINACH_MODS);
+    expect(both.speed).toBe(Math.max(ABILITY_TUNING.turbo.speed, ITEM_TUNING.espinaca.speed));
+    // El frenado largo del turbo sigue.
+    expect(both.decel).toBe(ABILITY_TUNING.turbo.decel);
+    const hose = new HoseAbility();
+    hose.tryActivate(makeHost().host);
+    expect(hose.mods().speed).toBeLessThan(1);
+    expect(strongestMods(hose.mods(), SPINACH_MODS).speed).toBeCloseTo(hose.mods().speed! * ITEM_TUNING.espinaca.speed);
+    const broom = new BroomAbility();
+    broom.tryActivate(makeHost().host);
+    expect(strongestMods(broom.mods(), SPINACH_MODS).frozen).toBe(true);
+    // Sin poder, la espinaca sola.
+    expect(strongestMods({}, SPINACH_MODS)).toMatchObject({ speed: ITEM_TUNING.espinaca.speed, decel: 1, frozen: false });
+  });
+
+  it('nadie, ni con su poder y la espinaca a la vez, pasa la velocidad que los rankings dan por posible', () => {
+    for (const def of PLAYABLE) {
+      const motor = new PlayerMotor(1000, 174, def.stats);
+      const { host } = makeHost({ motor, moveX: 1 });
+      const power = createAbility(def.ability)!;
+      power.tryActivate(host);
+      const passive = new PassiveController(def, 1).mods();
+      const c = new FakeControls();
+      c.moveX = 1;
+      let top = 0;
+      for (let t = 0; t < ITEM_TUNING.espinaca.duration; t += DT) {
+        power.update(DT, host);
+        motor.mods = combineMods(strongestMods(power.mods(), SPINACH_MODS), passive);
+        const x = motor.x;
+        step(motor, c);
+        top = Math.max(top, (motor.x - x) / DT);
+      }
+      expect(top, def.id).toBeGreaterThan(def.stats.runSpeed * 1.4);
+      expect(top, def.id).toBeLessThan(RECORD_RULES.maxPlausibleSpeed);
+    }
   });
 });
 
@@ -470,7 +510,7 @@ describe('Personajes: diferencias moderadas y todos pueden con todo', () => {
     expect(seconds * 1.5).toBeLessThan(t.pedGreen + t.pedFlash);
   });
 
-  it('desbloqueos: cuatro iniciales y los demás por desafíos (sin monedas)', () => {
+  it('desbloqueos: cuatro iniciales y los demás por su desafío o por el total de monedas', () => {
     const starters = CHARACTERS.filter((c) => c.unlock.kind === 'starter').map((c) => c.id);
     expect(starters).toEqual(['player_default', 'player_girl', 'player_skater', 'player_runner']);
     for (const c of CHARACTERS) {
@@ -478,10 +518,10 @@ describe('Personajes: diferencias moderadas y todos pueden con todo', () => {
       expect(['achievement', 'future']).toContain(c.unlock.kind);
       expect(c.unlock.target).toBeGreaterThan(0);
     }
-    expect(getCharacter('player_portero').unlock).toEqual({ kind: 'achievement', counter: 'trashDeposited', target: 20 });
-    expect(getCharacter('player_hose').unlock).toEqual({ kind: 'achievement', counter: 'waterJetsDodged', target: 15 });
-    expect(getCharacter('player_dogwalker').unlock).toEqual({ kind: 'achievement', counter: 'animalMissions', target: 10 });
-    expect(getCharacter('player_police').unlock).toEqual({ kind: 'achievement', counter: 'safeCrossings', target: 25 });
+    expect(getCharacter('player_portero').unlock).toEqual({ kind: 'achievement', counter: 'trashDeposited', target: 20, coins: 300 });
+    expect(getCharacter('player_hose').unlock).toEqual({ kind: 'achievement', counter: 'waterJetsDodged', target: 15, coins: 500 });
+    expect(getCharacter('player_dogwalker').unlock).toEqual({ kind: 'achievement', counter: 'animalMissions', target: 10, coins: 700 });
+    expect(getCharacter('player_police').unlock).toEqual({ kind: 'achievement', counter: 'safeCrossings', target: 25, coins: 900 });
   });
 });
 

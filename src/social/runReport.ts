@@ -1,4 +1,5 @@
 import type { AchievementCounts } from '../data/achievements';
+import type { ItemId } from '../data/shop';
 import type { GameMode } from '../core/leaderboard';
 import type { RunReport } from './types';
 
@@ -29,6 +30,7 @@ export interface RunReportSource {
   startBlock: number;
   blocksCompleted: number;
   shoesLeft: number;
+  itemsUsed: ItemId[];
   distancePoints: number;
   dodgePoints: number;
   bonusPoints: number;
@@ -65,6 +67,7 @@ export function buildRunReport(src: RunReportSource, clientVersion: string, now:
     startBlock: int(src.startBlock),
     blocksCompleted: int(src.blocksCompleted),
     shoesLeft: int(src.shoesLeft),
+    itemsUsed: [...src.itemsUsed],
     breakdown: {
       distance: int(src.distancePoints),
       dodge: int(src.dodgePoints),

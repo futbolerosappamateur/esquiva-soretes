@@ -51,7 +51,7 @@ const CACHE_MS = 30_000;
  * Clasificaciones de un nivel. Dos fuentes:
  *  - ESTE DISPOSITIVO: los récords guardados en este navegador (todos los perfiles locales).
  *  - GLOBAL (modo online): una marca por jugador, sólo partidas verificadas,
- *    completas y sin ayudas. Tocando un apodo se ve su perfil (y se puede
+ *    completas y sin retomar desde una esquina. Tocando un apodo se ve su perfil (y se puede
  *    reportar o bloquear).
  * Velocidad de menor a mayor tiempo, puntos de mayor a menor, y el mejor
  * tiempo de cada personaje. Nada precargado: sólo partidas reales.

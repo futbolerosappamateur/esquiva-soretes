@@ -6,16 +6,21 @@ import { TEXTS, TEXTS2 } from '../config/texts';
 import { formatDelta, formatTime } from '../core/LevelClock';
 import { formatThousands } from '../core/math';
 import type { LifeMark } from '../core/RunState';
+import { getItem, type ItemId } from '../data/shop';
 import { ICON_FRAMES, TEX, UI_FRAMES } from '../graphics/keys';
 import { fitToTexture } from '../graphics/renderScale';
 import { SIGNAL_FRAMES } from '../graphics/textures/crossingTextures';
 import { isTouchPrimary } from '../input/device';
 import { TouchControls } from '../input/TouchControls';
 import { addText } from '../ui/text';
-import type { GameScene, HudInit } from './GameScene';
+import type { GameScene, HudInit, ItemHud } from './GameScene';
 import { addIcon } from '../graphics/textures/uiTextures';
 
 const BAR = { x: 150, y: 262, w: 180, h: 4 };
+/** Tira de los objetos que se llevan: debajo de los puntos (o de la misión, si hay una en marcha). */
+const ITEMS_X = 13;
+const ITEMS_Y = 57;
+const ITEM_STEP = 22;
 
 /** Interfaz durante la partida. Corre como escena aparte, encima del juego. */
 export class HudScene extends Phaser.Scene {
@@ -29,6 +34,13 @@ export class HudScene extends Phaser.Scene {
   private progressBar!: Phaser.GameObjects.Graphics;
   private head!: Phaser.GameObjects.Image;
   private sneakers: Phaser.GameObjects.Image[] = [];
+  /** El alfajor: una zapatilla de más, a la izquierda de las propias (se va cuando se gasta). */
+  private spare?: Phaser.GameObjects.Image;
+  private hadSpare = false;
+  private itemBox!: Phaser.GameObjects.Container;
+  private itemRing!: Phaser.GameObjects.Graphics;
+  private itemKeys = '';
+  private itemSlots = new Map<ItemId, number>();
   private sneakerBacking!: Phaser.GameObjects.Graphics;
   private phrase!: Phaser.GameObjects.BitmapText;
   private signalBox!: Phaser.GameObjects.Container;
@@ -68,6 +80,8 @@ export class HudScene extends Phaser.Scene {
     this.sneakersShifted = false;
     this.clock = 0;
     this.toast = undefined;
+    this.itemKeys = '';
+    this.itemSlots = new Map();
     const snap = this.gameScene.getHudSnapshot();
     this.displayedScore = snap.score;
 
@@ -102,6 +116,8 @@ export class HudScene extends Phaser.Scene {
     this.abilityBox = this.add.container(18, 240, [abBg, this.abilityRing, this.abilityIcon, keyHint]).setVisible(false);
 
     for (let i = 0; i < PLAYER_TUNING.lives; i++) this.sneakers.push(this.add.image(0, 13, TEX.ui, UI_FRAMES.sneakerClean));
+    this.hadSpare = snap.items.some((i) => i.id === 'alfajor');
+    this.spare = this.hadSpare ? addIcon(this, 0, 13, ICON_FRAMES.itemAlfajor, 1.2) : undefined;
     this.refreshSneakers(data.lifeMarks);
     this.placeSneakers(false);
 
@@ -123,6 +139,10 @@ export class HudScene extends Phaser.Scene {
     this.missionText = addText(this, 18, 4, '', { color: UI_COLORS.celeste });
     this.missionBox = this.add.container(2, 46, [misBg, this.missionIcon, this.missionText]).setVisible(false);
 
+    // Objetos de la tienda que lleva (el alfajor va con las zapatillas).
+    this.itemBox = this.add.container(ITEMS_X, ITEMS_Y);
+    this.itemRing = this.add.graphics();
+
     this.phrase = addText(this, cx, 66, '', { scale: 2, origin: 0.5 }).setVisible(false);
 
     if (this.sys.game.device.input.touch) {
@@ -142,11 +162,13 @@ export class HudScene extends Phaser.Scene {
     ev.on('hud:unlock', this.onUnlock, this);
     ev.on('hud:record', this.onRecord, this);
     ev.on('hud:ability-ready', this.onAbilityReady, this);
+    ev.on('hud:item-used', this.onItemUsed, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       ev.off('hud:split', this.onSplit, this);
       ev.off('hud:unlock', this.onUnlock, this);
       ev.off('hud:record', this.onRecord, this);
       ev.off('hud:ability-ready', this.onAbilityReady, this);
+      ev.off('hud:item-used', this.onItemUsed, this);
       ev.off('hud:life-lost', this.onLifeLost, this);
       ev.off('hud:phrase', this.onPhrase, this);
       ev.off('hud:block', this.onBlock, this);
@@ -165,14 +187,20 @@ export class HudScene extends Phaser.Scene {
     this.sneakersShifted = shifted;
     const right = GAME_WIDTH - (shifted ? 38 : 14);
     this.sneakers.forEach((s, i) => s.setX(right - (this.sneakers.length - 1 - i) * 22));
-    const left = right - (this.sneakers.length - 1) * 22 - 14;
+    let left = right - (this.sneakers.length - 1) * 22 - 14;
+    if (this.spare) {
+      this.spare.setX(left - 6);
+      left -= 18;
+    }
     this.sneakerBacking.clear();
     this.sneakerBacking.fillStyle(0x120c18, 0.45).fillRoundedRect(left, 2, right + 14 - left, 22, 4);
     this.signalBox?.setX(shifted ? GAME_WIDTH - 64 : GAME_WIDTH - 40);
   }
 
   /** Las zapatillas perdidas se marcan desde la derecha: sucia (sorete) o pisada (auto). */
-  private refreshSneakers(marks: readonly LifeMark[]): void {
+  private refreshSneakers(allMarks: readonly LifeMark[]): void {
+    // La primera que se perdió fue la del alfajor: las propias empiezan a contar después.
+    const marks = this.hadSpare ? allMarks.slice(1) : allMarks;
     const n = this.sneakers.length;
     this.sneakers.forEach((icon, i) => {
       const lostIndex = n - 1 - i;
@@ -288,6 +316,44 @@ export class HudScene extends Phaser.Scene {
     this.tweens.add({ targets: this.timerText, scale: { from: 1.6, to: 1 }, duration: 380, ease: 'Back.easeOut', repeat: 2 });
   }
 
+  /** Un objeto hizo efecto: su ícono salta y se desvanece (el del broche queda, porque sigue puesto). */
+  private onItemUsed(id: ItemId): void {
+    const slot = this.itemSlots.get(id);
+    if (slot === undefined) return;
+    const icon = addIcon(this, this.itemBox.x + slot * ITEM_STEP, this.itemBox.y, getItem(id)!.icon, 1.3);
+    this.tweens.add({ targets: icon, y: '-=16', scale: icon.scaleX * 1.5, alpha: 0, duration: 520, ease: 'Quad.easeOut', onComplete: () => icon.destroy() });
+  }
+
+  /** La tira de objetos se rearma sólo cuando cambia algo; el anillo de la espinaca, en cada cuadro. */
+  private updateItems(items: readonly ItemHud[], touchShown: boolean): void {
+    const spinach = items.find((i) => i.id === 'espinaca') ?? null;
+    this.touch?.setItem(spinach ? { left: spinach.left } : null);
+    // Con los controles táctiles, la espinaca es un botón: no se repite en la tira.
+    const shown = items.filter((i) => i.id !== 'alfajor' && !(touchShown && i.id === 'espinaca'));
+    const keys = shown.map((i) => `${i.id}${i.left === null ? '' : '*'}`).join();
+    if (keys !== this.itemKeys) {
+      this.itemKeys = keys;
+      this.itemSlots = new Map(shown.map((i, k) => [i.id, k]));
+      this.itemBox.removeAll(true);
+      shown.forEach((it, k) => {
+        const bg = this.add.graphics();
+        bg.fillStyle(0x120c18, 0.55).fillCircle(k * ITEM_STEP, 0, 10);
+        this.itemBox.add([bg, addIcon(this, k * ITEM_STEP, 0, getItem(it.id)!.icon)]);
+        if (it.id === 'espinaca' && it.left === null) this.itemBox.add(addText(this, k * ITEM_STEP + 5, 1, 'Q', { color: UI_COLORS.yellow }));
+      });
+    }
+    const y = ITEMS_Y + (this.missionBox.visible ? 18 : 0);
+    this.itemBox.setY(y);
+    const g = this.itemRing;
+    g.clear();
+    shown.forEach((it, k) => {
+      if (it.left === null || it.left <= 0) return;
+      g.lineStyle(2, it.id === 'espinaca' ? 0xff8a1f : 0x7ccaf2, 1).beginPath();
+      g.arc(ITEMS_X + k * ITEM_STEP, y, 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * it.left, false);
+      g.strokePath();
+    });
+  }
+
   private onAbilityReady(): void {
     this.tweens.add({ targets: this.abilityBox, scale: { from: 1.4, to: 1 }, duration: 260, ease: 'Back.easeOut' });
   }
@@ -295,6 +361,14 @@ export class HudScene extends Phaser.Scene {
   private onLifeLost(lives: number): void {
     const marks = this.gameScene.getHudSnapshot().lifeMarks;
     this.refreshSneakers(marks);
+    if (this.spare) {
+      // Se perdió la zapatilla de más: el alfajor se va y las propias quedan como estaban.
+      const spare = this.spare;
+      this.spare = undefined;
+      this.placeSneakers(this.sneakersShifted);
+      this.tweens.add({ targets: spare, y: '+=10', scale: spare.scaleX * 1.6, alpha: 0, duration: 480, ease: 'Quad.easeOut', onComplete: () => spare.destroy() });
+      return;
+    }
     const index = Math.max(0, Math.min(this.sneakers.length - 1, lives));
     const icon = this.sneakers[index];
     if (!icon) return;
@@ -395,6 +469,8 @@ export class HudScene extends Phaser.Scene {
       const done = m.collected >= m.required;
       this.missionText.setText(animal ? (done ? TEXTS2.hud.toOwner : `${TEXTS2.hud.dog} ${m.collected}/${m.required}`) : done ? TEXTS2.hud.tacho : `${TEXTS2.hud.trash} ${m.collected}/${m.required}`);
     }
+
+    this.updateItems(snap.items, touchShown);
 
     // Barra de progreso del nivel, con una marca en cada esquina.
     const g = this.progressBar;

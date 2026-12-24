@@ -10,6 +10,7 @@ local**, como siempre, y el menú lo dice claramente.
 - [Probarlo sin Supabase (servidor de prueba)](#probarlo-sin-supabase-servidor-de-prueba)
 - [Configurar Supabase paso a paso](#configurar-supabase-paso-a-paso)
 - [Seguridad y validación de partidas](#seguridad-y-validación-de-partidas)
+- [La tienda](#la-tienda)
 - [Privacidad y perfiles de chicos](#privacidad-y-perfiles-de-chicos)
 - [Moderación](#moderación)
 - [Progreso local: migración e importación](#progreso-local-migración-e-importación)
@@ -81,6 +82,7 @@ Archivos principales:
 | Dónde | Qué |
 |---|---|
 | `supabase/migrations/…_social_core.sql` | Tablas, RLS, permisos y funciones del servidor. |
+| `supabase/migrations/…_shop.sql` | La tienda: objetos, compras y personajes por monedas. |
 | `supabase/migrations/…_game_rules.sql` | Reglas del juego para validar (generadas desde el código). |
 | `src/social/onlineSession.ts` | Sesión, sincronización, cola de envíos, rankings. |
 | `src/social/backend.ts` | Única pieza que conoce a Supabase (carga diferida). |
@@ -122,8 +124,9 @@ confirmadas en el acto) y los datos se borran al cerrarlo; con
 
 **Opción A, sin instalar nada:** en el panel de Supabase, **SQL Editor → New
 query**. Pegá el contenido completo de cada archivo de `supabase/migrations/`
-**en orden** (primero `…_social_core.sql`, después `…_game_rules.sql`) y
-apretá **Run** en cada uno. Tiene que terminar con "Success".
+**en el orden de sus nombres** (empiezan con la fecha: primero
+`…_social_core.sql`, después las demás) y apretá **Run** en cada uno. Tiene
+que terminar con "Success".
 
 **Opción B, con la CLI de Supabase** (desde la carpeta del proyecto):
 
@@ -216,7 +219,8 @@ del build con los mismos nombres. Acordate de poner la dirección publicada en
 | Tiempo: no menor que el mínimo físico del nivel (largo ÷ velocidad máxima posible) ni mayor a 3 horas | rechazada |
 | Puntaje: no mayor que el máximo teórico del nivel | rechazada |
 | Desglose: distancia + esquivadas + bonus − penalidades = puntaje, cada parte dentro de su tope | sospechosa |
-| Bonus de velocidad igual al que corresponde al tiempo (cero si hubo ayudas) | sospechosa |
+| Bonus de velocidad igual al que corresponde al tiempo (cero si se retomó desde un checkpoint) | sospechosa |
+| Objetos de la tienda usados: a lo sumo uno de cada uno, y que el perfil los tenga | sospechosa |
 | Soretes esquivados, cruces, misión, monedas y logros dentro de lo que tiene el nivel | sospechosa (se acredita recortado) |
 | Parciales de cada esquina crecientes y dentro del tiempo total | sospechosa |
 | Retomar desde una esquina sin marcar la partida como asistida | sospechosa (y queda asistida) |
@@ -224,8 +228,9 @@ del build con los mismos nombres. Acordate de poner la dirección publicada en
 
 - **Rechazada**: no se acredita nada. **Sospechosa**: se guarda, se acredita
   lo razonable y no entra a rankings hasta que alguien la revise. **Válida**:
-  cuenta para todo. Sólo las partidas **válidas, completas y sin ayudas**
-  entran a los rankings oficiales (las asistidas por checkpoint nunca).
+  cuenta para todo. Sólo las partidas **válidas, completas y sin retomar desde
+  un checkpoint** entran a los rankings oficiales. Las que usan objetos de la
+  tienda sí entran (ver [La tienda](#la-tienda)).
 - Las reglas de cada nivel (largo, monedas, soretes, cruces, puntajes máximos,
   tiempos del bonus) se calculan desde el código del juego, que genera los
   niveles con su semilla: son siempre iguales.
@@ -247,6 +252,36 @@ quedó preparado para una verificación más robusta:
 
 Otros límites: 10 reportes por día, 20 solicitudes de amistad y 20 desafíos por
 día por perfil, y un cambio de apodo por día (el primero es libre).
+
+## La tienda
+
+Los objetos se compran con las monedas que se juntan jugando. **No hay dinero
+real** en ningún lado: ni precios en pesos, ni packs, ni publicidad a cambio de
+monedas.
+
+- **La compra la hace el servidor** (`buy_item`): revisa que el objeto exista,
+  que alcancen las monedas y que no se pase del máximo (99 de cada uno), y
+  recién ahí descuenta y entrega. Por eso, con un perfil online hay que estar
+  **conectado** para comprar. Con uno local se compra siempre, en el dispositivo.
+- **Comprar baja el saldo, nunca el total juntado,** que es el que destraba
+  personajes.
+- **Una compra cortada no se cobra dos veces.** Cada una lleva un id que pone el
+  juego: si se corta la conexión y el jugador vuelve a apretar COMPRAR, va con
+  el mismo id, y el servidor contesta con lo que ya hizo.
+- **Los objetos usados viajan con la partida** (`itemsUsed`). El servidor los
+  descuenta al recibirla, salvo que la rechace. Mientras una partida espera en
+  la cola, la copia local ya los muestra gastados.
+- **Usar uno que el perfil no tiene** deja la partida en revisión: se acredita,
+  pero no entra a los rankings. Puede pasar sin trampa: si se gasta el mismo
+  objeto en dos dispositivos, uno de ellos sin conexión, la segunda partida que
+  llega queda en revisión. Se resuelve a mano (ver [Moderación](#moderación)).
+- **Una partida abandonada no gasta nada** en un perfil online: no se informa, y
+  al sincronizar vuelve lo que dice el servidor.
+- **El alfajor** suma una zapatilla: si se gastó, alguna se perdió, y el nivel no
+  cuenta como perfecto aunque hayan quedado las tres propias.
+- **Los personajes** se destraban con su desafío o al llegar a su total de
+  monedas juntadas. En `profile_characters.source` queda por cuál de los dos
+  (`challenge` o `coins`).
 
 ## Privacidad y perfiles de chicos
 
@@ -311,40 +346,44 @@ La lista de palabras prohibidas en apodos está en `src/social/nicknameRules.ts`
   y preferencias siguen en LocalStorage.
 - Al crear un perfil online, el juego ofrece **traer el progreso de un perfil
   local** (una sola vez por perfil online): barrios, estrellas, monedas,
-  personajes, logros y mejores marcas. Ese perfil local pasa a ser la copia
-  del perfil online.
+  objetos, personajes, logros y mejores marcas. Ese perfil local pasa a ser la
+  copia del perfil online.
 - Lo importado queda marcado como **no verificado**: cuenta para la campaña y
   los récords personales, **nunca** para los rankings oficiales. El servidor lo
   recorta a lo posible (niveles en orden de campaña, monedas y logros con tope
-  según los niveles importados).
+  según los niveles importados). El saldo y los objetos comprados, juntos, no
+  pueden valer más que el total de monedas juntadas.
 
 ## Si cambia el juego: reglas del servidor
 
-Si se modifica un nivel, un personaje, un logro, un avatar o la lista de
-palabras prohibidas, la prueba `tests/social/rules.test.ts` avisa. Entonces:
+Si se modifica un nivel, un personaje, un logro, un avatar, un objeto de la
+tienda (o su precio) o la lista de palabras prohibidas, la prueba
+`tests/social/rules.test.ts` avisa. Entonces:
 
 ```bash
 npm run online:rules   # crea supabase/migrations/<fecha>_game_rules.sql
 ```
 
 y se aplica esa migración nueva (SQL Editor o `npx supabase db push`). Las
-migraciones ya aplicadas no se editan.
+migraciones ya aplicadas no se editan. Si bajó un desafío o un total de
+monedas, la misma migración les da el personaje a quienes ya llegaban.
 
 ## Referencia: tablas y funciones
 
 | Tabla | Para qué |
 |---|---|
-| `game_rules`, `game_barrios`, `game_levels`, `game_characters`, `game_achievements`, `game_avatars`, `game_banned_words` | Reglas del juego (generadas). |
+| `game_rules`, `game_barrios`, `game_levels`, `game_characters`, `game_items`, `game_achievements`, `game_avatars`, `game_banned_words` | Reglas del juego (generadas). |
 | `accounts` | Una por identidad de Supabase Auth: confirmación de adulto, rol, suspensión. |
 | `profiles` | Perfiles de jugador: apodo, avatar, favorito, supervisado, privacidad. |
 | `guardian_consents` | Autorizaciones del adulto para perfiles supervisados. |
 | `profile_stats` | Monedas y estadísticas acumuladas. |
 | `profile_levels`, `profile_achievements`, `profile_characters`, `profile_badges`, `profile_mission_rewards` | Progreso. |
-| `runs` | Cada partida: usuario, perfil y apodo, personaje, barrio, nivel, tiempo, puntaje, fecha, modalidad, estado de validación y ayudas. |
+| `profile_items`, `purchases` | Objetos de la tienda que tiene cada perfil y sus compras. |
+| `runs` | Cada partida: usuario, perfil y apodo, personaje, barrio, nivel, tiempo, puntaje, fecha, modalidad, estado de validación, si se retomó desde un checkpoint y objetos usados. |
 | `friendships`, `blocks`, `reports`, `challenges` | Funciones sociales. |
 
 Funciones para el juego: `get_my_state`, `accept_terms`, `create_profile`,
-`update_profile`, `delete_profile`, `delete_my_data`, `submit_run`,
+`update_profile`, `delete_profile`, `delete_my_data`, `submit_run`, `buy_item`,
 `get_my_runs`, `get_personal_records`, `get_leaderboard`, `get_public_profile`,
 `find_profile`, `import_local_progress`, `block_profile`, `unblock_profile`,
 `get_blocked`, `report_profile`, `send_friend_request`,

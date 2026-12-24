@@ -21,6 +21,8 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?transito=prueba    sólo dos autos, uno por carril (para revisar alturas, tamaño y perspectiva); ?transito=no, sin autos
  *   ?evento=mach5       fuerza un acontecimiento especial (mach5, delorean, kombi o jurassic) y lo repite
  *   (estos dos últimos, sólo en desarrollo o con ?debug)
+ *   ?objetos=todos      en un nivel, da los objetos de la tienda sin comprarlos (o =espinaca,botas); la partida no
+ *                       cuenta para los récords (en desarrollo o con ?debug)
  *   ?prueba=arboles     todos los árboles animados, junto a los quietos de siempre (en desarrollo o con ?debug)
  *   ?arbol=todos        en un nivel, todos los dibujos con brisa; ?arbol=naranjo-gato (o el id de otro) hace que todos
  *                       los eventos del nivel sean ese; ?arbol=no, todos quietos (en desarrollo o con ?debug)
@@ -53,6 +55,8 @@ export interface DebugFlags {
   event: string | null;
   /** Animales: una especie, una variante, 'perseguidor', 'todos' o 'no' (?animal=). */
   animal: string | null;
+  /** Objetos de la tienda para probar sin comprarlos: 'todos' o una lista (?objetos=espinaca,botas). */
+  items: string | null;
   /** Árboles animados: 'todos', el id de uno o 'no' (?arbol=). */
   tree: string | null;
   /** Música del nivel en vez de la de su barrio: un género (?musica=tango) u otro barrio (?musica=villa-crespo). */
@@ -81,6 +85,7 @@ function readFlags(): DebugFlags {
     traffic: params.get('transito'),
     event: params.get('evento'),
     animal: params.get('animal'),
+    items: params.get('objetos'),
     tree: params.get('arbol'),
     music: params.get('musica'),
   };

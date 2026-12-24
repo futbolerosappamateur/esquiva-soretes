@@ -18,6 +18,7 @@ export class InputController {
   private readonly jumpBuffer = new JumpBuffer(PLAYER_TUNING.jumpBufferTime);
   private pauseRequested = false;
   private specialRequested = false;
+  private itemRequested = false;
   private restartRequested = false;
   private readonly keyboard: Phaser.Input.Keyboard.KeyboardPlugin | null;
 
@@ -61,6 +62,9 @@ export class InputController {
     const keySpecial = this.keys.consumeSpecialPress();
     const touchSpecial = touchState.consumeSpecial();
     if (keySpecial || touchSpecial) this.specialRequested = true;
+    const keyItem = this.keys.consumeItemPress();
+    const touchItem = touchState.consumeItem();
+    if (keyItem || touchItem) this.itemRequested = true;
     if (this.keys.consumeRestartPress()) this.restartRequested = true;
   }
 
@@ -72,6 +76,13 @@ export class InputController {
   consumeSpecial(): boolean {
     const v = this.specialRequested;
     this.specialRequested = false;
+    return v;
+  }
+
+  /** Pidió usar el objeto que se usa a pedido (la lata de espinaca). */
+  consumeItem(): boolean {
+    const v = this.itemRequested;
+    this.itemRequested = false;
     return v;
   }
 
@@ -100,6 +111,7 @@ export class InputController {
     this.jumpBuffer.clear();
     this.pauseRequested = false;
     this.specialRequested = false;
+    this.itemRequested = false;
     this.restartRequested = false;
     touchState.reset();
   }

@@ -113,6 +113,7 @@ describe('informe de partida', () => {
     startBlock: 2,
     blocksCompleted: 5,
     shoesLeft: 3,
+    itemsUsed: ['botas', 'espinaca'],
     distancePoints: 4700,
     dodgePoints: 9000,
     bonusPoints: 1500,
@@ -140,6 +141,7 @@ describe('informe de partida', () => {
       clientVersion: 'web-test',
     });
     expect(r.breakdown).toEqual({ distance: 4700, dodge: 9000, bonus: 1500, penalty: 200, crossing: 1200, speed: 0 });
+    expect(r.itemsUsed).toEqual(['botas', 'espinaca']);
     expect(r.counts.crossings).toBe(3);
     expect(r.attempt).toEqual({ dodged: 30, crossings: 2, carHits: 0, missions: 0, coinsBanked: 12, achievements: { poopsDodged: 30 } });
     // El desglose suma el puntaje (el servidor lo verifica).
@@ -210,11 +212,26 @@ describe('progreso: servidor ⇄ dispositivo', () => {
     expect(save.seenCharacters).toEqual(expect.arrayContaining(['player_default']));
   });
 
+  it('objetos de la tienda: cuántos hay lo dice el servidor; cuáles se dejan en casa, este dispositivo', () => {
+    const local = createDefaultSave();
+    local.items = { stock: { alfajor: 9 }, home: ['botas'] };
+    const save = saveFromServer(state({ items: { botas: 2, espinaca: 1, 'objeto-del-futuro': 5 } }), local);
+    expect(save.items).toEqual({ stock: { botas: 2, espinaca: 1 }, home: ['botas'] });
+    // Un servidor que todavía no tiene la tienda no manda la lista.
+    expect(saveFromServer(state(), null).items).toEqual({ stock: {}, home: [] });
+  });
+
+  it('un personaje destrabado con monedas llega como cualquier otro', () => {
+    const save = saveFromServer(state({ characters: [{ id: 'player_hose', source: 'coins' }] }), null);
+    expect(save.unlocks.characters).toContain('player_hose');
+  });
+
   it('importación: niveles completos, monedas, logros y mejores marcas sin repetir', () => {
     const save = createDefaultSave();
     save.barrios['san-telmo'].levels['san-telmo-1'] = { completed: true, stars: 2, bestScore: 9000, plays: 3 };
     save.barrios['san-telmo'].levels['san-telmo-2'] = { completed: false, stars: 0, bestScore: 0, plays: 0 };
-    save.wallet.coins = 37;
+    save.wallet = { coins: 37, totalEarned: 127 };
+    save.items.stock = { broche: 3 };
     save.achievements.trashDeposited = 6;
     const entry = (id: string, timeMs: number | null, score: number): RecordEntry => ({
       id,
@@ -235,7 +252,7 @@ describe('progreso: servidor ⇄ dispositivo', () => {
     );
     const payload = importPayloadFrom(save, best);
     expect(payload.levels).toEqual({ 'san-telmo-1': { completed: true, stars: 2, bestScore: 9000, plays: 3 } });
-    expect(payload.coins).toBe(37);
+    expect(payload).toMatchObject({ coins: 37, coinsEarned: 127, items: { broche: 3 } });
     expect(payload.achievements).toEqual({ trashDeposited: 6 });
     expect(payload.records.map((r) => r.id)).toEqual(['r-1', 'legacy-p-san-telmo-1']);
   });

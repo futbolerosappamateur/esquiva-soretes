@@ -2,13 +2,15 @@ import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import { FONT_SIZE, FONTS } from '../graphics/BitmapFontBuilder';
 import { fitToTexture } from '../graphics/renderScale';
-import { ensureButtonTexture, type ButtonState } from '../graphics/textures/uiTextures';
+import { addIcon, ensureButtonTexture, type ButtonState } from '../graphics/textures/uiTextures';
 
 export interface ButtonOptions {
   width?: number;
   height?: number;
   onClick: () => void;
   depth?: number;
+  /** Ícono pegado al texto, a la derecha (la moneda de un precio). */
+  icon?: string;
 }
 
 /** Botón que funciona con mouse, toque y teclado (vía ButtonMenu). */
@@ -43,7 +45,15 @@ export class Button {
     this.label = scene.add.bitmapText(0, 0, FONTS.PLAIN, text.toUpperCase(), FONT_SIZE[FONTS.PLAIN]).setOrigin(0.5, 0.5);
     // Los botones son interfaz: no se mueven con la cámara.
     // (también en los hijos, así el área táctil sigue al botón aunque la cámara se mueva).
-    this.container = scene.add.container(Math.round(x), Math.round(y), [this.bg, this.label]).setScrollFactor(0, 0, true);
+    const parts: Phaser.GameObjects.GameObject[] = [this.bg, this.label];
+    if (opts.icon) {
+      const icon = addIcon(scene, 0, 0, opts.icon);
+      const shift = (icon.displayWidth + 3) / 2;
+      icon.setX(this.label.width / 2 + 3 + icon.displayWidth / 2 - shift);
+      this.label.setX(-shift);
+      parts.push(icon);
+    }
+    this.container = scene.add.container(Math.round(x), Math.round(y), parts).setScrollFactor(0, 0, true);
     if (opts.depth !== undefined) this.container.setDepth(opts.depth);
 
     this.bg.setInteractive({ useHandCursor: true });

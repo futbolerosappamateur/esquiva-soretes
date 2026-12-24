@@ -28,6 +28,7 @@ import { OptionsScene } from './scenes/OptionsScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ProfileSelectScene } from './scenes/ProfileSelectScene';
 import { RecordsScene } from './scenes/RecordsScene';
+import { ShopScene } from './scenes/ShopScene';
 import { WorldMapScene } from './scenes/WorldMapScene';
 import { online } from './social/onlineSession';
 import { openAccountPanel, openPublicProfile } from './social/ui/accountPanel';
@@ -75,6 +76,7 @@ const game = new Phaser.Game({
     ProfileSelectScene,
     NameEntryScene,
     LeaderboardScene,
+    ShopScene,
     GameScene,
     HudScene,
     PauseScene,

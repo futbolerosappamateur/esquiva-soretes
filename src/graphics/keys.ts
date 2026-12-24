@@ -111,6 +111,11 @@ export const ICON_FRAMES = {
   abHose: 'ab-hose',
   abSniff: 'ab-sniff',
   abWhistle: 'ab-whistle',
+  /** Objetos de la tienda (data/shop.ts). */
+  itemBroche: 'item-broche',
+  itemEspinaca: 'item-espinaca',
+  itemBotas: 'item-botas',
+  itemAlfajor: 'item-alfajor',
 } as const;
 
 /** Nombres de frames dentro de la hoja de soretes. */

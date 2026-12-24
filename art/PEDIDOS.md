@@ -200,6 +200,24 @@ Para el tránsito de las calles que cruzan (hoy provisional). Adjuntá el auto d
 
 ---
 
+## 6. Los objetos de la tienda
+
+Es un pedido corto (una sola imagen) y se ve seguido: en la tienda, al elegir personaje, durante la
+partida y en los resultados. Hoy están dibujados por código. Se ven muy chicos (hasta de unos 60 px
+de alto): importa más la silueta que el detalle.
+
+Adjuntá: `urbanos/graficos-1.png` (el material y la luz).
+
+> Cuatro objetos de plastilina del mismo estilo de la referencia, en una sola imagen, separados
+> entre sí y del borde, en una fila y todos del mismo alto (unos 500 px). Formas simples y
+> gorditas, que se reconozcan aunque se vean muy chicas: (1) un broche de madera para la ropa,
+> parado, con su resorte de metal; (2) una lata de espinaca cerrada, verde, con una hoja dibujada
+> en la etiqueta y sin letras; (3) un par de botas de lluvia amarillas con el borde rojo; (4) un
+> alfajor de maicena visto un poco desde arriba, con el dulce de leche asomando y coco rallado en
+> el borde.
+
+---
+
 ## Lo que puedo hacer yo, sin generador
 
 - **El piso** (vereda, cordón y calle de adoquines): por código sale con la grilla exacta de las

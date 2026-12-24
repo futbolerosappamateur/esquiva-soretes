@@ -1,6 +1,8 @@
 import { BARRIOS, FIRST_BARRIO_ID, getBarrio, nextBarrio, type BarrioDef, type LevelRef } from '../data/campaign';
+import { ITEM_TUNING } from '../config/balance';
 import { ACHIEVEMENT_IDS, type AchievementCounts } from '../data/achievements';
 import { CHARACTERS, DEFAULT_CHARACTER_ID, getCharacter, isPlayable, STARTER_CHARACTERS } from '../data/characters';
+import { getItem, ITEM_IDS, type ItemId, type ItemStock } from '../data/shop';
 
 /**
  * Progreso guardado (formato versión 2) y las reglas de la campaña.
@@ -28,7 +30,10 @@ export interface SaveData {
   currentBarrio: string;
   /** Barrios cuya animación de desbloqueo ya se mostró en el mapa. */
   seenUnlocks: string[];
+  /** Saldo para la tienda y total juntado desde el principio (el que destraba personajes: gastar no lo baja). */
   wallet: { coins: number; totalEarned: number };
+  /** Objetos de la tienda: cuántos hay de cada uno y cuáles prefiere dejar en casa (no los lleva a la partida). */
+  items: { stock: ItemStock; home: ItemId[] };
   unlocks: { characters: string[]; cosmetics: string[]; rewards: string[] };
   selectedCharacter: string;
   missions: { completions: Record<string, number>; firstRewards: string[] };
@@ -46,6 +51,7 @@ export function createDefaultSave(): SaveData {
     currentBarrio: FIRST_BARRIO_ID,
     seenUnlocks: [FIRST_BARRIO_ID],
     wallet: { coins: 0, totalEarned: 0 },
+    items: { stock: {}, home: [] },
     unlocks: { characters: [...STARTER_CHARACTERS], cosmetics: [], rewards: [] },
     selectedCharacter: DEFAULT_CHARACTER_ID,
     missions: { completions: {}, firstRewards: [] },
@@ -67,6 +73,17 @@ const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((s): s is
 function sanitizeLevel(v: unknown): LevelProgress {
   const o = isObj(v) ? v : {};
   return { completed: o.completed === true, stars: num(o.stars, 0, 0, 3), bestScore: num(o.bestScore), plays: num(o.plays) };
+}
+
+/** Cantidades de objetos conocidos, enteras y dentro del máximo (también valida las que manda el servidor). */
+export function sanitizeStock(v: unknown): ItemStock {
+  const o = isObj(v) ? v : {};
+  const stock: ItemStock = {};
+  for (const id of ITEM_IDS) {
+    const n = num(o[id], 0, 0, ITEM_TUNING.maxStock);
+    if (n > 0) stock[id] = n;
+  }
+  return stock;
 }
 
 /**
@@ -91,6 +108,7 @@ export function migrateSave(raw: unknown): SaveData {
   if (typeof raw.currentBarrio === 'string' && getBarrio(raw.currentBarrio)) save.currentBarrio = raw.currentBarrio;
   save.seenUnlocks = Array.from(new Set([FIRST_BARRIO_ID, ...strList(raw.seenUnlocks).filter((id) => getBarrio(id))]));
   if (isObj(raw.wallet)) save.wallet = { coins: num(raw.wallet.coins), totalEarned: num(raw.wallet.totalEarned) };
+  if (isObj(raw.items)) save.items = { stock: sanitizeStock(raw.items.stock), home: ITEM_IDS.filter((id) => strList((raw.items as Record<string, unknown>).home).includes(id)) };
   if (isObj(raw.unlocks)) {
     // Sólo personajes que existen y se pueden elegir (Don Tito pasó a ser un personaje futuro).
     const known = (id: string) => CHARACTERS.some((c) => c.id === id) && isPlayable(getCharacter(id));
@@ -267,6 +285,49 @@ export function spendCoins(save: SaveData, amount: number): boolean {
   if (amount < 0 || save.wallet.coins < amount) return false;
   save.wallet.coins -= amount;
   return true;
+}
+
+// ---------------------------------------------------------------------------
+// Tienda
+// ---------------------------------------------------------------------------
+
+export function itemCount(save: SaveData, id: ItemId): number {
+  return save.items.stock[id] ?? 0;
+}
+
+/** Los objetos que se llevan a la partida: uno de cada uno de los que tiene, menos los que deja en casa. */
+export function carriedItems(save: SaveData): ItemId[] {
+  return ITEM_IDS.filter((id) => itemCount(save, id) > 0 && !save.items.home.includes(id));
+}
+
+/** Resultado de una compra: 'coins' = no le alcanza; 'full' = ya tiene el máximo. */
+export type BuyOutcome = 'ok' | 'coins' | 'full';
+
+/** Si se podría comprar ahora (sin comprarlo). */
+export function canBuy(save: SaveData, id: ItemId): BuyOutcome {
+  if (itemCount(save, id) >= ITEM_TUNING.maxStock) return 'full';
+  return save.wallet.coins >= (getItem(id)?.price ?? Infinity) ? 'ok' : 'coins';
+}
+
+/** Compra uno: baja el saldo, nunca el total juntado (los personajes no se vuelven a trabar). */
+export function buyItem(save: SaveData, id: ItemId): BuyOutcome {
+  const outcome = canBuy(save, id);
+  if (outcome === 'ok' && spendCoins(save, getItem(id)!.price)) save.items.stock[id] = itemCount(save, id) + 1;
+  return outcome;
+}
+
+/** Descuenta uno que hizo efecto en la partida. */
+export function consumeItem(save: SaveData, id: ItemId): boolean {
+  const n = itemCount(save, id);
+  if (n <= 0) return false;
+  if (n === 1) delete save.items.stock[id];
+  else save.items.stock[id] = n - 1;
+  return true;
+}
+
+/** Llevarlo a las partidas o dejarlo en casa (para guardarlo para un nivel difícil). */
+export function setItemAtHome(save: SaveData, id: ItemId, atHome: boolean): void {
+  save.items.home = ITEM_IDS.filter((i) => (i === id ? atHome : save.items.home.includes(i)));
 }
 
 /** Reinicia el progreso de la campaña (los récords y las preferencias se guardan aparte y no se tocan). */

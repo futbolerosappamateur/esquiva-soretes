@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import { barrioMusicKey, styleMusicKey, type MusicKey } from '../audio/catalog';
 import { isStyleId } from '../audio/styles';
-import { COIN_TUNING, CROSSING_TUNING, CROWD_TUNING, EFFECTS_TUNING, PLAYER_TUNING, RECORD_RULES, SCORING, SPEED_BONUS, WATER_TUNING } from '../config/balance';
+import { COIN_TUNING, CROSSING_TUNING, CROWD_TUNING, EFFECTS_TUNING, ITEM_TUNING, PLAYER_TUNING, RECORD_RULES, SCORING, SPEED_BONUS, WATER_TUNING } from '../config/balance';
 import { GAME_WIDTH, LAYOUT, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import { PHRASES, TEXTS2 } from '../config/texts';
@@ -12,11 +12,11 @@ import { online } from '../social/onlineSession';
 import { LevelClock } from '../core/LevelClock';
 import type { GameMode, RecordEntry } from '../core/leaderboard';
 import { clamp } from '../core/math';
-import { applyLevelResult, creditCoins, isTimeTrialUnlocked, type LevelResultOutcome } from '../core/progress';
+import { applyLevelResult, carriedItems, consumeItem, creditCoins, isTimeTrialUnlocked, type LevelResultOutcome } from '../core/progress';
 import { records } from '../core/records';
 import { recordsRepo } from '../core/recordsRepository';
 import { pickRandom, randomSeed, RNG } from '../core/rng';
-import { createRun, takeUnbankedCoins, type Checkpoint, type LifeMark, type RunState } from '../core/RunState';
+import { createRun, equipItems, shoesLeft, spendRunItem, takeUnbankedCoins, type Checkpoint, type LifeMark, type RunState } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { settings } from '../core/settings';
 import { getBackdrop } from '../data/backdrops';
@@ -24,12 +24,13 @@ import { BARRIO_MUSIC } from '../data/barrioMusic';
 import type { LevelRef } from '../data/campaign';
 import { getCharacter, isPlayable, type CharacterDef } from '../data/characters';
 import { missionFirstKey, type MissionDef } from '../data/missions';
+import { ITEM_IDS, type ItemId } from '../data/shop';
 import { DebugOverlay, debugFlags } from '../debug/DebugOverlay';
 import { CompanionDogs } from '../entities/Companions';
 import type { Obstacle } from '../entities/obstacles/Obstacle';
 import { variantOf } from '../entities/obstacles/ObstacleTypes';
 import { ObstacleManager, type ObstacleEvents } from '../entities/obstacles/ObstacleManager';
-import { Player } from '../entities/Player';
+import { Player, type StepCallbacks } from '../entities/Player';
 import { applyPlayerCharacter } from '../graphics/characterTextures';
 import { applyDaylight, parseHourParam } from '../graphics/daylight';
 import { TEX } from '../graphics/keys';
@@ -80,6 +81,14 @@ export interface HudSnapshot {
   mission: { status: string; collected: number; required: number; kind: 'trash' | 'animal' } | null;
   timeMs: number;
   ability: AbilityHud | null;
+  /** Objetos de la tienda: los que lleva sin gastar y los que están haciendo efecto. */
+  items: ItemHud[];
+}
+
+export interface ItemHud {
+  id: ItemId;
+  /** null = guardado; si está haciendo efecto, cuánto le queda (1 → 0). */
+  left: number | null;
 }
 
 /** Datos que la escena de juego le pasa a la HUD al empezar. */
@@ -179,6 +188,8 @@ export interface LevelResult {
   /** Id de la partida en la cola online (null en modo local). */
   onlineRunId: string | null;
   shoesLeft: number;
+  /** Objetos de la tienda que hicieron efecto en este intento. */
+  itemsUsed: ItemId[];
   missionsDone: number;
   unlockedCharacters: string[];
 }
@@ -261,6 +272,8 @@ export class GameScene extends Phaser.Scene {
     this.run = data?.run
       ? { ...data.run, lifeMarks: [...data.run.lifeMarks], achievements: { ...data.run.achievements }, splits: [...data.run.splits] }
       : createRun({ barrioId: 'san-telmo', levelIndex: 0 });
+    // Cada intento (también al retomar desde una esquina) lleva uno de cada objeto que tenga el perfil.
+    equipItems(this.run, this.debugItems() ?? carriedItems(saveStore.get()));
     this.mode = 'playing';
     this.freeze = 0;
     this.phraseCooldown = 0;
@@ -281,8 +294,16 @@ export class GameScene extends Phaser.Scene {
       debugFlags.env !== null ||
       debugFlags.traits !== null ||
       debugFlags.hour !== null ||
+      this.debugItems() !== null ||
       (debugFlags.block !== null && debugFlags.block > 0) ||
       ((import.meta.env.DEV || debugFlags.enabled) && debugFlags.animal !== null);
+  }
+
+  /** ?objetos=todos (o =botas,alfajor): los da para probarlos, sin comprarlos (en desarrollo o con ?debug). */
+  private debugItems(): ItemId[] | null {
+    if (!debugFlags.items || !(import.meta.env.DEV || debugFlags.enabled)) return null;
+    const asked = debugFlags.items.split(',');
+    return ITEM_IDS.filter((id) => debugFlags.items === 'todos' || asked.includes(id));
   }
 
   /** ?fondo=aguaribay: las imágenes del fondo por capas (pesan varios MB: sólo se bajan si se piden). */
@@ -681,8 +702,10 @@ export class GameScene extends Phaser.Scene {
 
     // Habilidad especial (E o botón) y salto doble en el aire.
     const special = this.controls.consumeSpecial();
+    const item = this.controls.consumeItem();
     if (this.mode === 'playing') {
       if (special) this.abilities.tryActivate();
+      if (item) this.openSpinach();
       if (!this.player.onGround && this.controls.jumpPending && this.abilities.handleAirJump()) this.controls.consumeJump();
     }
     if (inPlay) this.abilities.update(dt);
@@ -908,6 +931,7 @@ export class GameScene extends Phaser.Scene {
     if (this.mode !== 'playing') return;
     this.abilities.interrupt();
     this.score.registerHit();
+    const spare = this.spendItem('alfajor');
     this.run.lives = Math.max(0, this.run.lives - 1);
     this.run.lifeMarks.push('car');
     this.run.carHits++;
@@ -925,7 +949,8 @@ export class GameScene extends Phaser.Scene {
       onImpact: () => {
         this.effects.exclaim(this.player.x + 8, this.player.y - 50 - this.player.z);
         this.events.emit('hud:life-lost', this.run.lives, 'car');
-        this.showPhrase(pickRandom(PHRASES.carHit), UI_COLORS.red, true);
+        if (spare) this.showPhrase(PHRASES.alfajor, UI_COLORS.green, true);
+        else this.showPhrase(pickRandom(PHRASES.carHit), UI_COLORS.red, true);
         if (!lastLife) audio.play('lifeLost');
       },
       onRespawn: () => {
@@ -1125,13 +1150,21 @@ export class GameScene extends Phaser.Scene {
 
   private handleHazard(o: Obstacle): void {
     o.markUsed();
+    if (this.spendItem('botas')) {
+      this.stepWithBoots(o);
+      return;
+    }
     this.abilities.interrupt();
     this.score.registerHit();
     this.blockHits++;
+    // El alfajor es la zapatilla de más: es la primera que se pierde, y las propias siguen limpias.
+    const spare = this.spendItem('alfajor');
     this.run.lives = Math.max(0, this.run.lives - 1);
     this.run.lifeMarks.push('poop');
-    this.run.poopHits++;
+    if (!spare) this.run.poopHits++;
     const lastLife = this.run.lives <= 0;
+    // Con el broche en la nariz el olor no marea. Se gasta con la primera pisada y queda puesto hasta el final.
+    const pegged = !lastLife && (this.spendItem('broche') || this.run.itemsUsed.includes('broche'));
     this.mode = 'stepped';
     this.freeze = 0.08;
     audio.play('splat');
@@ -1140,21 +1173,60 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.shake(160, 0.006);
     if (lastLife) audio.stopMusic();
 
-    this.player.stepIn(lastLife, {
+    const callbacks: StepCallbacks = {
       onDisgust: () => {
         audio.play('bleh');
         this.effects.stink(this.player.x - 8 * this.player.facing, this.player.y - 20, 3);
         this.player.setDirt(Math.min(2, this.run.poopHits));
         this.updatePlayerFlies();
         this.events.emit('hud:life-lost', this.run.lives, 'poop');
-        this.showPhrase(pickRandom(PHRASES.hit), UI_COLORS.red, true);
+        if (spare) this.showPhrase(PHRASES.alfajor, UI_COLORS.green, true);
+        else if (pegged) this.showPhrase(PHRASES.broche, UI_COLORS.celeste, true);
+        else this.showPhrase(pickRandom(PHRASES.hit), UI_COLORS.red, true);
         if (!lastLife) audio.play('lifeLost');
       },
       onRecovered: () => {
         if (this.mode === 'stepped') this.mode = 'playing';
       },
       onFallen: () => this.gameOver(),
-    });
+    };
+    this.player.stepIn(lastLife, callbacks, pegged ? ITEM_TUNING.broche.stunTime : undefined);
+  }
+
+  // -------------------------------------------------------------------------
+  // Objetos de la tienda
+  // -------------------------------------------------------------------------
+
+  /** Gasta un objeto que hizo efecto: sale del intento y del inventario del perfil. false = no lo llevaba. */
+  private spendItem(id: ItemId): boolean {
+    if (!spendRunItem(this.run, id)) return false;
+    if (this.debugItems() === null) saveStore.update((s) => void consumeItem(s, id));
+    this.events.emit('hud:item-used', id);
+    return true;
+  }
+
+  /** Q o su botón: abre la lata de espinaca (con el turbo puesto no se abre otra: se lleva una sola). */
+  private openSpinach(): void {
+    if (!this.spendItem('espinaca')) return;
+    this.abilities.startBoost();
+    audio.play('turbo');
+    this.effects.sparkle(this.player.x, this.player.y - 40 - this.player.z);
+    this.showPhrase(PHRASES.espinaca, UI_COLORS.green, true);
+  }
+
+  /** Lo pisó con las botas puestas: ni se ensucia ni se frena, y la racha y la cuadra perfecta siguen. */
+  private stepWithBoots(o: Obstacle): void {
+    audio.play('splat');
+    this.effects.splat(o.x, o.y);
+    this.player.protect(ITEM_TUNING.botas.graceTime);
+    this.showPhrase(PHRASES.botas, UI_COLORS.green, true);
+  }
+
+  private itemsHud(): ItemHud[] {
+    const out: ItemHud[] = this.run.items.map((id) => ({ id, left: null }));
+    if (this.abilities.boost > 0) out.push({ id: 'espinaca', left: this.abilities.boost });
+    if (this.run.itemsUsed.includes('broche')) out.push({ id: 'broche', left: 1 });
+    return out;
   }
 
   private handleNuisance(o: Obstacle): void {
@@ -1340,7 +1412,7 @@ export class GameScene extends Phaser.Scene {
         timeMs,
         score: s.score,
         date: new Date().toISOString(),
-        shoesLeft: this.run.lives,
+        shoesLeft: shoesLeft(this.run),
         assisted: !official,
         continues: this.run.continues,
         splits: [...this.run.splits],
@@ -1361,7 +1433,7 @@ export class GameScene extends Phaser.Scene {
     const cp = this.run.checkpoint;
     const top = recordsRepo.speedRanking(levelId, mode, 1)[0] ?? null;
     return {
-      run: { ...this.run, lifeMarks: [...this.run.lifeMarks], splits: [...this.run.splits] },
+      run: { ...this.run, lifeMarks: [...this.run.lifeMarks], splits: [...this.run.splits], items: [...this.run.items], itemsUsed: [...this.run.itemsUsed] },
       ref: { ...this.run.levelRef },
       levelId,
       barrioId: this.built.barrio.id,
@@ -1407,7 +1479,8 @@ export class GameScene extends Phaser.Scene {
       newLevelTimeRecord,
       newLevelScoreRecord,
       speedRank,
-      shoesLeft: this.run.lives,
+      shoesLeft: shoesLeft(this.run),
+      itemsUsed: [...this.run.itemsUsed],
       missionsDone: this.run.missionsDone,
       unlockedCharacters: [...this.unlockedThisRun],
       assistReasons: this.assistReasons(),
@@ -1473,6 +1546,7 @@ export class GameScene extends Phaser.Scene {
       mission: m.def && (m.status === 'active' || m.status === 'done') ? { status: m.status, collected: m.collected, required: m.required, kind: m.def.kind } : null,
       timeMs: this.clock.elapsedMs,
       ability: this.abilities.hud(),
+      items: this.itemsHud(),
     };
   }
 

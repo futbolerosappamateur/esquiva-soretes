@@ -1,7 +1,8 @@
-import { PLAYER_TUNING } from '../config/balance';
+import { ITEM_TUNING, PLAYER_TUNING } from '../config/balance';
 import type { AchievementCounts } from '../data/achievements';
 import type { LevelRef } from '../data/campaign';
 import { DEFAULT_CHARACTER_ID } from '../data/characters';
+import type { ItemId } from '../data/shop';
 import type { GameMode } from './leaderboard';
 
 /** Qué le pasó a cada zapatilla perdida (para el ícono de la HUD). */
@@ -57,8 +58,12 @@ export interface RunState {
   seed: number | null;
   lives: number;
   lifeMarks: LifeMark[];
-  /** Soretes pisados (determina qué tan sucias se ven las zapatillas). */
+  /** Soretes pisados (determina qué tan sucias se ven las zapatillas; el que se comió el alfajor no cuenta). */
   poopHits: number;
+  /** Objetos de la tienda que lleva en este intento y todavía no se gastaron (uno de cada uno). */
+  items: ItemId[];
+  /** Objetos que ya hicieron efecto en este intento: son los que se informan al servidor. */
+  itemsUsed: ItemId[];
   /** Monedas juntadas en la partida y cuántas ya se acreditaron a la billetera. */
   coins: number;
   coinsBanked: number;
@@ -83,11 +88,14 @@ export interface RunState {
   splits: number[];
 }
 
-let runCounter = 0;
-export function newRunId(): string {
-  runCounter++;
-  return `r-${Date.now().toString(36)}-${runCounter.toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
+let idCounter = 0;
+/** Identificador que no se repite (sin `crypto.randomUUID`, que sólo existe con https o en localhost). */
+export function uniqueId(prefix: string): string {
+  idCounter++;
+  return `${prefix}-${Date.now().toString(36)}-${idCounter.toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
 }
+
+export const newRunId = (): string => uniqueId('r');
 
 export interface RunOptions {
   seed?: number | null;
@@ -106,6 +114,8 @@ export function createRun(levelRef: LevelRef, opts: RunOptions = {}): RunState {
     lives: PLAYER_TUNING.lives,
     lifeMarks: [],
     poopHits: 0,
+    items: [],
+    itemsUsed: [],
     coins: 0,
     coinsBanked: 0,
     continues: 0,
@@ -148,6 +158,26 @@ export function runFromCheckpoint(run: RunState): RunState {
     startElapsedMs: cp.elapsedMs,
     splits: [...cp.splits],
   };
+}
+
+/** Le da al intento los objetos que se llevan (uno de cada uno). El alfajor suma su zapatilla desde el arranque. */
+export function equipItems(run: RunState, items: readonly ItemId[]): void {
+  run.items = [...new Set(items)];
+  run.itemsUsed = [];
+  if (run.items.includes('alfajor')) run.lives += ITEM_TUNING.alfajor.extraLives;
+}
+
+/** Gasta un objeto que lleva (queda anotado en el intento). false = no lo tenía o ya lo usó. */
+export function spendRunItem(run: RunState, id: ItemId): boolean {
+  if (!run.items.includes(id)) return false;
+  run.items = run.items.filter((i) => i !== id);
+  run.itemsUsed.push(id);
+  return true;
+}
+
+/** Zapatillas limpias que le quedan, sin contar la del alfajor (el máximo es siempre el mismo). */
+export function shoesLeft(run: RunState): number {
+  return Math.min(PLAYER_TUNING.lives, run.lives);
 }
 
 /** Monedas pendientes de acreditar (y las marca como acreditadas). */

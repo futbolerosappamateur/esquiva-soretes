@@ -27,6 +27,8 @@ import { MapRenderer, type BarrioVisual } from '../world/map/MapRenderer';
 import { uniqueKeyEvents } from '../input/keyEvents';
 import { CHARACTERS, isPlayable } from '../data/characters';
 import { addIcon } from '../graphics/textures/uiTextures';
+import { formatThousands } from '../core/math';
+import { openShop } from './ShopScene';
 
 const GEO_KEY = 'caba-barrios';
 const ZOOMS = [1, 2, 3] as const;
@@ -69,6 +71,7 @@ export class WorldMapScene extends Phaser.Scene {
   private panelNote!: Phaser.GameObjects.BitmapText;
   private panelStars: Phaser.GameObjects.Image[] = [];
   private enterButton!: Button;
+  private coinText!: Phaser.GameObjects.BitmapText;
   private tooltip!: Phaser.GameObjects.BitmapText;
   private drag: { id: number; x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
   private pinch: { dist: number } | null = null;
@@ -366,7 +369,8 @@ export class WorldMapScene extends Phaser.Scene {
     addText(this, 24, 6, TEXTS2.map.back, { color: UI_COLORS.cream, depth });
     addText(this, GAME_WIDTH / 2, 6, `${CITY_NAME}`, { color: UI_COLORS.yellow, origin: [0.5, 0], depth });
     addIcon(this, GAME_WIDTH - 92, 10, ICON_FRAMES.coin).setDepth(depth);
-    addText(this, GAME_WIDTH - 84, 6, `${saveStore.get().wallet.coins}`, { color: UI_COLORS.yellow, depth });
+    this.coinText = addText(this, GAME_WIDTH - 84, 6, formatThousands(saveStore.get().wallet.coins), { color: UI_COLORS.yellow, depth });
+    new Button(this, GAME_WIDTH - 146, 10, isTouchPrimary() ? TEXTS2.shop.openTouch : TEXTS2.shop.open, { width: 84, height: 16, onClick: () => this.toShop(), depth });
     const plus = this.add.image(GAME_WIDTH - 12, 10, TEX.icons, ICON_FRAMES.plus).setDepth(depth).setInteractive({ useHandCursor: true });
     const minus = this.add.image(GAME_WIDTH - 32, 10, TEX.icons, ICON_FRAMES.minus).setDepth(depth).setInteractive({ useHandCursor: true });
     plus.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setZoom(this.zoomIndex + 1));
@@ -440,6 +444,11 @@ export class WorldMapScene extends Phaser.Scene {
     saveStore.update((s) => (s.currentBarrio = b.id));
     this.cameras.main.fadeOut(220, 18, 12, 24);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(SCENES.BARRIO, { barrioId: b.id }));
+  }
+
+  private toShop(): void {
+    if (this.animating) return;
+    openShop(this, () => this.coinText.setText(formatThousands(saveStore.get().wallet.coins)));
   }
 
   private toMenu(): void {
@@ -571,6 +580,9 @@ export class WorldMapScene extends Phaser.Scene {
         case 'NumpadSubtract':
         case 'KeyQ':
           this.setZoom(this.zoomIndex - 1);
+          break;
+        case 'KeyT':
+          this.toShop();
           break;
         case 'Escape':
         case 'Backspace':

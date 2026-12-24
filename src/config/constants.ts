@@ -25,6 +25,7 @@ export const SCENES = {
   PROFILES: 'Profiles',
   NAME_ENTRY: 'NameEntry',
   LEADERBOARD: 'Leaderboard',
+  SHOP: 'Shop',
   /** Prueba de los fondos por capas (?prueba=fondo). */
   BACKDROP_TEST: 'BackdropTest',
   /** Prueba de los animales (?prueba=animales). */
