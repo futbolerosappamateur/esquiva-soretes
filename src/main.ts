@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { applySmoothFilter } from './assets/AssetLoader';
 import { audio } from './audio/AudioManager';
 import { loadGameFont } from './graphics/BitmapFontBuilder';
 import { canvasSizeFor, installRenderScale, renderScale, watchRenderScale } from './graphics/renderScale';
@@ -8,6 +9,9 @@ import { createRun } from './core/RunState';
 import { saveStore } from './core/save';
 import { debugFlags } from './debug/DebugOverlay';
 import { BackdropTestScene } from './scenes/BackdropTestScene';
+import { AnimalTestScene } from './scenes/AnimalTestScene';
+import { TreeTestScene } from './scenes/TreeTestScene';
+import { MusicTestScene } from './scenes/MusicTestScene';
 import { BarrioCompleteScene } from './scenes/BarrioCompleteScene';
 import { BarrioScene } from './scenes/BarrioScene';
 import { BootScene } from './scenes/BootScene';
@@ -77,8 +81,15 @@ const game = new Phaser.Game({
     GameOverScene,
     LevelCompleteScene,
     BackdropTestScene,
+    AnimalTestScene,
+    TreeTestScene,
+    MusicTestScene,
   ],
 });
+
+// Los dibujos con sombreado (plastilina: árboles, autos, animales...) se filtran suave, se carguen
+// cuando se carguen: con el filtro por píxeles del pixel art quedan serruchados al agrandarlos.
+game.textures.on(Phaser.Textures.Events.ADD, (_key: string, texture: Phaser.Textures.Texture) => applySmoothFilter(texture));
 
 // La resolución sigue al tamaño de la ventana (y baja sola si el equipo no da abasto).
 watchRenderScale(game);
@@ -101,6 +112,7 @@ void online.init();
 if (import.meta.env.DEV || debugFlags.enabled) {
   (window as unknown as { __ESQUIVA__: object }).__ESQUIVA__ = {
     game,
+    audio,
     saveStore,
     recordsRepo,
     createRun,

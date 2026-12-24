@@ -1,0 +1,80 @@
+{
+  "format": "RGBA (transparent)",
+  "sprite_order": "row-major left-to-right, top-to-bottom",
+  "animations": {
+    "01_naranjo_gato": {
+      "frames": 12,
+      "grid": [
+        4,
+        3
+      ],
+      "cell": [
+        384,
+        384
+      ],
+      "8frame_subset": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "fps_suggestion": 6,
+      "caution": "Animated source includes baked animal; prefer separate animal sprite for gameplay interactions."
+    },
+    "02_frutal_pajaro": {
+      "frames": 12,
+      "grid": [
+        4,
+        3
+      ],
+      "cell": [
+        384,
+        384
+      ],
+      "8frame_subset": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "fps_suggestion": 6,
+      "caution": "Animated source includes baked animal; prefer separate animal sprite for gameplay interactions."
+    },
+    "03_limonero_pajaro": {
+      "frames": 12,
+      "grid": [
+        4,
+        3
+      ],
+      "cell": [
+        384,
+        384
+      ],
+      "8frame_subset": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "fps_suggestion": 6,
+      "caution": "Animated source includes baked animal; prefer separate animal sprite for gameplay interactions."
+    }
+  },
+  "catalog": [
+    "naranjo_con_gato",
+    "frutal_con_pajaro",
+    "limonero_con_pajaro"
+  ]
+}

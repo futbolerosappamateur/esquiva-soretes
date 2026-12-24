@@ -103,7 +103,81 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
        - el sorete pisado;
        - árboles con más resolución y de otoño e invierno.
        - Ver "Objetos de la vereda de plastilina" y "Vehículos" en `art/README.md`.
-8. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
+   - ✅ **Animales del barrio** (1 de diciembre de 2026):
+     - **8 gatos, 3 perros, palomas, gorriones, ratas y lagartijas** de plastilina, con
+       comportamientos propios: pasean, duermen, miran, juegan, se espantan, vuelan y aterrizan,
+       se asoman de sus escondites, trepan por las paredes. Reaccionan al pibe (no todos igual)
+       y entre ellos: un ladrido hace volar a las palomas, un perro que corre espanta a los gatos,
+       el gatito salta sobre los pájaros.
+     - **El perro que persigue:** algunos niveles tienen un perro grande que ve venir al pibe, le
+       ladra y sale corriendo detrás. Se escapa corriendo, con el poder del personaje, saltándolo
+       o cruzando la calle; el perro se cansa a los pocos segundos. Si lo alcanza, resta puntos y
+       frena, como llevarse puesto a alguien (no quita vidas).
+     - **Cuántos y cuáles, por barrio** (`ANIMAL_MIX` en `src/data/animals.ts`): Versalles, con
+       muchos gatos y perros; el centro, más palomas y ratas; de noche, más ratas y sin gorriones.
+     - Usan su propio sorteo: **los niveles no cambiaron** (los récords siguen valiendo, sin
+       migración de reglas). Las palomas del nivel quedan en sus lugares, ahora en plastilina.
+     - **Para probar:** `?prueba=animales` (todas las animaciones) y `?animal=gato` (`perro`,
+       `paloma`, `gorrion`, `rata`, `lagartija`, una variante, `perseguidor` o `todos`), en
+       desarrollo o con `?debug`.
+     - **Falta:** la misión del gato en el árbol ("Michi en apuros", con su dibujo) y las
+       animaciones que no vinieron. Ver "Animales" en `art/README.md`.
+     - Los gatos quedaron un 25 % más grandes que de verdad (2 de diciembre: se veían chicos).
+   - ✅ **Árboles animados** (2 de diciembre de 2026):
+     - Los árboles de la vereda se mecen con la brisa: cada nivel tiene 3 dibujos con brisa
+       (los mismos cada vez que se juega) y los demás siguen quietos.
+     - Además, **árboles con evento**: un pájaro o un gato que aparecen cuando el árbol entra en
+       la pantalla.
+     - Son sólo dibujo: no cambian el nivel ni las reglas, y no tapan soretes, monedas ni la
+       misión.
+     - **3 de diciembre: frutales y árboles con animales.** Diez árboles nuevos (un naranjo, un
+       limonero, un frutal y siete con flores) reemplazaron al de viento y a los dos con evento.
+       Ahora cada nivel tiene 3 dibujos con evento que se turnan, uno cada 1200 a 2000 unidades:
+       asoma un pájaro, trepa un gato o se posa una paloma cuando el árbol entra en la pantalla,
+       y se repite si el pibe se queda cerca.
+     - **Para probar:** `?prueba=arboles` y `?arbol=todos|<id>|no`, en desarrollo o con `?debug`.
+     - **Falta:** la lámina del naranjo sin cortar (vino partida y se reparó), los tres árboles
+       grandes con la copa entera (vienen cortados) y las versiones de otoño e invierno. Ver
+       "Árboles animados" en `art/README.md`.
+   - ✅ **La Nena del Barrio y la Nena del Monopatín** (3 de diciembre de 2026): ya son de
+     plastilina, como el pibe, en todo el juego (partida, portada, selección de personaje, barra
+     de progreso y avatar).
+     - La del monopatín va siempre arriba del monopatín: se desliza, se da impulso con un pie,
+       salta con él y hace un caballito mientras dura el turbo. Lo que se le embarra son las
+       ruedas.
+     - **Zapatillas sucias:** el conversor ahora las ubica por color y el barro es de
+       plastilina (antes eran cuadraditos). De paso se arregló al pibe: con dos soretes pisados,
+       la segunda mancha le caía en la remera.
+     - **Para probar:** `?level=versalles-1&personaje=skater` (o `piba`), en desarrollo o con
+       `?debug`.
+     - **Falta:** la Corredora (la cuarta del comienzo) y los personajes que se destraban; una
+       pose de pie y tranquila para la Nena del Barrio (hoy espera en guardia) y otra para su
+       doble salto. Ver "Personajes" en `art/README.md`.
+8. ✅ **La música de cada barrio** (4 de diciembre de 2026): el tema del juego, la "Milonga del
+   Sorete", suena en cada barrio en un género de la música argentina.
+   - **13 géneros:** milonga (la original), tango, vals criollo, candombe, murga, chacarera,
+     carnavalito, chamamé, cuarteto, cumbia, rock nacional, cachengue y tango electrónico. La
+     melodía y los acordes son siempre los mismos; cambia el arreglo: el compás, el tempo, los
+     instrumentos y lo que hacen el bajo, los acordes y la percusión.
+   - **Los tres barrios que se juegan:** San Telmo, tango; Monserrat, candombe (era el "barrio
+     del Tambor"); Versalles, la milonga original.
+   - **Los otros 45 ya tienen el suyo** (`src/data/barrioMusic.ts`), con el motivo anotado
+     donde lo hay: La Boca, murga; Balvanera, rock (La Perla del Once); Constitución, cumbia;
+     Retiro, cuarteto (de ahí sale el tren a Córdoba); Chacarita, chamamé (de Lacroze salían
+     los trenes al Litoral); Mataderos, chacarera (la Feria); Liniers, carnavalito; Palermo,
+     cachengue; Puerto Madero, tango electrónico... Cambiar el de un barrio es cambiar un
+     renglón. Cuando un género se repite, cada barrio lo toca en otro tono o a otro tempo, y dos
+     barrios seguidos en la campaña nunca comparten género.
+   - El menú y el mapa siguen con el "Tanguito de la Vereda", y los dos temas originales
+     suenan igual que antes.
+   - Es sólo sonido: no cambia los niveles ni las reglas.
+   - **Para probar:** `?prueba=musica` (todos los géneros y la versión de cada barrio) y, en
+     un nivel, `?musica=tango` o `?musica=villa-crespo`, en desarrollo o con `?debug`.
+   - **Falta:** escucharlos con calma y ajustar lo que no convenza (están armados con las
+     reglas de cada género y medidos para que suenen igual de fuerte que la original, pero
+     el oído es la prueba que vale), y decidir si el menú y el mapa cambian de música según el
+     barrio elegido.
+9. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
    personajes iniciales.
 
 ## Decidido: el juego en la hora y la estación de la vida real
@@ -137,13 +211,12 @@ reales** de quien juega.
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
   punta del pasaje se dobla a Madero).
-- **Logo:** una versión más grande (1200 px o más, PNG con fondo transparente; si es animado,
-  los cuadros por separado). El de ahora mide 418 px y es GIF (borde serruchado, 256 colores).
 - **Cuentas:** Supabase, Google Cloud (para entrar con Google), Meta (para entrar con Facebook),
   y el hosting con la delegación del dominio en NIC Argentina. Algunas aprobaciones, como la de
   la red de anuncios, tardan semanas y piden el sitio publicado.
-- **Arte:** las piezas del escenario por separado, la hoja de proporciones y los otros 3
-  personajes iniciales en plastilina.
+- **Arte:** las piezas del escenario por separado, la hoja de proporciones y la Corredora, la
+  que falta de los 4 personajes iniciales en plastilina (las dos nenas llegaron el 3 de
+  diciembre de 2026).
 - **Revisión legal** antes de lanzar con publicidad: juegan chicos, así que los avisos tienen que
   ser no personalizados, la ley de etiquetado frontal (27.642) prohíbe publicitarles alimentos
   con sellos, y hacen falta las condiciones y la política de privacidad.

@@ -1,0 +1,172 @@
+{
+  "nota": "Animales de Versalles. Cada animación sale de una lámina de art/source/animales/ (ver el README de esa carpeta: de dónde viene cada una y qué se descartó). 'grilla' = columnas × filas iguales sobre toda la lámina; 'fila' = una fila de la lámina de aves (x0, paso, cantidad, banda y0-y1); 'figuras' = cada figura de una banda, en orden (sin grilla: los aterrizajes). Los cuadros se registran por su celda (las láminas ya traen al animal en el mismo lugar de cada celda) y se apoyan en el piso de la animación; 'suelo': 'cuadro' apoya cada cuadro en su propio piso (cuando la lámina no lo trae parejo). La escala sale de 'mide': el alto de la cabeza ('cabeza': del piso a lo más alto del 45 % delantero, sin la cola), el alto total ('alto') o el largo ('ancho') del cuadro de referencia, en unidades del juego (31 por metro; el pibe mide 42). 'velocidad' = unidades por segundo que acompañan al ciclo a sus 'fps' (para que las patas no patinen).",
+  "ppu": 4,
+  "variantes": [
+    {
+      "id": "gato-gris",
+      "especie": "gato",
+      "nombre": "gato gris",
+      "mide": { "como": "cabeza", "u": 10.75, "anim": "caminar", "cuadro": 0 },
+      "anims": {
+        "caminar": { "fuente": "gato-gris-camina.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 9, "bucle": true, "velocidad": 30 },
+        "quieto": { "fuente": "gato-gris-camina.png", "grilla": [4, 2], "cuadros": [0], "fps": 1, "bucle": true }
+      }
+    },
+    {
+      "id": "gato-negro",
+      "especie": "gato",
+      "nombre": "gato negro",
+      "mide": { "como": "cabeza", "u": 10.5, "anim": "caminar", "cuadro": 0 },
+      "anims": {
+        "caminar": { "fuente": "gato-negro-camina.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 9, "bucle": true, "velocidad": 30 },
+        "quieto": { "fuente": "gato-negro-camina.png", "grilla": [4, 2], "cuadros": [0], "fps": 1, "bucle": true }
+      }
+    },
+    {
+      "id": "gato-naranja",
+      "especie": "gato",
+      "nombre": "gato naranja atigrado",
+      "mide": { "como": "cabeza", "u": 11, "anim": "caminar", "cuadro": 0 },
+      "anims": {
+        "caminar": { "fuente": "gato-naranja-camina.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 9, "bucle": true, "velocidad": 27.5 },
+        "quieto": { "fuente": "gato-naranja-camina.png", "grilla": [4, 2], "cuadros": [0], "fps": 1, "bucle": true }
+      }
+    },
+    {
+      "id": "gato-atigrado",
+      "especie": "gato",
+      "nombre": "gato atigrado gris",
+      "mide": { "como": "cabeza", "u": 10.75, "anim": "caminar", "cuadro": 0 },
+      "anims": {
+        "caminar": { "fuente": "gato-atigrado-camina.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 9, "bucle": true, "velocidad": 27.5 },
+        "quieto": { "fuente": "gato-atigrado-camina.png", "grilla": [4, 2], "cuadros": [0], "fps": 1, "bucle": true }
+      }
+    },
+    {
+      "id": "gato-peludo",
+      "especie": "gato",
+      "nombre": "gato peludo blanco y negro",
+      "mide": { "como": "cabeza", "u": 11.5, "anim": "sentado", "cuadro": 7 },
+      "anims": {
+        "dormir": { "fuente": "gato-peludo-descansa.png", "grilla": [4, 2], "cuadros": [0, 1], "fps": 1.2, "bucle": true, "suelo": "cuadro" },
+        "despertar": { "fuente": "gato-peludo-descansa.png", "grilla": [4, 2], "cuadros": [2, 3], "fps": 2.5, "bucle": false, "suelo": "cuadro" },
+        "estirarse": { "fuente": "gato-peludo-descansa.png", "grilla": [4, 2], "cuadros": [4, 5], "fps": 1.6, "bucle": false, "suelo": "cuadro" },
+        "sentado": { "fuente": "gato-peludo-descansa.png", "grilla": [4, 2], "cuadros": [6, 7], "fps": 0.8, "bucle": true, "suelo": "cuadro" },
+        "acostarse": { "fuente": "gato-peludo-descansa.png", "grilla": [4, 2], "cuadros": [4, 3, 2], "fps": 3, "bucle": false, "suelo": "cuadro" }
+      }
+    },
+    {
+      "id": "gatito",
+      "especie": "gato",
+      "nombre": "gatito carey",
+      "mide": { "como": "cabeza", "u": 7.75, "anim": "jugar", "cuadro": 6 },
+      "anims": {
+        "agazapado": { "fuente": "gatito-juega.png", "grilla": [4, 2], "cuadros": [0, 7], "fps": 1.5, "bucle": true },
+        "saltar": { "fuente": "gatito-juega.png", "grilla": [4, 2], "cuadros": [1, 2, 3, 4, 5], "fps": 9, "bucle": false },
+        "zarpazo": { "fuente": "gatito-juega.png", "grilla": [4, 2], "cuadros": [6, 6, 5, 7], "fps": 5, "bucle": false },
+        "jugar": { "fuente": "gatito-juega.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 7, "bucle": false }
+      }
+    },
+    {
+      "id": "gato-tuxedo",
+      "especie": "gato",
+      "nombre": "gato tuxedo",
+      "mide": { "como": "cabeza", "u": 10.5, "anim": "mirar", "cuadro": 0 },
+      "anims": {
+        "mirar": { "fuente": "gato-tuxedo-mira.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 2, 1], "fps": 3, "bucle": true },
+        "parpadear": { "fuente": "gato-tuxedo-mira.png", "grilla": [4, 2], "cuadros": [3, 4, 5, 4, 6], "fps": 5, "bucle": false },
+        "mirarte": { "fuente": "gato-tuxedo-mira.png", "grilla": [4, 2], "cuadros": [6, 7], "fps": 1.5, "bucle": true }
+      }
+    },
+    {
+      "id": "gato-colorado",
+      "especie": "gato",
+      "nombre": "gato colorado",
+      "mide": { "como": "ancho", "u": 18.1, "anim": "correr", "cuadro": 7 },
+      "anims": {
+        "correr": { "fuente": "gato-colorado-huye.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 12, "bucle": true, "velocidad": 150 },
+        "agazapado": { "fuente": "gato-colorado-huye.png", "grilla": [4, 2], "cuadros": [7], "fps": 1, "bucle": true }
+      }
+    },
+    {
+      "id": "perra-negra",
+      "especie": "perro",
+      "nombre": "perrita negra",
+      "mide": { "como": "cabeza", "u": 16.5, "anim": "quieto", "cuadro": 0 },
+      "anims": {
+        "caminar": { "fuente": "perra-negra.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3], "fps": 6, "bucle": true, "velocidad": 34 },
+        "quieto": { "fuente": "perra-negra.png", "grilla": [4, 2], "cuadros": [0], "fps": 1, "bucle": true },
+        "olfatear": { "fuente": "perra-negra.png", "grilla": [4, 2], "cuadros": [6], "fps": 1, "bucle": true },
+        "saltito": { "fuente": "perra-negra.png", "grilla": [4, 2], "cuadros": [7], "fps": 1, "bucle": true }
+      }
+    },
+    {
+      "id": "perro-grande",
+      "especie": "perro",
+      "nombre": "perro grande",
+      "mide": { "como": "cabeza", "u": 19.5, "anim": "alerta", "cuadro": 0 },
+      "anims": {
+        "alerta": { "fuente": "perro-grande-corre.png", "grilla": [4, 2], "cuadros": [0], "fps": 1, "bucle": true },
+        "correr": { "fuente": "perro-grande-corre.png", "grilla": [4, 2], "cuadros": [1, 2, 3, 4, 5, 6, 7], "fps": 12, "bucle": true, "velocidad": 112 }
+      }
+    },
+    {
+      "id": "perro-chico",
+      "especie": "perro",
+      "nombre": "perro chico",
+      "mide": { "como": "cabeza", "u": 9.6, "anim": "quieto", "cuadro": 0 },
+      "anims": {
+        "quieto": { "fuente": "perro-chico-ladra.png", "grilla": [4, 2], "cuadros": [0], "fps": 1, "bucle": true },
+        "ladrar": { "fuente": "perro-chico-ladra.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 9, "bucle": false }
+      }
+    },
+    {
+      "id": "paloma",
+      "especie": "paloma",
+      "nombre": "paloma",
+      "mide": { "como": "alto", "u": 7.4, "anim": "caminar", "cuadro": 0 },
+      "anims": {
+        "caminar": { "fuente": "palomas-y-gorriones.png", "fila": { "x0": 251, "paso": 181, "n": 8, "y0": 452, "y1": 578 }, "cuadros": [0, 1, 2, 3, 4], "fps": 8, "bucle": true, "velocidad": 14 },
+        "quieto": { "fuente": "palomas-y-gorriones.png", "fila": { "x0": 251, "paso": 181, "n": 8, "y0": 452, "y1": 578 }, "cuadros": [0], "fps": 1, "bucle": true },
+        "picotear": { "fuente": "palomas-y-gorriones.png", "fila": { "x0": 231, "paso": 183, "n": 4, "y0": 576, "y1": 668 }, "cuadros": [0, 1, 2, 3], "fps": 7, "bucle": false },
+        "volar": { "fuente": "palomas-y-gorriones.png", "fila": { "x0": 249, "paso": 182, "n": 8, "y0": 650, "y1": 779 }, "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 16, "bucle": true },
+        "aterrizar": { "fuente": "palomas-y-gorriones.png", "figuras": { "y0": 772, "y1": 887, "xmin": 230 }, "cuadros": [0, 1, 2, 3, 4, 5], "fps": 12, "bucle": false }
+      }
+    },
+    {
+      "id": "gorrion",
+      "especie": "gorrion",
+      "nombre": "gorrión",
+      "mide": { "como": "alto", "u": 4.6, "anim": "caminar", "cuadro": 0 },
+      "anims": {
+        "caminar": { "fuente": "palomas-y-gorriones.png", "fila": { "x0": 229, "paso": 185.75, "n": 8, "y0": 22, "y1": 137 }, "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 14, "bucle": true, "velocidad": 16 },
+        "quieto": { "fuente": "palomas-y-gorriones.png", "fila": { "x0": 229, "paso": 185.75, "n": 8, "y0": 22, "y1": 137 }, "cuadros": [0], "fps": 1, "bucle": true },
+        "picotear": { "fuente": "palomas-y-gorriones.png", "fila": { "x0": 229, "paso": 185.75, "n": 4, "y0": 134, "y1": 226 }, "cuadros": [0, 1, 2, 3], "fps": 12, "bucle": false },
+        "volar": { "fuente": "palomas-y-gorriones.png", "fila": { "x0": 229, "paso": 185.75, "n": 8, "y0": 216, "y1": 336 }, "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 22, "bucle": true },
+        "aterrizar": { "fuente": "palomas-y-gorriones.png", "figuras": { "y0": 324, "y1": 448, "xmin": 230 }, "cuadros": [0, 1, 2, 3, 4, 5], "fps": 16, "bucle": false }
+      }
+    },
+    {
+      "id": "rata",
+      "especie": "rata",
+      "nombre": "rata gris",
+      "mide": { "como": "alto", "u": 3.6, "anim": "correr", "cuadro": 0 },
+      "anims": {
+        "correr": { "fuente": "rata-corre.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 16, "bucle": true, "velocidad": 70 },
+        "olfatear": { "fuente": "rata-susto.png", "grilla": [4, 2], "cuadros": [7, 6], "fps": 4, "bucle": true },
+        "susto": { "fuente": "rata-susto.png", "grilla": [4, 2], "cuadros": [0, 1, 2], "fps": 10, "bucle": false }
+      }
+    },
+    {
+      "id": "lagartija",
+      "especie": "lagartija",
+      "nombre": "lagartija",
+      "mide": { "como": "ancho", "u": 7, "anim": "reposo", "cuadro": 0 },
+      "anims": {
+        "reposo": { "fuente": "lagartija-reposo.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1], "fps": 4, "bucle": true },
+        "huir": { "fuente": "lagartija-huye.png", "grilla": [4, 2], "cuadros": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 18, "bucle": true, "velocidad": 46 },
+        "pared": { "fuente": "lagartija-pared.png", "grilla": [4, 2], "cuadros": [1, 2, 3, 4, 5, 6, 7], "fps": 12, "bucle": true, "velocidad": 18 }
+      }
+    }
+  ]
+}

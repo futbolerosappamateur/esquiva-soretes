@@ -1,0 +1,194 @@
+{
+ "frames": {
+  "placa": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 627,
+    "h": 627
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 627,
+    "h": 627
+   },
+   "sourceSize": {
+    "w": 627,
+    "h": 627
+   }
+  },
+  "brillo": {
+   "frame": {
+    "x": 631,
+    "y": 2,
+    "w": 181,
+    "h": 181
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 181,
+    "h": 181
+   },
+   "sourceSize": {
+    "w": 181,
+    "h": 181
+   }
+  },
+  "sorete": {
+   "frame": {
+    "x": 814,
+    "y": 2,
+    "w": 186,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 186,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 186,
+    "h": 156
+   }
+  },
+  "farol-tenue": {
+   "frame": {
+    "x": 2,
+    "y": 631,
+    "w": 112,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 96
+   }
+  },
+  "chispa1": {
+   "frame": {
+    "x": 116,
+    "y": 631,
+    "w": 38,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 36
+   }
+  },
+  "chispa2": {
+   "frame": {
+    "x": 156,
+    "y": 631,
+    "w": 38,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 36
+   }
+  },
+  "sombra": {
+   "frame": {
+    "x": 196,
+    "y": 631,
+    "w": 177,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 177,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 177,
+    "h": 36
+   }
+  },
+  "chispa0": {
+   "frame": {
+    "x": 375,
+    "y": 631,
+    "w": 44,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 32
+   }
+  },
+  "chispa3": {
+   "frame": {
+    "x": 421,
+    "y": 631,
+    "w": 42,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 42,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 42,
+    "h": 32
+   }
+  }
+ },
+ "meta": {
+  "image": "logo-capas.webp",
+  "size": {
+   "w": 1002,
+   "h": 729
+  },
+  "scale": "1",
+  "displayScale": 0.16586921850079744,
+  "smooth": true
+ }
+}

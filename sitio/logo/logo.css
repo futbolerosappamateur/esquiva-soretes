@@ -1,0 +1,127 @@
+/* Generado por scripts/logo/capas-logo.mjs (npm run logo): no editar a mano. */
+.logo { position: relative; aspect-ratio: 1254 / 1254; }
+.logo img { position: absolute; display: block; height: auto; pointer-events: none; user-select: none; }
+.logo .placa { left: 0; top: 0; width: 100%; }
+.logo .sorete { left: 36.045%; top: 63.158%; width: 29.665%; transform-origin: 50% 94.551%; animation: logo-sorete 1.333s step-end infinite; }
+.logo .chispa0 { left: 32.217%; top: 71.132%; width: 7.018%; transform-origin: 47.612% 51.901%; animation: logo-chispai 1.333s step-end infinite; }
+.logo .chispa1 { left: 34.769%; top: 68.262%; width: 6.061%; transform-origin: 50.011% 46.792%; animation: logo-chispai 1.333s step-end infinite; }
+.logo .chispa2 { left: 59.968%; top: 67.624%; width: 6.061%; transform-origin: 48.909% 48.531%; animation: logo-chispad 1.333s step-end infinite; }
+.logo .chispa3 { left: 61.882%; top: 70.813%; width: 6.699%; transform-origin: 52.421% 48.204%; animation: logo-chispad 1.333s step-end infinite; }
+.logo .farol-tenue { left: 73.046%; top: 19.139%; width: 17.863%; opacity: 0; animation: logo-farol 1.333s step-end infinite; }
+.logo .brillo { position: absolute; left: 65.972%; top: 10.307%; width: 28.868%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.55) 0%, rgba(255, 214, 120, 0.3) 35%, rgba(255, 214, 120, 0) 70%);
+  mix-blend-mode: screen; animation: logo-brillo 1.333s step-end infinite; }
+.logo .sombra { position: absolute; left: 36.842%; top: 83.172%; width: 28.15%; aspect-ratio: 353 / 71;
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(28, 18, 24, 0.55), rgba(28, 18, 24, 0.2) 65%, rgba(28, 18, 24, 0));
+  animation: logo-sombra 1.333s step-end infinite; }
+@keyframes logo-sorete {
+  0% { transform: translateY(0%) scale(1, 1); }
+  6.25% { transform: translateY(0%) scale(1, 1); }
+  12.5% { transform: translateY(0%) scale(1.01, 0.99); }
+  18.75% { transform: translateY(0%) scale(1, 1); }
+  25% { transform: translateY(0%) scale(1, 1); }
+  31.25% { transform: translateY(0%) scale(1.1, 0.88); }
+  37.5% { transform: translateY(-4.487%) scale(0.93, 1.1); }
+  43.75% { transform: translateY(-10.897%) scale(0.97, 1.04); }
+  50% { transform: translateY(-12.821%) scale(1, 1); }
+  56.25% { transform: translateY(-8.333%) scale(0.96, 1.06); }
+  62.5% { transform: translateY(0%) scale(1.14, 0.85); }
+  68.75% { transform: translateY(0%) scale(0.97, 1.04); }
+  75% { transform: translateY(0%) scale(1.02, 0.98); }
+  81.25% { transform: translateY(0%) scale(1, 1); }
+  87.5% { transform: translateY(0%) scale(1, 1); }
+  93.75% { transform: translateY(0%) scale(1, 1); }
+}
+@keyframes logo-chispai {
+  0% { transform: translateX(0%) scale(1); }
+  6.25% { transform: translateX(0%) scale(1); }
+  12.5% { transform: translateX(0%) scale(1); }
+  18.75% { transform: translateX(0%) scale(1); }
+  25% { transform: translateX(0%) scale(1); }
+  31.25% { transform: translateX(4.8%) scale(0.92); }
+  37.5% { transform: translateX(-7.2%) scale(1.12); }
+  43.75% { transform: translateX(-18%) scale(1.3); }
+  50% { transform: translateX(-20.4%) scale(1.34); }
+  56.25% { transform: translateX(-13.2%) scale(1.22); }
+  62.5% { transform: translateX(-4.8%) scale(1.08); }
+  68.75% { transform: translateX(0%) scale(1); }
+  75% { transform: translateX(0%) scale(1); }
+  81.25% { transform: translateX(0%) scale(1); }
+  87.5% { transform: translateX(0%) scale(1); }
+  93.75% { transform: translateX(0%) scale(1); }
+}
+@keyframes logo-chispad {
+  0% { transform: translateX(0%) scale(1); }
+  6.25% { transform: translateX(0%) scale(1); }
+  12.5% { transform: translateX(0%) scale(1); }
+  18.75% { transform: translateX(0%) scale(1); }
+  25% { transform: translateX(0%) scale(1); }
+  31.25% { transform: translateX(-4.8%) scale(0.92); }
+  37.5% { transform: translateX(7.2%) scale(1.12); }
+  43.75% { transform: translateX(18%) scale(1.3); }
+  50% { transform: translateX(20.4%) scale(1.34); }
+  56.25% { transform: translateX(13.2%) scale(1.22); }
+  62.5% { transform: translateX(4.8%) scale(1.08); }
+  68.75% { transform: translateX(0%) scale(1); }
+  75% { transform: translateX(0%) scale(1); }
+  81.25% { transform: translateX(0%) scale(1); }
+  87.5% { transform: translateX(0%) scale(1); }
+  93.75% { transform: translateX(0%) scale(1); }
+}
+@keyframes logo-farol {
+  0% { opacity: 0; }
+  6.25% { opacity: 0; }
+  12.5% { opacity: 0.28; }
+  18.75% { opacity: 0; }
+  25% { opacity: 0; }
+  31.25% { opacity: 0; }
+  37.5% { opacity: 0; }
+  43.75% { opacity: 0; }
+  50% { opacity: 0.14; }
+  56.25% { opacity: 0; }
+  62.5% { opacity: 0; }
+  68.75% { opacity: 0.4; }
+  75% { opacity: 0; }
+  81.25% { opacity: 0; }
+  87.5% { opacity: 0.2; }
+  93.75% { opacity: 0; }
+}
+@keyframes logo-brillo {
+  0% { opacity: 1; }
+  6.25% { opacity: 1; }
+  12.5% { opacity: 0.818; }
+  18.75% { opacity: 1; }
+  25% { opacity: 1; }
+  31.25% { opacity: 1; }
+  37.5% { opacity: 1; }
+  43.75% { opacity: 1; }
+  50% { opacity: 0.909; }
+  56.25% { opacity: 1; }
+  62.5% { opacity: 1; }
+  68.75% { opacity: 0.74; }
+  75% { opacity: 1; }
+  81.25% { opacity: 1; }
+  87.5% { opacity: 0.87; }
+  93.75% { opacity: 1; }
+}
+@keyframes logo-sombra {
+  0% { opacity: 1; transform: scale(1); }
+  6.25% { opacity: 1; transform: scale(1); }
+  12.5% { opacity: 1; transform: scale(1); }
+  18.75% { opacity: 1; transform: scale(1); }
+  25% { opacity: 1; transform: scale(1); }
+  31.25% { opacity: 1; transform: scale(1); }
+  37.5% { opacity: 0.843; transform: scale(0.902); }
+  43.75% { opacity: 0.617; transform: scale(0.762); }
+  50% { opacity: 0.55; transform: scale(0.72); }
+  56.25% { opacity: 0.708; transform: scale(0.818); }
+  62.5% { opacity: 1; transform: scale(1); }
+  68.75% { opacity: 1; transform: scale(1); }
+  75% { opacity: 1; transform: scale(1); }
+  81.25% { opacity: 1; transform: scale(1); }
+  87.5% { opacity: 1; transform: scale(1); }
+  93.75% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo img, .logo .brillo, .logo .sombra { animation: none; }
+}

@@ -39,7 +39,14 @@ export type SfxName =
   | 'whistle'
   | 'tangle'
   | 'abilityReady'
-  | 'record';
+  | 'record'
+  | 'meow'
+  | 'yap'
+  | 'growl'
+  | 'coo'
+  | 'chirp'
+  | 'squeak'
+  | 'rustle';
 
 type SfxFn = (s: SynthContext, param: number) => void;
 
@@ -259,5 +266,48 @@ export const SFX: Record<SfxName, SfxFn> = {
   record: (s) => {
     melody(s, [['C5', 0.08], ['E5', 0.08], ['G5', 0.08], ['C6', 0.08], ['G5', 0.08], ['C6', 0.3]], 'square', 0.1);
     chord(s, ['C5', 'E5', 'G5'], 0.56, 0.4, 0.05);
+  },
+  // --- Animales (el parámetro es el volumen: más bajo cuanto más lejos del pibe) --------
+  meow: (s, p) => {
+    // Maullido: sube y baja, con una "boca" que se abre (filtro).
+    const v = p > 0 ? p : 1;
+    tone(s, { type: 'sawtooth', freq: 560, to: 760, dur: 0.16, vol: 0.07 * v, filter: { type: 'bandpass', freq: 1400, q: 3, to: 2200 } });
+    tone(s, { type: 'sawtooth', freq: 760, to: 470, dur: 0.24, start: 0.15, vol: 0.07 * v, filter: { type: 'bandpass', freq: 2200, q: 3, to: 1100 } });
+    tone(s, { type: 'sine', freq: 620, to: 520, dur: 0.36, vol: 0.04 * v, vibrato: { rate: 9, depth: 18 } });
+  },
+  yap: (s, p) => {
+    // Ladrido de perro chico: agudo y corto.
+    const v = p > 0 ? p : 1;
+    tone(s, { type: 'sawtooth', freq: 720, to: 430, dur: 0.07, vol: 0.13 * v, filter: { type: 'lowpass', freq: 2600 } });
+    noise(s, { dur: 0.05, vol: 0.05 * v, filter: 'bandpass', freq: 1500 });
+  },
+  growl: (s, p) => {
+    // Gruñido del perro grande (cuando alcanza al pibe).
+    const v = p > 0 ? p : 1;
+    tone(s, { type: 'sawtooth', freq: 110, to: 90, dur: 0.45, vol: 0.14 * v, vibrato: { rate: 24, depth: 14 }, filter: { type: 'lowpass', freq: 600 } });
+    noise(s, { dur: 0.4, vol: 0.05 * v, filter: 'lowpass', freq: 500 });
+  },
+  coo: (s, p) => {
+    // Arrullo de paloma: "cuuu-cu", grave y redondo.
+    const v = p > 0 ? p : 1;
+    tone(s, { type: 'sine', freq: 330, to: 290, dur: 0.32, vol: 0.06 * v, vibrato: { rate: 7, depth: 10 }, attack: 0.04 });
+    tone(s, { type: 'sine', freq: 300, to: 260, dur: 0.16, start: 0.36, vol: 0.05 * v, attack: 0.03 });
+  },
+  chirp: (s, p) => {
+    // Gorriones: piiips cortitos.
+    const v = p > 0 ? p : 1;
+    const n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) tone(s, { type: 'sine', freq: 3600 + Math.random() * 600, to: 4600, dur: 0.05, start: i * 0.09, vol: 0.035 * v });
+  },
+  squeak: (s, p) => {
+    // Chillido de rata.
+    const v = p > 0 ? p : 1;
+    tone(s, { type: 'square', freq: 2800, to: 3400, dur: 0.06, vol: 0.03 * v, filter: { type: 'bandpass', freq: 3200, q: 4 } });
+    tone(s, { type: 'square', freq: 3000, to: 2600, dur: 0.05, start: 0.08, vol: 0.025 * v, filter: { type: 'bandpass', freq: 3000, q: 4 } });
+  },
+  rustle: (s, p) => {
+    // Algo que se mete entre las hojas secas.
+    const v = p > 0 ? p : 1;
+    for (let i = 0; i < 4; i++) noise(s, { start: i * 0.05 + Math.random() * 0.02, dur: 0.06, vol: 0.05 * v, filter: 'highpass', freq: 2600 + Math.random() * 1500 });
   },
 };

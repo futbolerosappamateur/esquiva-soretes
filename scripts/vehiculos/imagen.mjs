@@ -405,6 +405,63 @@ export function boxBlurPremul(img, r) {
   return out;
 }
 
+/**
+ * Desenfoque suave (tres pasadas de caja de radio `r`, casi una campana) sobre
+ * el color premultiplicado; devuelve una imagen nueva. Lo que cae fuera de la
+ * imagen cuenta como transparente: conviene dejarle 3·r píxeles de margen.
+ */
+export function softBlur(img, r) {
+  const { w, h, data } = img;
+  let cur = new Float32Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const a = data[i * 4 + 3] / 255;
+    cur[i * 4] = data[i * 4] * a;
+    cur[i * 4 + 1] = data[i * 4 + 1] * a;
+    cur[i * 4 + 2] = data[i * 4 + 2] * a;
+    cur[i * 4 + 3] = data[i * 4 + 3];
+  }
+  const pass = (src, dx, dy) => {
+    const dst = new Float32Array(w * h * 4);
+    const n = 2 * r + 1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let c0 = 0;
+        let c1 = 0;
+        let c2 = 0;
+        let c3 = 0;
+        for (let k = -r; k <= r; k++) {
+          const xx = x + k * dx;
+          const yy = y + k * dy;
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const i = (yy * w + xx) * 4;
+          c0 += src[i];
+          c1 += src[i + 1];
+          c2 += src[i + 2];
+          c3 += src[i + 3];
+        }
+        const o = (y * w + x) * 4;
+        dst[o] = c0 / n;
+        dst[o + 1] = c1 / n;
+        dst[o + 2] = c2 / n;
+        dst[o + 3] = c3 / n;
+      }
+    }
+    return dst;
+  };
+  for (let k = 0; k < 3; k++) cur = pass(pass(cur, 1, 0), 0, 1);
+  const out = blank(w, h);
+  for (let i = 0; i < w * h; i++) {
+    const a = cur[i * 4 + 3] / 255;
+    if (a > 0.004) {
+      out.data[i * 4] = cur[i * 4] / a;
+      out.data[i * 4 + 1] = cur[i * 4 + 1] / a;
+      out.data[i * 4 + 2] = cur[i * 4 + 2] / a;
+    }
+    out.data[i * 4 + 3] = cur[i * 4 + 3];
+  }
+  return out;
+}
+
 // ------------------------------------------------------------- máscaras
 
 export function erode(mask, w, h, r) {
@@ -482,7 +539,11 @@ export function pack(frames, maxW = 2048, pad = 2) {
   return { atlas, rects };
 }
 
-/** Atlas de Phaser (JSON hash) con la escala de dibujo en meta.displayScale. */
+/**
+ * Atlas de Phaser (JSON hash) con la escala de dibujo en meta.displayScale.
+ * meta.smooth: son dibujos con sombreado (plastilina), así que el juego los
+ * filtra suave en vez de por píxeles (ver applySmoothFilter en AssetLoader.ts).
+ */
 export function phaserAtlas(imageName, atlas, rects, displayScale) {
   const frames = {};
   for (const [name, r] of Object.entries(rects)) {
@@ -494,5 +555,5 @@ export function phaserAtlas(imageName, atlas, rects, displayScale) {
       sourceSize: { w: r.w, h: r.h },
     };
   }
-  return { frames, meta: { image: imageName, size: { w: atlas.w, h: atlas.h }, scale: '1', displayScale } };
+  return { frames, meta: { image: imageName, size: { w: atlas.w, h: atlas.h }, scale: '1', displayScale, smooth: true } };
 }

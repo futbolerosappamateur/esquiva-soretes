@@ -1,0 +1,252 @@
+[
+  {
+    "id": "01_copa_verde_amarilla",
+    "type": "idle_wind",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 512,
+    "frame_height": 512,
+    "duration_ms": 180,
+    "loop": true,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  },
+  {
+    "id": "02_flores_rosas_alto",
+    "type": "idle_wind",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 512,
+    "frame_height": 512,
+    "duration_ms": 180,
+    "loop": true,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  },
+  {
+    "id": "03_copa_redonda_verde",
+    "type": "idle_wind",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 512,
+    "frame_height": 512,
+    "duration_ms": 180,
+    "loop": true,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  },
+  {
+    "id": "04_flores_violetas",
+    "type": "idle_wind",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 512,
+    "frame_height": 512,
+    "duration_ms": 180,
+    "loop": true,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  },
+  {
+    "id": "05_arbol_grande_amarillo",
+    "type": "idle_wind",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 512,
+    "frame_height": 512,
+    "duration_ms": 180,
+    "loop": true,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  },
+  {
+    "id": "06_arbol_grande_rosado",
+    "type": "idle_wind",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 512,
+    "frame_height": 512,
+    "duration_ms": 180,
+    "loop": true,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  },
+  {
+    "id": "07_arbol_tronco_curvo",
+    "type": "idle_wind",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 512,
+    "frame_height": 512,
+    "duration_ms": 180,
+    "loop": true,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  },
+  {
+    "id": "08_pajaro_y_gato_naranja",
+    "type": "ambient_one_shot",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 388,
+    "frame_height": 342,
+    "duration_ms": 240,
+    "loop": false,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  },
+  {
+    "id": "09_gato_trepa_pajaro",
+    "type": "ambient_one_shot",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 362,
+    "frame_height": 362,
+    "duration_ms": 240,
+    "loop": false,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  },
+  {
+    "id": "10_viento_flores_amarillas",
+    "type": "wind_loop",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frame_width": 358,
+    "frame_height": 358,
+    "duration_ms": 220,
+    "loop": true,
+    "compatible_8_frames": {
+      "columns": 4,
+      "rows": 2,
+      "indices_from_12": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        11
+      ]
+    }
+  }
+]

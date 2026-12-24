@@ -8,7 +8,7 @@ import { records } from '../core/records';
 import { saveStore } from '../core/save';
 import { applyPlayerCharacter } from '../graphics/characterTextures';
 import { ObstacleManager } from '../entities/obstacles/ObstacleManager';
-import { ANIM } from '../graphics/animations';
+import { ANIM, cycleDistance } from '../graphics/animations';
 import { FX_FRAMES, TEX, UI_FRAMES } from '../graphics/keys';
 import { isTouchPrimary } from '../input/device';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
@@ -21,6 +21,7 @@ import { isPanelOpen } from '../social/ui/overlay';
 import { EffectsSystem } from '../systems/EffectsSystem';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
+import { addClayLogo } from '../ui/clayLogo';
 import { addText } from '../ui/text';
 import { generateMenuLayout } from '../world/LevelGenerator';
 import type { LevelLayout } from '../world/LevelLayout';
@@ -28,7 +29,7 @@ import { THEMES } from '../world/themes';
 import { WorldView } from '../world/WorldView';
 
 const UI_DEPTH = DEPTH.overlay;
-const WALK_SPEED = 26;
+const WALK_SPEED = 30;
 const WALKER_SCREEN_X = 104;
 const WALKER_Y = 199;
 
@@ -68,6 +69,11 @@ export class MenuScene extends Phaser.Scene {
       .setDepth(WALKER_Y + 0.5);
     fitToTexture(this.walker);
     this.walker.play(ANIM.player(0, 'walk'));
+    // Acá pasea más lento que en el juego: el paso se frena en la misma medida, para que los pies no patinen
+    // (si el arte dice cuánto avanza en una vuelta del ciclo; si no, queda con su ritmo).
+    const stride = cycleDistance(this.textures, TEX.player(0), 'walk');
+    const walk = this.walker.anims.currentAnim;
+    if (stride && walk) this.walker.anims.timeScale = (WALK_SPEED * walk.frames.length) / (stride * walk.frameRate);
 
     this.buildUi();
     audio.playMusic('menu');
@@ -76,15 +82,14 @@ export class MenuScene extends Phaser.Scene {
 
   private buildUi(): void {
     const cx = GAME_WIDTH / 2;
-    // El logo definitivo (de plastilina, animado: el sorete salta y el farol titila)
+    // El logo definitivo (de plastilina, por capas: el sorete salta y el farol titila)
     // o, si no está, el provisional con el sorete al lado.
-    const art = this.textures.exists(TEX.logoArt) && this.anims.exists(ANIM.logoArt);
+    const clay = addClayLogo(this, cx, 3, UI_DEPTH);
+    const art = clay !== null;
     let logoBottom: number;
-    if (art) {
-      const logo = fitToTexture(this.add.sprite(cx, 3, TEX.logoArt, 'f0')).setOrigin(0.5, 0).setScrollFactor(0).setDepth(UI_DEPTH);
-      logo.play(ANIM.logoArt);
-      this.tweens.add({ targets: logo, y: 5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      logoBottom = 3 + logo.displayHeight;
+    if (clay) {
+      this.tweens.add({ targets: clay.container, y: 5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      logoBottom = 3 + clay.height;
     } else {
       const logo = fitToTexture(this.add.image(cx, 7, TEX.logo)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(UI_DEPTH);
       this.tweens.add({ targets: logo, y: 10, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

@@ -8,7 +8,7 @@ import { UI_COLORS } from '../config/palette';
 import type { Ability, AbilityFx, AbilityHost, AbilityWorld, ActivationResult } from '../abilities/Ability';
 import { combineMods, createAbility } from '../abilities/abilities';
 import { PassiveController } from '../abilities/passives';
-import { ABILITIES } from '../data/abilities';
+import { ABILITIES, abilityDuration } from '../data/abilities';
 import type { CharacterDef } from '../data/characters';
 import type { Obstacle } from '../entities/obstacles/Obstacle';
 import type { ObstacleManager } from '../entities/obstacles/ObstacleManager';
@@ -112,7 +112,9 @@ export class AbilityRuntime implements AbilityHost {
     if (!this.ability) return null;
     const res = this.ability.tryActivate(this);
     if (res === 'ok') {
-      this.d.player.showSpecial(this.ability.id === 'broom' ? 0.6 : 0.35);
+      // La pose del poder dura un instante; la del turbo, lo que dura el turbo (va agachada todo el envión).
+      const id = this.ability.id;
+      this.d.player.showSpecial(id === 'turbo' ? abilityDuration('turbo') : id === 'broom' ? 0.6 : 0.35);
     } else if (res === 'cooldown') {
       audio.play('click');
     } else if (res === 'unavailable' && ABILITIES[this.ability.id].usage === 'air') {

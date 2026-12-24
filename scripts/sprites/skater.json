@@ -1,0 +1,220 @@
+{
+  "look": "skater",
+  "style": "smooth",
+  "renderScales": [
+    4,
+    6
+  ],
+  "targetUnits": 45,
+  "reference": "idle0",
+  "clean": {
+    "minAlpha": 128,
+    "fringe": {
+      "minR": 200,
+      "maxG": 60,
+      "maxB": 60,
+      "maxAlpha": 250
+    }
+  },
+  "minArea": 300,
+  "mergeGap": 12,
+  "sheets": {
+    "andar": {
+      "source": "art/source/skater-plastilina-andar.png",
+      "mergeGap": 4
+    },
+    "saltar": {
+      "source": "art/source/skater-plastilina-saltar.png",
+      "scale": 1.06
+    },
+    "turbo": {
+      "source": "art/source/skater-plastilina-turbo.png"
+    },
+    "sorete": {
+      "source": "art/source/skater-plastilina-sorete.png",
+      "scale": 1.025
+    }
+  },
+  "anchor": {
+    "band": 0.16,
+    "color": {
+      "hue": [
+        322,
+        356
+      ],
+      "minSat": 0.35,
+      "minVal": 0.45
+    }
+  },
+  "portrait": {
+    "sheet": "andar",
+    "sprite": [
+      0,
+      0
+    ]
+  },
+  "note": "Va siempre arriba del monopatín. \"anchor\": los cuadros se acomodan por la tabla (el rosa de la franja de abajo) y no por el torso o la cabeza; si no, el monopatín se corría debajo de ella de un cuadro al otro. No da pasos: caminar y correr son deslizarse y darse impulso, con el ritmo en segundos (\"seconds\": lo que dura una vuelta a la velocidad base, la del pibe) y el orden de los cuadros en \"sequence\" (los repetidos son el rato que va deslizándose): como ella va un poco más rápido, se impulsa cada 1,2 s caminando y cada 0,65 s corriendo. En 'andar', \"mergeGap\": 4: con 12, la pierna estirada del impulso se unía con el dibujo de al lado. Mide 45 u del piso al sombrero, arriba del monopatín (ella sola, unas 40 u: es la más chiquita). El turbo y el festejo usan el caballito de 'turbo' 0.3; en el juego esa pose dura lo que dura el turbo. La suciedad va en las ruedas (\"mud\": \"wheel\"): sus zapatillas son marrón claro y el barro no se notaría; con un sorete pisado se embarra la rueda de adelante y con dos, las dos.",
+  "frames": {
+    "idle0": [
+      "andar",
+      0,
+      0
+    ],
+    "idle1": [
+      "andar",
+      1,
+      3
+    ],
+    "blink": [
+      "andar",
+      0,
+      0
+    ],
+    "walk0": [
+      "andar",
+      0,
+      0
+    ],
+    "walk1": [
+      "andar",
+      0,
+      1
+    ],
+    "walk2": [
+      "andar",
+      0,
+      2
+    ],
+    "run0": [
+      "andar",
+      1,
+      2
+    ],
+    "run1": [
+      "andar",
+      0,
+      1
+    ],
+    "run2": [
+      "andar",
+      0,
+      2
+    ],
+    "jumpPrep": [
+      "saltar",
+      0,
+      1
+    ],
+    "jumpUp": [
+      "saltar",
+      0,
+      3
+    ],
+    "jumpDown": [
+      "saltar",
+      1,
+      0
+    ],
+    "special0": [
+      "turbo",
+      0,
+      3
+    ],
+    "stepShock": [
+      "sorete",
+      0,
+      2
+    ],
+    "stepLift": [
+      "sorete",
+      0,
+      3
+    ],
+    "stepLook": [
+      "sorete",
+      1,
+      0
+    ],
+    "stepDisgust": [
+      "sorete",
+      1,
+      1
+    ],
+    "dizzy": [
+      "sorete",
+      1,
+      3
+    ],
+    "win0": [
+      "turbo",
+      0,
+      3
+    ],
+    "win1": [
+      "saltar",
+      0,
+      3
+    ]
+  },
+  "cycles": {
+    "walk": {
+      "frames": [
+        "walk0",
+        "walk1",
+        "walk2"
+      ],
+      "sequence": [
+        "walk0",
+        "walk0",
+        "walk0",
+        "walk0",
+        "walk0",
+        "walk1",
+        "walk2",
+        "walk2",
+        "walk1"
+      ],
+      "seconds": 1.26
+    },
+    "run": {
+      "frames": [
+        "run0",
+        "run1",
+        "run2"
+      ],
+      "sequence": [
+        "run0",
+        "run0",
+        "run1",
+        "run2",
+        "run2",
+        "run1"
+      ],
+      "seconds": 0.72
+    }
+  },
+  "shoes": {
+    "band": 0.2,
+    "accent": {
+      "hue": [
+        32,
+        52
+      ],
+      "minSat": 0.55,
+      "minVal": 0.5
+    },
+    "body": {
+      "hue": [
+        30,
+        52
+      ],
+      "minSat": 0.5,
+      "minVal": 0.3
+    },
+    "mud": "wheel",
+    "open": 0.3,
+    "minArea": 3,
+    "minAccent": 0.3,
+    "maxArea": 40
+  }
+}

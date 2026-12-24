@@ -10,6 +10,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?debug              muestra huellas de colisión y datos (F2 lo oculta/muestra)
  *   ?seed=1234          fija la semilla del nivel
  *   ?level=san-telmo-2  arranca directo en ese nivel (sin pasar por el mapa)
+ *   ?personaje=skater   con ?level=, juega con ese personaje (su look o su id: pibe, piba, skater...; en desarrollo o con ?debug)
  *   ?block=3            empieza en la esquina anterior a la cuadra 3
  *   ?env=night          fuerza una ambientación (day, night, autumn, rain...)
  *   ?rasgos=villa-lugano  arma el nivel con los rasgos de otro barrio (gente, árboles, vereda rota...)
@@ -20,12 +21,20 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?transito=prueba    sólo dos autos, uno por carril (para revisar alturas, tamaño y perspectiva); ?transito=no, sin autos
  *   ?evento=mach5       fuerza un acontecimiento especial (mach5, delorean, kombi o jurassic) y lo repite
  *   (estos dos últimos, sólo en desarrollo o con ?debug)
+ *   ?prueba=arboles     todos los árboles animados, junto a los quietos de siempre (en desarrollo o con ?debug)
+ *   ?arbol=todos        en un nivel, todos los dibujos con brisa; ?arbol=naranjo-gato (o el id de otro) hace que todos
+ *                       los eventos del nivel sean ese; ?arbol=no, todos quietos (en desarrollo o con ?debug)
+ *   ?prueba=musica      el tema del juego en todos los géneros, para escucharlos uno por uno (en desarrollo o con ?debug)
+ *   ?musica=tango       en un nivel, suena ese género en vez del de su barrio; ?musica=villa-crespo, la música de
+ *                       ese otro barrio (en desarrollo o con ?debug)
  */
 export interface DebugFlags {
   enabled: boolean;
   seed: number | null;
   block: number | null;
   level: string | null;
+  /** Personaje con el que se juega el nivel de ?level= (?personaje=: su look o su id). */
+  character: string | null;
   env: string | null;
   /** Barrio cuyos rasgos se usan para armar el nivel (?rasgos=). */
   traits: string | null;
@@ -42,6 +51,12 @@ export interface DebugFlags {
   traffic: string | null;
   /** Acontecimiento especial forzado (?evento=). */
   event: string | null;
+  /** Animales: una especie, una variante, 'perseguidor', 'todos' o 'no' (?animal=). */
+  animal: string | null;
+  /** Árboles animados: 'todos', el id de uno o 'no' (?arbol=). */
+  tree: string | null;
+  /** Música del nivel en vez de la de su barrio: un género (?musica=tango) u otro barrio (?musica=villa-crespo). */
+  music: string | null;
 }
 
 function readFlags(): DebugFlags {
@@ -55,6 +70,7 @@ function readFlags(): DebugFlags {
     seed: parsedSeed,
     block: parsedBlock,
     level: params.get('level'),
+    character: params.get('personaje'),
     env: params.get('env'),
     traits: params.get('rasgos'),
     hour: params.get('hora'),
@@ -64,6 +80,9 @@ function readFlags(): DebugFlags {
     backdropScale: params.get('escala'),
     traffic: params.get('transito'),
     event: params.get('evento'),
+    animal: params.get('animal'),
+    tree: params.get('arbol'),
+    music: params.get('musica'),
   };
 }
 

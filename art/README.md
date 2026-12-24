@@ -2,18 +2,22 @@
 
 Acá van los **dibujos originales** del juego (ilustraciones grandes) y las guías
 para pedirlos. El juego no los usa directamente: un conversor los limpia y los
-lleva al tamaño del juego (por ahora, los personajes, en
-`public/assets/characters/`).
+lleva al tamaño del juego (cada tipo de dibujo tiene el suyo y su carpeta en
+`public/assets/`: personajes, autos, animales, árboles, objetos y fondos).
+
+**Lo que falta dibujar**, todo junto y con el pedido listo para pegar en el generador de
+imágenes: [PEDIDOS.md](PEDIDOS.md).
 
 ## La estética: plastilina
 
 La estética definitiva es la de `source/estetica-fondo.png` y
 `source/estetica-fondo-con-pibe.png`: muñecos y maqueta de **plastilina**, con
 textura y marcas de dedos, luz cálida de atardecer y colores porteños
-(adoquines, baldosas, faroles, toldos a rayas, paredes descascaradas). El pibe
-ya está hecho así (`source/pibe-plastilina-*.png`) y es el único dibujo
-definitivo. El resto (fachadas, vereda, autos, soretes y los otros personajes)
-es provisional, en pixel art.
+(adoquines, baldosas, faroles, toldos a rayas, paredes descascaradas). Ya
+están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
+`piba-plastilina-*.png` y `skater-plastilina-*.png`), los autos, los animales,
+los árboles y los objetos de la vereda. Siguen provisionales, en pixel art, las
+fachadas, el suelo, la gente del barrio y los demás personajes.
 
 **En el juego los fondos van de frente**, no en perspectiva como en esas dos
 imágenes: las fachadas se ven derechas y la vereda, como en el juego de ahora.
@@ -103,9 +107,15 @@ antes del nivel) y `frente` (las copas de primer plano: se bajan después).
   que cada árbol elige, entre los cuatro modelos y tres tamaños, uno que no
   tape los soretes, las monedas ni la misión que tiene cerca
   (`src/world/clayTrees.ts`, con la silueta que guarda el conversor).
-- **Árboles de primer plano**: de los tres árboles grandes se usa sólo la copa
-  (el tronco se desvanece), colgando desde arriba de la pantalla y con
-  parallax. Con el tronco entero, el árbol cruzaba la vereda y tapaba soretes.
+- **Árboles de primer plano**: son las copas de los cuatro árboles de la
+  vereda (las de los tres grandes venían cortadas a los costados y en la
+  pantalla se veía el corte recto). El conversor les saca el tronco y las ramas
+  (`"kind": "canopy"`) y las deja **fuera de foco** (`"blur"`, 2 por defecto):
+  están pegadas a la cámara, y así tampoco se nota que el dibujo se agranda al
+  triple. Cuelgan desde arriba de la pantalla, más grandes y más oscuras que en
+  la vereda, con parallax y un vaivén leve; nunca bajan hasta donde se juega.
+  En otoño se tiñen como los demás árboles y en invierno no hay. Los ajustes
+  están en `FOREGROUND_TREES` (`src/data/urban.ts`).
 - **Faroles** (4) y **tachos** (2): en los lugares de los de siempre. De noche
   la luz se prende donde está el farol del dibujo.
 - **Soretes** (10): cada tipo de obstáculo (común, gigante, camuflado) conserva
@@ -115,6 +125,121 @@ antes del nivel) y `frente` (las copas de primer plano: se bajan después).
   de colectivo, y los árboles con **más resolución**: vinieron a 2 px por
   unidad (la mitad de lo mínimo para 1920×1080). Un árbol de 6 m mide 190 u:
   760 px de alto a ×4, 1140 a ×6.
+
+**Filtro suave.** El juego nació en pixel art y por defecto muestra las
+texturas sin suavizar. Los atlas de plastilina (personajes, objetos de la
+vereda, árboles animados, animales y vehículos) llevan `"smooth": true` en su
+`.json` y el juego los suaviza al cargarlos (`applySmoothFilter`, enganchado en
+`src/main.ts`); sin eso, las ilustraciones se ven serruchadas al agrandarse.
+Los conversores ya lo escriben: un atlas nuevo hecho a mano tiene que llevarlo.
+
+### Árboles animados
+
+`npm run arboles` convierte las hojas de `source/arboles/` en un atlas por
+árbol (`public/assets/arboles/<id>.png|json`) y en `src/data/treeArt.json`. De
+dónde sale cada hoja y qué se descartó está en `source/arboles/README.md`; la
+configuración, en `scripts/arboles/arboles.json`. El dibujo no se re-muestrea:
+queda a la resolución del paquete (de 1,8 a 2,9 px por unidad, como los árboles
+quietos). Todos los cuadros comparten un lienzo con el pie en el centro, así se
+pueden dar vuelta. `--debug` deja en `art/debug/arboles/` los cuadros de cada
+uno con su pie y su base, y `_todos.png` con todos juntos.
+
+Hay de dos clases (3 de diciembre de 2026: los diez nuevos reemplazaron al de
+viento y a los dos con pájaro y gato del primer paquete):
+
+- **De brisa** (5): los cuatro árboles de siempre meciéndose, y uno de flores
+  rosas al que cada tanto una ráfaga le saca hojas.
+- **De evento** (9): tres frutales (naranjo, limonero y uno de frutos rojos y
+  amarillos) y seis árboles con flores. Están quietos hasta que entran en la
+  pantalla; ahí asoma un pájaro, trepa un gato o se posa una paloma.
+
+El conversor acepta láminas tal como salen del generador: les limpia la
+transparencia (`limpiar`), las corta aunque no se dividan justo (`celdas`),
+alinea los cuadros por el tronco (`registrar`) y deja elegir el orden de los
+cuadros (`secuencia`), cada cuánto se repite el evento (`repite`) y sus sonidos.
+
+En el juego (`src/world/clayTrees.ts` y `src/world/WorldView.ts`):
+
+- **Cuántos hay por nivel:** cada nivel elige **3 dibujos con brisa** y **3 con
+  evento** (siempre los mismos para ese nivel).
+- **Cómo se mezclan:** el de brisa reemplaza a su gemelo quieto (el de flores
+  rosas se suma) y los dibujos sin brisa en ese nivel siguen quietos. Los de
+  evento se turnan: hay uno cada 1200 a 2000 unidades, de 9 a 11 por nivel, y
+  nunca dos a la vez en la pantalla. Según el nivel, entre el 55 % y el 75 % de
+  los árboles tiene animación.
+- **Qué pueden tapar:** como los quietos, cada árbol elige un dibujo y un tamaño
+  que no tapen soretes, monedas ni la misión. La silueta junta todos los
+  cuadros, sin las hojas que caen.
+- **Cómo se cargan:** se bajan en segundo plano (de 1,7 a 4,9 MB de memoria de
+  video y de 0,4 a 1,4 MB de descarga cada uno; un nivel usa seis). Hasta que
+  llegan queda el árbol quieto, y el cambio se hace fuera de la pantalla. Fuera
+  de cámara no se mueven.
+- **Los eventos:** arrancan cuando el árbol entra en la pantalla y, si el pibe
+  se queda cerca, vuelven a pasar cada 5 a 9 segundos (la paloma no: se posa y
+  se queda). Llevan el piar, el maullido y el aleteo sintetizados de los
+  animales, más bajos cuanto más lejos.
+- **Dónde no hay:** en las cuadras con fondo por capas (ahí está el árbol del
+  dibujo) y en invierno (árboles pelados).
+
+**Para probar** (en desarrollo o con `?debug`): `?prueba=arboles` muestra cada
+animado junto a su gemelo quieto. En un nivel, `?arbol=todos` usa todos los
+dibujos con brisa; `?arbol=naranjo-gato` (o el id de otro de evento) hace que
+todos los eventos del nivel sean ese, el primero enseguida; `?arbol=no` los
+deja todos quietos.
+
+**Para los próximos**: la lámina del naranjo sin cortar (vino partida y se
+reparó: ver `source/arboles/README.md`); los tres árboles grandes (05, 06 y 07)
+con la copa entera, sin el corte recto de los costados (servirían en la vereda;
+las copas de primer plano ya no dependen de ellos: salen de los árboles
+chicos), y versiones de otoño e invierno. Si un árbol nuevo trae un animal,
+conviene que el primer cuadro y el último sean el árbol solo: así puede estar
+quieto en muchos lugares y el animal aparece cuando el pibe pasa.
+
+### Animales
+
+`npm run animales` convierte las láminas de `source/animales/` (de dónde sale
+cada una y qué se descartó: `source/animales/README.md`; configuración:
+`scripts/animales/animales.json`) en un atlas por animal
+(`public/assets/animales/<id>.png|json`) y `src/data/animalArt.json`. Limpia la
+bruma del fondo, separa cada cuadro por su figura, registra los cuadros por su
+celda, los apoya en el piso y escala todo el animal con una sola medida (el alto
+de la cabeza, o el largo), nunca cada cuadro por separado. Todos los cuadros de
+un animal comparten un lienzo con el punto de apoyo en el mismo lugar.
+`--debug` deja en `art/debug/animales/` cada animación con su piso y su apoyo, y
+`_todos.png` con todos a la escala del juego junto al alto del pibe.
+
+En el juego (`?prueba=animales` muestra todas las animaciones; `?animal=gato`,
+`perro`, `paloma`, `gorrion`, `rata`, `lagartija`, una variante como
+`gato-tuxedo`, `perseguidor` o `todos` los pone delante del pibe; en desarrollo
+o con `?debug`): 8 gatos, 3 perros, palomas, gorriones, ratas y lagartijas, a
+tamaño real. Los gatos, en cambio, son un **25 % más grandes** que de verdad,
+porque se veían chicos (2 de diciembre de 2026): la cabeza queda a unos 35 cm del
+piso, casi a la rodilla del pibe. Al agrandarlos también se agranda su
+`velocidad` en `animales.json`, para que las patas no patinen.
+
+**Para los próximos dibujos de animales**:
+
+- **Una sola lámina por animal** con todas sus animaciones, en la **misma
+  grilla** y a la **misma escala**, mirando a la derecha, con fondo
+  transparente de verdad (los de ChatGPT traen una bruma de fondo que se limpia,
+  pero algunos bordes quedan teñidos).
+- **Cuadros enteros**, sin cortar contra el borde de la celda, y el animal en el
+  mismo lugar de cada celda (las patas sobre la misma línea).
+- **Ciclos que cierren**: el último cuadro tiene que llevar al primero.
+- **Faltan** (cada animal hace sólo lo que tiene animado):
+  - gatos que caminan: **sentarse, acostarse, dormir, lavarse la cara,
+    bostezar, erizarse y arquear el lomo, correr y trepar**; el gato
+    **atrapado en el árbol** para la misión "Michi en apuros";
+  - perrita: **sentarse, acostarse, ladrar y correr**; perro grande:
+    **caminar, ladrar y sentarse** (la alerta es un solo cuadro); perro chico:
+    **caminar**; el perro mediano hay que **rehacerlo** (cambia de tamaño);
+  - palomas y gorriones: **posado y despegue** con las proporciones de la
+    lámina 4, y el gorrión **saltando** (los saltitos los hace el código);
+  - rata: **asomarse** desde un escondite;
+  - lagartija: **trepando de lomo** (hoy se gira la de la pared) y
+    **entrando en una grieta**;
+  - los **perros de los paseadores** y el perro perdido (Toby) siguen siendo los
+    provisionales.
 
 ### Vehículos
 
@@ -314,37 +439,129 @@ colectivo, pantallas en el centro, el costado de los colectivos... Para eso:
 
 ## Logo de la portada
 
-El logo animado (de plastilina: el sorete salta y el farol titila) está en
-`source/logo.gif` y sus cuadros, en `source/logo/`. Para actualizarlo:
+La marca llegó el 8 de diciembre de 2026 y está en `source/marca/`:
+
+- `logo-principal.png` (1254 × 1254): el cartel con el obelisco, el mate, el farol y el
+  sorete sobre la vereda. Es el del menú y la portada.
+- `logo-horizontal.png` (2172 × 724): la versión apaisada. Se usa en la imagen para compartir.
+- `piezas.png`: la versión compacta, el isotipo, la "ES" (los íconos salen de ahí), el sorete,
+  el mate y el farol sueltos.
+- `brand-board.png`: todas las versiones juntas y la paleta: azul marino `#1E315B`, crema
+  `#F2E1C8`, amarillo mostaza `#F6B21A`, celeste `#7EC7E8`, marrón `#8B5A3C`, verde `#6BA24A`,
+  coral `#E67D6F` y verde azulado `#3E7E72`.
+
+El logo principal viene quieto. Para que siga animado como el GIF de antes (`source/logo.gif`:
+el sorete salta y el farol titila), `npm run logo` lo separa en capas y el juego las anima:
+
+- **La placa:** el logo sin el sorete ni sus cuatro chispas. Los huecos se rellenan con lo
+  que los rodea, siguiendo el borde del arco del cartel y las filas de baldosas, porque cuando
+  el sorete salta se ve lo que tenía atrás.
+- **El sorete y las chispas**, cada uno con su sombrita pegada (se mueve con ellos).
+- **La luz del farol** apagándose, y dos manchas hechas por código: la sombra de apoyo del
+  sorete (se achica y se aclara cuando salta) y el brillo del farol.
+
+La animación va de a pasos, a 12 por segundo, como el stop-motion. Los pasos (cuánto sube el
+sorete, cuánto se aplasta y se estira, el tamaño de las chispas y la luz del farol) están en
+`PASOS`, en `scripts/logo/capas-logo.mjs`, y los usan el juego y la portada.
 
 ```bash
-npm run logo                 # arma public/assets/ui/logo.png con los cuadros de source/logo/
+npm run logo                 # o con -- --debug
 ```
 
-El conversor suaviza el borde y avisa si los cuadros son chicos. El juego y la
-portada usan esa misma hoja **en WebP** (pesa la cuarta parte):
-`public/assets/ui/logo.webp` y `sitio/logo-animado.webp`. Se generan a partir
-de `public/assets/ui/logo.png` con cualquier conversor a WebP que conserve la
-transparencia (por ejemplo, squoosh.app). Para que se
-vea nítido en pantallas grandes conviene mandarlo **de 1200 px o más, en PNG
-con fondo transparente** y, si es animado, **un PNG por cuadro** (el GIF tiene
-256 colores y el borde serruchado). En el menú se muestra de 104 unidades de
-alto (`LOGO_UNITS` en `src/assets/manifest.ts`).
+Genera:
+
+- `public/assets/ui/logo-capas.webp|json`: el atlas del juego. El menú muestra el logo de 104
+  unidades de alto; el dibujo alcanza para pantallas ×6.
+- `src/data/logoArt.json`: dónde va cada pieza y los pasos (lo lee `src/ui/clayLogo.ts`).
+- `sitio/logo/`: las capas de la portada en WebP y `logo.css` (posiciones y animación). El HTML
+  lo escribe en `sitio/index.html`, entre `<!-- logo: -->` y `<!-- /logo -->`.
+- Los íconos, en `sitio/` y en `public/`: `favicon-32.png` y `favicon-64.png` (la "ES"),
+  `apple-touch-icon.png` e `icon-512.png` (el logo sobre el azul marino de la marca).
+- `sitio/og-image.jpg`: la imagen para compartir (1200 × 630: el logo horizontal sobre el
+  atardecer de la portada).
+
+Con `--debug` deja en `art/debug/logo/` qué tomó por cada pieza (`1-piezas`), la placa
+rellena (`2-placa` y `2-placa-zona`), los 16 pasos armados como en el juego (`3-pasos`) y el
+ícono (`4-icono-es`). Los WebP y el JPEG los escribe Python con Pillow; si no está, quedan en
+PNG y lo avisa.
+
+Si llega otra versión del logo principal con el mismo dibujo, alcanza con reemplazar
+`logo-principal.png` y correr `npm run logo`. Si el sorete o el farol cambian de lugar, hay que
+revisar las cajas donde los busca el script (`SORETE_BOX`, `SPARK_BOX` y `LAMP_BOX`).
 
 ## Personajes
 
-Cada personaje viene en **cinco imágenes, una por animación**, como el pibe:
+| Personaje | Look | Dibujo |
+| --- | --- | --- |
+| El Pibe de la Gorra | `pibe` | plastilina |
+| La Nena del Barrio | `piba` | plastilina (3 de diciembre de 2026) |
+| La Nena del Monopatín | `skater` | plastilina (3 de diciembre de 2026) |
+| La Corredora | `runner` | provisional: falta su paquete |
+| Los que se destraban | `portero`, `vieja`, `paseador`, `policia` | provisional |
+
+Cada personaje de a pie viene en **cinco imágenes, una por animación**. Las del
+pibe:
 
 | Imagen | Poses | Qué usa el juego (fila.columna) |
 | --- | --- | --- |
 | `caminar` | 8 (2 filas de 4) | los 8 pasos de caminar |
-| `correr` | 8 (2 filas de 4) | los 8 pasos de correr |
+| `correr` | 8 (2 filas de 4) | un paso en 4 poses: aterriza (0.3), apoyo (0.0), impulso (1.1) y en el aire (0.2) |
 | `saltar` | 6 (2 filas de 3) | preparar el salto (0.0), subir (0.2), bajar (1.1) y festejar (1.0 y 0.2) |
 | `poder` | 6 (2 filas de 3) | quieto (0.0, que también es el retrato), respirar (1.2) y el poder (0.2) |
 | `sorete` | 8 (2 filas de 4) | el susto (0.1), el pie levantado (0.3), mirar la suela (1.0), el asco (1.1) y mareado (0.2) |
 
-Si los próximos personajes vienen con las poses en ese mismo orden, sirve la
-configuración del pibe cambiando sólo los nombres de los archivos.
+Las de **la Nena del Barrio** son las mismas cinco, con las poses en otro
+orden:
+
+| Imagen | Poses | Qué usa el juego (fila.columna) |
+| --- | --- | --- |
+| `caminar` | 8 (2 filas de 4) | los 8 pasos de caminar |
+| `correr` | 8 (2 filas de 4) | el segundo paso: aterriza (1.0), apoyo (1.1), impulso (1.2) y en el aire (1.3) |
+| `saltar` | 6 (2 filas de 3) | preparar el salto (0.0), subir (0.2), bajar (1.1) y el salto con los brazos abiertos (1.0), que es su poder y su festejo |
+| `poder` | 6 (2 filas de 3) | quieta (0.0, que también es el retrato) y respirar (1.2) |
+| `sorete` | 8 (2 filas de 4) | el susto (0.2), el pie levantado (1.0), mirar la suela (1.1), el asco (1.2) y mareada (1.3) |
+
+**La Nena del Monopatín** va siempre arriba del monopatín y viene en cuatro
+imágenes de 8 poses (2 filas de 4):
+
+| Imagen | Qué usa el juego (fila.columna) |
+| --- | --- |
+| `andar` | quieta (0.0 y 1.3), deslizarse (0.0), el impulso con el pie (0.1 y 0.2) y, yendo rápido, medio agachada (1.2) |
+| `saltar` | agacharse (0.1), en el aire (0.3) y bajar (1.0) |
+| `turbo` | el caballito (0.3): es su poder y parte del festejo |
+| `sorete` | el susto (0.2), mirar para atrás (0.3), mirar la suela (1.0), el asco (1.1) y resignada (1.3) |
+
+Cada personaje tiene su configuración (`scripts/sprites/<look>.json`), con una
+nota (`"note"`) que cuenta por qué se eligió cada pose. Se completa mirando las
+imágenes de control (más abajo).
+
+**Falta dibujar:**
+
+- **La Corredora** (`runner`), la cuarta del comienzo, y los personajes que se
+  destraban.
+- **La Nena del Barrio de pie y tranquila.** Hoy espera en guardia y con el
+  ceño fruncido: son las únicas poses de pie de su paquete (las de `poder`).
+- **El doble salto de la Nena del Barrio.** Su imagen `poder` trae una
+  embestida, que es el poder del pibe; por ahora, en el segundo salto abre los
+  brazos, con el mismo dibujo del festejo.
+
+**Sobre ruedas.** La nena del monopatín no da pasos: se desliza y cada tanto se
+da impulso con un pie. Por eso sus ciclos van por tiempo (`"seconds"`) y no por
+distancia, sus cuadros se acomodan por la tabla (`"anchor"`), para que el
+monopatín no se le corra por debajo, y lo que se embarra son las ruedas. Para
+otro personaje sobre ruedas conviene pedir: de pie deslizándose, dos poses del
+impulso (la pierna yendo hacia atrás y estirada), una agachada para ir rápido,
+y el vehículo siempre de perfil, entero y del mismo tamaño.
+
+**La corrida.** De las ocho poses de `correr` del pibe se usan cuatro: las
+otras repetían el apoyo o apoyaban los dos pies a la vez, y puestas en fila el
+pibe parecía patinar. De perfil las dos piernas se ven iguales, así que alcanza
+con **un paso** que se repite. Para los próximos personajes conviene pedirlo
+así: **aterrizaje** (el pie de adelante recién apoyado), **apoyo** (el cuerpo
+un poco más abajo, el pie debajo), **impulso** (el pie de atrás empujando) y
+**vuelo** (los dos pies en el aire, dibujado más arriba que la línea del
+piso), con la cabeza a la misma altura salvo en el apoyo. Con una pose más
+entre cada una (8 en total) queda todavía más suave.
 
 - **Tamaño:** en las imágenes del pibe cada pose mide entre 350 y 450 px de
   alto, y así se ve nítido hasta en pantallas ×6 (el personaje mide 42 u: 168 px
@@ -352,12 +569,15 @@ configuración del pibe cambiando sólo los nombres de los archivos.
 - **Fondo transparente de verdad** (o un color plano que el personaje no use),
   sin bordes ni halos de otro color.
 - **Todas las poses mirando a la derecha** (el juego las da vuelta para ir a la
-  izquierda) y, en cada fila, con los **pies sobre la misma línea**.
+  izquierda) y, en cada fila, con los **pies sobre la misma línea** (la pose en
+  el aire de la corrida, más arriba: el conversor le conserva esa altura).
 - **El mismo personaje y del mismo tamaño en las cinco imágenes**: ropa,
   mochila, peinado y proporciones iguales (con IA estos detalles suelen cambiar
   y al animar parpadean). Si una imagen viene a otro tamaño, se corrige con
   `"scale"`: en el pibe, `saltar` vino un 7 % más chica y `sorete`, un 12 %.
-- **Zapatillas limpias**: las versiones sucias las hace el conversor.
+- **Zapatillas limpias**, y de un color que no se repita en el pantalón: las
+  versiones sucias las hace el conversor, que las ubica por color (`"shoes"`,
+  más abajo).
 - **Retrato** (selección de personaje): sale de una pose (en el pibe, la
   primera de `poder`) o de una imagen aparte de cuerpo entero, de unos 460 px
   de alto (76 u).
@@ -365,7 +585,7 @@ configuración del pibe cambiando sólo los nombres de los archivos.
 ## Convertir las imágenes de un personaje
 
 ```bash
-npm run sprites -- scripts/sprites/pibe.json --debug
+npm run sprites -- scripts/sprites/pibe.json --debug    # o piba.json, skater.json
 ```
 
 Genera, en `public/assets/characters/`:
@@ -380,20 +600,28 @@ Con `--debug` además genera, en `art/debug/` (no se sube al repositorio):
 - `<look>-<imagen>-segments.png`: cada imagen con sus poses numeradas como
   `fila.columna` (para completar la configuración).
 - `<look>-0-x4.png` (y `-1`, `-2`): los cuadros convertidos, ampliados.
+- `<look>-shoes.png`: qué tomó por zapatilla (o por rueda) en cada cuadro: en
+  verde la de adelante, en celeste la otra y en violeta lo que sobre.
 - `<look>-portrait-check.png`: el retrato sobre fondo oscuro y claro, para
   revisar que no le queden bordes del fondo original.
 
 Después se declara el personaje en `src/assets/manifest.ts`:
 
 ```ts
-...characterArt('piba', [4, 6]),
-characterPortrait('piba'),
+...characterArt('runner', [4, 6]),
+characterPortrait('runner'),
 ```
 
 El look es el de `src/graphics/characterLooks.ts`: `pibe`, `piba`, `skater`,
 `runner`, `portero`, `vieja`, `paseador` o `policia`. Si un look tiene sus
 hojas, el juego usa ese dibujo en todos lados (partida, menú, selección, barra
 de progreso, mapa y avatar online); si no, el provisional.
+
+Para verlo jugar sin elegirlo en el menú: `?level=versalles-1&personaje=runner`
+(el look o el id del personaje; en desarrollo o con `?debug`). Y su
+configuración se suma a `CONFIGS` en `tests/sprites.test.ts`, que revisa que
+estén todos los cuadros, que cada ciclo diga su ritmo y que el barro no manche
+otra cosa.
 
 ### La configuración (`scripts/sprites/<look>.json`)
 
@@ -413,8 +641,11 @@ de progreso, mapa y avatar online); si no, el provisional.
   "minArea": 300,
   "mergeGap": 12,
   // Una imagen por animación; "scale" corrige una imagen dibujada a otro tamaño.
+  // "baseline": "row" conserva la altura de cada pose sobre la línea del piso de su
+  // fila (la pose en el aire de la corrida queda en el aire, no apoyada).
   "sheets": {
     "caminar": { "source": "art/source/pibe-plastilina-caminar.png" },
+    "correr": { "source": "art/source/pibe-plastilina-correr.png", "baseline": "row" },
     "saltar": { "source": "art/source/pibe-plastilina-saltar.png", "scale": 1.07 }
   },
   // El retrato sale de una pose.
@@ -424,14 +655,91 @@ de progreso, mapa y avatar online); si no, el provisional.
   "frames": {
     "idle0": ["poder", 0, 0],
     "walk0": ["caminar", 0, 0]
+  },
+  // Ciclos: sus cuadros se alinean por la cabeza (no tiembla de un cuadro al otro;
+  // "headBand" dice qué parte de arriba del dibujo es la cabeza, 0.3 por defecto) y
+  // "distance" es lo que avanza el personaje en una vuelta del ciclo (unidades).
+  "cycles": {
+    "walk": { "frames": ["walk0", "walk1", "walk2", "walk3", "walk4", "walk5", "walk6", "walk7"], "distance": 30 },
+    "run": { "frames": ["run0", "run1", "run2", "run3"], "distance": 33 }
+  },
+  // Las zapatillas, para embarrarlas: dónde buscarlas y de qué color son (ver abajo).
+  "shoes": {
+    "band": 0.4,
+    "accent": { "hue": [340, 12], "minSat": 0.3, "minVal": 0.3 },
+    "body": { "maxSat": 0.32, "minVal": 0.5 },
+    "minAccent": 0.15
   }
 }
 ```
 
-Cuadros que usa el juego: `idle0`, `idle1`, `blink`, `walk0`…`walk7` (4 a 8),
-`run0`…`run7` (4 a 8), `jumpPrep`, `jumpUp`, `jumpDown`, `special0` (su
-poder), `stepShock` y `stepLift` (pisar un sorete), `stepLook` y `stepDisgust`
-(mirar la suela, asco), `dizzy` (mareado) y `win0`, `win1` (festejo).
+Con `"distance"`, la corrida se anima a la velocidad justa para que **los pies
+no patinen** (y las piernas se apuran o se frenan con la velocidad real: una
+baldosa floja, un turbo). Se mide en los cuadros ya convertidos: cuánto
+retrocede el pie de apoyo de un cuadro al siguiente, por la cantidad de
+cuadros. Conviene redondearla para que dé un ritmo parejo: con 33 u, el pibe
+corre a 15 cuadros por segundo, 4 refrescos justos de una pantalla de 60 Hz.
+La caminata queda con su ritmo de siempre (en el juego se camina más rápido de
+lo que dan los pasos dibujados); su distancia la usa la portada, donde el pibe
+pasea despacio.
+
+**Sobre ruedas: `"seconds"`, `"sequence"` y `"anchor"`.** La nena del monopatín
+no da pasos, así que sus ciclos no llevan `"distance"`:
+
+```jsonc
+  // La tabla del monopatín: el rosa del 16 % de abajo del dibujo. Todos los cuadros se acomodan
+  // por ahí (y no por el torso o la cabeza): el monopatín queda quieto debajo de ella.
+  "anchor": { "band": 0.16, "color": { "hue": [322, 356], "minSat": 0.35, "minVal": 0.45 } },
+  "cycles": {
+    // "seconds": lo que dura una vuelta a la velocidad normal. "sequence": el orden en que se
+    // muestran los cuadros (los repetidos son el rato que va deslizándose).
+    "walk": {
+      "frames": ["walk0", "walk1", "walk2"],
+      "sequence": ["walk0", "walk0", "walk0", "walk0", "walk0", "walk1", "walk2", "walk2", "walk1"],
+      "seconds": 1.26
+    }
+  }
+```
+
+A la velocidad base (la del pibe), una vuelta dura 1,26 s caminando y 0,72 s
+corriendo; ella va un poco más rápido y se impulsa cada 1,2 s y cada 0,65 s. Si
+la velocidad cambia (el turbo, una baldosa floja), el ritmo acompaña.
+
+**Zapatillas sucias: `"shoes"`.** El conversor ubica las zapatillas por color,
+en la parte de abajo de la figura, y pinta el barro sólo ahí: la suela y la
+punta, con el borde ondulado y alguna salpicadura, conservando el sombreado
+del dibujo. Con un sorete pisado se embarra la de adelante y con dos, las dos.
+
+- `"band"`: qué parte de abajo de la figura se mira (0.4 = el 40 %).
+- `"accent"`: el color propio de la zapatilla (el rojo de las del pibe, el
+  rosa de las de la nena) y `"body"`, el resto (la suela y la puntera
+  blancas). Cada color se describe con `"hue"` (el tono, de 0 a 360 grados,
+  `[desde, hasta]`; `[340, 12]` pasa por el 0), `"minSat"` y `"maxSat"` (qué
+  tan vivo, de 0 a 1) y `"minVal"` y `"maxVal"` (qué tan claro).
+- `"minAccent"`: cuánto del color propio tiene que tener una mancha para ser
+  una zapatilla (0.15 = el 15 %). Así no se toman por zapatilla la remera
+  rayada del pibe, una mano o la raya blanca de un pantalón.
+- `"minArea"` y `"maxArea"` (en unidades cuadradas; 6 y 48 si no se dicen): lo
+  más chico se descarta y lo más grande son las dos zapatillas superpuestas
+  (un pie pasa por delante del otro), que se parten al medio.
+- `"open"` y `"fill"` (en unidades; 0.75 y 0.3): lo más fino que `"open"` no es
+  una zapatilla, y los huequitos de hasta `"fill"` se tapan antes de mirar.
+- `"mud": "wheel"`: lo que se busca son ruedas y el barro va en la banda de
+  rodamiento. Lo usa la nena del monopatín (sus zapatillas son marrones y el
+  barro no se notaría), con el amarillo de las ruedas como color.
+
+Para ajustarlo se mira `art/debug/<look>-shoes.png`; con la variable de entorno
+`SHOES_LOG=1`, el conversor además escribe cada mancha que encontró: su
+tamaño, cuánto tiene del color propio y si la descartó. Sin `"shoes"` se usa el
+método anterior (lo claro o rojo de la parte de abajo, en cuadraditos), que
+alcanza para el pixel art.
+
+Cuadros que usa el juego: `idle0`, `idle1`, `blink`, `walk0`…`walk7` y
+`run0`…`run7` (los que haya, seguidos desde el 0: el pibe camina con 8 y corre
+con 4; la nena del monopatín usa 3 y 3), `jumpPrep`, `jumpUp`, `jumpDown`,
+`special0` (su poder), `stepShock` y `stepLift` (pisar un sorete), `stepLook` y
+`stepDisgust` (mirar la suela, asco), `dizzy` (mareado) y `win0`, `win1`
+(festejo).
 
 La configuración de una sola hoja grande (`"source"`, `"region"`,
 `"renderScale"`, `"targetHeight"`) también funciona: es la de la ilustración

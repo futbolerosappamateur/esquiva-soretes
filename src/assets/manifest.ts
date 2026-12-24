@@ -87,28 +87,26 @@ export function portraitKey(look: string): string {
   return `char-${look}-portrait`;
 }
 
-/** Alto (unidades del juego) del logo animado de la portada; cada cuadro mide 418 px. */
-const LOGO_UNITS = 104;
-const LOGO_FRAMES = Array.from({ length: 9 }, (_, i) => 'f' + i);
-
 export const ASSET_MANIFEST: AssetEntry[] = [
-  // Logo de la portada, de plastilina y animado (art/source/logo.gif → npm run logo). Se carga
-  // en WebP (430 KB contra 1,8 MB del PNG): ver la sección del logo en art/README.md.
+  // Logo de la portada, de plastilina y por capas (art/source/marca/logo-principal.png →
+  // npm run logo): la placa, el sorete, sus chispas y la luz del farol, que anima ui/clayLogo.ts.
+  // La escala (104 u de alto en el menú) y el filtro suave vienen en el .json del atlas.
   {
-    kind: 'spritesheet',
-    key: 'logo-art',
-    url: 'assets/ui/logo.webp',
-    frameWidth: 418,
-    frameHeight: 418,
-    frames: LOGO_FRAMES,
+    kind: 'atlas',
+    key: 'logo-capas',
+    url: 'assets/ui/logo-capas.webp',
+    atlasUrl: 'assets/ui/logo-capas.json',
     smooth: true,
-    displayScale: LOGO_UNITS / 418,
-    // 9 cuadros de 140 ms, como el GIF original.
-    anims: [{ key: 'logo-art-anim', frames: LOGO_FRAMES, frameRate: 1000 / 140, repeat: -1 }],
   },
   // El Pibe de la Gorra, de plastilina (estética definitiva): art/source/pibe-plastilina-*.png.
   ...characterArt('pibe', [4, 6]),
   characterPortrait('pibe'),
+  // La Nena del Barrio: art/source/piba-plastilina-*.png.
+  ...characterArt('piba', [4, 6]),
+  characterPortrait('piba'),
+  // La Nena del Monopatín: art/source/skater-plastilina-*.png.
+  ...characterArt('skater', [4, 6]),
+  characterPortrait('skater'),
   // Ejemplos (descomentar cuando existan los archivos):
   // { kind: 'atlas', key: 'char-pibe-0', url: 'assets/characters/pibe-0.png', atlasUrl: 'assets/characters/pibe-0.json', origin: { x: 0.5, y: 47 / 48 } },
   // { kind: 'image', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },

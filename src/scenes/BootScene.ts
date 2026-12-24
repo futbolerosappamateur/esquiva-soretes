@@ -5,11 +5,13 @@ import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import { createRun } from '../core/RunState';
 import { BARRIOS } from '../data/campaign';
+import { CHARACTERS } from '../data/characters';
 import { debugFlags } from '../debug/DebugOverlay';
 import { createAnimations } from '../graphics/animations';
 import { loadGameFont, registerFonts } from '../graphics/BitmapFontBuilder';
 import { TEXTURE_STEPS } from '../graphics/textures';
 import { addText } from '../ui/text';
+import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
 
 /**
  * Carga inicial: gráficos definitivos declarados en el manifiesto (si los
@@ -27,6 +29,8 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     queueManifest(this.load);
+    // Los árboles, faroles y soretes de plastilina ya se ven en la vereda del menú (si no, ahí quedaban los pixelados hasta jugar un nivel).
+    queueUrbanAtlas(this, 'urbanos');
     // Mientras bajan los dibujos, el porcentaje en la pantalla de carga de la página.
     this.load.on(Phaser.Loader.Events.PROGRESS, (fraction: number) => setLoadingProgress(fraction));
     // Un archivo faltante no rompe nada: queda el gráfico provisional.
@@ -83,12 +87,30 @@ export class BootScene extends Phaser.Scene {
       this.scene.start(SCENES.BACKDROP_TEST);
       return;
     }
+    // ?prueba=animales: todas las animaciones de los animales (en desarrollo o con ?debug).
+    if (debugFlags.test === 'animales' && (import.meta.env.DEV || debugFlags.enabled)) {
+      this.scene.start(SCENES.ANIMAL_TEST);
+      return;
+    }
+    // ?prueba=arboles: los árboles animados junto a los quietos (en desarrollo o con ?debug).
+    if (debugFlags.test === 'arboles' && (import.meta.env.DEV || debugFlags.enabled)) {
+      this.scene.start(SCENES.TREE_TEST);
+      return;
+    }
+    // ?prueba=musica: el tema del juego en cada género, para escucharlos (en desarrollo o con ?debug).
+    if (debugFlags.test === 'musica' && (import.meta.env.DEV || debugFlags.enabled)) {
+      this.scene.start(SCENES.MUSIC_TEST);
+      return;
+    }
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
     if (debugFlags.level) {
+      // ?personaje=skater (el look o el id) elige con quién, en desarrollo o con ?debug.
+      const wanted = import.meta.env.DEV || debugFlags.enabled ? debugFlags.character : null;
+      const character = wanted ? CHARACTERS.find((c) => c.id === wanted || c.lookId === wanted) : undefined;
       for (const barrio of BARRIOS) {
         const levelIndex = barrio.levels.findIndex((l) => l.id === debugFlags.level);
         if (levelIndex >= 0) {
-          this.scene.start(SCENES.GAME, { run: createRun({ barrioId: barrio.id, levelIndex }) });
+          this.scene.start(SCENES.GAME, { run: createRun({ barrioId: barrio.id, levelIndex }, character ? { characterId: character.id } : {}) });
           return;
         }
       }

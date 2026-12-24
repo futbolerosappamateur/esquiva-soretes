@@ -136,9 +136,9 @@ function glow(size: number): PixelCanvas {
     for (let x = 0; x < size; x++) {
       const d = Math.hypot(x + 0.5 - c, y + 0.5 - c) / c;
       if (d >= 1) continue;
-      // Escalones de opacidad (pixel art) en lugar de un degradé continuo.
-      const a = d < 0.35 ? 0.55 : d < 0.6 ? 0.32 : d < 0.82 ? 0.16 : 0.07;
-      pc.px(x, y, `rgba(255, 255, 255, ${a})`);
+      // Degradé continuo (la textura se muestra suavizada): al lado de los faroles y autos de plastilina, los escalones del pixel art quedaban como manchas cuadradas.
+      const a = 0.58 * Math.pow(1 - Math.pow(d, 1.3), 1.6);
+      pc.px(x, y, `rgba(255, 255, 255, ${a.toFixed(3)})`);
     }
   }
   return pc;
@@ -255,7 +255,7 @@ export function generateCrossingTextures(textures: Phaser.Textures.TextureManage
     { name: SIGNAL_FRAMES.pedWalk, canvas: pedestrianSignal('walk', 2) },
     { name: SIGNAL_FRAMES.pedOff, canvas: pedestrianSignal('off', 2) },
   ]);
-  glow(32).addTo(textures, TEX.glow);
+  glow(32).addTo(textures, TEX.glow).setFilter(Phaser.Textures.FilterMode.LINEAR);
   for (const type of VEHICLE_TYPES) {
     drawVehicle(type, 'front').addTo(textures, vehicleTextureKey(type.id, 'front'));
     drawVehicle(type, 'rear').addTo(textures, vehicleTextureKey(type.id, 'rear'));

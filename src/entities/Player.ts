@@ -189,7 +189,8 @@ export class Player {
       else if (m.landTimer > 0) this.showFrame('jumpPrep');
       else if (speed > 6) {
         this.playAnim(m.running ? 'run' : 'walk');
-        this.sprite.anims.timeScale = m.running ? 1 : clamp(speed / PLAYER_TUNING.walkSpeed, 0.6, 1.3);
+        // Las piernas siguen a la velocidad real (más lentas si pisó una baldosa floja, más rápidas con un turbo).
+        this.sprite.anims.timeScale = m.running ? clamp(speed / PLAYER_TUNING.runSpeed, 0.7, 1.3) : clamp(speed / PLAYER_TUNING.walkSpeed, 0.6, 1.3);
       } else this.playAnim('idle');
     } else if (this.state === 'victory') {
       this.sprite.setAlpha(1);

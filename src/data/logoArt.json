@@ -1,0 +1,202 @@
+{
+  "note": "Generado por scripts/logo/capas-logo.mjs (npm run logo). Medidas en unidades del juego desde la esquina del lienzo del logo.",
+  "size": {
+    "w": 104,
+    "h": 104
+  },
+  "fps": 12,
+  "sorete": {
+    "x": 52.954,
+    "y": 90.15,
+    "ox": 0.501,
+    "oy": 0.946
+  },
+  "chispas": [
+    {
+      "x": 36.98,
+      "y": 76.732,
+      "ox": 0.476,
+      "oy": 0.519,
+      "lado": -1
+    },
+    {
+      "x": 39.312,
+      "y": 73.786,
+      "ox": 0.5,
+      "oy": 0.468,
+      "lado": -1
+    },
+    {
+      "x": 65.45,
+      "y": 73.226,
+      "ox": 0.489,
+      "oy": 0.485,
+      "lado": 1
+    },
+    {
+      "x": 68.009,
+      "y": 76.205,
+      "ox": 0.524,
+      "oy": 0.482,
+      "lado": 1
+    }
+  ],
+  "farolTenue": {
+    "x": 75.968,
+    "y": 19.904
+  },
+  "brillo": {
+    "x": 83.622,
+    "y": 25.731
+  },
+  "sombra": {
+    "x": 52.954,
+    "y": 89.443
+  },
+  "pasos": [
+    {
+      "up": 0,
+      "sx": 1,
+      "sy": 1,
+      "spark": 1,
+      "luz": 1,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 1,
+      "sy": 1,
+      "spark": 1,
+      "luz": 1,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 1.01,
+      "sy": 0.99,
+      "spark": 1,
+      "luz": 0.72,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 1,
+      "sy": 1,
+      "spark": 1,
+      "luz": 1,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 1,
+      "sy": 1,
+      "spark": 1,
+      "luz": 1,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 1.1,
+      "sy": 0.88,
+      "spark": 0.92,
+      "luz": 1,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 1.161,
+      "sx": 0.93,
+      "sy": 1.1,
+      "spark": 1.12,
+      "luz": 1,
+      "sombra": 0.902,
+      "sombraAlfa": 0.843
+    },
+    {
+      "up": 2.82,
+      "sx": 0.97,
+      "sy": 1.04,
+      "spark": 1.3,
+      "luz": 1,
+      "sombra": 0.762,
+      "sombraAlfa": 0.617
+    },
+    {
+      "up": 3.317,
+      "sx": 1,
+      "sy": 1,
+      "spark": 1.34,
+      "luz": 0.86,
+      "sombra": 0.72,
+      "sombraAlfa": 0.55
+    },
+    {
+      "up": 2.156,
+      "sx": 0.96,
+      "sy": 1.06,
+      "spark": 1.22,
+      "luz": 1,
+      "sombra": 0.818,
+      "sombraAlfa": 0.708
+    },
+    {
+      "up": 0,
+      "sx": 1.14,
+      "sy": 0.85,
+      "spark": 1.08,
+      "luz": 1,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 0.97,
+      "sy": 1.04,
+      "spark": 1,
+      "luz": 0.6,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 1.02,
+      "sy": 0.98,
+      "spark": 1,
+      "luz": 1,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 1,
+      "sy": 1,
+      "spark": 1,
+      "luz": 1,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 1,
+      "sy": 1,
+      "spark": 1,
+      "luz": 0.8,
+      "sombra": 1,
+      "sombraAlfa": 1
+    },
+    {
+      "up": 0,
+      "sx": 1,
+      "sy": 1,
+      "spark": 1,
+      "luz": 1,
+      "sombra": 1,
+      "sombraAlfa": 1
+    }
+  ]
+}

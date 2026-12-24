@@ -20,8 +20,10 @@ import { THEMES } from '../world/themes';
 import { uniqueKeyEvents } from '../input/keyEvents';
 
 const CARD_W = 140;
-const CARD_H = 104;
-const CARD_Y = 168;
+const CARD_H = 96;
+const CARD_Y = 172;
+/** El renglón del progreso: entre la postal y la flecha que marca la tarjeta elegida. */
+const INFO_Y = 97;
 const BUTTONS_Y = 240;
 
 interface Card {
@@ -76,8 +78,13 @@ export class BarrioScene extends Phaser.Scene {
 
     addText(this, cx, 6, this.barrio.name, { scale: 2, color: UI_COLORS.yellow, origin: [0.5, 0] });
     const { stars, max } = barrioStars(save, this.barrio);
-    addText(this, cx, 98, `${TEXTS2.barrio.progress} ${barrioProgressPercent(save, this.barrio)}% · ${TEXTS2.results.stars} ${stars}/${max}`, { color: UI_COLORS.cream, origin: [0.5, 0] });
-    if (this.barrio.provisional) addText(this, cx, 108, TEXTS2.map.provisional, { outline: false, color: UI_COLORS.orange, origin: [0.5, 0] });
+    // El progreso y, si el recorrido es provisional, el aviso: en un solo renglón (dos no entran sin pisar las tarjetas), cada parte con su color.
+    const provisional = this.barrio.provisional === true;
+    const progress = addText(this, 0, INFO_Y, `${TEXTS2.barrio.progress} ${barrioProgressPercent(save, this.barrio)}% · ${TEXTS2.results.stars} ${stars}/${max}${provisional ? ' ·' : ''}`, { color: UI_COLORS.cream });
+    const note = provisional ? addText(this, 0, INFO_Y, TEXTS2.map.provisional, { color: UI_COLORS.orange }) : null;
+    const gap = note ? 4 : 0;
+    progress.setX(Math.round(cx - (progress.width + gap + (note?.width ?? 0)) / 2));
+    note?.setX(Math.round(progress.x + progress.width + gap));
 
     // Primer nivel sin completar (o el último) queda enfocado.
     let first = this.barrio.levels.findIndex((l, i) => isLevelUnlocked(save, { barrioId: this.barrio.id, levelIndex: i }) && !levelProgress(save, l.id).completed);
@@ -141,23 +148,26 @@ export class BarrioScene extends Phaser.Scene {
     const top = -CARD_H / 2;
     const icon = env.id === 'night' ? ICON_FRAMES.moon : env.id === 'autumn' ? ICON_FRAMES.leaf : ICON_FRAMES.sun;
     const card: Card = { container: undefined as never, frame, unlocked, completed: unlocked && isTimeTrialUnlocked(save, level.id), levelId: level.id };
-    parts.push(addText(this, -CARD_W / 2 + 10, top + 8, `${TEXTS2.barrio.level} ${level.number}`, { color: UI_COLORS.yellow }));
-    parts.push(addIcon(this, CARD_W / 2 - 16, top + 12, icon));
-    parts.push(addText(this, CARD_W / 2 - 26, top + 8, env.label, { color: UI_COLORS.cream, origin: [1, 0] }));
-    parts.push(addText(this, 0, top + 24, level.name, { color: UI_COLORS.white, origin: [0.5, 0], align: 'center', maxWidth: CARD_W - 16 }));
+    parts.push(addText(this, -CARD_W / 2 + 10, top + 7, `${TEXTS2.barrio.level} ${level.number}`, { color: UI_COLORS.yellow }));
+    parts.push(addIcon(this, CARD_W / 2 - 16, top + 11, icon));
+    parts.push(addText(this, CARD_W / 2 - 26, top + 7, env.label, { color: UI_COLORS.cream, origin: [1, 0] }));
+    const name = addText(this, 0, top + 22, level.name, { color: UI_COLORS.white, origin: [0.5, 0], align: 'center', maxWidth: CARD_W - 16 });
+    parts.push(name);
     if (unlocked) {
       for (let s = 0; s < 3; s++) {
-        parts.push(addIcon(this, (s - 1) * 18, top + 58, s < lp.stars ? ICON_FRAMES.star : ICON_FRAMES.starEmpty));
+        parts.push(addIcon(this, (s - 1) * 18, top + 53, s < lp.stars ? ICON_FRAMES.star : ICON_FRAMES.starEmpty));
       }
-      card.recordText = addText(this, 0, top + 72, '', { origin: [0.5, 0] });
+      card.recordText = addText(this, 0, top + 65, '', { origin: [0.5, 0] });
       parts.push(card.recordText);
-      parts.push(addIcon(this, -44, top + 90, ICON_FRAMES.clock));
-      card.timeText = addText(this, -36, top + 86, '', { outline: false });
+      parts.push(addIcon(this, -44, top + 82, ICON_FRAMES.clock));
+      card.timeText = addText(this, -36, top + 78, '', { outline: false });
       parts.push(card.timeText);
     } else {
-      parts.push(this.add.rectangle(0, 12, CARD_W - 8, CARD_H - 44, 0x120c18, 0.5));
-      parts.push(addIcon(this, 0, 2, ICON_FRAMES.lock, 2));
-      parts.push(addText(this, 0, 22, TEXTS2.barrio.locked, { color: UI_COLORS.cream, origin: [0.5, 0], align: 'center', maxWidth: CARD_W - 20 }));
+      // El velo va debajo del nombre; si el nombre ocupa dos renglones, el candado se achica para no pisarlo.
+      const twoLines = name.height > 14;
+      parts.push(this.add.rectangle(0, top + 65, CARD_W - 8, 46, 0x120c18, 0.5));
+      parts.push(addIcon(this, 0, top + (twoLines ? 56 : 54), ICON_FRAMES.lock, twoLines ? 1.5 : 2));
+      parts.push(addText(this, 0, top + 67, TEXTS2.barrio.locked, { color: UI_COLORS.cream, origin: [0.5, 0], align: 'center', maxWidth: CARD_W - 20 }));
     }
     if (card.completed) {
       parts.push(addIcon(this, CARD_W / 2 - 12, CARD_H / 2 - 12, ICON_FRAMES.check));
