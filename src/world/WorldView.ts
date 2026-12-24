@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH, LAYOUT } from '../config/constants';
+import type { BackdropDef } from '../data/backdrops';
 import { ENVIRONMENTS, type EnvironmentDef } from '../data/environments';
 import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
 import { FX_FRAMES, TEX } from '../graphics/keys';
 import { ensureCornerSign } from '../graphics/textures/propTextures';
+import type { BackdropSegment } from './backdrop/backdropMath';
+import { BackdropView, type BackdropTree } from './backdrop/BackdropView';
 import { CROSS_STREET_WIDTH } from './LevelGenerator';
 import { PROP_DEFS, type LevelLayout, type PropPlacement } from './LevelLayout';
 
@@ -34,6 +37,13 @@ interface FallingLeaf {
 
 export interface WorldViewOptions {
   env?: EnvironmentDef;
+  /**
+   * Fondo por capas para algunas cuadras (ver world/backdrop/): reemplaza el
+   * dibujo de las fachadas entre las esquinas, el de la vereda y la calle, y
+   * el de los árboles del nivel (que conservan su lugar y sus colisiones).
+   * Sólo cambia el dibujo: el nivel es el mismo.
+   */
+  backdrop?: { def: BackdropDef; scale: number; segments: BackdropSegment[] };
 }
 
 /**
@@ -55,6 +65,9 @@ export class WorldView {
   private readonly leafPiles: { img: Phaser.GameObjects.Image; x: number; y: number; cleared: boolean }[] = [];
   private cloudDrift = 0;
   private clock = 0;
+  private readonly backdrop?: BackdropView;
+  /** Árboles del nivel que se dibujan con el árbol del fondo por capas. */
+  private readonly backdropTrees: BackdropTree[] = [];
   /** Se llama cuando una paloma se espanta (para el sonido). */
   onPigeonScared?: () => void;
 
@@ -90,7 +103,11 @@ export class WorldView {
     ground(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street, DEPTH.ground);
     ground(LAYOUT.streetTop, 6, TEX.wallShadow, DEPTH.groundOverlay);
 
+    const bd = opts.backdrop;
+    const segments = bd?.segments ?? [];
     for (const f of layout.facades) {
+      // Las casas de las cuadras con fondo por capas no se dibujan (las esquinas, sí).
+      if (segments.some((s) => f.x >= s.facadeX0 - 0.5 && f.x < s.facadeX1)) continue;
       const nightKey = TEX.facadeNight(f.id);
       const useNight = env.nightFacades && scene.textures.exists(nightKey);
       const img = scene.add.image(f.x, LAYOUT.facadeBaseY, useNight ? nightKey : TEX.facade(f.id)).setOrigin(0, 1).setDepth(DEPTH.facades);
@@ -111,7 +128,32 @@ export class WorldView {
     const kiosk = scene.add.image(kioskX, LAYOUT.propFrontY, TEX.newsKiosk).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY).setTint(worldTint);
     this.track(kiosk, kioskX - 24, kioskX + 24);
 
-    for (const p of layout.props) this.addProp(p);
+    // Con fondo por capas, los árboles de esas cuadras usan el árbol del fondo (sin hojas en invierno quedan los de siempre).
+    const clayTrees = segments.length > 0 && env.foliage !== 'bare';
+    for (const p of layout.props) {
+      if (clayTrees && p.kind === 'tree' && segments.some((s) => p.x >= s.groundX0 && p.x < s.groundX1)) {
+        this.backdropTrees.push({ x: p.x, y: p.y, flip: p.variant % 2 === 1 });
+      } else {
+        this.addProp(p);
+      }
+    }
+    if (bd) {
+      const treeTint = worldTint !== 0xffffff ? multiplyColor(worldTint, 0xffffff, 0.8) : undefined;
+      this.backdrop = new BackdropView(scene, bd.def, {
+        scale: bd.scale,
+        segments,
+        scrollMin: 0,
+        scrollMax: Math.max(0, layout.worldWidth - GAME_WIDTH),
+        // De noche (o nublado) queda el cielo de la ambientación; el del dibujo es de día.
+        sky: env.sky === 'day',
+        tint: worldTint,
+        treeTint,
+        canopyTint: env.foliage === 'autumn' ? multiplyColor(treeTint ?? 0xffffff, 0xffb46a) : undefined,
+        // Los árboles propios del tramo sólo si quedan detrás de donde se camina (no agregan obstáculos).
+        tramoTrees: 'behind',
+        trees: this.backdropTrees,
+      });
+    }
 
     for (const d of layout.decals) {
       const img = scene.add.image(d.x, d.y, d.texture, d.frame).setDepth(d.depth ?? DEPTH.groundDecal - 1);
@@ -210,6 +252,7 @@ export class WorldView {
     this.skyline.tilePositionX = Math.round(scrollX * 0.3);
     const sx = Math.round(scrollX);
     for (const layer of this.groundLayers) layer.tilePositionX = sx;
+    this.backdrop?.update(dt, scrollX);
 
     const left = scrollX - 40;
     const right = scrollX + GAME_WIDTH + 40;
@@ -252,5 +295,6 @@ export class WorldView {
   destroy(): void {
     this.pigeons.forEach((p) => p.destroy());
     this.npcs.forEach((n) => n.destroy());
+    this.backdrop?.destroy();
   }
 }
