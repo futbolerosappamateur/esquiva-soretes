@@ -22,20 +22,24 @@ export class Pigeon {
     this.sprite.setFlipX(Math.random() < 0.5);
   }
 
+  /** Sale volando, alejándose de x (un auto que pasa como una flecha, un dinosaurio...). Devuelve si se espantó. */
+  scare(fromX: number): boolean {
+    if (!this.alive || this.flying) return false;
+    this.flying = true;
+    const away = this.x >= fromX ? 1 : -1;
+    this.vx = away * Phaser.Math.Between(55, 85);
+    this.vz = Phaser.Math.Between(60, 90);
+    this.sprite.setFlipX(away < 0);
+    this.sprite.play(ANIM.pigeonFly);
+    return true;
+  }
+
   /** Devuelve true si en este cuadro se espantó (para el sonido de aleteo). */
   update(dt: number, threatX: number, threatY: number): boolean {
     if (!this.alive) return false;
     let scared = false;
     if (!this.flying) {
-      if (Math.abs(threatX - this.x) < 46 && Math.abs(threatY - this.y) < 30) {
-        this.flying = true;
-        scared = true;
-        const away = this.x >= threatX ? 1 : -1;
-        this.vx = away * Phaser.Math.Between(55, 85);
-        this.vz = Phaser.Math.Between(60, 90);
-        this.sprite.setFlipX(away < 0);
-        this.sprite.play(ANIM.pigeonFly);
-      }
+      if (Math.abs(threatX - this.x) < 46 && Math.abs(threatY - this.y) < 30) scared = this.scare(threatX);
     } else {
       this.time += dt;
       this.x += this.vx * dt;

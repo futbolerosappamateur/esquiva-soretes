@@ -47,8 +47,6 @@ export const LAYOUT = {
   curbTop: 214,
   curbHeight: 6,
   streetTop: 220,
-  /** Base de las ruedas de los autos estacionados. */
-  carBaseY: 262,
   /** Carril de los peatones decorativos (detrás de la zona jugable). */
   npcLaneY: 135,
   /** Línea donde se plantan árboles, faroles y carteles (junto al cordón). */

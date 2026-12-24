@@ -1,0 +1,152 @@
+{
+  "title": "Autos clásicos solo con conductor - Pack 02",
+  "layout": "3 columnas x 4 filas",
+  "width": 1536,
+  "height": 1024,
+  "individuals": [
+    {
+      "id": "01_autito_celeste",
+      "width": 486,
+      "height": 244,
+      "cell": [
+        0,
+        0
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "02_sedan_naranja",
+      "width": 512,
+      "height": 245,
+      "cell": [
+        0,
+        1
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "03_escarabajo_bordo",
+      "width": 500,
+      "height": 248,
+      "cell": [
+        0,
+        2
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "04_citroen_2cv_crema",
+      "width": 498,
+      "height": 254,
+      "cell": [
+        1,
+        0
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "05_sedan_turquesa",
+      "width": 512,
+      "height": 230,
+      "cell": [
+        1,
+        1
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "06_familiar_verde_oliva",
+      "width": 512,
+      "height": 249,
+      "cell": [
+        1,
+        2
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "07_taxi_negro_amarillo",
+      "width": 512,
+      "height": 256,
+      "cell": [
+        2,
+        0
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "08_combi_crema_turquesa",
+      "width": 506,
+      "height": 256,
+      "cell": [
+        2,
+        1
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "09_mini_rojo",
+      "width": 510,
+      "height": 233,
+      "cell": [
+        2,
+        2
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "10_familiar_mostaza",
+      "width": 512,
+      "height": 241,
+      "cell": [
+        3,
+        0
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "11_coupe_azul_oscuro",
+      "width": 512,
+      "height": 255,
+      "cell": [
+        3,
+        1
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    },
+    {
+      "id": "12_camioneta_verde_menta",
+      "width": 511,
+      "height": 251,
+      "cell": [
+        3,
+        2
+      ],
+      "direction": "right",
+      "passengers": 0,
+      "driver": 1
+    }
+  ]
+}

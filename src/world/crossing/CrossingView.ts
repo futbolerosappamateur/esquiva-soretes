@@ -3,7 +3,7 @@ import { DEPTH, LAYOUT } from '../../config/constants';
 import { vehicleTextureKey } from '../../data/vehicles';
 import { TEX } from '../../graphics/keys';
 import { CROSSING_TOP_Y, SIGNAL_FRAMES } from '../../graphics/textures/crossingTextures';
-import { CROSSWALK_Y0, CROSSWALK_Y1, type CrossingController } from './CrossingController';
+import { CROSSWALK_Y0, TRAFFIC_NEAR_STOP_Y, type CrossingController } from './CrossingController';
 import type { Vehicle } from './TrafficSim';
 
 /** Parte de un vehículo que asoma por el fondo (entre los edificios) se recorta acá. */
@@ -32,8 +32,9 @@ export class CrossingView {
   ) {
     const g = ctl.geo;
     this.road = scene.add.image(g.x0, CROSSING_TOP_Y, TEX.crossingRoad).setOrigin(0, 0).setDepth(DEPTH.groundOverlay + 1);
-    // Línea de frenado del lado por donde llegan los autos.
-    const stopY = g.dir === 1 ? CROSSWALK_Y0 - 5 : CROSSWALK_Y1 + 3;
+    // Línea de frenado del lado por donde llegan los autos (los que vienen desde la cámara
+    // frenan antes de la calle principal, fuera de la pantalla).
+    const stopY = g.dir === 1 ? CROSSWALK_Y0 - 5 : TRAFFIC_NEAR_STOP_Y + 1;
     this.stopLine = scene.add.rectangle(g.roadX0 + 2, stopY, g.roadX1 - g.roadX0 - 4, 2, 0xf2efe6, 0.9).setOrigin(0, 0).setDepth(DEPTH.groundOverlay + 2);
 
     // Semáforo vehicular en la ochava de este lado; el peatonal, enfrente (mirando al jugador).

@@ -76,6 +76,33 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      prueba. Falta el suelo de plastilina con baldosas de 16 × 8 u, el dibujo más grande
      (con la escala realista, el de este paquete se ve apenas borroso en 1920×1080) y más
      tramos (ver "Fondos por capas" en `art/README.md`).
+   - ✅ **Tránsito y objetos de la vereda** (30 de noviembre de 2026):
+     - **No hay más autos estacionados.** La calle tiene dos carriles con sentidos opuestos
+       y autos de plastilina que circulan.
+       - Son 35 modelos: taxis, combis, camionetas, familias y autos con un solo conductor.
+       - Los ocupantes de 6 de ellos se animan: charlan, saludan, sacan el puño, cantan.
+       - Las ruedas giran según lo que avanza el auto.
+       - Frenan en los semáforos de las esquinas y no bloquean el cruce.
+       - Hay ratos tranquilos y ratos con varios autos.
+       - Van más rápido que el pibe corriendo (de 179 a 265 unidades por segundo): ninguno
+         queda a la par suyo (ajustado el 1 de diciembre, después de probarlo).
+     - **Acontecimientos especiales**, sorteados una vez por nivel y sin repetirse al
+       reiniciar: el Mach 5 (5 %), el DeLorean (5 %), el jeep perseguido por el
+       tiranosaurio (6 %) y la Kombi de la familia viajera (20 %).
+       - El Mach 5 cruza la pantalla en algo más de un segundo (antes no se distinguía qué era).
+       - El DeLorean aparece andando: toda la aparición queda en la pantalla aunque el pibe camine.
+       - Cuando le toca a uno, su carril se vacía antes (dejan de entrar autos): si no, en los
+         barrios con mucho tránsito casi nunca quedaba libre.
+     - **Árboles, faroles, tachos y soretes de plastilina**, en los mismos lugares y con las
+       mismas colisiones. Los niveles no cambiaron: los récords siguen valiendo.
+     - **Para probar:** `?transito=prueba` deja un auto por carril y `?evento=mach5`
+       (`delorean`, `kombi` o `jurassic`) fuerza uno, en desarrollo o con `?debug`.
+     - **Falta:**
+       - las ruedas aparte en los dibujos;
+       - los autos de frente y de atrás para las calles que cruzan;
+       - el sorete pisado;
+       - árboles con más resolución y de otoño e invierno.
+       - Ver "Objetos de la vereda de plastilina" y "Vehículos" en `art/README.md`.
 8. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
    personajes iniciales.
 

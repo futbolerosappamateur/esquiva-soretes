@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH } from '../../config/constants';
 import { ANIM } from '../../graphics/animations';
 import { TEX } from '../../graphics/keys';
+import { clayPoopFor, URBAN_KEYS, type UrbanArt } from '../../data/urban';
 import type { EffectsSystem, FlySwarm } from '../../systems/EffectsSystem';
 import type { Footprint } from '../../systems/Collision';
 import type { ObstaclePlacement } from '../../world/LevelLayout';
@@ -29,6 +30,8 @@ export class Obstacle {
   private readonly stinkSprite?: Phaser.GameObjects.Sprite;
   private readonly swarm?: FlySwarm;
   private visible = true;
+  /** Dibujo de plastilina (si el atlas de la vereda está cargado; si no, el provisional). */
+  private readonly clay: UrbanArt | null;
 
   constructor(
     scene: Phaser.Scene,
@@ -39,11 +42,26 @@ export class Obstacle {
     this.variant = variantOf(placement.type, placement.variant);
     this.x = placement.x;
     this.y = placement.y;
-    this.sprite = scene.add
-      .image(this.x, this.y, this.variant.texture, this.variant.frame)
-      .setOrigin(0.5, this.variant.originY)
-      .setDepth(this.def.layer === 'pile' ? this.y : DEPTH.groundDecal);
-    if (placement.variant % 2 === 1 && this.def.id === 'poop') this.sprite.setFlipX(true);
+    const flip = placement.variant % 2 === 1 && this.def.id === 'poop';
+    this.clay = scene.textures.exists(URBAN_KEYS.urbanos) ? clayPoopFor(this.def.id, placement.variant, this.x, this.y) : null;
+    if (this.clay) {
+      // La base del sorete apoya en el borde de adelante de su huella (no flota); la huella es la de siempre.
+      const c = this.clay;
+      const originY = (c.foot.y - (this.variant.footprint.h / 2) * c.ppu) / c.h;
+      const originX = flip ? 1 - c.foot.x / c.w : c.foot.x / c.w;
+      this.sprite = scene.add
+        .image(this.x, this.y, URBAN_KEYS.urbanos, c.frame)
+        .setOrigin(originX, originY)
+        .setScale(1 / c.ppu)
+        .setFlipX(flip)
+        .setDepth(this.def.layer === 'pile' ? this.y : DEPTH.groundDecal);
+    } else {
+      this.sprite = scene.add
+        .image(this.x, this.y, this.variant.texture, this.variant.frame)
+        .setOrigin(0.5, this.variant.originY)
+        .setDepth(this.def.layer === 'pile' ? this.y : DEPTH.groundDecal);
+      if (flip) this.sprite.setFlipX(true);
+    }
 
     if (this.def.id === 'camo') {
       this.cover = scene.add.image(this.x, this.y + 1, TEX.leafCover).setOrigin(0.5, 0.75).setDepth(this.y + 0.3);
@@ -70,7 +88,12 @@ export class Obstacle {
   /** Cambia al dibujo "usado" (aplastado o baldosa salpicada). */
   markUsed(): void {
     this.state = 'hit';
-    if (this.variant.usedFrame) {
+    if (this.clay && this.variant.usedFrame) {
+      // Todavía no hay sorete pisado de plastilina (art/README.md): se usa el dibujo pisado de
+      // siempre, en vez de aplastar la imagen (no se inventan deformaciones).
+      this.sprite.setTexture(this.variant.texture, this.variant.usedFrame).setScale(1).setFlipX(false);
+      this.sprite.setOrigin(0.5, this.variant.usedOriginY ?? this.variant.originY);
+    } else if (this.variant.usedFrame) {
       this.sprite.setFrame(this.variant.usedFrame);
       this.sprite.setOrigin(0.5, this.variant.usedOriginY ?? this.variant.originY);
     }

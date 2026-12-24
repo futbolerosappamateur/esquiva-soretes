@@ -18,6 +18,8 @@
     "logo": "node scripts/sprites/convert-logo.mjs",
     "sitio": "node scripts/build-sitio.mjs",
     "fondos": "node scripts/fondos/convert-tramo.mjs",
+    "vehiculos": "node scripts/vehiculos/convert-vehiculos.mjs",
+    "urbanos": "node scripts/urbanos/convert-urbanos.mjs",
     "dificultad": "node scripts/dificultad.mjs"
   },
   "dependencies": {

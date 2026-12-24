@@ -81,15 +81,88 @@ por detrás.
 | --- | --- | --- | --- |
 | Árbol (copa de ~46 × 50 u y tronco de ~16 × 82 u) | ~46 × 132 u | 185 × 530 | 280 × 800 |
 | Farol | 16 × 82 u | 64 × 328 | 96 × 492 |
-| Auto estacionado, de perfil | 56–78 × 32 u | 225–310 × 130 | 335–470 × 190 |
 | Vecino, paseador, perro (con animación) | 26 × 40 u | 105 × 160 | 160 × 240 |
 | Sorete común / gigante | ~16 × 10 u / ~30 × 24 u | 64 × 40 / 120 × 96 | 96 × 60 / 180 × 144 |
 
 - Árboles, faroles, bolardos y carteles se apoyan en la línea de **209 u**,
   junto al cordón. Para los objetos chicos (bolardos, tachos, cajones,
   macetas), medilos contra el pibe en la guía.
-- Los autos estacionados apoyan las ruedas en la línea de **262 u**. Hoy hay 8
-  modelos.
+- **No hay autos estacionados**: todos los autos de la calle circulan (ver
+  "Vehículos", abajo).
+
+### Objetos de la vereda de plastilina
+
+La plantilla `source/urbanos/graficos-1.png` (árboles, faroles, tachos y
+soretes) se separa con `npm run urbanos` (`scripts/urbanos/urbanos.json` dice
+dónde está cada uno, su tamaño en el juego y, en los faroles, dónde está la
+luz). Sale en dos atlas: `public/assets/urbanos/urbanos` (la vereda: se baja
+antes del nivel) y `frente` (las copas de primer plano: se bajan después).
+
+- **Árboles de la vereda** (4): van en los lugares de los árboles de siempre,
+  con la misma colisión. Son más grandes que los provisionales (5 a 6 m), así
+  que cada árbol elige, entre los cuatro modelos y tres tamaños, uno que no
+  tape los soretes, las monedas ni la misión que tiene cerca
+  (`src/world/clayTrees.ts`, con la silueta que guarda el conversor).
+- **Árboles de primer plano**: de los tres árboles grandes se usa sólo la copa
+  (el tronco se desvanece), colgando desde arriba de la pantalla y con
+  parallax. Con el tronco entero, el árbol cruzaba la vereda y tapaba soretes.
+- **Faroles** (4) y **tachos** (2): en los lugares de los de siempre. De noche
+  la luz se prende donde está el farol del dibujo.
+- **Soretes** (10): cada tipo de obstáculo (común, gigante, camuflado) conserva
+  su huella y alterna entre dos dibujos parecidos según el lugar.
+- **Falta**: el sorete **pisado** de plastilina (mientras tanto se ve el
+  provisional), árboles de otoño e invierno (pelados), el cartel de la parada
+  de colectivo, y los árboles con **más resolución**: vinieron a 2 px por
+  unidad (la mitad de lo mínimo para 1920×1080). Un árbol de 6 m mide 190 u:
+  760 px de alto a ×4, 1140 a ×6.
+
+### Vehículos
+
+`npm run vehiculos` convierte los dibujos de `source/vehiculos/` (configuración:
+`scripts/vehiculos/vehiculos.json`) en `public/assets/vehiculos/<id>.png|json`
+y `src/data/vehicleArt.json`. Para cada uno:
+
+1. Limpia el fondo (la bruma casi invisible que dejan los "quitar fondo", los
+   bordes teñidos) y borra el humo del escape y la sombra pintada en el piso.
+2. Busca las ruedas (círculos en la parte de abajo) y recorta el centro de cada
+   una como un disco aparte, que el juego hace girar según lo que avanza el
+   auto (una vuelta cada 2π·r: no patina). La carrocería queda quieta.
+3. En las láminas de 8 cuadros, alinea cada cuadro con el primero por las
+   ruedas y guarda **sólo lo que cambia en la cabina** (los ocupantes): la
+   carrocería es siempre la misma imagen y los ocupantes se animan encima.
+4. Lo achica a 4 píxeles por unidad. La escala sale del **alto** de cada auto
+   (en `vehiculos.json`): los paquetes vienen todos del mismo ancho de celda,
+   así que un Mini venía tan largo como un sedán.
+
+`art/debug/vehiculos/` (con `--debug`) tiene una imagen de control por auto:
+las ruedas encontradas (rojo: neumático, verde: el disco que gira) y cada cuadro
+armado.
+
+**En el juego**: la calle tiene dos carriles con sentidos opuestos (el del
+cordón, ruedas en **254 u**, va hacia la izquierda; el de adelante, en
+**268 u**, hacia la derecha). Los dos a la misma escala, como el pibe, que
+tampoco se achica hacia el fondo. Las combis y el jeep (más de 50 u de alto)
+van por el de adelante: en el del cordón taparían la vereda.
+
+**Para los próximos dibujos de vehículos**:
+
+- **De perfil puro**, mirando a la derecha, con fondo transparente de verdad y
+  sin humo, sombra ni piso pintados.
+- **Las ruedas aparte** (o al menos marcadas): una imagen de la carrocería sin
+  ruedas y una de cada rueda, con el centro marcado. Hoy el juego recorta la
+  llanta del dibujo y la gira encima: el borde del neumático no gira.
+- **Todos a la misma escala** (los mismos píxeles por metro): una puerta de
+  auto de ~1 m, unos 124 px a ×4.
+- Algunos vinieron **de tres cuartos** (Fiat 500 amarillo, combi naranja, Mini
+  bordó): la llanta es una elipse y el juego la gira achatada. En los Citroën,
+  la rueda de atrás está tapada por el guardabarros y sólo gira la parte de
+  abajo.
+- **Animaciones de ocupantes**: 8 cuadros del auto entero, con el auto **en el
+  mismo lugar** en todos (si se corre, rebota o cambia de tamaño, ese cuadro no
+  se puede usar: pasó en algunos del jeep y del Mach 5).
+- El **tránsito de las calles que cruzan** (los autos que vienen de frente o
+  de atrás en los cruces) todavía es el provisional: falta cada auto **de
+  frente y de atrás** en plastilina.
 
 ### Fondos por capas (un tramo de cuadra entero)
 

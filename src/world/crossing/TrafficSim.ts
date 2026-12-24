@@ -19,6 +19,11 @@ export interface TrafficGeometry {
   crosswalkY0: number;
   crosswalkY1: number;
   stopMargin: number;
+  /**
+   * Los que vienen desde la cámara (dir -1) frenan con la trompa en esta y:
+   * antes de la calle principal, no adentro (si no se indica, justo antes de la senda).
+   */
+  stopNearY?: number;
   /** Dónde aparecen y desaparecen (y mundo). */
   spawnY: number;
   despawnY: number;
@@ -58,8 +63,17 @@ export interface Rect {
   y1: number;
 }
 
+/** La calle principal que cruza la transversal: no se entra a su franja mientras un auto de ella está cruzando. */
+export interface MainStreetCrossing {
+  y0: number;
+  y1: number;
+  busy(x0: number, x1: number): boolean;
+}
+
 export class TrafficSim {
   readonly vehicles: Vehicle[] = [];
+  /** La calle principal (la pone el tránsito de la calle; sin ella, como siempre). */
+  mainStreet: MainStreetCrossing | null = null;
   private readonly spawnTimers: number[];
   private nextId = 1;
 
@@ -74,7 +88,7 @@ export class TrafficSim {
   /** Posición de frenado del frente (antes de la senda). */
   get stopS(): number {
     const g = this.geo;
-    return g.dir === 1 ? g.crosswalkY0 - g.stopMargin : -(g.crosswalkY1 + g.stopMargin);
+    return g.dir === 1 ? g.crosswalkY0 - g.stopMargin : -(g.stopNearY ?? g.crosswalkY1 + g.stopMargin);
   }
 
   /** Senda peatonal en coordenadas s. */
@@ -167,6 +181,20 @@ export class TrafficSim {
         }
         if (mustStop) desired = Math.min(desired, Math.sqrt(2 * p.decel * Math.max(0, dist - 0.5)));
 
+        // La calle principal: si un auto de ella está cruzando por este carril, se espera antes de su franja.
+        let bandS: number | null = null;
+        const ms = this.mainStreet;
+        if (ms) {
+          const entryS = this.geo.dir === 1 ? ms.y0 : -ms.y1;
+          const toBand = entryS - 1 - v.s;
+          const x = this.geo.laneXs[v.lane];
+          const half = v.type.width / 2 + 2;
+          if (toBand > -0.5 && toBand < 70 && ms.busy(x - half, x + half)) {
+            bandS = entryS - 1;
+            desired = Math.min(desired, Math.sqrt(2 * p.decel * Math.max(0, toBand - 0.5)));
+          }
+        }
+
         if (desired > v.speed) v.speed = Math.min(desired, v.speed + p.accel * dt);
         else v.speed = Math.max(desired, v.speed - p.decel * 2.5 * dt);
         v.s += v.speed * dt;
@@ -174,6 +202,10 @@ export class TrafficSim {
         // Restricciones duras: nunca pisar la senda en rojo ni atravesar al de adelante.
         if (mustStop && v.s > stopS) {
           v.s = stopS;
+          v.speed = 0;
+        }
+        if (bandS !== null && v.s > bandS) {
+          v.s = Math.max(bandS, v.s - v.speed * dt);
           v.speed = 0;
         }
         if (leader) {

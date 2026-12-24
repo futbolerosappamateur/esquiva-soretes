@@ -5,9 +5,7 @@ import { PAL } from '../../config/palette';
 import { RNG } from '../../core/rng';
 import { mix, shade } from '../color';
 import { measureText } from '../fontData';
-import { CAR_STYLES, type CarStyle } from '../carStyles';
 
-export { CAR_STYLES };
 
 /** Medidas de los árboles: la base del tronco está en el borde inferior del lienzo. */
 export const TREE_SIZE = { w: 72, h: 140 };
@@ -211,74 +209,6 @@ function drawNewsKiosk(): PixelCanvas {
   return pc;
 }
 
-function drawCar(style: CarStyle): PixelCanvas {
-  const W = style.small ? 56 : 78;
-  const pc = new PixelCanvas(W, 32);
-  const body = style.body;
-  const dark = shade(body, -0.35);
-  const light = shade(body, 0.25);
-  const glass = '#9ccbe0';
-  const top = style.top ?? body;
-  const wheelY = 25;
-  if (style.small) {
-    pc.ellipse(2, 8, 52, 30, top);
-    pc.rect(2, 16, 52, 9, body);
-    pc.rect(12, 9, 13, 7, glass);
-    pc.rect(28, 9, 14, 7, glass);
-    pc.line(13, 15, 18, 10, '#d4ecf7');
-    pc.hline(2, 16, 52, light);
-    pc.vline(26, 16, 8, dark);
-  } else {
-    pc.rect(2, 13, 74, 11, body);
-    pc.rect(4, 12, 70, 2, body);
-    pc.rect(20, 4, 36, 9, top);
-    pc.line(14, 12, 20, 4, top, 2);
-    pc.line(62, 12, 56, 4, top, 2);
-    pc.rect(21, 5, 15, 7, glass);
-    pc.rect(39, 5, 15, 7, glass);
-    pc.line(16, 12, 21, 6, glass);
-    pc.line(60, 12, 55, 6, glass);
-    pc.line(23, 11, 27, 6, '#d4ecf7');
-    pc.hline(2, 13, 74, light);
-    pc.vline(37, 13, 10, dark);
-    pc.vline(56, 13, 10, dark);
-    pc.rect(31, 16, 3, 1, dark);
-    pc.rect(50, 16, 3, 1, dark);
-    if (style.taxi) {
-      pc.rect(31, 1, 14, 3, '#ffffff');
-      pc.hline(33, 2, 10, '#1f1a24');
-    }
-  }
-  // Paragolpes y luces
-  pc.rect(0, 19, 4, 4, '#b4b4bc');
-  pc.rect(W - 4, 19, 4, 4, '#b4b4bc');
-  pc.rect(W - 4, 15, 3, 3, '#fff6c8');
-  pc.rect(1, 15, 3, 3, '#e8433a');
-  // Ruedas
-  for (const wx of style.small ? [12, W - 13] : [16, W - 17]) {
-    pc.disc(wx, wheelY, 7, dark);
-    pc.disc(wx, wheelY, 5, '#1f1a24');
-    pc.disc(wx, wheelY, 2, '#b4b4bc');
-  }
-  pc.outline(PAL.outline);
-  return pc;
-}
-
-function drawContainer(): PixelCanvas {
-  const pc = new PixelCanvas(40, 30);
-  const green = '#4f6b55';
-  pc.rect(3, 6, 34, 18, green);
-  pc.rect(1, 3, 38, 4, shade(green, -0.3));
-  pc.rect(3, 12, 34, 2, '#e8e8e4');
-  for (let x = 6; x < 36; x += 6) pc.vline(x, 15, 8, shade(green, -0.2));
-  pc.disc(9, 26, 3, '#1f1a24');
-  pc.disc(31, 26, 3, '#1f1a24');
-  // Una bolsa que asoma
-  pc.ellipse(24, 0, 10, 6, '#2f2c36');
-  pc.outline(PAL.outline);
-  return pc;
-}
-
 function drawPigeonFrames(): { name: string; canvas: PixelCanvas }[] {
   const body = '#8c93a6';
   const dark = '#5d6375';
@@ -343,8 +273,6 @@ export function generatePropTextures(textures: Phaser.Textures.TextureManager): 
   drawTree(83, JACARANDA).addTo(textures, TEX.tree(2));
   drawLamp().addTo(textures, TEX.lamp);
   drawNewsKiosk().addTo(textures, TEX.newsKiosk);
-  drawContainer().addTo(textures, TEX.container);
-  CAR_STYLES.forEach((s, i) => drawCar(s).addTo(textures, TEX.car(i)));
 
   packStrip(textures, TEX.props, [
     { name: PROP_FRAMES.bin, canvas: drawBin(false) },

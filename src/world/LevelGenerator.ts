@@ -6,7 +6,6 @@ import { DEFAULT_TRAITS, isDefaultBackground, type BarrioTraits } from '../data/
 import type { ScriptedPattern, StreetBlock } from '../data/campaign';
 import { ENVIRONMENTS, type EnvironmentDef } from '../data/environments';
 import { variantOf } from '../entities/obstacles/ObstacleTypes';
-import { CAR_STYLES } from '../graphics/carStyles';
 import { BROKEN_DECAL_FRAMES, DECAL_FRAMES, DOG_KINDS, FX_FRAMES, PROP_FRAMES, TEX } from '../graphics/keys';
 import { expand, footprintsOverlap } from '../systems/Collision';
 import {
@@ -116,7 +115,6 @@ export function generateLevelLayout(opts: LevelGenOptions): LevelLayout {
     props: [],
     decals: [],
     facades: [],
-    cars: [],
     pigeons: [],
     npcs: [],
     crowd: [],
@@ -182,7 +180,7 @@ export function generateLevelLayout(opts: LevelGenOptions): LevelLayout {
   });
   placeDecor(layout, opts.env, rng);
   if (traits.brokenSidewalk > DEFAULT_TRAITS.brokenSidewalk) placeBrokenSidewalk(layout, traits.brokenSidewalk, traitRng(0xb20cea));
-  placeCars(layout, opts.theme, rng);
+  // Sin autos estacionados: la calle tiene tránsito que circula (world/traffic).
   // Con su propia semilla: agregar vecinas no cambia el resto del nivel.
   if (opts.waterBlocks?.length) placeWaterLadies(layout, opts.waterBlocks, new RNG((opts.seed ^ 0x5a17e3) >>> 0));
   // La gente se ubica al final, cuando ya están los soretes, las vecinas y la misión.
@@ -732,33 +730,8 @@ function placeBrokenSidewalk(layout: LevelLayout, broken: number, rng: RNG): voi
 }
 
 // ---------------------------------------------------------------------------
-// Autos estacionados, palomas y peatones
+// Palomas y peatones
 // ---------------------------------------------------------------------------
-
-function placeCars(layout: LevelLayout, theme: NeighborhoodTheme, rng: RNG): void {
-  const streets = streetRanges(layout);
-  let x = rng.int(0, 40);
-  while (x < layout.worldWidth) {
-    if (rng.chance(0.12)) {
-      if (!inStreet(streets, x, x + 40)) layout.cars.push({ variant: 0, x: x + 20, flip: false, container: true });
-      x += 40 + rng.int(8, 30);
-      continue;
-    }
-    if (rng.chance(0.16)) {
-      x += rng.int(30, 80);
-      continue;
-    }
-    const variant = rng.int(0, Math.min(theme.carVariants, CAR_STYLES.length) - 1);
-    const w = CAR_STYLES[variant].small ? 56 : 78;
-    const blocking = streets.find(([a, b]) => x + w > a && x < b);
-    if (blocking) {
-      x = blocking[1];
-      continue;
-    }
-    layout.cars.push({ variant, x: x + w / 2, flip: rng.chance(0.5) });
-    x += w + rng.int(6, 28);
-  }
-}
 
 function placePigeons(layout: LevelLayout, seg: BlockSegment, rng: RNG, traits: BarrioTraits, pigeonRng: RNG): void {
   const before = layout.pigeons.length;

@@ -1,0 +1,1421 @@
+{
+ "note": "Generado por scripts/vehiculos/convert-vehiculos.mjs: no editar a mano.",
+ "vehicles": [
+  {
+   "id": "fiat600-charla",
+   "key": "auto-fiat600-charla",
+   "file": "fiat600-charla.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 313,
+    "h": 175
+   },
+   "groundY": 170.48101265822785,
+   "wheels": [
+    {
+     "x": 68.76,
+     "y": 140.35,
+     "r": 30.13,
+     "rr": 18.68
+    },
+    {
+     "x": 246.33,
+     "y": 140.71,
+     "r": 29.77,
+     "rr": 18.46
+    }
+   ],
+   "overlays": [
+    null,
+    {
+     "x": 22,
+     "y": 2
+    },
+    {
+     "x": 22,
+     "y": 2
+    },
+    {
+     "x": 22,
+     "y": 2
+    },
+    {
+     "x": 22,
+     "y": 3
+    },
+    {
+     "x": 22,
+     "y": 2
+    },
+    {
+     "x": 22,
+     "y": 3
+    },
+    {
+     "x": 22,
+     "y": 2
+    }
+   ],
+   "lengthU": 78.3,
+   "heightU": 43.8
+  },
+  {
+   "id": "fiat500-saludo",
+   "key": "auto-fiat500-saludo",
+   "file": "fiat500-saludo.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 267,
+    "h": 166
+   },
+   "groundY": 162.73764258555133,
+   "wheels": [
+    {
+     "x": 63.57,
+     "y": 137.49,
+     "r": 25.25,
+     "rr": 15.65
+    },
+    {
+     "x": 217.79,
+     "y": 138.1,
+     "r": 24.64,
+     "rr": 15.28
+    }
+   ],
+   "overlays": [
+    null,
+    {
+     "x": 18,
+     "y": 4
+    },
+    {
+     "x": 18,
+     "y": 4
+    },
+    {
+     "x": 18,
+     "y": 3
+    },
+    {
+     "x": 18,
+     "y": 0
+    },
+    {
+     "x": 18,
+     "y": 1
+    },
+    {
+     "x": 18,
+     "y": 1
+    },
+    {
+     "x": 18,
+     "y": 6
+    }
+   ],
+   "lengthU": 66.8,
+   "heightU": 41.5
+  },
+  {
+   "id": "sedan-enojado",
+   "key": "auto-sedan-enojado",
+   "file": "sedan-enojado.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 351,
+    "h": 178
+   },
+   "groundY": 174.81308411214954,
+   "wheels": [
+    {
+     "x": 69.12,
+     "y": 142.26,
+     "r": 32.55,
+     "rr": 20.18
+    },
+    {
+     "x": 275.68,
+     "y": 141.86,
+     "r": 32.95,
+     "rr": 20.43
+    }
+   ],
+   "overlays": [
+    null,
+    {
+     "x": 24,
+     "y": 1
+    },
+    {
+     "x": 24,
+     "y": 2
+    },
+    {
+     "x": 24,
+     "y": 3
+    },
+    {
+     "x": 24,
+     "y": 2
+    },
+    {
+     "x": 24,
+     "y": 4
+    },
+    {
+     "x": 24,
+     "y": 4
+    },
+    {
+     "x": 24,
+     "y": 3
+    }
+   ],
+   "lengthU": 87.8,
+   "heightU": 44.5
+  },
+  {
+   "id": "citroen-risas",
+   "key": "auto-citroen-risas",
+   "file": "citroen-risas.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 298,
+    "h": 183
+   },
+   "groundY": 179.06976744186048,
+   "wheels": [
+    {
+     "x": 62.42,
+     "y": 149.74,
+     "r": 29.33,
+     "rr": 13.2
+    },
+    {
+     "x": 250.02,
+     "y": 148.03,
+     "r": 31.04,
+     "rr": 19.24
+    }
+   ],
+   "overlays": [
+    null,
+    {
+     "x": 21,
+     "y": 3
+    },
+    {
+     "x": 21,
+     "y": 2
+    },
+    {
+     "x": 21,
+     "y": 2
+    },
+    {
+     "x": 21,
+     "y": 3
+    },
+    {
+     "x": 21,
+     "y": 6
+    },
+    {
+     "x": 21,
+     "y": 3
+    },
+    {
+     "x": 21,
+     "y": 4
+    }
+   ],
+   "lengthU": 74.5,
+   "heightU": 45.8
+  },
+  {
+   "id": "combi-familia",
+   "key": "auto-combi-familia",
+   "file": "combi-familia.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 371,
+    "h": 231
+   },
+   "groundY": 226.94736842105263,
+   "wheels": [
+    {
+     "x": 84.63,
+     "y": 188.63,
+     "r": 37.47,
+     "rr": 23.23
+    },
+    {
+     "x": 282.53,
+     "y": 193.68,
+     "r": 33.26,
+     "rr": 20.62
+    }
+   ],
+   "overlays": [
+    null,
+    {
+     "x": 25,
+     "y": 0
+    },
+    {
+     "x": 25,
+     "y": 0
+    },
+    {
+     "x": 25,
+     "y": 3
+    },
+    {
+     "x": 25,
+     "y": 5
+    },
+    {
+     "x": 25,
+     "y": 3
+    },
+    {
+     "x": 25,
+     "y": 6
+    },
+    {
+     "x": 25,
+     "y": 6
+    }
+   ],
+   "lengthU": 92.8,
+   "heightU": 57.8
+  },
+  {
+   "id": "mini-musica",
+   "key": "auto-mini-musica",
+   "file": "mini-musica.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 264,
+    "h": 171
+   },
+   "groundY": 167.28,
+   "wheels": [
+    {
+     "x": 55.76,
+     "y": 139.25,
+     "r": 28.03,
+     "rr": 17.38
+    },
+    {
+     "x": 211.71,
+     "y": 138.95,
+     "r": 27.73,
+     "rr": 17.19
+    }
+   ],
+   "overlays": [
+    null,
+    {
+     "x": 19,
+     "y": 0
+    },
+    {
+     "x": 19,
+     "y": 0
+    },
+    {
+     "x": 19,
+     "y": 3
+    },
+    {
+     "x": 19,
+     "y": 3
+    },
+    {
+     "x": 19,
+     "y": 6
+    },
+    {
+     "x": 19,
+     "y": 7
+    },
+    {
+     "x": 19,
+     "y": 6
+    }
+   ],
+   "lengthU": 66,
+   "heightU": 42.8
+  },
+  {
+   "id": "fiat500-amarillo",
+   "key": "auto-fiat500-amarillo",
+   "file": "fiat500-amarillo.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 226,
+    "h": 163
+   },
+   "groundY": 158.50938337801608,
+   "wheels": [
+    {
+     "x": 56.67,
+     "y": 132.58,
+     "r": 24.68,
+     "rr": 17.03,
+     "sx": 0.8
+    },
+    {
+     "x": 179,
+     "y": 134.25,
+     "r": 24.26,
+     "rr": 14.55,
+     "sx": 0.86
+    }
+   ],
+   "lengthU": 56.5,
+   "heightU": 40.8
+  },
+  {
+   "id": "sedan-familiar-turquesa",
+   "key": "auto-sedan-familiar-turquesa",
+   "file": "sedan-familiar-turquesa.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 336,
+    "h": 183
+   },
+   "groundY": 178.6304347826087,
+   "wheels": [
+    {
+     "x": 48.54,
+     "y": 151.13,
+     "r": 27.5,
+     "rr": 17.05
+    },
+    {
+     "x": 258.74,
+     "y": 150.41,
+     "r": 27.74,
+     "rr": 17.2
+    }
+   ],
+   "lengthU": 84,
+   "heightU": 45.8
+  },
+  {
+   "id": "combi-naranja",
+   "key": "auto-combi-naranja",
+   "file": "combi-naranja.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 371,
+    "h": 255
+   },
+   "groundY": 249.08771929824564,
+   "wheels": [
+    {
+     "x": 93.82,
+     "y": 213.74,
+     "r": 35.35,
+     "rr": 21.92,
+     "sx": 0.91
+    },
+    {
+     "x": 292.32,
+     "y": 218.09,
+     "r": 31,
+     "rr": 22.32,
+     "sx": 0.77
+    }
+   ],
+   "lengthU": 92.8,
+   "heightU": 63.8
+  },
+  {
+   "id": "mini-bordo",
+   "key": "auto-mini-bordo",
+   "file": "mini-bordo.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 323,
+    "h": 170
+   },
+   "groundY": 166.49171270718233,
+   "wheels": [
+    {
+     "x": 72.94,
+     "y": 132.29,
+     "r": 33.98,
+     "rr": 21.75
+    },
+    {
+     "x": 259.59,
+     "y": 134.78,
+     "r": 31.71,
+     "rr": 19.34,
+     "sx": 0.82
+    }
+   ],
+   "lengthU": 80.8,
+   "heightU": 42.5
+  },
+  {
+   "id": "fiat600-celeste",
+   "key": "auto-fiat600-celeste",
+   "file": "fiat600-celeste.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 274,
+    "h": 170
+   },
+   "groundY": 166.45776566757493,
+   "wheels": [
+    {
+     "x": 76.86,
+     "y": 135.18,
+     "r": 31.28,
+     "rr": 19.39
+    },
+    {
+     "x": 215.61,
+     "y": 135.62,
+     "r": 30.83,
+     "rr": 19.12
+    }
+   ],
+   "lengthU": 68.5,
+   "heightU": 42.5
+  },
+  {
+   "id": "sedan-rojo-familia",
+   "key": "auto-sedan-rojo-familia",
+   "file": "sedan-rojo-familia.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 344,
+    "h": 183
+   },
+   "groundY": 178.71148459383755,
+   "wheels": [
+    {
+     "x": 55.96,
+     "y": 144.45,
+     "r": 34.26,
+     "rr": 21.24
+    },
+    {
+     "x": 269.67,
+     "y": 142.97,
+     "r": 35.74,
+     "rr": 22.16
+    }
+   ],
+   "lengthU": 86,
+   "heightU": 45.8
+  },
+  {
+   "id": "combi-crema",
+   "key": "auto-combi-crema",
+   "file": "combi-crema.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 362,
+    "h": 254
+   },
+   "groundY": 250.33472803347283,
+   "wheels": [
+    {
+     "x": 85.09,
+     "y": 215.31,
+     "r": 35.02,
+     "rr": 21.71
+    },
+    {
+     "x": 281.21,
+     "y": 214.79,
+     "r": 35.54,
+     "rr": 22.03
+    }
+   ],
+   "lengthU": 90.5,
+   "heightU": 63.5
+  },
+  {
+   "id": "fiat500-mostaza",
+   "key": "auto-fiat500-mostaza",
+   "file": "fiat500-mostaza.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 242,
+    "h": 162
+   },
+   "groundY": 158.4975369458128,
+   "wheels": [
+    {
+     "x": 58.4,
+     "y": 130.64,
+     "r": 27.86,
+     "rr": 17.27
+    },
+    {
+     "x": 189.43,
+     "y": 130.26,
+     "r": 28.24,
+     "rr": 17.51
+    }
+   ],
+   "lengthU": 60.5,
+   "heightU": 40.5
+  },
+  {
+   "id": "compacto-celeste",
+   "key": "auto-compacto-celeste",
+   "file": "compacto-celeste.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 312,
+    "h": 174
+   },
+   "groundY": 170.9189189189189,
+   "wheels": [
+    {
+     "x": 63.89,
+     "y": 144.65,
+     "r": 26.27,
+     "rr": 16.29
+    },
+    {
+     "x": 241.62,
+     "y": 143.35,
+     "r": 26.27,
+     "rr": 16.29
+    }
+   ],
+   "lengthU": 78,
+   "heightU": 43.5
+  },
+  {
+   "id": "escarabajo-rojo",
+   "key": "auto-escarabajo-rojo",
+   "file": "escarabajo-rojo.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 334,
+    "h": 178
+   },
+   "groundY": 174.7942238267148,
+   "wheels": [
+    {
+     "x": 42.22,
+     "y": 139.71,
+     "r": 35.08,
+     "rr": 21.75
+    },
+    {
+     "x": 252.72,
+     "y": 140.33,
+     "r": 34.46,
+     "rr": 21.37
+    }
+   ],
+   "lengthU": 83.5,
+   "heightU": 44.5
+  },
+  {
+   "id": "sedan-turquesa",
+   "key": "auto-sedan-turquesa",
+   "file": "sedan-turquesa.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 382,
+    "h": 179
+   },
+   "groundY": 174.28030303030303,
+   "wheels": [
+    {
+     "x": 64.83,
+     "y": 143.01,
+     "r": 31.27,
+     "rr": 19.39
+    },
+    {
+     "x": 288.95,
+     "y": 142.03,
+     "r": 30.3,
+     "rr": 18.78
+    }
+   ],
+   "lengthU": 95.5,
+   "heightU": 44.8
+  },
+  {
+   "id": "sedan-naranja",
+   "key": "auto-sedan-naranja",
+   "file": "sedan-naranja.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 397,
+    "h": 179
+   },
+   "groundY": 175.0472440944882,
+   "wheels": [
+    {
+     "x": 82.61,
+     "y": 142.2,
+     "r": 32.84,
+     "rr": 20.36
+    },
+    {
+     "x": 304.39,
+     "y": 142.88,
+     "r": 31.49,
+     "rr": 19.52
+    }
+   ],
+   "lengthU": 99.3,
+   "heightU": 44.8
+  },
+  {
+   "id": "dos-cv-crema",
+   "key": "auto-dos-cv-crema",
+   "file": "dos-cv-crema.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 341,
+    "h": 182
+   },
+   "groundY": 178.92250922509226,
+   "wheels": [
+    {
+     "x": 62.67,
+     "y": 146.13,
+     "r": 32.8,
+     "rr": 20.33
+    },
+    {
+     "x": 272.44,
+     "y": 149.05,
+     "r": 29.87,
+     "rr": 13.44
+    }
+   ],
+   "lengthU": 85.3,
+   "heightU": 45.5
+  },
+  {
+   "id": "rural-azul",
+   "key": "auto-rural-azul",
+   "file": "rural-azul.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 359,
+    "h": 198
+   },
+   "groundY": 194.91891891891893,
+   "wheels": [
+    {
+     "x": 68.76,
+     "y": 168,
+     "r": 26.92,
+     "rr": 16.69
+    },
+    {
+     "x": 272.11,
+     "y": 163.46,
+     "r": 31.46,
+     "rr": 19.5
+    }
+   ],
+   "lengthU": 89.8,
+   "heightU": 49.5
+  },
+  {
+   "id": "compacto-verde",
+   "key": "auto-compacto-verde",
+   "file": "compacto-verde.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 362,
+    "h": 182
+   },
+   "groundY": 178.91176470588238,
+   "wheels": [
+    {
+     "x": 80.24,
+     "y": 146.24,
+     "r": 32.68,
+     "rr": 20.26
+    },
+    {
+     "x": 286,
+     "y": 146.24,
+     "r": 32.68,
+     "rr": 20.26
+    }
+   ],
+   "lengthU": 90.5,
+   "heightU": 45.5
+  },
+  {
+   "id": "camioneta-carga",
+   "key": "auto-camioneta-carga",
+   "file": "camioneta-carga.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 386,
+    "h": 191
+   },
+   "groundY": 187.07806691449815,
+   "wheels": [
+    {
+     "x": 72.16,
+     "y": 154.93,
+     "r": 32.15,
+     "rr": 19.93
+    },
+    {
+     "x": 298.57,
+     "y": 154.59,
+     "r": 32.49,
+     "rr": 20.14
+    }
+   ],
+   "lengthU": 96.5,
+   "heightU": 47.8
+  },
+  {
+   "id": "taxi-clasico",
+   "key": "auto-taxi-clasico",
+   "file": "taxi-clasico.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 382,
+    "h": 191
+   },
+   "groundY": 186.2836879432624,
+   "wheels": [
+    {
+     "x": 77.32,
+     "y": 155.94,
+     "r": 30.34,
+     "rr": 18.81
+    },
+    {
+     "x": 287.42,
+     "y": 155.94,
+     "r": 30.34,
+     "rr": 18.81
+    }
+   ],
+   "lengthU": 95.5,
+   "heightU": 47.8
+  },
+  {
+   "id": "autito-celeste",
+   "key": "auto-autito-celeste",
+   "file": "autito-celeste.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 322,
+    "h": 171
+   },
+   "groundY": 167.2086956521739,
+   "wheels": [
+    {
+     "x": 78.08,
+     "y": 136.19,
+     "r": 31.02,
+     "rr": 19.23
+    },
+    {
+     "x": 272.03,
+     "y": 140.11,
+     "r": 27.1,
+     "rr": 16.8
+    }
+   ],
+   "lengthU": 80.5,
+   "heightU": 42.8
+  },
+  {
+   "id": "sedan-naranja-2",
+   "key": "auto-sedan-naranja-2",
+   "file": "sedan-naranja-2.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 388,
+    "h": 179
+   },
+   "groundY": 175.35064935064935,
+   "wheels": [
+    {
+     "x": 67.01,
+     "y": 141.1,
+     "r": 34.25,
+     "rr": 21.24
+    },
+    {
+     "x": 293.37,
+     "y": 141.47,
+     "r": 33.88,
+     "rr": 21
+    }
+   ],
+   "lengthU": 97,
+   "heightU": 44.8
+  },
+  {
+   "id": "escarabajo-bordo",
+   "key": "auto-escarabajo-bordo",
+   "file": "escarabajo-bordo.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 360,
+    "h": 179
+   },
+   "groundY": 175.2936170212766,
+   "wheels": [
+    {
+     "x": 79.05,
+     "y": 139.43,
+     "r": 35.86,
+     "rr": 22.24
+    },
+    {
+     "x": 298.99,
+     "y": 139.06,
+     "r": 36.23,
+     "rr": 22.46
+    }
+   ],
+   "lengthU": 90,
+   "heightU": 44.8
+  },
+  {
+   "id": "citroen-crema",
+   "key": "auto-citroen-crema",
+   "file": "citroen-crema.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 362,
+    "h": 183
+   },
+   "groundY": 179.31380753138075,
+   "wheels": [
+    {
+     "x": 77.32,
+     "y": 149.12,
+     "r": 30.19,
+     "rr": 13.59
+    },
+    {
+     "x": 310.76,
+     "y": 147.28,
+     "r": 32.03,
+     "rr": 19.86
+    }
+   ],
+   "lengthU": 90.5,
+   "heightU": 45.8
+  },
+  {
+   "id": "sedan-turquesa-2",
+   "key": "auto-sedan-turquesa-2",
+   "file": "sedan-turquesa-2.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 417,
+    "h": 178
+   },
+   "groundY": 174.018779342723,
+   "wheels": [
+    {
+     "x": 89.23,
+     "y": 139.3,
+     "r": 34.72,
+     "rr": 21.53
+    },
+    {
+     "x": 354.5,
+     "y": 139.3,
+     "r": 34.72,
+     "rr": 21.53
+    }
+   ],
+   "lengthU": 104.3,
+   "heightU": 44.5
+  },
+  {
+   "id": "familiar-verde",
+   "key": "auto-familiar-verde",
+   "file": "familiar-verde.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 407,
+    "h": 190
+   },
+   "groundY": 185.97424892703862,
+   "wheels": [
+    {
+     "x": 106.21,
+     "y": 152.81,
+     "r": 33.17,
+     "rr": 20.56
+    },
+    {
+     "x": 349.84,
+     "y": 151.62,
+     "r": 33.56,
+     "rr": 20.81
+    }
+   ],
+   "lengthU": 101.8,
+   "heightU": 47.5
+  },
+  {
+   "id": "taxi-negro",
+   "key": "auto-taxi-negro",
+   "file": "taxi-negro.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 369,
+    "h": 191
+   },
+   "groundY": 187.28571428571428,
+   "wheels": [
+    {
+     "x": 86.52,
+     "y": 154.79,
+     "r": 32.49,
+     "rr": 20.15
+    },
+    {
+     "x": 303.02,
+     "y": 153.7,
+     "r": 32.86,
+     "rr": 20.37
+    }
+   ],
+   "mirrored": true,
+   "lengthU": 92.3,
+   "heightU": 47.8
+  },
+  {
+   "id": "combi-turquesa",
+   "key": "auto-combi-turquesa",
+   "file": "combi-turquesa.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 449,
+    "h": 231
+   },
+   "groundY": 227.11111111111111,
+   "wheels": [
+    {
+     "x": 98.22,
+     "y": 188.89,
+     "r": 38.22,
+     "rr": 23.7
+    },
+    {
+     "x": 340.89,
+     "y": 189.78,
+     "r": 37.33,
+     "rr": 23.15
+    }
+   ],
+   "lengthU": 112.3,
+   "heightU": 57.8
+  },
+  {
+   "id": "mini-rojo",
+   "key": "auto-mini-rojo",
+   "file": "mini-rojo.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 329,
+    "h": 171
+   },
+   "groundY": 167.32432432432432,
+   "wheels": [
+    {
+     "x": 67.23,
+     "y": 131.86,
+     "r": 31.77,
+     "rr": 19.69
+    },
+    {
+     "x": 269.27,
+     "y": 134.45,
+     "r": 32.87,
+     "rr": 20.38
+    }
+   ],
+   "lengthU": 82.3,
+   "heightU": 42.8
+  },
+  {
+   "id": "familiar-mostaza",
+   "key": "auto-familiar-mostaza",
+   "file": "familiar-mostaza.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 413,
+    "h": 191
+   },
+   "groundY": 186.05357142857144,
+   "wheels": [
+    {
+     "x": 94.88,
+     "y": 151.55,
+     "r": 34.5,
+     "rr": 21.39
+    },
+    {
+     "x": 345.41,
+     "y": 151.96,
+     "r": 34.09,
+     "rr": 21.14
+    }
+   ],
+   "lengthU": 103.3,
+   "heightU": 47.8
+  },
+  {
+   "id": "coupe-azul",
+   "key": "auto-coupe-azul",
+   "file": "coupe-azul.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 361,
+    "h": 179
+   },
+   "groundY": 174.43724696356276,
+   "wheels": [
+    {
+     "x": 79.04,
+     "y": 140.32,
+     "r": 34.12,
+     "rr": 21.16
+    },
+    {
+     "x": 309.88,
+     "y": 140.66,
+     "r": 33.77,
+     "rr": 20.94
+    }
+   ],
+   "lengthU": 90.3,
+   "heightU": 44.8
+  },
+  {
+   "id": "camioneta-menta",
+   "key": "auto-camioneta-menta",
+   "file": "camioneta-menta.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 401,
+    "h": 190
+   },
+   "groundY": 185.96581196581198,
+   "wheels": [
+    {
+     "x": 106.15,
+     "y": 153.33,
+     "r": 32.63,
+     "rr": 20.23
+    },
+    {
+     "x": 334.97,
+     "y": 152.94,
+     "r": 33.03,
+     "rr": 20.48
+    }
+   ],
+   "lengthU": 100.3,
+   "heightU": 47.5
+  },
+  {
+   "id": "kombi-amarilla",
+   "key": "auto-kombi-amarilla",
+   "file": "kombi-amarilla.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 431,
+    "h": 256
+   },
+   "groundY": 250.4505928853755,
+   "wheels": [
+    {
+     "x": 97.53,
+     "y": 216.63,
+     "r": 33.82,
+     "rr": 20.97
+    },
+    {
+     "x": 342.1,
+     "y": 216.14,
+     "r": 34.31,
+     "rr": 21.27
+    }
+   ],
+   "overlays": [
+    null,
+    {
+     "x": 29,
+     "y": 4
+    },
+    {
+     "x": 29,
+     "y": 0
+    },
+    {
+     "x": 29,
+     "y": 0
+    },
+    {
+     "x": 29,
+     "y": 4
+    },
+    {
+     "x": 29,
+     "y": 4
+    },
+    {
+     "x": 29,
+     "y": 4
+    },
+    {
+     "x": 29,
+     "y": 6
+    }
+   ],
+   "lengthU": 107.8,
+   "heightU": 64
+  },
+  {
+   "id": "mach5",
+   "key": "auto-mach5",
+   "file": "mach5.png",
+   "ppu": 4,
+   "faces": -1,
+   "body": {
+    "w": 338,
+    "h": 174
+   },
+   "groundY": 168.4019138755981,
+   "wheels": [
+    {
+     "x": 104.9,
+     "y": 136.25,
+     "r": 29.74,
+     "rr": 22.01
+    },
+    {
+     "x": 277.72,
+     "y": 138.26,
+     "r": 30.14,
+     "rr": 22.31
+    }
+   ],
+   "overlays": [
+    {
+     "x": 27,
+     "y": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "full": [
+    {
+     "frame": 7,
+     "x": 25,
+     "y": 63
+    }
+   ],
+   "lengthU": 84.5,
+   "heightU": 43.5
+  },
+  {
+   "id": "delorean",
+   "key": "auto-delorean",
+   "file": "delorean.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 397,
+    "h": 191
+   },
+   "groundY": 188.67005076142135,
+   "wheels": [
+    {
+     "x": 109.75,
+     "y": 150.38,
+     "r": 38.29,
+     "rr": 23.74
+    },
+    {
+     "x": 315.7,
+     "y": 150.38,
+     "r": 38.29,
+     "rr": 23.74
+    }
+   ],
+   "overlays": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "x": 27,
+     "y": 0
+    },
+    null,
+    {
+     "x": 29,
+     "y": 0
+    },
+    null
+   ],
+   "full": [
+    {
+     "frame": 0,
+     "x": -5,
+     "y": -32
+    },
+    {
+     "frame": 1,
+     "x": -5,
+     "y": -41
+    },
+    {
+     "frame": 2,
+     "x": -5,
+     "y": -39
+    },
+    {
+     "frame": 3,
+     "x": -5,
+     "y": -33
+    }
+   ],
+   "lengthU": 99.3,
+   "heightU": 47.8
+  },
+  {
+   "id": "jeep-safari",
+   "key": "auto-jeep-safari",
+   "file": "jeep-safari.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 323,
+    "h": 247
+   },
+   "groundY": 242.28136882129277,
+   "wheels": [
+    {
+     "x": 68.9,
+     "y": 210.34,
+     "r": 31.94,
+     "rr": 19.8
+    },
+    {
+     "x": 234.98,
+     "y": 210.34,
+     "r": 31.94,
+     "rr": 19.8
+    }
+   ],
+   "overlays": [
+    null,
+    {
+     "x": 22,
+     "y": 2
+    },
+    {
+     "x": 22,
+     "y": 3
+    },
+    {
+     "x": 22,
+     "y": 0
+    },
+    {
+     "x": 22,
+     "y": 0
+    },
+    {
+     "x": 22,
+     "y": 5
+    },
+    null,
+    {
+     "x": 22,
+     "y": 4
+    }
+   ],
+   "lengthU": 80.8,
+   "heightU": 61.8
+  },
+  {
+   "id": "tiranosaurio",
+   "key": "auto-tiranosaurio",
+   "file": "tiranosaurio.png",
+   "ppu": 4,
+   "faces": 1,
+   "body": {
+    "w": 284,
+    "h": 237
+   },
+   "groundY": 234,
+   "frames": 8,
+   "lengthU": 71,
+   "heightU": 59.3
+  }
+ ]
+}

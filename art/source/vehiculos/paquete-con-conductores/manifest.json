@@ -1,0 +1,108 @@
+{
+  "type": "cars",
+  "version": "prototype-01",
+  "sprites": [
+    {
+      "group": "Nuevos",
+      "name": "fiat_500_amarillo",
+      "file": "autos_nuevos/fiat_500_amarillo.png",
+      "has_driver": true
+    },
+    {
+      "group": "Nuevos",
+      "name": "sedan_familiar_turquesa",
+      "file": "autos_nuevos/sedan_familiar_turquesa.png",
+      "has_driver": true
+    },
+    {
+      "group": "Nuevos",
+      "name": "combi_naranja_crema",
+      "file": "autos_nuevos/combi_naranja_crema.png",
+      "has_driver": true
+    },
+    {
+      "group": "Nuevos",
+      "name": "mini_bordo",
+      "file": "autos_nuevos/mini_bordo.png",
+      "has_driver": true
+    },
+    {
+      "group": "Nuevos",
+      "name": "fiat_600_celeste",
+      "file": "autos_nuevos/fiat_600_celeste.png",
+      "has_driver": true
+    },
+    {
+      "group": "Nuevos",
+      "name": "sedan_rojo_familia",
+      "file": "autos_nuevos/sedan_rojo_familia.png",
+      "has_driver": true
+    },
+    {
+      "group": "Nuevos",
+      "name": "combi_crema_viaje",
+      "file": "autos_nuevos/combi_crema_viaje.png",
+      "has_driver": true
+    },
+    {
+      "group": "Nuevos",
+      "name": "fiat_500_mostaza",
+      "file": "autos_nuevos/fiat_500_mostaza.png",
+      "has_driver": true
+    },
+    {
+      "group": "Clásicos",
+      "name": "compacto_celeste",
+      "file": "clasicos_adicionales/compacto_celeste.png",
+      "has_driver": true
+    },
+    {
+      "group": "Clásicos",
+      "name": "escarabajo_rojo",
+      "file": "clasicos_adicionales/escarabajo_rojo.png",
+      "has_driver": true
+    },
+    {
+      "group": "Clásicos",
+      "name": "sedan_turquesa",
+      "file": "clasicos_adicionales/sedan_turquesa.png",
+      "has_driver": true
+    },
+    {
+      "group": "Clásicos",
+      "name": "sedan_naranja",
+      "file": "clasicos_adicionales/sedan_naranja.png",
+      "has_driver": true
+    },
+    {
+      "group": "Clásicos",
+      "name": "dos_cv_crema",
+      "file": "clasicos_adicionales/dos_cv_crema.png",
+      "has_driver": true
+    },
+    {
+      "group": "Clásicos",
+      "name": "rural_azul",
+      "file": "clasicos_adicionales/rural_azul.png",
+      "has_driver": true
+    },
+    {
+      "group": "Clásicos",
+      "name": "compacto_verde",
+      "file": "clasicos_adicionales/compacto_verde.png",
+      "has_driver": true
+    },
+    {
+      "group": "Clásicos",
+      "name": "camioneta_carga",
+      "file": "clasicos_adicionales/camioneta_carga.png",
+      "has_driver": true
+    },
+    {
+      "group": "Clásicos",
+      "name": "taxi_clasico",
+      "file": "clasicos_adicionales/taxi_clasico.png",
+      "has_driver": true
+    }
+  ]
+}
