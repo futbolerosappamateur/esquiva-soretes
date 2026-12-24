@@ -16,11 +16,12 @@ textura y marcas de dedos, luz cálida de atardecer y colores porteños
 (adoquines, baldosas, faroles, toldos a rayas, paredes descascaradas). Ya
 están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
 `piba-plastilina-*.png` y `skater-plastilina-*.png`), los autos, los animales,
-los árboles, los objetos de la vereda, el piso y el cielo con la ciudad lejana
-(estos dos no salen de un dibujo: los modela un programa, ver "El piso" y "El
-cielo"). Siguen provisionales, en pixel art, las
+los árboles, los objetos de la vereda, el piso, el cielo con la ciudad lejana,
+los objetos de la tienda y los cruces con sus autos y semáforos (desde el piso
+en adelante no salen de un dibujo: los modela un programa, ver "El piso", "El
+cielo" y "Los objetos simples"). Siguen provisionales, en pixel art, las
 fachadas, la gente del barrio y los demás personajes; y dibujados por
-código, los íconos (los de la tienda ya están pedidos en [PEDIDOS.md](PEDIDOS.md)).
+código, los demás íconos (el candado, la copa, el reloj).
 
 **En el juego los fondos van de frente**, no en perspectiva como en esas dos
 imágenes: las fachadas se ven derechas y la vereda, como en el juego de ahora.
@@ -50,7 +51,7 @@ capas, de atrás para adelante (medidas en píxeles):
 | Cordón | El frente del cordón. Se repite a lo ancho. | 6 u | 24 | 36 |
 | Calle | Adoquines. Se repite a lo ancho; los autos van aparte. | 50 u | 200 | 300 |
 | Esquina (fin de cuadra) | La calle que cruza, con la senda peatonal, vista desde arriba. | 112 × 170 u | 448 × 680 | 672 × 1020 |
-| Cruce con semáforo | Ochavas, calzada y senda. Los semáforos y los autos que cruzan van aparte. | 140 × 214 u | 560 × 856 | 840 × 1284 |
+| Cruce con semáforo | Ochavas, calzada y senda. Los semáforos y los autos que cruzan van aparte ("Los objetos simples"). | 140 × 214 u | 560 × 856 | 840 × 1284 |
 
 La vereda, el cordón, la calle, las dos esquinas, los cielos y la ciudad lejana
 **ya están** ("El piso" y "El cielo", más abajo): no hace falta pedirlos.
@@ -177,6 +178,28 @@ todo en `public/assets/cielo/`.
   `scripts/cielo/generar-cielo.mjs`. `npm run cielo -- dia` hace uno solo y
   `-- --rapido`, todos en 6 segundos con menos detalle.
 - Si un tramo de fachadas trae su propio cielo (como el de Aguaribay), de día se ve ése.
+
+### Los objetos simples
+
+`npm run objetos` (`scripts/objetos/`) modela, con el mismo material, las piezas que se
+arman con formas simples. Tarda unos segundos y deja un atlas por grupo en
+`public/assets/objetos/`, a ×4 y a ×6.
+
+| Atlas | Qué tiene |
+| --- | --- |
+| `iconos` | Los cuatro objetos de la tienda, la moneda con la huellita y las zapatillas del marcador (limpia, sucia y aplastada). Con el doble de detalle, porque en la tienda se ven agrandados |
+| `monedas` | La moneda de la vereda, girando |
+| `basura` | El papel, la lata y la botella de la misión |
+| `calle` | Las bolsas de consorcio, la parada, el kiosco de diarios y el cartel de esquina: el poste y la chapa vacía en once anchos (el nombre de la calle lo escribe el juego) |
+| `semaforos`, `peatonal` | Los semáforos de los cruces, y el del marcador, al doble de tamaño |
+| `cruces` | Los autos, el taxi y el colectivo de las calles que cruzan, de frente y de atrás, con su sombra |
+
+- **Para sumar o cambiar una pieza:** cada una es una lista de partes, de adelante hacia
+  atrás, armada con bolas, cajas redondeadas y choricitos (`scripts/plastilina/formas.mjs`).
+  Las letras en relieve salen de `scripts/plastilina/letras.mjs`, con la tipografía del juego.
+- `npm run objetos -- cruces` hace un solo atlas y `-- --rapido`, todos con menos detalle.
+- **Nada de marcas ni de diseños conocidos** en etiquetas, tapas de revistas y carteles.
+- `tests/objects.test.ts` revisa que esté cada cuadro que usa el juego, de su tamaño.
 
 **Filtro suave.** El juego nació en pixel art y por defecto muestra las
 texturas sin suavizar. Los atlas de plastilina (personajes, objetos de la
@@ -338,8 +361,7 @@ van por el de adelante: en el del cordón taparían la vereda.
   mismo lugar** en todos (si se corre, rebota o cambia de tamaño, ese cuadro no
   se puede usar: pasó en algunos del jeep y del Mach 5).
 - El **tránsito de las calles que cruzan** (los autos que vienen de frente o
-  de atrás en los cruces) todavía es el provisional: falta cada auto **de
-  frente y de atrás** en plastilina.
+  de atrás en los cruces) lo modela un programa: ver "Los objetos simples".
 
 ### Fondos por capas (un tramo de cuadra entero)
 

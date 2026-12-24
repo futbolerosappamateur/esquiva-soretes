@@ -3,6 +3,7 @@ import { DEPTH, LAYOUT } from '../config/constants';
 import { MISSIONS, type MissionDef } from '../data/missions';
 import { ANIM } from '../graphics/animations';
 import { ICON_FRAMES, TEX } from '../graphics/keys';
+import { fitToTexture } from '../graphics/renderScale';
 import type { CoinPlacement, MissionPlacement } from '../world/LevelLayout';
 
 interface PlayerPos {
@@ -27,7 +28,7 @@ export class CoinSystem {
 
   constructor(scene: Phaser.Scene, placements: CoinPlacement[], skipBeforeX: number, tint: number) {
     for (const p of placements) {
-      const sprite = scene.add.sprite(p.x, p.y - 6, TEX.coin, 'c0').setDepth(p.y + 0.1);
+      const sprite = fitToTexture(scene.add.sprite(p.x, p.y - 6, TEX.coin, 'c0')).setDepth(p.y + 0.1);
       sprite.play({ key: ANIM.coin, startFrame: (p.x / 16) % 4 | 0 });
       if (tint !== 0xffffff) sprite.setTint(tint);
       const taken = p.x < skipBeforeX;
@@ -113,7 +114,7 @@ export class MissionSystem {
         this.dog = { x: it.x, y: it.y, sprite: dog, home: false };
         sprite = dog;
       } else {
-        sprite = scene.add.image(it.x, it.y, TEX.litter, it.frame).setOrigin(0.5, 0.8).setDepth(DEPTH.groundDecal + 1);
+        sprite = fitToTexture(scene.add.image(it.x, it.y, TEX.litter, it.frame)).setOrigin(0.5, 0.8).setDepth(DEPTH.groundDecal + 1);
       }
       sprite.setVisible(!alreadyDone);
       this.items.push({ x: it.x, y: it.y, sprite, taken: alreadyDone });

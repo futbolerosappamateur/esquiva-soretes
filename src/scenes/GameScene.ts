@@ -905,7 +905,7 @@ export class GameScene extends Phaser.Scene {
     if (ev.honk) {
       audio.play('horn');
       const sprite = this.crossings.viewOf(index)?.spriteOf(ev.honk.id);
-      if (sprite) this.effects.popup(sprite.x, sprite.y - sprite.height - 4, TEXTS2.game.honk, UI_COLORS.orange);
+      if (sprite) this.effects.popup(sprite.x, sprite.y - sprite.displayHeight - 4, TEXTS2.game.honk, UI_COLORS.orange);
     }
     if (ev.hit) this.handleCarHit(ev.hit, ctl);
     if (ev.crossed) {

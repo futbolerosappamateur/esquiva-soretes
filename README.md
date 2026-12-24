@@ -328,7 +328,7 @@ tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, gu
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
                           online-rules.mjs (reglas del servidor), online-sandbox/ (servidor de prueba),
-                          suelo/ y cielo/ (modelan el piso y el cielo con plastilina/) y los conversores de
+                          suelo/, cielo/ y objetos/ (los modelan con plastilina/) y los conversores de
                           arte (sprites/, urbanos/, animales/...)
 ```
 
@@ -370,10 +370,10 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 
 - **Ya son definitivos, de plastilina:** El Pibe de la Gorra, La Nena del Barrio y La Nena del
   Monopatín, los autos, los animales, los árboles, faroles, tachos y soretes, el logo, el piso, el
-  cielo y la ciudad lejana.
+  cielo y la ciudad lejana, las esquinas con sus autos y semáforos y los objetos de la tienda.
 - **Siguen provisionales**, en pixel art generado por código (original, sin recursos de terceros): las
-  fachadas, los demás personajes, la gente del barrio, los autos de las calles que cruzan y los
-  íconos. Cada pieza que falta, con su pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
+  fachadas, los demás personajes, la gente del barrio y varios íconos. Cada pieza que falta, con su
+  pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
 - Efectos de sonido y música **sintetizados** con Web Audio API.
 - Monserrat usa las fachadas de San Telmo y un recorrido provisional.
 - Los personajes nuevos usan el mismo esqueleto pixelado con otra ropa y un objeto (escoba,
@@ -381,8 +381,7 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
   animación, se usa la de reposo sin errores.
 - Otros NPC (paseador, policía, gato...) están definidos como datos pero todavía no aparecen.
   La lluvia y las otras estaciones están preparadas como estructura.
-- Los íconos de los objetos de la tienda están dibujados por código, hasta que lleguen los de
-  plastilina (pedidos en [art/PEDIDOS.md](art/PEDIDOS.md)).
+
 
 ## Créditos
 

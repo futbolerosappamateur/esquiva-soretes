@@ -88,9 +88,10 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      servidor.
    - **Para probar:** `?objetos=todos` (o `=espinaca,botas`) los da sin comprarlos, en desarrollo o
      con `?debug`.
+   - Los objetos y la moneda (con una huellita de perro) son de plastilina, por programa
+     (`npm run objetos`).
    - **Falta:** jugar un rato y ajustar los precios y los totales si se hacen cortos o largos
-     (`src/data/shop.ts` y `src/data/characters.ts`), y los cuatro íconos en plastilina (el pedido
-     está en [art/PEDIDOS.md](../art/PEDIDOS.md)).
+     (`src/data/shop.ts` y `src/data/characters.ts`).
 5. **Publicidad en el juego:** carteleras que traen los avisos del servidor, con avisos de la
    casa hasta que haya anunciantes, y un conteo de cuántas veces se vio cada uno.
 6. **Online:** prueba cerrada en esquivasoretes.com.ar: el proyecto de Supabase, entrar con
@@ -117,6 +118,10 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      (`npm run cielo`): los cuatro cielos, nubes que pasan, el sol al atardecer, la luna y
      estrellas que titilan de noche, y la ciudad de fondo con ventanas prendidas. Ver "El cielo"
      en `art/README.md`.
+   - ✅ **Objetos simples de plastilina** (24 de diciembre de 2026), también por programa
+     (`npm run objetos`): los de la tienda, la moneda, las zapatillas del marcador, la basura de
+     la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
+     colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
    - ✅ **Tránsito y objetos de la vereda** (30 de noviembre de 2026):
      - **No hay más autos estacionados.** La calle tiene dos carriles con sentidos opuestos
        y autos de plastilina que circulan.
@@ -140,7 +145,6 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
        (`delorean`, `kombi` o `jurassic`) fuerza uno, en desarrollo o con `?debug`.
      - **Falta:**
        - las ruedas aparte en los dibujos;
-       - los autos de frente y de atrás para las calles que cruzan;
        - árboles con más resolución y de otoño e invierno.
        - Ver "Objetos de la vereda de plastilina" y "Vehículos" en `art/README.md`.
    - ✅ **Animales del barrio** (1 de diciembre de 2026):

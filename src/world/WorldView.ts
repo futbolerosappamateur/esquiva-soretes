@@ -10,7 +10,7 @@ import { chooseClayTree, planLevelTrees, plannedTree, visibleBoxes, type Box, ty
 import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
-import { FX_FRAMES, PETAL_FRAME, TEX } from '../graphics/keys';
+import { CLAY_PROPS, FX_FRAMES, PETAL_FRAME, TEX } from '../graphics/keys';
 import { fitToTexture } from '../graphics/renderScale';
 import { ensureCornerSign } from '../graphics/textures/propTextures';
 import { canopySwayAngle, swayAmplitudeFor, type BackdropSegment } from './backdrop/backdropMath';
@@ -201,7 +201,8 @@ export class WorldView {
     if (layout.finalStreet) this.addCornerSign(layout.crossStreetX - 8, layout.finalStreet);
     for (const c of layout.crossings) if (c.street) this.addCornerSign(c.x0 - 8, c.street);
     const kioskX = layout.crossStreetX + CROSS_STREET_WIDTH + 70;
-    const kiosk = scene.add.image(kioskX, LAYOUT.propFrontY, TEX.newsKiosk).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY).setTint(worldTint);
+    const [kioskTex, kioskFrame] = scene.textures.exists(TEX.clayProps) ? [TEX.clayProps, CLAY_PROPS.kiosk] : [TEX.newsKiosk];
+    const kiosk = fitToTexture(scene.add.image(kioskX, LAYOUT.propFrontY, kioskTex, kioskFrame)).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY).setTint(worldTint);
     this.track(kiosk, kioskX - 24, kioskX + 24);
 
     // Con fondo por capas, los árboles de esas cuadras usan el árbol del fondo (sin hojas en invierno quedan los de siempre).
@@ -294,9 +295,9 @@ export class WorldView {
 
   private addCornerSign(x: number, street: string): void {
     const key = ensureCornerSign(this.scene.textures, street);
-    const sign = this.scene.add.image(x, LAYOUT.propFrontY + 1, key).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY + 1);
+    const sign = fitToTexture(this.scene.add.image(x, LAYOUT.propFrontY + 1, key)).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY + 1);
     if (this.env.worldTint !== 0xffffff) sign.setTint(multiplyColor(this.env.worldTint, 0xdde0f0));
-    const halfW = sign.width / 2;
+    const halfW = sign.displayWidth / 2;
     this.track(sign, x - halfW, x + halfW);
     this.cornerSigns.push({ img: sign, x, halfW, alpha: 1 });
   }
@@ -308,7 +309,7 @@ export class WorldView {
   }
 
   private addProp(p: PropPlacement): void {
-    if (this.addClayProp(p)) return;
+    if (this.addClayProp(p) || this.addClayStreetProp(p)) return;
     const def = PROP_DEFS[p.kind];
     const texture = p.kind === 'tree' ? this.treeTexture(p.variant) : def.texture(p.variant);
     const img = this.scene.add.image(p.x, p.y, texture, def.frame).setOrigin(0.5, def.originY).setDepth(p.y);
@@ -360,6 +361,19 @@ export class WorldView {
       const headY = p.y + (art.head.y - art.foot.y) / art.ppu;
       this.lampSpots.push({ x: p.x, y: p.y, headX, headY });
     }
+    return true;
+  }
+
+  /** La parada y las bolsas de plastilina (las bolsas, al pie de un tacho como los demás). */
+  private addClayStreetProp(p: PropPlacement): boolean {
+    if ((p.kind !== 'busStop' && p.kind !== 'binBags') || !this.scene.textures.exists(TEX.clayProps)) return false;
+    const bags = p.kind === 'binBags';
+    if (bags && !this.addClayProp({ ...p, kind: 'bin', x: p.x - 5 })) return false;
+    const img = fitToTexture(this.scene.add.image(p.x + (bags ? 4 : 0), p.y, TEX.clayProps, bags ? CLAY_PROPS.bags : CLAY_PROPS.busStop))
+      .setOrigin(0.5, 1)
+      .setDepth(p.y + (bags ? 0.1 : 0));
+    if (this.env.worldTint !== 0xffffff) img.setTint(multiplyColor(this.env.worldTint, 0xffffff, 0.55));
+    this.track(img, img.x - img.displayWidth / 2, img.x + img.displayWidth / 2);
     return true;
   }
 

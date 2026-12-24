@@ -8,13 +8,13 @@ import { formatThousands } from '../core/math';
 import type { LifeMark } from '../core/RunState';
 import { getItem, type ItemId } from '../data/shop';
 import { ICON_FRAMES, TEX, UI_FRAMES } from '../graphics/keys';
-import { fitToTexture } from '../graphics/renderScale';
+import { displayScaleOf, fitToTexture } from '../graphics/renderScale';
 import { SIGNAL_FRAMES } from '../graphics/textures/crossingTextures';
 import { isTouchPrimary } from '../input/device';
 import { TouchControls } from '../input/TouchControls';
 import { addText } from '../ui/text';
 import type { GameScene, HudInit, ItemHud } from './GameScene';
-import { addIcon } from '../graphics/textures/uiTextures';
+import { addIcon, iconTexture } from '../graphics/textures/uiTextures';
 
 const BAR = { x: 150, y: 262, w: 180, h: 4 };
 /** Tira de los objetos que se llevan: debajo de los puntos (o de la misión, si hay una en marcha). */
@@ -115,7 +115,7 @@ export class HudScene extends Phaser.Scene {
     abBg.fillStyle(0x120c18, 0.55).fillCircle(0, 0, 13);
     this.abilityBox = this.add.container(18, 240, [abBg, this.abilityRing, this.abilityIcon, keyHint]).setVisible(false);
 
-    for (let i = 0; i < PLAYER_TUNING.lives; i++) this.sneakers.push(this.add.image(0, 13, TEX.ui, UI_FRAMES.sneakerClean));
+    for (let i = 0; i < PLAYER_TUNING.lives; i++) this.sneakers.push(addIcon(this, 0, 13, UI_FRAMES.sneakerClean));
     this.hadSpare = snap.items.some((i) => i.id === 'alfajor');
     this.spare = this.hadSpare ? addIcon(this, 0, 13, ICON_FRAMES.itemAlfajor, 1.2) : undefined;
     this.refreshSneakers(data.lifeMarks);
@@ -126,7 +126,7 @@ export class HudScene extends Phaser.Scene {
     this.head = fitToTexture(this.add.image(BAR.x, BAR.y - 7, TEX.playerHead));
 
     // Semáforo peatonal grande (sólo en los cruces).
-    this.signalIcon = this.add.image(0, 0, TEX.hudSignal, SIGNAL_FRAMES.pedStop);
+    this.signalIcon = fitToTexture(this.add.image(0, 0, TEX.hudSignal, SIGNAL_FRAMES.pedStop));
     this.signalText = addText(this, 0, 18, '', { color: UI_COLORS.white, origin: [0.5, 0] });
     const sigBg = this.add.graphics();
     sigBg.fillStyle(0x120c18, 0.6).fillRoundedRect(-30, -16, 60, 46, 4);
@@ -205,9 +205,8 @@ export class HudScene extends Phaser.Scene {
     this.sneakers.forEach((icon, i) => {
       const lostIndex = n - 1 - i;
       const mark = marks[lostIndex];
-      if (!mark) icon.setTexture(TEX.ui, UI_FRAMES.sneakerClean);
-      else if (mark === 'car') icon.setTexture(TEX.icons, ICON_FRAMES.sneakerFlat);
-      else icon.setTexture(TEX.ui, UI_FRAMES.sneakerDirty);
+      const frame = !mark ? UI_FRAMES.sneakerClean : mark === 'car' ? ICON_FRAMES.sneakerFlat : UI_FRAMES.sneakerDirty;
+      fitToTexture(icon.setTexture(iconTexture(this.textures, frame), frame));
     });
   }
 
@@ -372,7 +371,8 @@ export class HudScene extends Phaser.Scene {
     const index = Math.max(0, Math.min(this.sneakers.length - 1, lives));
     const icon = this.sneakers[index];
     if (!icon) return;
-    this.tweens.add({ targets: icon, scale: { from: 2, to: 1 }, duration: 260, ease: 'Back.easeOut' });
+    const size = displayScaleOf(icon.texture);
+    this.tweens.add({ targets: icon, scale: { from: 2 * size, to: size }, duration: 260, ease: 'Back.easeOut' });
     this.tweens.add({ targets: icon, angle: { from: -15, to: 15 }, duration: 60, yoyo: true, repeat: 3, onComplete: () => icon.setAngle(0) });
   }
 

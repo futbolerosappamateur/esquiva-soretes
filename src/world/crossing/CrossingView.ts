@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, LAYOUT } from '../../config/constants';
-import { vehicleTextureKey } from '../../data/vehicles';
+import { CROSS_MARGIN, vehicleTextureKey } from '../../data/vehicles';
+import { multiplyColor } from '../../graphics/color';
 import { STOP_LINE_FRAME, TEX } from '../../graphics/keys';
 import { fitToTexture } from '../../graphics/renderScale';
 import { CROSSING_TOP_Y, SIGNAL_FRAMES } from '../../graphics/textures/crossingTextures';
@@ -27,6 +28,8 @@ export class CrossingView {
   private readonly sprites = new Map<number, Phaser.GameObjects.Image>();
   private visible = true;
   private flashClock = 0;
+  /** De noche los autos se oscurecen, pero menos que la calle: se tienen que ver venir. */
+  private vehicleTint = 0xffffff;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -50,18 +53,19 @@ export class CrossingView {
     // Semáforo vehicular en la ochava de este lado; el peatonal, enfrente (mirando al jugador).
     const baseY = LAYOUT.walkMinY - 6;
     const pole = (x: number) => {
-      const p = scene.add.image(x, baseY, TEX.signals, SIGNAL_FRAMES.pole).setOrigin(0.5, 1).setDepth(baseY);
+      const p = fitToTexture(scene.add.image(x, baseY, TEX.signals, SIGNAL_FRAMES.pole)).setOrigin(0.5, 1).setDepth(baseY);
       this.poles.push(p);
       return p;
     };
     pole(g.roadX0 - 8);
     pole(g.roadX1 + 8);
-    this.vehSignal = scene.add.image(g.roadX0 - 8, baseY - 50, TEX.signals, SIGNAL_FRAMES.vehGreen).setOrigin(0.5, 1).setDepth(baseY + 0.1);
-    this.pedSignal = scene.add.image(g.roadX1 + 8, baseY - 50, TEX.signals, SIGNAL_FRAMES.pedStop).setOrigin(0.5, 1).setDepth(baseY + 0.1);
-    this.pedSignalNear = scene.add.image(g.roadX0 - 8, baseY - 28, TEX.signals, SIGNAL_FRAMES.pedStop).setOrigin(0.5, 1).setDepth(baseY + 0.1);
+    const signal = (x: number, y: number, frame: string) => fitToTexture(scene.add.image(x, y, TEX.signals, frame)).setOrigin(0.5, 1).setDepth(baseY + 0.1);
+    this.vehSignal = signal(g.roadX0 - 8, baseY - 50, SIGNAL_FRAMES.vehGreen);
+    this.pedSignal = signal(g.roadX1 + 8, baseY - 50, SIGNAL_FRAMES.pedStop);
+    this.pedSignalNear = signal(g.roadX0 - 8, baseY - 28, SIGNAL_FRAMES.pedStop);
     if (nightLights) {
       for (const target of [this.vehSignal, this.pedSignal, this.pedSignalNear]) {
-        const glow = scene.add.image(target.x, target.y - target.height / 2, TEX.glow).setBlendMode(Phaser.BlendModes.ADD).setDepth(baseY + 0.2).setScale(0.9).setAlpha(0.7);
+        const glow = scene.add.image(target.x, target.y - target.displayHeight / 2, TEX.glow).setBlendMode(Phaser.BlendModes.ADD).setDepth(baseY + 0.2).setScale(0.9).setAlpha(0.7);
         this.glows.push(glow);
       }
     }
@@ -115,11 +119,13 @@ export class CrossingView {
       }
       const r = traffic.bodyRect(v);
       const x = traffic.geo.laneXs[v.lane];
-      sprite.setPosition(Math.round(x), Math.round(r.y1));
+      // Los de plastilina avanzan parejo; los pixelados, de a una unidad.
+      const clay = sprite.texture.key === TEX.clayCross;
+      sprite.setPosition(Math.round(x), clay ? r.y1 : Math.round(r.y1));
       sprite.setDepth(r.y1);
-      // Recorte de la parte que todavía está "detrás" de los edificios del fondo.
-      const top = r.y1 - sprite.height;
-      const cut = Math.max(0, Math.min(sprite.height, Math.ceil(FAR_CLIP_Y - top)));
+      // Recorte de la parte que todavía está "detrás" de los edificios del fondo (en píxeles del dibujo).
+      const top = r.y1 - sprite.displayHeight * sprite.originY;
+      const cut = Math.max(0, Math.min(sprite.height, Math.ceil((FAR_CLIP_Y - top) / sprite.scaleY)));
       if (cut > 0) sprite.setCrop(0, cut, sprite.width, sprite.height - cut);
       else if (sprite.isCropped) sprite.setCrop();
     }
@@ -133,7 +139,12 @@ export class CrossingView {
 
   private createSprite(v: Vehicle): Phaser.GameObjects.Image {
     const facing = this.ctl.geo.dir === 1 ? 'front' : 'rear';
-    return this.scene.add.image(0, 0, vehicleTextureKey(v.type.id, facing)).setOrigin(0.5, 1).setVisible(this.visible);
+    const frame = `${v.type.id}-${facing}`;
+    const clay = this.scene.textures.exists(TEX.clayCross) && this.scene.textures.get(TEX.clayCross).has(frame);
+    const sprite = clay ? this.scene.add.image(0, 0, TEX.clayCross, frame) : this.scene.add.image(0, 0, vehicleTextureKey(v.type.id, facing));
+    if (this.vehicleTint !== 0xffffff) sprite.setTint(this.vehicleTint);
+    fitToTexture(sprite).setVisible(this.visible);
+    return sprite.setOrigin(0.5, clay ? 1 - CROSS_MARGIN.foot / sprite.displayHeight : 1);
   }
 
   /** Vehículo dibujado para un id (para efectos: bocina, frenada). */
@@ -146,6 +157,8 @@ export class CrossingView {
     if (this.stopLine instanceof Phaser.GameObjects.Image) this.stopLine.setTint(tint);
     else this.stopLine.setFillStyle(0xf2efe6, 0.6);
     this.poles.forEach((p) => p.setTint(tint));
+    this.vehicleTint = multiplyColor(tint, 0xffffff, 0.55);
+    this.sprites.forEach((s) => s.setTint(this.vehicleTint));
   }
 
   destroy(): void {

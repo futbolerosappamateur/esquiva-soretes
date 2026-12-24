@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { PLAYER_TUNING } from '../config/balance';
-import { DOG_KINDS, TEX } from './keys';
+import { COIN_SPIN, DOG_KINDS, TEX } from './keys';
 import { WAVING_NPC_LOOKS } from './textures/npcActorTextures';
 
 /** Claves de animación. */
@@ -15,7 +15,7 @@ export const ANIM = {
   stink: 'fx-stink',
   fly: 'fx-fly',
   mascot: 'mascot-idle',
-  coin: 'coin-spin',
+  coin: COIN_SPIN.key,
   npcSweep: (look: string) => `npc-${look}-sweep`,
   npcWave: (look: string) => `npc-${look}-wave`,
   npcWater: (look: string) => `npc-${look}-water`,
@@ -121,7 +121,7 @@ export function createAnimations(anims: Phaser.Animations.AnimationManager): voi
   make(ANIM.stink, TEX.stink, ['stink0', 'stink1', 'stink2'], 8);
   make(ANIM.fly, TEX.fly, ['fly0', 'fly1'], 20);
   make(ANIM.mascot, TEX.mascot, ['idle', 'idle', 'idle', 'idle', 'idle', 'idle', 'blink', 'idle', 'idle', 'idle'], 6);
-  make(ANIM.coin, TEX.coin, ['c0', 'c1', 'c2', 'c3'], 8);
+  make(ANIM.coin, TEX.coin, COIN_SPIN.frames, COIN_SPIN.frameRate);
   for (const look of ['portero', 'portero-alt']) make(ANIM.npcSweep(look), TEX.npc(look), ['sweep0', 'sweep1', 'sweep2', 'sweep1'], 5);
   for (const look of WAVING_NPC_LOOKS) make(ANIM.npcWave(look), TEX.npc(look), ['wave', 'idle', 'wave', 'idle'], 4, 0);
   make(ANIM.npcWater('senora'), TEX.npc('senora'), ['water0', 'water1'], 8);

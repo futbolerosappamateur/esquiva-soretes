@@ -29,6 +29,9 @@ export const VEHICLE_TYPES: VehicleType[] = [
   { id: 'bus', label: 'COLECTIVO', width: 34, length: 80, height: 26, speed: [92, 112], weight: 0.8, body: '#2a7fc0', roof: '#f4f4f0', kind: 'bus' },
 ];
 
+/** Lo que el dibujo de plastilina tiene de más para la sombra (unidades): a cada costado y abajo. */
+export const CROSS_MARGIN = { side: 4, foot: 3 };
+
 export function vehicleTextureKey(id: string, facing: 'front' | 'rear'): string {
   return `vehicle-${id}-${facing}`;
 }

@@ -20,6 +20,7 @@
     "fondos": "node scripts/fondos/convert-tramo.mjs",
     "suelo": "node scripts/suelo/generar-suelo.mjs",
     "cielo": "node scripts/cielo/generar-cielo.mjs",
+    "objetos": "node scripts/objetos/generar-objetos.mjs",
     "vehiculos": "node scripts/vehiculos/convert-vehiculos.mjs",
     "urbanos": "node scripts/urbanos/convert-urbanos.mjs",
     "animales": "node scripts/animales/convert-animales.mjs",

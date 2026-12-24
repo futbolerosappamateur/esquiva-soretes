@@ -240,6 +240,7 @@ export class Clay {
     if (!Number.isInteger(k)) throw new Error(`No se puede pasar de ${this.s} a ${ppu} por unidad`);
     const w = this.pw / k;
     const h = this.ph / k;
+    if (!Number.isInteger(w) || !Number.isInteger(h)) throw new Error(`Un dibujo de ${this.w} × ${this.h} u no da píxeles enteros a ${ppu} por unidad`);
     const data = Buffer.alloc(w * h * 4);
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {

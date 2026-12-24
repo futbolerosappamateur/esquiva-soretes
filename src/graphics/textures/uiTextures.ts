@@ -145,7 +145,7 @@ const BUTTON_COLORS: Record<ButtonState, { fill: string; light: string; dark: st
 };
 
 /** Lienzo con detalle: se dibuja en unidades del juego y queda a ASSET_SCALE píxeles por unidad. */
-function hiResTexture(
+export function hiResTexture(
   textures: Phaser.Textures.TextureManager,
   key: string,
   w: number,
@@ -865,7 +865,7 @@ const trophyIcon: IconPainter = (ctx) => {
   ctx.stroke();
 };
 
-// Los objetos de la tienda. Son provisionales: sus versiones de plastilina están pedidas en art/PEDIDOS.md.
+// Los objetos de la tienda: se ven sólo si no se cargó su versión de plastilina (npm run objetos).
 
 /** Broche de la ropa: dos maderitas y el resorte. */
 const brocheIcon: IconPainter = (ctx) => {
@@ -1027,13 +1027,16 @@ function drawHdIcons(textures: Phaser.Textures.TextureManager): void {
   );
 }
 
+/** En qué hoja está un ícono: la de plastilina, la dibujada con detalle o la pixelada. */
+export function iconTexture(textures: Phaser.Textures.TextureManager, frame: string): string {
+  return [TEX.clayIcons, TEX.iconsHd, TEX.icons].find((key) => textures.exists(key) && textures.get(key).has(frame)) ?? TEX.ui;
+}
+
 /**
- * Ícono de interfaz en (x, y), a `scale` veces su tamaño: el dibujado con
- * detalle si existe, si no el pixelado. Para animar su escala, partir de
- * `img.scaleX` (ya incluye el ajuste al detalle de la textura).
+ * Ícono de interfaz en (x, y), a `scale` veces su tamaño, con el mejor dibujo
+ * que haya. Para animar su escala, partir de `img.scaleX` (ya incluye el
+ * ajuste al detalle de la textura).
  */
 export function addIcon(scene: Phaser.Scene, x: number, y: number, frame: string, scale = 1): Phaser.GameObjects.Image {
-  const hd = scene.textures.exists(TEX.iconsHd) && scene.textures.get(TEX.iconsHd).has(frame);
-  if (hd) return fitToTexture(scene.add.image(x, y, TEX.iconsHd, frame), scale);
-  return scene.add.image(x, y, TEX.icons, frame).setScale(scale);
+  return fitToTexture(scene.add.image(x, y, iconTexture(scene.textures, frame), frame), scale);
 }

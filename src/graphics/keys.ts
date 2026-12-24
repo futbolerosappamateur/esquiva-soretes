@@ -23,6 +23,10 @@ export const TEX = {
   /** Ciudad lejana de plastilina, de día y de noche: se repite a lo ancho. */
   clayCity: 'cielo-ciudad',
   clayCityNight: 'cielo-ciudad-noche',
+  /** Parada, bolsas, kiosco y carteles de esquina de plastilina (scripts/objetos): ver CLAY_PROPS. */
+  clayProps: 'objetos-calle',
+  /** Autos y colectivos de plastilina de las calles que cruzan (cuadros `<id>-front` y `<id>-rear`). */
+  clayCross: 'objetos-cruces',
   sidewalk: 'sidewalk',
   wallShadow: 'wall-shadow',
   curb: 'curb',
@@ -65,6 +69,8 @@ export const TEX = {
   cursor: 'menu-cursor',
   /** Íconos de los menús dibujados con detalle (ver addIcon). */
   iconsHd: 'icons-hd',
+  /** Íconos y zapatillas del marcador de plastilina (scripts/objetos), con los mismos nombres de cuadro. */
+  clayIcons: 'iconos-plastilina',
 
   // --- v0.2 ---------------------------------------------------------------
   /** Calzada transversal de los cruces (con senda peatonal). */
@@ -191,3 +197,17 @@ export const BROKEN_DECAL_FRAMES = ['hole', 'bigCrack', 'rubble', 'crack1', 'cra
 /** Razas de los perros del paseador. */
 export type DogKind = 'small' | 'medium' | 'big' | 'sausage';
 export const DOG_KINDS: DogKind[] = ['small', 'medium', 'big', 'sausage'];
+
+/** El giro de la moneda: lo usan igual el dibujo provisional y el de plastilina, que lo reemplaza. */
+export const COIN_SPIN = { key: 'coin-spin', frames: ['c0', 'c1', 'c2', 'c3'], frameRate: 8 };
+
+/** Los dibujos de TEX.clayProps (scripts/objetos/generar-objetos.mjs, atlas "calle"). */
+export const CLAY_PROPS = {
+  busStop: 'parada',
+  bags: 'bolsas',
+  kiosk: 'kiosco',
+  /** Cartel de esquina: el poste y la chapa vacía, en varios anchos (unidades). */
+  pole: 'poste-chapa',
+  plate: (width: number) => `chapa-${width}`,
+  plateWidths: [30, 38, 46, 54, 62, 70, 78, 86, 94, 102, 110],
+};

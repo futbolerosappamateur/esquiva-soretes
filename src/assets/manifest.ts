@@ -22,7 +22,7 @@
  * `char-<look>-portrait`: la ilustración grande para la selección de personaje.
  */
 import type { SkyKind } from '../data/environments';
-import { TEX } from '../graphics/keys';
+import { COIN_SPIN, TEX } from '../graphics/keys';
 import { detectArtScale } from '../graphics/renderScaleDetect';
 
 export interface Origin {
@@ -132,6 +132,26 @@ const skyArt = (): AssetEntry[] => {
   ];
 };
 
+/**
+ * Objetos simples de plastilina (scripts/objetos/generar-objetos.mjs → npm run
+ * objetos): los íconos de la tienda, las zapatillas del marcador, las monedas,
+ * la basura de la misión, los semáforos y lo que falta de la vereda.
+ * La escala de cada atlas viene en su .json.
+ */
+const objectArt = (): AssetEntry[] => {
+  const scale = detectArtScale([4, 6]);
+  const atlas = (key: string, name: string): AssetEntry => ({ kind: 'atlas', key, url: `assets/objetos/${name}@${scale}.webp`, atlasUrl: `assets/objetos/${name}@${scale}.json`, smooth: true });
+  return [
+    atlas(TEX.clayIcons, 'iconos'),
+    { ...atlas(TEX.coin, 'monedas'), anims: [COIN_SPIN] },
+    atlas(TEX.litter, 'basura'),
+    atlas(TEX.clayProps, 'calle'),
+    atlas(TEX.signals, 'semaforos'),
+    atlas(TEX.hudSignal, 'peatonal'),
+    atlas(TEX.clayCross, 'cruces'),
+  ];
+};
+
 export const ASSET_MANIFEST: AssetEntry[] = [
   // Logo de la portada, de plastilina y por capas (art/source/marca/logo-principal.png →
   // npm run logo): la placa, el sorete, sus chispas y la luz del farol, que anima ui/clayLogo.ts.
@@ -154,6 +174,7 @@ export const ASSET_MANIFEST: AssetEntry[] = [
   characterPortrait('skater'),
   ...groundArt(),
   ...skyArt(),
+  ...objectArt(),
   // Ejemplos (descomentar cuando existan los archivos):
   // { kind: 'atlas', key: 'char-pibe-0', url: 'assets/characters/pibe-0.png', atlasUrl: 'assets/characters/pibe-0.json', origin: { x: 0.5, y: 47 / 48 } },
   // { kind: 'image', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },

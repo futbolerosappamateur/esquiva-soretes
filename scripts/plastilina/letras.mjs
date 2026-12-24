@@ -1,0 +1,110 @@
+// Letras para modelar: el texto se dibuja con la tipografía del juego (Geologica, licencia OFL)
+// y se convierte en una forma como las de formas.mjs (a qué distancia está el borde).
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const FONT = fileURLToPath(new URL('../../src/assets/fonts/geologica-semibold.ttf', import.meta.url));
+/** Alto de las mayúsculas y margen en la máscara (px). */
+const CAP = 96;
+const PAD = 24;
+
+const PY = `
+import sys, struct
+from PIL import Image, ImageDraw, ImageFont
+font, cap, pad, text = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+box = ImageFont.truetype(font, 1000).getbbox('H')
+f = ImageFont.truetype(font, cap * 1000 / (box[3] - box[1]))
+im = Image.new('L', (int(f.getlength(text)) + pad * 2, cap * 2 + pad * 2), 0)
+ImageDraw.Draw(im).text((pad, pad + cap // 2 - f.getbbox('H')[1]), text, font=f, fill=255)
+sys.stdout.buffer.write(struct.pack('<II', *im.size) + im.tobytes())
+`;
+
+/** Distancia al cuadrado hasta el punto marcado más cercano (Felzenszwalb), en una fila o columna. */
+function sweep(f, n, out, v, z) {
+  let k = 0;
+  v[0] = 0;
+  z[0] = -Infinity;
+  z[1] = Infinity;
+  for (let q = 1; q < n; q++) {
+    let s;
+    do {
+      const r = v[k];
+      s = (f[q] + q * q - f[r] - r * r) / (2 * (q - r));
+    } while (s <= z[k] && --k > -1);
+    k++;
+    v[k] = q;
+    z[k] = s;
+    z[k + 1] = Infinity;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) {
+    while (z[k + 1] < q) k++;
+    out[q] = (q - v[k]) ** 2 + f[v[k]];
+  }
+}
+
+/** Distancia de cada píxel al más cercano que cumple `inside`. */
+function distance(w, h, inside) {
+  const g = new Float64Array(w * h);
+  for (let i = 0; i < g.length; i++) g[i] = inside(i) ? 0 : 1e12;
+  const n = Math.max(w, h);
+  const line = new Float64Array(n);
+  const out = new Float64Array(n);
+  const v = new Int32Array(n);
+  const z = new Float64Array(n + 1);
+  for (let x = 0; x < w; x++) {
+    for (let y = 0; y < h; y++) line[y] = g[y * w + x];
+    sweep(line, h, out, v, z);
+    for (let y = 0; y < h; y++) g[y * w + x] = out[y];
+  }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) line[x] = g[y * w + x];
+    sweep(line, w, out, v, z);
+    for (let x = 0; x < w; x++) g[y * w + x] = Math.sqrt(out[x]);
+  }
+  return g;
+}
+
+/** Una máscara (0 a 255) como campo de distancias: positiva adentro, en píxeles. */
+export function field(w, h, mask) {
+  const toOut = distance(w, h, (i) => mask[i] < 128);
+  const toIn = distance(w, h, (i) => mask[i] >= 128);
+  const d = new Float32Array(w * h);
+  for (let i = 0; i < d.length; i++) d[i] = toOut[i] > 0 ? toOut[i] - 0.5 : 0.5 - toIn[i];
+  return { w, h, d };
+}
+
+/** Lee el campo entre píxeles; lejos de la máscara, bien afuera. */
+export function readField(f, x, y) {
+  if (x < 0 || y < 0 || x >= f.w - 1 || y >= f.h - 1) return -PAD;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const u = x - x0;
+  const v = y - y0;
+  const i = y0 * f.w + x0;
+  return (f.d[i] * (1 - u) + f.d[i + 1] * u) * (1 - v) + (f.d[i + f.w] * (1 - u) + f.d[i + f.w + 1] * u) * v;
+}
+
+const texts = new Map();
+function textField(text) {
+  if (!texts.has(text)) {
+    const run = spawnSync('python', ['-c', PY, FONT, String(CAP), String(PAD), text], { maxBuffer: 1 << 28 });
+    if (run.status !== 0) throw new Error(`No se pudieron dibujar las letras (¿está Python con Pillow?): ${run.stderr}`);
+    const w = run.stdout.readUInt32LE(0);
+    const h = run.stdout.readUInt32LE(4);
+    texts.set(text, field(w, h, run.stdout.subarray(8)));
+  }
+  return texts.get(text);
+}
+
+/** Cuánto ocupa un texto con las mayúsculas de ese alto (unidades). */
+export const textWidth = (text, cap) => ((textField(text).w - PAD * 2) * cap) / CAP;
+
+/** Un texto como forma: centrado en `cx`, con las mayúsculas de `cap` unidades desde la altura `y`. */
+export function letters(text, cap, cx, y) {
+  const f = textField(text);
+  const s = cap / CAP;
+  const x0 = cx - (f.w * s) / 2;
+  const y0 = y - (PAD + CAP / 2) * s;
+  return (px, py) => readField(f, (px - x0) / s, (py - y0) / s) * s;
+}
