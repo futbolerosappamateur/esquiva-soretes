@@ -21,6 +21,7 @@
  * `char-<look>-2` (zapatillas limpias, una sucia, dos sucias). Opcionalmente,
  * `char-<look>-portrait`: la ilustración grande para la selección de personaje.
  */
+import type { SkyKind } from '../data/environments';
 import { TEX } from '../graphics/keys';
 import { detectArtScale } from '../graphics/renderScaleDetect';
 
@@ -112,6 +113,25 @@ const groundArt = (): AssetEntry[] => {
   ];
 };
 
+/**
+ * Cielo y ciudad lejana de plastilina (scripts/cielo/generar-cielo.mjs → npm run
+ * cielo). Los cielos son manchas suaves: van en una sola versión, a 2 píxeles por unidad.
+ */
+const skyArt = (): AssetEntry[] => {
+  const scale = detectArtScale([4, 6]);
+  const sky = (kind: SkyKind, name: string): AssetEntry => ({ kind: 'image', key: TEX.claySky(kind), url: `assets/cielo/${name}.webp`, smooth: true, displayScale: 1 / 2 });
+  const city = (key: string, name: string): AssetEntry => ({ kind: 'image', key, url: `assets/cielo/${name}@${scale}.webp`, smooth: true, displayScale: 1 / scale });
+  return [
+    sky('day', 'dia'),
+    sky('dusk', 'atardecer'),
+    sky('night', 'noche'),
+    sky('overcast', 'nublado'),
+    city(TEX.clayCity, 'ciudad'),
+    city(TEX.clayCityNight, 'ciudad-noche'),
+    { kind: 'atlas', key: TEX.claySkyThings, url: `assets/cielo/cosas@${scale}.webp`, atlasUrl: `assets/cielo/cosas@${scale}.json`, smooth: true },
+  ];
+};
+
 export const ASSET_MANIFEST: AssetEntry[] = [
   // Logo de la portada, de plastilina y por capas (art/source/marca/logo-principal.png →
   // npm run logo): la placa, el sorete, sus chispas y la luz del farol, que anima ui/clayLogo.ts.
@@ -133,6 +153,7 @@ export const ASSET_MANIFEST: AssetEntry[] = [
   ...characterArt('skater', [4, 6]),
   characterPortrait('skater'),
   ...groundArt(),
+  ...skyArt(),
   // Ejemplos (descomentar cuando existan los archivos):
   // { kind: 'atlas', key: 'char-pibe-0', url: 'assets/characters/pibe-0.png', atlasUrl: 'assets/characters/pibe-0.json', origin: { x: 0.5, y: 47 / 48 } },
   // { kind: 'image', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },

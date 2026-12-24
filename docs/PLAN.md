@@ -113,6 +113,10 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
        marcada. Las sombras de los personajes ahora son suaves.
      - Las flores caídas son del color del árbol. Los niveles no cambiaron.
      - Ver "El piso" en `art/README.md`.
+   - ✅ **Cielo y ciudad lejana de plastilina** (24 de diciembre de 2026), también por programa
+     (`npm run cielo`): los cuatro cielos, nubes que pasan, el sol al atardecer, la luna y
+     estrellas que titilan de noche, y la ciudad de fondo con ventanas prendidas. Ver "El cielo"
+     en `art/README.md`.
    - ✅ **Tránsito y objetos de la vereda** (30 de noviembre de 2026):
      - **No hay más autos estacionados.** La calle tiene dos carriles con sentidos opuestos
        y autos de plastilina que circulan.

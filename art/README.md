@@ -16,8 +16,9 @@ textura y marcas de dedos, luz cálida de atardecer y colores porteños
 (adoquines, baldosas, faroles, toldos a rayas, paredes descascaradas). Ya
 están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
 `piba-plastilina-*.png` y `skater-plastilina-*.png`), los autos, los animales,
-los árboles, los objetos de la vereda y el piso (éste no sale de un dibujo: lo
-modela un programa, ver "El piso"). Siguen provisionales, en pixel art, las
+los árboles, los objetos de la vereda, el piso y el cielo con la ciudad lejana
+(estos dos no salen de un dibujo: los modela un programa, ver "El piso" y "El
+cielo"). Siguen provisionales, en pixel art, las
 fachadas, la gente del barrio y los demás personajes; y dibujados por
 código, los íconos (los de la tienda ya están pedidos en [PEDIDOS.md](PEDIDOS.md)).
 
@@ -51,8 +52,8 @@ capas, de atrás para adelante (medidas en píxeles):
 | Esquina (fin de cuadra) | La calle que cruza, con la senda peatonal, vista desde arriba. | 112 × 170 u | 448 × 680 | 672 × 1020 |
 | Cruce con semáforo | Ochavas, calzada y senda. Los semáforos y los autos que cruzan van aparte. | 140 × 214 u | 560 × 856 | 840 × 1284 |
 
-La vereda, el cordón, la calle y las dos esquinas **ya están** ("El piso", más
-abajo): no hace falta pedirlos.
+La vereda, el cordón, la calle, las dos esquinas, los cielos y la ciudad lejana
+**ya están** ("El piso" y "El cielo", más abajo): no hace falta pedirlos.
 
 ### Fachadas
 
@@ -155,6 +156,27 @@ Python con Pillow, para los `.webp`). El juego lo carga por el manifiesto
   en `src/data/urban.ts`).
 - El dibujo no cambia el nivel: los lugares, las colisiones y los récords son los mismos
   (`tests/ground.test.ts` revisa que las flojas y las tapas caigan justo en una baldosa).
+
+### El cielo
+
+`npm run cielo` (`scripts/cielo/`) modela el cielo y la ciudad lejana con el mismo
+material y la misma luz que el piso (`scripts/plastilina/`). Tarda medio minuto y deja
+todo en `public/assets/cielo/`.
+
+| Archivo | Qué tiene |
+| --- | --- |
+| `dia`, `atardecer`, `noche`, `nublado` | Los cuatro cielos, estirados con los dedos. Van en una sola versión, a 2 píxeles por unidad: quedan apenas fuera de foco y no distraen |
+| `ciudad`, `ciudad-noche` | Edificios, cúpulas, tanques, una iglesia y copas de árboles. Se repite cada 512 u y se mueve a 0,3 de la calle. De noche, con ventanas prendidas |
+| `cosas` | Seis nubes, la luna, el sol y las estrellas, sueltas |
+
+- **Dónde va cada cosa:** `src/world/sky/skyMath.ts` (las nubes, su viento, la luna, el
+  sol y las estrellas, algunas titilan suave).
+- **El color según el ambiente** (nubes rosadas al atardecer, violetas de noche): `LIGHT`,
+  en `src/world/sky/skyView.ts`.
+- **Para ajustar un cielo:** sus colores, de arriba al horizonte, están en `SKIES`, en
+  `scripts/cielo/generar-cielo.mjs`. `npm run cielo -- dia` hace uno solo y
+  `-- --rapido`, todos en 6 segundos con menos detalle.
+- Si un tramo de fachadas trae su propio cielo (como el de Aguaribay), de día se ve ése.
 
 **Filtro suave.** El juego nació en pixel art y por defecto muestra las
 texturas sin suavizar. Los atlas de plastilina (personajes, objetos de la

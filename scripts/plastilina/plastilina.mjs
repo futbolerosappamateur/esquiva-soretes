@@ -1,10 +1,11 @@
 // Un poco de plastilina hecha con cuentas: cada pieza es un relieve (alturas) y un
 // color, que se iluminan como los muñecos del juego, con luz cálida desde arriba a
-// la izquierda. Lo usa scripts/suelo/generar-suelo.mjs.
+// la izquierda. Lo usan el piso (scripts/suelo) y el cielo (scripts/cielo).
 //
 // El piso se ve en ángulo: cada unidad hacia el fondo ocupa media en la pantalla. Por
 // eso las formas se piensan sobre el piso (x, z) con z = 2 · y, y al dibujarlas quedan
 // aplastadas a la mitad, igual que las baldosas (16 × 8 u en la pantalla, cuadradas en el piso).
+// Lo que se ve de frente (nubes, edificios) se dibuja sin aplastar, con la opción `front`.
 
 export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -76,6 +77,52 @@ export const roundEdge = (d, bevel) => {
   return Math.sqrt(Math.max(0, 1 - t * t));
 };
 
+/** Superficie amasada: ondas grandes, abolladuras de dedos y granito fino. */
+export function knead(x, z, seed, amount = 1, width = 0) {
+  return amount * (0.3 * fbm(x, z, 9, 2, seed, width) + 0.11 * fbm(x, z, 2.1, 2, seed + 7, width));
+}
+
+/** Huellas: algún dedo apoyado, con sus rayitas. `cells` = tamaño de la zona donde cae cada uno. */
+export function thumb(x, z, seed, cell = 13, chance = 0.4, width = 0) {
+  let out = 0;
+  const cx = Math.floor(x / cell);
+  const cz = Math.floor(z / cell);
+  const cols = width ? Math.round(width / cell) : 0;
+  for (let j = cz - 1; j <= cz + 1; j++) {
+    for (let i = cx - 1; i <= cx + 1; i++) {
+      const k = cols ? ((i % cols) + cols) % cols : i;
+      if (hash(k, j, seed) > chance) continue;
+      const px = (i + range(hash(k, j, seed + 1), 0.2, 0.8)) * cell;
+      const pz = (j + range(hash(k, j, seed + 2), 0.2, 0.8)) * cell;
+      const a = hash(k, j, seed + 3) * Math.PI;
+      const dx = (x - px) * Math.cos(a) + (z - pz) * Math.sin(a);
+      const dz = -(x - px) * Math.sin(a) + (z - pz) * Math.cos(a);
+      const d = Math.hypot(dx / 2.1, dz / 3);
+      if (d >= 1) continue;
+      const w = (1 - d * d) ** 2;
+      out -= 0.2 * w;
+      out += 0.028 * w * Math.sin(Math.hypot(dx, dz + 5) * 11);
+    }
+  }
+  return out;
+}
+
+/** Poritos y pinchazos, bien chicos. */
+export function pits(x, z, seed, cell = 3.4, chance = 0.5, width = 0) {
+  const cx = Math.floor(x / cell);
+  const cz = Math.floor(z / cell);
+  const cols = width ? Math.round(width / cell) : 0;
+  const c = cols ? width / cols : cell;
+  const i = Math.floor(x / c);
+  const k = cols ? ((i % cols) + cols) % cols : cx;
+  if (hash(k, cz, seed) > chance) return 0;
+  const px = (i + range(hash(k, cz, seed + 1), 0.2, 0.8)) * c;
+  const pz = (cz + range(hash(k, cz, seed + 2), 0.2, 0.8)) * cell;
+  const r = range(hash(k, cz, seed + 3), 0.22, 0.48);
+  const d = Math.hypot(x - px, z - pz) / r;
+  return d < 1 ? -0.3 * r * (1 - d * d) : 0;
+}
+
 export const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16) / 255);
 const toLinear = (c) => Math.pow(c, 2.2);
 const toSrgb = (c) => Math.pow(clamp(c), 1 / 2.2);
@@ -104,14 +151,18 @@ const HALF = (() => {
  *   a      opacidad (1 si no se dice)
  *   shade  oscurecido extra (1 = nada): juntas, sombras que caen encima
  *   shine  cuánto brilla (0 a 1)
+ *   glow   cuánta luz propia tiene (0 a 1): una ventana prendida, la luna
  *   normal la inclinación a mano, para caras que no son el piso (el frente del cordón)
+ *
+ * Con `front`, el dibujo se ve de frente y no apoyado en el piso.
  */
 export class Clay {
-  constructor(w, h, { samples = 12, wrap = false } = {}) {
+  constructor(w, h, { samples = 12, wrap = false, front = false } = {}) {
     this.w = w;
     this.h = h;
     this.s = samples;
     this.wrap = wrap;
+    this.front = front;
     this.pw = Math.round(w * samples);
     this.ph = Math.round(h * samples);
   }
@@ -124,6 +175,7 @@ export class Clay {
     const alpha = new Float32Array(n);
     const shade = new Float32Array(n);
     const shine = new Float32Array(n);
+    const glow = new Float32Array(n);
     const normals = new Map();
     for (let py = 0; py < ph; py++) {
       for (let px = 0; px < pw; px++) {
@@ -137,6 +189,7 @@ export class Clay {
         alpha[i] = p.a ?? 1;
         shade[i] = p.shade ?? 1;
         shine[i] = p.shine ?? 0;
+        glow[i] = p.glow ?? 0;
         if (p.normal) normals.set(i, p.normal);
       }
     }
@@ -152,8 +205,8 @@ export class Clay {
         const o = i * 4;
         if (alpha[i] <= 0) continue;
         let nx = -((at(px + 1, py) - at(px - 1, py)) * s) / 2;
-        // Hacia el fondo, media unidad de pantalla es una del piso.
-        let ny = -((at(px, py + 1) - at(px, py - 1)) * s) / 4;
+        // Hacia el fondo, media unidad de pantalla es una del piso (de frente, una es una).
+        let ny = -((at(px, py + 1) - at(px, py - 1)) * s) / (this.front ? 2 : 4);
         let nz = 1;
         const given = normals.get(i);
         if (given) {
@@ -172,7 +225,7 @@ export class Clay {
         const spec = shine[i] * Math.pow(Math.max(0, nx * HALF[0] + ny * HALF[1] + nz * HALF[2]), 26);
         for (let c = 0; c < 3; c++) {
           const lit = rgb[i * 3 + c] * (SUN[c] * soft * 1.02 + SKY[c] * sky) + spec * SUN[c] * 0.5;
-          out[o + c] = lit * shade[i];
+          out[o + c] = lerp(lit * shade[i], rgb[i * 3 + c], glow[i]);
         }
         out[o + 3] = clamp(alpha[i]);
       }

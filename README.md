@@ -310,6 +310,7 @@ src/
   world/                  generador de niveles, vista del mundo, temas
     crossing/             semáforo, tránsito, lógica y vista de los cruces
     ground/               vereda, cordón y calle de plastilina
+    sky/                  cielo, nubes, luna y ciudad lejana de plastilina
     map/                  GeoJSON, proyección, rasterizado y dibujo del mapa
   scenes/                 Boot, Menú, Mapa, Barrio, Personaje, Tienda, Juego, HUD, Pausa, Resultados...
   social/                 modo online: sesión, cola de partidas, reglas de apodos, avatares
@@ -327,7 +328,8 @@ tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, gu
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
                           online-rules.mjs (reglas del servidor), online-sandbox/ (servidor de prueba),
-                          suelo/ (modela el piso) y los conversores de arte (sprites/, urbanos/, animales/...)
+                          suelo/ y cielo/ (modelan el piso y el cielo con plastilina/) y los conversores de
+                          arte (sprites/, urbanos/, animales/...)
 ```
 
 ## Cómo extenderlo
@@ -367,10 +369,11 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 ## Elementos provisionales
 
 - **Ya son definitivos, de plastilina:** El Pibe de la Gorra, La Nena del Barrio y La Nena del
-  Monopatín, los autos, los animales, los árboles, faroles, tachos y soretes, el logo y el piso.
+  Monopatín, los autos, los animales, los árboles, faroles, tachos y soretes, el logo, el piso, el
+  cielo y la ciudad lejana.
 - **Siguen provisionales**, en pixel art generado por código (original, sin recursos de terceros): las
-  fachadas, el cielo y la ciudad lejana, los demás personajes, la gente del barrio, los autos de las
-  calles que cruzan y los íconos. Cada pieza que falta, con su pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
+  fachadas, los demás personajes, la gente del barrio, los autos de las calles que cruzan y los
+  íconos. Cada pieza que falta, con su pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
 - Efectos de sonido y música **sintetizados** con Web Audio API.
 - Monserrat usa las fachadas de San Telmo y un recorrido provisional.
 - Los personajes nuevos usan el mismo esqueleto pixelado con otra ropa y un objeto (escoba,

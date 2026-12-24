@@ -9,20 +9,8 @@
 // por unidad: el juego baja el que necesita la pantalla.
 //
 // Hace falta Python con Pillow para escribir los .webp (como en npm run logo).
-import fs from 'node:fs';
-import path from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import pngjs from 'pngjs';
-import { Clay, clamp, fbm, hash, hex, insideBox, lerp, mixColor, noise, range, roundEdge, smooth } from './plastilina.mjs';
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT = path.join(ROOT, 'public', 'assets', 'suelo');
-const FAST = process.argv.includes('--rapido');
-const SCALES = FAST ? [4] : [4, 6];
-/** Muestras por unidad: 12 se dividen justo en ×4 y ×6. */
-const SAMPLES = FAST ? 4 : 12;
-const clayOf = (w, h, opts = {}) => new Clay(w, h, { samples: SAMPLES, ...opts });
+import { clayOf, generar } from '../plastilina/exportar.mjs';
+import { clamp, fbm, hash, hex, insideBox, knead, lerp, mixColor, noise, pits, range, roundEdge, smooth, thumb } from '../plastilina/plastilina.mjs';
 
 // Medidas del juego (config/constants.ts y config/balance.ts).
 const TILE = 16; // en el piso son cuadradas; en la pantalla, 16 × 8
@@ -57,52 +45,6 @@ const C = {
 };
 
 // ================================================================== el material
-
-/** Superficie amasada: ondas grandes, abolladuras de dedos y granito fino. */
-function knead(x, z, seed, amount = 1, width = 0) {
-  return amount * (0.3 * fbm(x, z, 9, 2, seed, width) + 0.11 * fbm(x, z, 2.1, 2, seed + 7, width));
-}
-
-/** Huellas: algún dedo apoyado, con sus rayitas. `cells` = tamaño de la zona donde cae cada uno. */
-function thumb(x, z, seed, cell = 13, chance = 0.4, width = 0) {
-  let out = 0;
-  const cx = Math.floor(x / cell);
-  const cz = Math.floor(z / cell);
-  const cols = width ? Math.round(width / cell) : 0;
-  for (let j = cz - 1; j <= cz + 1; j++) {
-    for (let i = cx - 1; i <= cx + 1; i++) {
-      const k = cols ? ((i % cols) + cols) % cols : i;
-      if (hash(k, j, seed) > chance) continue;
-      const px = (i + range(hash(k, j, seed + 1), 0.2, 0.8)) * cell;
-      const pz = (j + range(hash(k, j, seed + 2), 0.2, 0.8)) * cell;
-      const a = hash(k, j, seed + 3) * Math.PI;
-      const dx = (x - px) * Math.cos(a) + (z - pz) * Math.sin(a);
-      const dz = -(x - px) * Math.sin(a) + (z - pz) * Math.cos(a);
-      const d = Math.hypot(dx / 2.1, dz / 3);
-      if (d >= 1) continue;
-      const w = (1 - d * d) ** 2;
-      out -= 0.2 * w;
-      out += 0.028 * w * Math.sin(Math.hypot(dx, dz + 5) * 11);
-    }
-  }
-  return out;
-}
-
-/** Poritos y pinchazos, bien chicos. */
-function pits(x, z, seed, cell = 3.4, chance = 0.5, width = 0) {
-  const cx = Math.floor(x / cell);
-  const cz = Math.floor(z / cell);
-  const cols = width ? Math.round(width / cell) : 0;
-  const c = cols ? width / cols : cell;
-  const i = Math.floor(x / c);
-  const k = cols ? ((i % cols) + cols) % cols : cx;
-  if (hash(k, cz, seed) > chance) return 0;
-  const px = (i + range(hash(k, cz, seed + 1), 0.2, 0.8)) * c;
-  const pz = (cz + range(hash(k, cz, seed + 2), 0.2, 0.8)) * cell;
-  const r = range(hash(k, cz, seed + 3), 0.22, 0.48);
-  const d = Math.hypot(x - px, z - pz) / r;
-  return d < 1 ? -0.3 * r * (1 - d * d) : 0;
-}
 
 /** Piedritas redondas sueltas: distancia al borde de la más cercana (positiva adentro), en unidades. */
 function pebbles(x, z, seed, cell = 2.6, chance = 0.55) {
@@ -848,74 +790,5 @@ const squashes = {
 /** Dibujos sueltos que van juntos en un atlas, con los nombres de cuadro que usa el juego (graphics/keys.ts). */
 const atlases = { detalles: details, floja: loose, hojas: heaps, pisados: squashes };
 
-const python = ['python', 'python3', 'py'].find((cmd) => spawnSync(cmd, ['-c', 'import PIL'], { stdio: 'ignore' }).status === 0);
-if (!python) throw new Error('Hace falta Python con Pillow para escribir los .webp (pip install pillow).');
+await generar({ script: import.meta.url, carpeta: 'suelo', pieces, atlases });
 
-const names = [...Object.keys(pieces), ...Object.keys(atlases)];
-const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
-const unknown = wanted.filter((n) => !names.includes(n));
-if (unknown.length) throw new Error(`No existe: ${unknown.join(', ')} (hay ${names.join(', ')})`);
-if (wanted.length !== 1) {
-  // Cada pieza en su proceso: tarda lo que la más lenta.
-  const flags = process.argv.slice(2).filter((a) => a.startsWith('-'));
-  const run = (n) => new Promise((done) => spawn(process.execPath, [fileURLToPath(import.meta.url), n, ...flags], { stdio: 'inherit' }).on('exit', done));
-  const codes = await Promise.all((wanted.length ? wanted : names).map(run));
-  process.exit(codes.some((c) => c !== 0) ? 1 : 0);
-}
-fs.mkdirSync(OUT, { recursive: true });
-
-const jobs = [];
-function save(name, img, quality) {
-  const png = new pngjs.PNG({ width: img.w, height: img.h });
-  img.data.copy(png.data);
-  const tmp = path.join(OUT, `${name}.tmp.png`);
-  fs.writeFileSync(tmp, pngjs.PNG.sync.write(png, { deflateLevel: 1 }));
-  jobs.push([tmp, path.join(OUT, `${name}.webp`), quality]);
-}
-function flush() {
-  const code = ['import sys, json', 'from PIL import Image', 'for a, b, q in json.loads(sys.stdin.read()):', "    Image.open(a).save(b, 'WEBP', quality=q, method=4, alpha_quality=95)"].join('\n');
-  const r = spawnSync(python, ['-c', code], { input: JSON.stringify(jobs), encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(`No se pudieron escribir los .webp: ${r.stderr}`);
-  for (const [tmp, out] of jobs) {
-    fs.rmSync(tmp);
-    console.log(`  ${path.relative(ROOT, out)}: ${Math.round(fs.statSync(out).size / 1024)} KB`);
-  }
-}
-
-/** Junta los dibujos sueltos en una sola imagen, en renglones, con aire alrededor de cada uno. */
-function atlas(file, rendered, scale) {
-  const pad = 2;
-  const sheetW = Math.max(...Object.values(rendered).map((c) => c.w), 40) * scale + pad * 2;
-  let x = pad;
-  let y = pad;
-  let rowH = 0;
-  const frames = {};
-  const placed = [];
-  for (const [name, clay] of Object.entries(rendered)) {
-    const img = clay.pixels(scale);
-    if (x + img.w + pad > sheetW) {
-      x = pad;
-      y += rowH + pad * 2;
-      rowH = 0;
-    }
-    frames[name] = { frame: { x, y, w: img.w, h: img.h }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: img.w, h: img.h }, sourceSize: { w: img.w, h: img.h } };
-    placed.push([img, x, y]);
-    x += img.w + pad * 2;
-    rowH = Math.max(rowH, img.h);
-  }
-  const sheet = { w: sheetW, h: y + rowH + pad, data: Buffer.alloc(sheetW * (y + rowH + pad) * 4) };
-  for (const [img, ox, oy] of placed) for (let j = 0; j < img.h; j++) img.data.copy(sheet.data, ((oy + j) * sheetW + ox) * 4, j * img.w * 4, (j + 1) * img.w * 4);
-  save(`${file}@${scale}`, sheet, 90);
-  const meta = { image: `${file}@${scale}.webp`, format: 'RGBA8888', size: { w: sheet.w, h: sheet.h }, scale: '1', displayScale: 1 / scale, smooth: true };
-  fs.writeFileSync(path.join(OUT, `${file}@${scale}.json`), JSON.stringify({ frames, meta }));
-}
-
-const [name] = wanted;
-if (pieces[name]) {
-  const clay = pieces[name]();
-  for (const scale of SCALES) save(`${name}@${scale}`, clay.pixels(scale), 84);
-} else {
-  const rendered = Object.fromEntries(Object.entries(atlases[name]).map(([frame, draw]) => [frame, draw()]));
-  for (const scale of SCALES) atlas(name, rendered, scale);
-}
-flush();

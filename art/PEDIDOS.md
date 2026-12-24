@@ -224,5 +224,7 @@ Adjuntá: `urbanos/graficos-1.png` (el material y la luz).
   cazuelas y **el sorete pisado**, con la suela marcada. Por código sale con la grilla exacta de las
   baldosas flojas (16 × 8 u), cosa que a los generadores les cuesta. Ver "El piso" en
   [README.md](README.md).
-- **Los cielos** (día, atardecer, noche y nublado) y la **ciudad lejana** en siluetas.
+- ✅ **Los cielos** (24 de diciembre de 2026): día, atardecer, noche y nublado, con las nubes, la
+  luna, el sol y las estrellas sueltas, y la **ciudad lejana** de día y de noche. Ver "El cielo" en
+  [README.md](README.md).
 - **Carteleras vacías** simples (el marco liso).

@@ -13,9 +13,11 @@ import { getBarrio, type BarrioDef } from '../data/campaign';
 import { getEnvironment } from '../data/environments';
 import { addIcon, addPanelImage } from '../graphics/textures/uiTextures';
 import { ICON_FRAMES, TEX } from '../graphics/keys';
+import { fitToTexture } from '../graphics/renderScale';
 import { isTouchPrimary } from '../input/device';
 import { Button } from '../ui/Button';
 import { addText } from '../ui/text';
+import { CITY_TOP } from '../world/sky/skyMath';
 import { THEMES } from '../world/themes';
 import { uniqueKeyEvents } from '../input/keyEvents';
 
@@ -118,21 +120,35 @@ export class BarrioScene extends Phaser.Scene {
     const theme = THEMES[this.barrio.theme] ?? THEMES['san-telmo'];
     const w = 300;
     const h = 62;
-    const rt = this.add.renderTexture(GAME_WIDTH / 2, 58, w, h);
-    rt.fill(0x8fd0f2);
-    rt.draw(TEX.skyline, -40, h - 100);
+    const left = GAME_WIDTH / 2 - w / 2;
+    const top = 58 - h / 2;
+    addPanelImage(this, GAME_WIDTH / 2, 58, w + 10, h + 10).setDepth(-1);
+    this.add.rectangle(GAME_WIDTH / 2, 58, w, h, 0x8fd0f2);
+    /** Un dibujo apoyado en (x, y) de la postal, recortado a su ventana. */
+    const put = (key: string, x: number, y: number, frame?: string): Phaser.GameObjects.Image => {
+      const img = fitToTexture(this.add.image(left + x, top + y, key, frame)).setOrigin(0);
+      const s = img.scaleX;
+      const x0 = Math.max(0, -x);
+      const y0 = Math.max(0, -y);
+      // El recorte va en píxeles del dibujo.
+      return img.setCrop(x0 / s, y0 / s, Math.max(0, Math.min(img.displayWidth, w - x) - x0) / s, Math.max(0, Math.min(img.displayHeight, h - y) - y0) / s);
+    };
+    /** Las casas apoyan 18 u más abajo que la ventana: se ven del primer piso para arriba. */
+    const base = h + 18;
+    const claySky = [TEX.claySky('day'), TEX.clayCity, TEX.claySkyThings].every((k) => this.textures.exists(k));
+    if (claySky) {
+      put(TEX.claySky('day'), -70, -8);
+      put(TEX.claySkyThings, 206, 1, 'nube-3');
+      put(TEX.clayCity, -36, base - LAYOUT.facadeBaseY + CITY_TOP);
+    } else put(TEX.skyline, -40, h - 100);
     let x = -18;
-    const ids = [theme.cornerStartId, ...theme.facadeIds.slice(0, 3)];
-    for (const id of ids) {
-      const tex = this.textures.get(TEX.facade(id));
-      const img = tex.getSourceImage() as HTMLCanvasElement;
-      rt.draw(TEX.facade(id), x, h + 18 - img.height);
+    for (const id of [theme.cornerStartId, ...theme.facadeIds.slice(0, 3)]) {
+      const img = this.textures.get(TEX.facade(id)).getSourceImage() as HTMLCanvasElement;
+      if (x < w) put(TEX.facade(id), x, base - img.height);
       x += img.width;
     }
-    for (let sx = 0; sx < w; sx += 64) rt.draw(TEX.sidewalk, sx, h - 12);
-    const frame = addPanelImage(this, GAME_WIDTH / 2, 58, w + 10, h + 10);
-    frame.setDepth(-1);
-    void LAYOUT;
+    if (this.textures.exists(TEX.claySidewalk)) put(TEX.claySidewalk, 0, h - 12);
+    else for (let sx = 0; sx < w; sx += 64) put(TEX.sidewalk, sx, h - 12);
   }
 
   private buildCard(i: number): void {

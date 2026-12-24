@@ -17,6 +17,7 @@ import { canopySwayAngle, swayAmplitudeFor, type BackdropSegment } from './backd
 import { BackdropView, type BackdropTree } from './backdrop/BackdropView';
 import { decalX, sidewalkSpans } from './ground/groundMath';
 import { addClayGround, addCornerStreet } from './ground/groundView';
+import { addClaySky, type ClaySky } from './sky/skyView';
 import { CROSS_STREET_WIDTH, PETAL_TINTS } from './LevelGenerator';
 import { PROP_DEFS, type DecalPlacement, type LevelLayout, type PropPlacement } from './LevelLayout';
 
@@ -120,8 +121,10 @@ export interface WorldViewOptions {
  */
 export class WorldView {
   readonly env: EnvironmentDef;
-  private readonly clouds: Phaser.GameObjects.TileSprite;
-  private readonly skyline: Phaser.GameObjects.TileSprite;
+  /** Cielo y ciudad lejana de plastilina; si faltan los dibujos quedan los provisionales. */
+  private readonly claySky: ClaySky | null;
+  private clouds?: Phaser.GameObjects.TileSprite;
+  private skyline?: Phaser.GameObjects.TileSprite;
   private readonly groundLayers: Phaser.GameObjects.TileSprite[] = [];
   private readonly cullables: Cullable[] = [];
   private readonly pigeons: Pigeon[] = [];
@@ -139,7 +142,6 @@ export class WorldView {
   private readonly leaves: FallingLeaf[] = [];
   /** Montones de hojas (para que la escoba y la manguera los puedan correr). */
   private readonly leafPiles: { img: Phaser.GameObjects.Image; x: number; y: number; cleared: boolean }[] = [];
-  private cloudDrift = 0;
   private clock = 0;
   private readonly backdrop?: BackdropView;
   /** Árboles del nivel que se dibujan con el árbol del fondo por capas. */
@@ -162,19 +164,8 @@ export class WorldView {
     const env = (this.env = opts.env ?? ENVIRONMENTS.day);
     this.layout = layout;
     const worldTint = env.worldTint;
-    const skyKey = env.sky === 'night' ? TEX.skyNight : env.sky === 'dusk' ? TEX.skyDusk : env.sky === 'overcast' ? TEX.skyOvercast : TEX.sky;
-    scene.add.image(0, 0, scene.textures.exists(skyKey) ? skyKey : TEX.sky).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.sky);
-    this.clouds = scene.add.tileSprite(0, 4, GAME_WIDTH, 64, TEX.clouds).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.clouds);
-    this.clouds.setAlpha(env.cloudAlpha);
-    if (env.sky === 'night') this.clouds.setTint(0x50557a);
-    else if (env.sky === 'overcast') this.clouds.setTint(0xb8bec8);
-    const skylineKey = env.nightFacades && scene.textures.exists(TEX.skylineNight) ? TEX.skylineNight : TEX.skyline;
-    this.skyline = scene.add
-      .tileSprite(0, LAYOUT.facadeBaseY + 6 - 128, GAME_WIDTH, 128, skylineKey)
-      .setOrigin(0)
-      .setScrollFactor(0)
-      .setDepth(DEPTH.skyline);
-    if (env.sky === 'dusk') this.skyline.setTint(0xe8d2c8);
+    this.claySky = addClaySky(scene, env);
+    if (!this.claySky) this.createPixelSky(env);
 
     const sidewalk = sidewalkSpans(layout);
     const clay = addClayGround(scene, sidewalk, { anchor: 0, x0: 0, x1: layout.worldWidth }, worldTint);
@@ -582,11 +573,29 @@ export class WorldView {
     t.frame = 0;
   }
 
+  /** El cielo, las nubes y la ciudad provisionales, en pixel art. */
+  private createPixelSky(env: EnvironmentDef): void {
+    const scene = this.scene;
+    const skyKey = env.sky === 'night' ? TEX.skyNight : env.sky === 'dusk' ? TEX.skyDusk : env.sky === 'overcast' ? TEX.skyOvercast : TEX.sky;
+    scene.add.image(0, 0, scene.textures.exists(skyKey) ? skyKey : TEX.sky).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.sky);
+    this.clouds = scene.add.tileSprite(0, 4, GAME_WIDTH, 64, TEX.clouds).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.clouds);
+    this.clouds.setAlpha(env.cloudAlpha);
+    if (env.sky === 'night') this.clouds.setTint(0x50557a);
+    else if (env.sky === 'overcast') this.clouds.setTint(0xb8bec8);
+    const skylineKey = env.nightFacades && scene.textures.exists(TEX.skylineNight) ? TEX.skylineNight : TEX.skyline;
+    this.skyline = scene.add
+      .tileSprite(0, LAYOUT.facadeBaseY + 6 - 128, GAME_WIDTH, 128, skylineKey)
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.skyline);
+    if (env.sky === 'dusk') this.skyline.setTint(0xe8d2c8);
+  }
+
   update(dt: number, scrollX: number, threatX: number, threatY: number): void {
     this.clock += dt;
-    this.cloudDrift += dt * 4;
-    this.clouds.tilePositionX = Math.round(scrollX * 0.08 + this.cloudDrift);
-    this.skyline.tilePositionX = Math.round(scrollX * 0.3);
+    this.claySky?.update(dt, scrollX);
+    if (this.clouds) this.clouds.tilePositionX = Math.round(scrollX * 0.08 + this.clock * 4);
+    if (this.skyline) this.skyline.tilePositionX = Math.round(scrollX * 0.3);
     const sx = Math.round(scrollX);
     for (const layer of this.groundLayers) layer.tilePositionX = sx;
     this.backdrop?.update(dt, scrollX);

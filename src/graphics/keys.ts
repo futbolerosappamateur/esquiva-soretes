@@ -16,6 +16,13 @@ export const TEX = {
   sky: 'sky',
   clouds: 'clouds',
   skyline: 'skyline',
+  /** Cielo de plastilina de cada ambiente (scripts/cielo): va atrás de las nubes, la luna y la ciudad. */
+  claySky: (kind: string) => `cielo-${kind}`,
+  /** Nubes, luna, sol y estrellas de plastilina, sueltas (atlas). */
+  claySkyThings: 'cielo-cosas',
+  /** Ciudad lejana de plastilina, de día y de noche: se repite a lo ancho. */
+  clayCity: 'cielo-ciudad',
+  clayCityNight: 'cielo-ciudad-noche',
   sidewalk: 'sidewalk',
   wallShadow: 'wall-shadow',
   curb: 'curb',
