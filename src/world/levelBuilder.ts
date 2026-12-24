@@ -1,7 +1,7 @@
-import { blockLengthFor, CAMPAIGN_TUNING, CROSSING_TUNING, PIXELS_PER_METER, SCORING, SPEED_BONUS, STAR_RULES, WATER_TUNING } from '../config/balance';
+import { blockLengthFor, CAMPAIGN_TUNING, CROSSING_TUNING, DIFFICULTY_CURVE, PIXELS_PER_METER, SCORING, SPEED_BONUS, STAR_RULES, WATER_TUNING } from '../config/balance';
 import { lerp } from '../core/math';
 import { traitsWith, type BarrioTraits } from '../data/barrioTraits';
-import { getBarrio, getLevel, seedFromString, type BarrioDef, type LevelDef, type LevelRef } from '../data/campaign';
+import { BARRIOS, getBarrio, getLevel, seedFromString, type BarrioDef, type LevelDef, type LevelRef } from '../data/campaign';
 import { getEnvironment, type EnvironmentDef } from '../data/environments';
 import { OBSTACLE_TYPES } from '../entities/obstacles/ObstacleTypes';
 import { generateLevelLayout, type BlockSpec } from './LevelGenerator';
@@ -39,11 +39,39 @@ export function traitsFor(barrio: BarrioDef, traitsFrom?: string | null): Barrio
   return traitsWith((source ?? barrio).traits);
 }
 
+/** Lugar del barrio en la curva de dificultad: cuántos barrios con niveles hay antes que él en la campaña. */
+export function barrioStep(barrioId: string): number {
+  let step = 0;
+  for (const b of BARRIOS) {
+    if (b.id === barrioId) return step;
+    if (b.levels.length > 0) step++;
+  }
+  return step;
+}
+
+/** Recorrido de un barrio en la curva (DIFFICULTY_CURVE): dónde arranca su primer nivel y dónde termina el último. */
+export function barrioDifficulty(step: number): [number, number] {
+  const c = DIFFICULTY_CURVE;
+  const peak = (s: number) => 1 - (1 - c.firstPeak) * c.peakApproach ** s;
+  return [step === 0 ? 0 : c.restart * peak(step - 1), peak(step)];
+}
+
+/** Dificultad al comienzo y al final de un nivel: la que fija el nivel o la que le toca en la curva de la campaña. */
+export function levelDifficulty(ref: LevelRef): [number, number] {
+  const found = getLevel(ref);
+  if (!found) throw new Error(`Nivel inexistente: ${ref.barrioId} #${ref.levelIndex + 1}`);
+  if (found.level.difficulty) return found.level.difficulty;
+  const [start, peak] = barrioDifficulty(barrioStep(ref.barrioId));
+  const spans = DIFFICULTY_CURVE.levels;
+  const [a, b] = spans[Math.min(ref.levelIndex, spans.length - 1)];
+  return [lerp(start, peak, a), lerp(start, peak, b)];
+}
+
 /** Cuadras del nivel con su largo y su tramo de dificultad. */
-export function blockSpecsFor(level: LevelDef): BlockSpec[] {
+export function blockSpecsFor(level: LevelDef, difficulty: [number, number]): BlockSpec[] {
   const n = Math.min(level.blocks.length, CAMPAIGN_TUNING.blocksPerLevel);
   const length = blockLengthFor(level.durationScale ?? 1);
-  const [d0, d1] = level.difficulty;
+  const [d0, d1] = difficulty;
   return level.blocks.slice(0, n).map((street, i) => ({
     street,
     length,
@@ -68,12 +96,14 @@ export function buildLevel(ref: LevelRef, overrides: BuildOverrides = {}): Built
     theme,
     env,
     seed,
-    blocks: blockSpecsFor(level),
+    blocks: blockSpecsFor(level, levelDifficulty(ref)),
     traffic: level.traffic ?? 1,
     missionBlock: level.missionBlock ?? null,
     missionId: level.missionId,
     waterBlocks: level.waterBlocks,
     traits,
+    // El primer nivel de cada barrio presenta su mecánica de a poco.
+    presentsBarrio: ref.levelIndex === 0,
   });
   return { ref, barrio, level, env, theme, traits, seed, layout, stars: level.stars ?? starThresholds(layout) };
 }

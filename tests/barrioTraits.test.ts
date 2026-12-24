@@ -6,7 +6,7 @@ import { ENVIRONMENTS } from '../src/data/environments';
 import { variantOf } from '../src/entities/obstacles/ObstacleTypes';
 import { footprintsOverlap } from '../src/systems/Collision';
 import { generateLevelLayout, type BlockSpec } from '../src/world/LevelGenerator';
-import { blockSpecsFor, buildLevel, traitsFor } from '../src/world/levelBuilder';
+import { blockSpecsFor, buildLevel, levelDifficulty, traitsFor } from '../src/world/levelBuilder';
 import type { LevelLayout } from '../src/world/LevelLayout';
 import { THEMES } from '../src/world/themes';
 
@@ -30,8 +30,9 @@ const SEEDS = [11, 22, 33, 44, 55];
 describe('Rasgos de barrio', () => {
   it('con los rasgos por defecto el nivel es el mismo que sin rasgos', () => {
     const level = getBarrio('san-telmo')!.levels[0];
-    const plain = generateLevelLayout({ theme: THEMES['san-telmo'], env: ENVIRONMENTS.day, seed: 1234, blocks: blockSpecsFor(level) });
-    const withDefaults = generateLevelLayout({ theme: THEMES['san-telmo'], env: ENVIRONMENTS.day, seed: 1234, blocks: blockSpecsFor(level), traits: DEFAULT_TRAITS });
+    const specs = blockSpecsFor(level, levelDifficulty({ barrioId: 'san-telmo', levelIndex: 0 }));
+    const plain = generateLevelLayout({ theme: THEMES['san-telmo'], env: ENVIRONMENTS.day, seed: 1234, blocks: specs });
+    const withDefaults = generateLevelLayout({ theme: THEMES['san-telmo'], env: ENVIRONMENTS.day, seed: 1234, blocks: specs, traits: DEFAULT_TRAITS });
     expect(JSON.stringify(withDefaults)).toBe(JSON.stringify(plain));
     expect(plain.crowd).toHaveLength(0);
   });

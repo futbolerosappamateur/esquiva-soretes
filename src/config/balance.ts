@@ -74,6 +74,82 @@ export const LEVEL_GEN = {
   maxChunkAttempts: 8,
 };
 
+/**
+ * Curva de dificultad de la campaña (0 = tranqui, 1 = campo minado). Cada
+ * barrio con niveles tiene un recorrido: arranca con un respiro (para
+ * presentar lo que trae de nuevo) y termina más arriba que el anterior. Los
+ * picos se acercan a 1 sin llegar, así siempre queda lugar para los barrios
+ * que se sumen. Un nivel puede fijar su propio `difficulty` en data/campaign.ts.
+ */
+export const DIFFICULTY_CURVE = {
+  /** Dificultad al final del último nivel del primer barrio. */
+  firstPeak: 0.7,
+  /** De lo que le falta al pico para llegar a 1, cuánto queda en el barrio siguiente. */
+  peakApproach: 0.72,
+  /** Desde el segundo barrio, cada uno arranca en esta fracción del pico del anterior. */
+  restart: 0.5,
+  /** Tramo de cada nivel dentro del recorrido del barrio (0 = su arranque, 1 = su pico). */
+  levels: [
+    [0, 0.6],
+    [0.2, 0.8],
+    [0.4, 1],
+  ] as [number, number][],
+};
+
+/**
+ * Presupuesto de cada cuadra, para que la dificultad suba pareja a lo largo
+ * del nivel, sin cuadras fáciles en el medio de una difícil. El generador
+ * lleva dos cuentas mientras arma la cuadra:
+ *  - Decisiones: cada vez que el jugador tiene que elegir por dónde pasar (un
+ *    sorete suelto, una pared con un hueco, un zigzag...). Si se adelanta, deja
+ *    un tramo libre; si se atrasa, no deja tramos libres.
+ *  - Esquive: cuánto hay que moverse en profundidad para no pisar nada (ver
+ *    world/difficultyStats.ts). Si falta, elige más paredes y zigzags; si sobra, menos.
+ * Los valores de dificultad 0 y 1 salen de medir el generador sin estos controles.
+ */
+export const LOAD_TUNING = {
+  /** Decisiones cada 1000 px de vereda, con dificultad 0 y con dificultad 1. */
+  perThousand: [6, 11] as [number, number],
+  /** Cuántas decisiones de adelanto o de atraso se toleran antes de corregir. */
+  tolerance: 1.5,
+  /** Lo que una cuadra puso de más o de menos lo compensa la siguiente, hasta este múltiplo de la tolerancia. */
+  carryMax: 3,
+  /** Largo (px) del tramo libre que se deja cuando el generador va adelantado. */
+  restWidth: [70, 240] as [number, number],
+  /** La gente del centro también exige esquivar: con `crowd: 1`, los dos presupuestos de los soretes bajan este tanto. */
+  crowdShare: 0.35,
+  /**
+   * Esquive (px de moverse en profundidad) cada 1000 px, con dificultad 0 y con
+   * dificultad 1. En el medio sube más despacio al principio y más rápido al
+   * final (como el generador): a + (b − a) · (d + d²) / 2.
+   */
+  dodgePerThousand: [5, 45] as [number, number],
+  /** Cuánto esquive (px) de más o de menos se tolera antes de corregir. */
+  dodgeTolerance: 12,
+  /** Patrones que obligan a correrse de costado: cuánto se favorecen si falta esquive y cuánto se frenan si sobra. */
+  lateral: { patterns: ['wall', 'zigzag', 'slalom', 'diagonal', 'tileRow'], boost: 3, cut: 0.2 },
+};
+
+/**
+ * El primer nivel de cada barrio presenta su mecánica de a poco (como el
+ * primero del juego presenta cada obstáculo): cuánto de ella aparece en cada
+ * cuadra (1 = todo lo que tiene el barrio).
+ */
+export const PRESENTATION_TUNING = {
+  /** Gente caminando por la vereda (rasgo `crowd`), cuadra por cuadra. */
+  crowd: [0.25, 0.45, 0.65, 0.85, 1],
+  /** Gente con el celular (no ve al pibe): ninguna en las dos primeras cuadras. */
+  distracted: [0, 0, 0.5, 0.8, 1],
+  /** Baldosas flojas de más (rasgo `brokenSidewalk`). */
+  brokenSidewalk: [0.3, 0.5, 0.7, 0.85, 1],
+  /**
+   * En la primera cuadra, la primera persona viene sola y atenta hacia el pibe
+   * (a `at` px de donde empiezan los soretes, a la altura `y`), sin nadie más a
+   * menos de `alone` px: coincide con el aviso "¡CUÁNTA GENTE!".
+   */
+  firstPerson: { at: 260, alone: 350, y: 182 },
+};
+
 export const EFFECTS_TUNING = {
   /** Tiempo mínimo entre frases graciosas para no saturar la pantalla. */
   phraseCooldown: 1.8,

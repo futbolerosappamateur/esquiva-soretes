@@ -90,10 +90,11 @@ describe('Niveles generados', () => {
   }
 
   it('el otoño esconde más soretes entre las hojas que el día', () => {
-    const count = (env: string) => {
-      const l = buildLevel({ barrioId: 'san-telmo', levelIndex: 0 }, { environment: env }).layout;
-      return l.obstacles.filter((o) => o.type === 'camo').length;
-    };
+    const count = (env: string) =>
+      [0, 1, 2].reduce((n, levelIndex) => {
+        const l = buildLevel({ barrioId: 'san-telmo', levelIndex }, { environment: env }).layout;
+        return n + l.obstacles.filter((o) => o.type === 'camo').length;
+      }, 0);
     expect(ENVIRONMENTS.autumn.leafPileWeight).toBeGreaterThan(1);
     expect(count('autumn')).toBeGreaterThan(count('day'));
   });

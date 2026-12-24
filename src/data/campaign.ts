@@ -5,8 +5,8 @@ import type { EnvironmentId } from './environments';
  * Estructura de la campaña: CIUDAD → BARRIOS → NIVELES → CUADRAS.
  *
  * Todo es configuración: las cuadras no se programan a mano. Cada nivel
- * enumera sus calles y su dificultad, y el generador arma veredas,
- * obstáculos, cruces y decoración a partir de estos datos.
+ * enumera sus calles (la dificultad sale de su lugar en la campaña) y el
+ * generador arma veredas, obstáculos, cruces y decoración a partir de estos datos.
  */
 
 /** Una cuadra: la calle que se recorre y las dos esquinas. */
@@ -32,8 +32,12 @@ export interface LevelDef {
   environment: EnvironmentId;
   /** Las cuadras en orden (la cantidad sale de CAMPAIGN_TUNING.blocksPerLevel). */
   blocks: StreetBlock[];
-  /** Dificultad al comienzo y al final del nivel (0 = tranqui, 1 = campo minado). */
-  difficulty: [number, number];
+  /**
+   * Dificultad al comienzo y al final del nivel (0 = tranqui, 1 = campo
+   * minado). Si no se indica, sale de la curva de la campaña
+   * (DIFFICULTY_CURVE en config/balance.ts): sube de barrio en barrio.
+   */
+  difficulty?: [number, number];
   /** Multiplica la duración estimada del nivel (1 = valor de configuración). */
   durationScale?: number;
   /** Semilla fija (por defecto se deriva del id: el nivel es siempre igual). */
@@ -117,7 +121,6 @@ const VERSALLES: BarrioDef = {
       name: 'LA SIESTA EN AGUARIBAY',
       environment: 'day',
       blocks: VERSALLES_ROUTE,
-      difficulty: [0.35, 0.85],
       traffic: 0.6,
       missionBlock: 2,
       missionId: 'lost-dog',
@@ -129,7 +132,6 @@ const VERSALLES: BarrioDef = {
       name: 'AGUARIBAY DE NOCHE',
       environment: 'night',
       blocks: VERSALLES_ROUTE,
-      difficulty: [0.45, 0.92],
       traffic: 0.5,
       missionBlock: 1,
     },
@@ -139,7 +141,6 @@ const VERSALLES: BarrioDef = {
       name: 'OTOÑO EN AGUARIBAY',
       environment: 'autumn',
       blocks: VERSALLES_ROUTE,
-      difficulty: [0.55, 0.98],
       traffic: 0.6,
       missionBlock: 3,
       missionId: 'lost-dog',
@@ -161,7 +162,6 @@ const SAN_TELMO: BarrioDef = {
       name: 'DEFENSA A PLENO SOL',
       environment: 'day',
       blocks: route('DEFENSA', SAN_TELMO_SOUTH),
-      difficulty: [0.0, 0.62],
       scripts: { 0: INTRO_SCRIPT },
       missionBlock: 1,
       waterBlocks: [3],
@@ -172,7 +172,6 @@ const SAN_TELMO: BarrioDef = {
       name: 'BOLÍVAR DE NOCHE',
       environment: 'night',
       blocks: route('BOLÍVAR', [...SAN_TELMO_SOUTH].reverse()),
-      difficulty: [0.2, 0.78],
       traffic: 0.85,
       missionBlock: 2,
       missionId: 'lost-dog',
@@ -183,7 +182,6 @@ const SAN_TELMO: BarrioDef = {
       name: 'PERÚ EN OTOÑO',
       environment: 'autumn',
       blocks: route('PERÚ', SAN_TELMO_SOUTH),
-      difficulty: [0.35, 0.92],
       missionBlock: 1,
       waterBlocks: [2, 3],
     },
@@ -206,7 +204,6 @@ const MONSERRAT: BarrioDef = {
       name: 'DEFENSA RUMBO A LA PLAZA',
       environment: 'day',
       blocks: route('DEFENSA', MONSERRAT_NORTH),
-      difficulty: [0.3, 0.8],
       traffic: 1.15,
       missionBlock: 2,
       missionId: 'lost-dog',
@@ -218,7 +215,6 @@ const MONSERRAT: BarrioDef = {
       name: 'PERÚ A LA NOCHE',
       environment: 'night',
       blocks: route('PERÚ', [...MONSERRAT_NORTH].reverse()),
-      difficulty: [0.42, 0.88],
       traffic: 1.0,
       missionBlock: 1,
     },
@@ -228,7 +224,6 @@ const MONSERRAT: BarrioDef = {
       name: 'PIEDRAS EN OTOÑO',
       environment: 'autumn',
       blocks: route('PIEDRAS', MONSERRAT_NORTH),
-      difficulty: [0.52, 0.96],
       traffic: 1.2,
       missionBlock: 3,
       missionId: 'lost-dog',

@@ -1,5 +1,5 @@
 import { DEPTH, LAYOUT } from '../config/constants';
-import { COIN_TUNING, CROSSING_TUNING, CROWD_TUNING, LEVEL_GEN, WATER_TUNING } from '../config/balance';
+import { COIN_TUNING, CROSSING_TUNING, CROWD_TUNING, LEVEL_GEN, LOAD_TUNING, PRESENTATION_TUNING, WATER_TUNING } from '../config/balance';
 import { clamp, lerp } from '../core/math';
 import { RNG } from '../core/rng';
 import { DEFAULT_TRAITS, isDefaultBackground, type BarrioTraits } from '../data/barrioTraits';
@@ -22,6 +22,7 @@ import {
   type PropKind,
   type PropPlacement,
 } from './LevelLayout';
+import { DodgeMeter } from './difficultyStats';
 import { PathGrid } from './PathGrid';
 import { choosePattern, PATTERNS } from './patterns';
 import type { NeighborhoodTheme } from './themes';
@@ -34,6 +35,32 @@ const OBSTACLE_Y_MAX = LAYOUT.walkMaxY - 3;
 const START_X = 70;
 const START_Y = 182;
 const DRY_LEAF_TINTS = [0xd9822b, 0xe3a13a, 0xb35a24, 0xd9b14a, 0xc46a2a];
+const REST = PATTERNS.find((p) => p.id === 'rest')!;
+
+/**
+ * Lo que las cuadras anteriores del nivel pusieron de más (+) o de menos (−):
+ * la cuadra siguiente lo compensa (con tope), así el nivel entero queda cerca
+ * de su dificultad aunque a una cuadra le toque una mala racha.
+ */
+interface LoadCarry {
+  load: number;
+  dodge: number;
+}
+
+/** Cuánto de la mecánica del barrio aparece en una cuadra del primer nivel (1 = toda). */
+interface Presentation {
+  crowd: number;
+  distracted: number;
+  brokenSidewalk: number;
+  /** Primera cuadra: la primera persona camina sola hacia el pibe. */
+  firstPerson: boolean;
+}
+
+function presentationAt(blockIndex: number): Presentation {
+  const at = (list: readonly number[]) => list[Math.min(blockIndex, list.length - 1)];
+  const p = PRESENTATION_TUNING;
+  return { crowd: at(p.crowd), distracted: at(p.distracted), brokenSidewalk: at(p.brokenSidewalk), firstPerson: blockIndex === 0 };
+}
 
 /** Lo que necesita el generador para armar una cuadra. */
 export interface BlockSpec {
@@ -59,6 +86,10 @@ export interface LevelGenOptions {
   coins?: boolean;
   /** Lo que hace distinto al barrio (por defecto, DEFAULT_TRAITS). */
   traits?: BarrioTraits;
+  /** Primer nivel del barrio: su mecánica (la gente, la vereda rota) aparece de a poco (PRESENTATION_TUNING). */
+  presentsBarrio?: boolean;
+  /** Repartir las decisiones parejo a lo largo del nivel (LOAD_TUNING). Se apaga sólo para medir el generador sin ese control. */
+  loadControl?: boolean;
 }
 
 /**
@@ -133,12 +164,14 @@ export function generateLevelLayout(opts: LevelGenOptions): LevelLayout {
 
   // 2) Contenido de cada cuadra.
   placeFacades(layout, opts.theme, rng);
+  const carry: LoadCarry = { load: 0, dodge: 0 };
   layout.blocks.forEach((seg, i) => {
     const spec = opts.blocks[i];
     placeProps(layout, seg, opts.theme, rng, traits, treeRng);
     const missionId = opts.missionId ?? 'trash-to-bin';
     if (opts.missionBlock === i) placeMissionTarget(layout, seg, missionId);
-    const reaches = placeObstacles(layout, seg, spec, opts.env, rng, traits);
+    const intro = opts.presentsBarrio ? presentationAt(i) : null;
+    const reaches = placeObstacles(layout, seg, spec, opts.env, rng, traits, intro, opts.loadControl !== false, carry);
     if (opts.coins !== false) placeCoins(layout, seg, reaches, rng);
     if (opts.missionBlock === i) {
       if (missionId === 'lost-dog') placeLostDog(layout, seg, reaches, rng);
@@ -155,7 +188,7 @@ export function generateLevelLayout(opts: LevelGenOptions): LevelLayout {
   // La gente se ubica al final, cuando ya están los soretes, las vecinas y la misión.
   if (traits.crowd > 0) {
     const crowdRng = traitRng(0xc40d3d);
-    layout.blocks.forEach((seg) => placeCrowd(layout, seg, traits, crowdRng));
+    layout.blocks.forEach((seg, i) => placeCrowd(layout, seg, traits, crowdRng, opts.presentsBarrio ? presentationAt(i) : null));
   }
   return layout;
 }
@@ -350,7 +383,17 @@ export interface BlockReach {
   originX: number;
 }
 
-function placeObstacles(layout: LevelLayout, seg: BlockSegment, spec: BlockSpec, env: EnvironmentDef, rng: RNG, traits: BarrioTraits): BlockReach {
+function placeObstacles(
+  layout: LevelLayout,
+  seg: BlockSegment,
+  spec: BlockSpec,
+  env: EnvironmentDef,
+  rng: RNG,
+  traits: BarrioTraits,
+  presentation: Presentation | null,
+  loadControl: boolean,
+  carry: LoadCarry,
+): BlockReach {
   const x0 = seg.startX;
   const L = seg.endX - seg.startX;
   // Todo se calcula en coordenadas locales de la cuadra (0 = comienzo de la vereda).
@@ -373,13 +416,30 @@ function placeObstacles(layout: LevelLayout, seg: BlockSegment, spec: BlockSpec,
   extendTo(grid.colOf(LEVEL_GEN.startClear - 40));
 
   const weights: Record<string, number> = { leaves: env.leafPileWeight };
-  // Vereda rota: más baldosas flojas. Casi sin árboles: menos montones de hojas
-  // (con algunos árboles, el viento igual trae hojas).
-  const tiles = Math.max(0.3, 1 + 4 * (traits.brokenSidewalk - DEFAULT_TRAITS.brokenSidewalk));
+  // Vereda rota: más baldosas flojas (en el primer nivel del barrio, de a poco). Casi sin
+  // árboles: menos montones de hojas (con algunos árboles, el viento igual trae hojas).
+  let broken = traits.brokenSidewalk - DEFAULT_TRAITS.brokenSidewalk;
+  if (broken > 0) broken *= presentation?.brokenSidewalk ?? 1;
+  const tiles = Math.max(0.3, 1 + 4 * broken);
   if (tiles !== 1) weights.tiles = weights.tileRow = tiles;
   if (traits.trees < 0.5) weights.leaves = env.leafPileWeight * Math.max(0.2, traits.trees * 2);
-  // Donde hay mucha gente, la gente reemplaza a parte de los soretes: más tramos libres.
-  if (traits.crowd > 0) weights.rest = 1 + traits.crowd * 2.5;
+  // Presupuesto de decisiones (LOAD_TUNING): cuántas tocan cada 1000 px según la dificultad.
+  // Donde hay gente caminando, la gente pide parte de las decisiones: quedan menos para los soretes.
+  const crowdFactor = 1 - LOAD_TUNING.crowdShare * traits.crowd * (presentation?.crowd ?? 1);
+  const perThousand = (d: number) => lerp(LOAD_TUNING.perThousand[0], LOAD_TUNING.perThousand[1], d) * crowdFactor;
+  // Si el generador va atrasado, no hay tramos libres; si va adelantado, deja uno.
+  const noRest: Record<string, number> = { ...weights, rest: 0 };
+  let target = 0;
+  let load = 0;
+  // Esquive: se mide columna por columna; si falta, más paredes y zigzags; si sobra, menos.
+  const dodge = new DodgeMeter(grid, grid.colOf(LEVEL_GEN.startClear));
+  const dodgePerThousand = (d: number) => lerp(LOAD_TUNING.dodgePerThousand[0], LOAD_TUNING.dodgePerThousand[1], (d + d * d) / 2) * crowdFactor;
+  const tilt = (base: Record<string, number>, factor: number): Record<string, number> => {
+    const out = { ...base };
+    for (const id of LOAD_TUNING.lateral.patterns) out[id] = (out[id] ?? 1) * factor;
+    return out;
+  };
+  let dodgeTarget = 0;
   const usable = L - LEVEL_GEN.startClear - LEVEL_GEN.endClear;
   const script = [...(spec.script ?? [])].sort((a, b) => a.at - b.at);
   let scriptIndex = 0;
@@ -387,10 +447,22 @@ function placeObstacles(layout: LevelLayout, seg: BlockSegment, spec: BlockSpec,
   let previous: string | null = null;
   while (x < L - LEVEL_GEN.endClear - 60) {
     const progress = clamp((x - LEVEL_GEN.startClear) / usable, 0, 1);
-    const d = clamp(lerp(spec.difficulty[0], spec.difficulty[1], progress) + rng.range(-0.06, 0.06), 0, 1);
+    const line = lerp(spec.difficulty[0], spec.difficulty[1], progress);
+    const d = clamp(line + rng.range(-0.06, 0.06), 0, 1);
+    // Decisiones y esquive de más (+) o de menos (−) respecto de lo que tocaba hasta acá (las
+    // columnas de los últimos 40 px todavía pueden cambiar con el tramo que viene).
+    const balance = carry.load + load - target;
+    const behind = loadControl && balance < -LOAD_TUNING.tolerance;
+    let options = behind ? noRest : weights;
+    if (loadControl) {
+      const dodgeBalance = carry.dodge + dodge.advanceTo(grid.colOf(x - 40)).value - dodgeTarget;
+      if (dodgeBalance < -LOAD_TUNING.dodgeTolerance) options = tilt(options, LOAD_TUNING.lateral.boost);
+      else if (dodgeBalance > LOAD_TUNING.dodgeTolerance) options = tilt(options, LOAD_TUNING.lateral.cut);
+    }
     // Los patrones del guion tienen prioridad cuando se llega a su posición.
     let intro = false;
-    let pattern = choosePattern(d, rng, previous, weights);
+    let pattern = choosePattern(d, rng, previous, options);
+    let w: number;
     if (scriptIndex < script.length && progress >= script[scriptIndex].at) {
       const scripted = PATTERNS.find((p) => p.id === script[scriptIndex].pattern);
       scriptIndex++;
@@ -398,8 +470,15 @@ function placeObstacles(layout: LevelLayout, seg: BlockSegment, spec: BlockSpec,
         pattern = scripted;
         intro = true;
       }
+      w = pattern.width(d, rng);
+    } else if (loadControl && balance > LOAD_TUNING.tolerance) {
+      // Adelantado: un tramo libre del largo justo para ponerse al día.
+      pattern = REST;
+      w = clamp(Math.round((balance / perThousand(line)) * 1000), LOAD_TUNING.restWidth[0], LOAD_TUNING.restWidth[1]);
+    } else {
+      w = pattern.width(d, rng);
     }
-    const w = Math.min(pattern.width(d, rng), L - LEVEL_GEN.endClear - x);
+    w = Math.min(w, L - LEVEL_GEN.endClear - x);
     // Se revalida desde un poco antes del tramo: los obstáculos nuevos pueden
     // influir unas columnas hacia atrás (su huella más la del jugador).
     const c0 = grid.colOf(x - 40);
@@ -432,15 +511,24 @@ function placeObstacles(layout: LevelLayout, seg: BlockSegment, spec: BlockSpec,
         lastCol = c1;
         obstacles.push(...chosen);
         layout.decals.push(...result.decals.map((dc) => ({ ...dc, x: dc.x + x0 })));
+        load += pattern.load(chosen, result.decals);
         accepted = true;
       } else {
         grid.restore(snap);
       }
     }
     if (!accepted) extendTo(c1);
+    target += (perThousand(line) * w) / 1000;
+    dodgeTarget += (dodgePerThousand(line) * w) / 1000;
     previous = pattern.id;
     x += w;
   }
+  seg.load = Math.round(load * 100) / 100;
+  seg.loadTarget = Math.round(target * 100) / 100;
+  // Lo que sobró o faltó pasa a la cuadra siguiente, con tope (LOAD_TUNING.carryMax).
+  const keep = (v: number, tolerance: number) => clamp(v, -tolerance * LOAD_TUNING.carryMax, tolerance * LOAD_TUNING.carryMax);
+  carry.load = keep(carry.load + load - target, LOAD_TUNING.tolerance);
+  carry.dodge = keep(carry.dodge + dodge.advanceTo(grid.colOf(L - LEVEL_GEN.endClear)).value - dodgeTarget, LOAD_TUNING.dodgeTolerance);
 
   repairIfNeeded(obstacles, props, grid, layout.startY, L);
 
@@ -747,16 +835,29 @@ function npcsFor(seg: BlockSegment, traits: BarrioTraits, rng: RNG): NpcPlacemen
 /**
  * Gente caminando por la zona jugable (rasgo `crowd`): más gente y más
  * distraída cuanto más difícil es la cuadra. Nunca arrancan sobre un sorete ni
- * en la salida del nivel.
+ * en la salida del nivel. En el primer nivel del barrio aparece de a poco y, en
+ * la primera cuadra, la primera persona viene sola y atenta hacia el pibe.
  */
-function placeCrowd(layout: LevelLayout, seg: BlockSegment, traits: BarrioTraits, rng: RNG): void {
+function placeCrowd(layout: LevelLayout, seg: BlockSegment, traits: BarrioTraits, rng: RNG, presentation: Presentation | null): void {
   const t = CROWD_TUNING;
   const L = seg.endX - seg.startX;
   const d = (seg.difficulty[0] + seg.difficulty[1]) / 2;
-  const density = traits.crowd * lerp(t.densityByDifficulty[0], t.densityByDifficulty[1], d);
+  const density = traits.crowd * lerp(t.densityByDifficulty[0], t.densityByDifficulty[1], d) * (presentation?.crowd ?? 1);
   const spacing = t.spacingAtFull / Math.max(0.05, density);
   const count = Math.floor(L / spacing);
   const kinds = (['walker', 'lady', 'tourist'] as NpcKind[]).map((kind) => ({ item: kind, weight: 0.4 + Math.max(0, traits.background[kind]) }));
+  const distractedChance = lerp(t.distracted[0], t.distracted[1], d) * (presentation?.distracted ?? 1);
+  const minX = seg.startX + 16;
+  const maxX = seg.endX - 16;
+  let firstX: number | null = null;
+  if (presentation?.firstPerson && count > 0) {
+    const first = PRESENTATION_TUNING.firstPerson;
+    firstX = Math.round(seg.startX + LEVEL_GEN.startClear + first.at);
+    let y: number = first.y;
+    for (let tries = 0; tries < 6 && nearObstacle(layout, firstX, y, 14); tries++) y = rng.range(t.yMin, t.yMax);
+    const speed = Math.round(lerp(t.speed[0], t.speed[1], 0.5));
+    layout.crowd.push({ kind: rng.weighted(kinds), x: firstX, y: Math.round(y), dir: -1, speed, distracted: false, minX, maxX });
+  }
   for (let k = 0; k < count; k++) {
     const x = Math.round(seg.startX + (k + 0.5) * (L / count) + rng.range(-spacing * 0.3, spacing * 0.3));
     const kind = rng.weighted(kinds);
@@ -764,10 +865,11 @@ function placeCrowd(layout: LevelLayout, seg: BlockSegment, traits: BarrioTraits
     for (let tries = 0; tries < 6 && nearObstacle(layout, x, y, 14); tries++) y = rng.range(t.yMin, t.yMax);
     const speed = lerp(t.speed[0], t.speed[1], rng.next()) * (kind === 'lady' ? 0.8 : 1);
     const dir: 1 | -1 = rng.chance(0.5) ? 1 : -1;
-    const distracted = rng.chance(lerp(t.distracted[0], t.distracted[1], d));
+    const distracted = rng.chance(distractedChance);
     const clear = seg.index === 0 ? LEVEL_GEN.startClear + 80 : 40;
     if (x < seg.startX + clear || x > seg.endX - 40) continue;
-    layout.crowd.push({ kind, x, y: Math.round(y), dir, speed: Math.round(speed), distracted, minX: seg.startX + 16, maxX: seg.endX - 16 });
+    if (firstX !== null && Math.abs(x - firstX) < PRESENTATION_TUNING.firstPerson.alone) continue;
+    layout.crowd.push({ kind, x, y: Math.round(y), dir, speed: Math.round(speed), distracted, minX, maxX });
   }
 }
 

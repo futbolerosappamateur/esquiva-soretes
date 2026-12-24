@@ -89,6 +89,9 @@ export interface BlockSegment {
   endX: number;
   street: StreetBlock;
   difficulty: [number, number];
+  /** "Decisiones" que pide la cuadra (ver LOAD_TUNING) y las que buscaba el generador. */
+  load?: number;
+  loadTarget?: number;
 }
 
 /** Una esquina con cruce peatonal entre dos cuadras. */

@@ -37,6 +37,13 @@ export interface Pattern {
   weight: (d: number) => number;
   width: (d: number, rng: RNG) => number;
   build: (ctx: PatternContext) => PatternResult;
+  /**
+   * Cuántas "decisiones" le pide al jugador lo que quedó del tramo (los
+   * obstáculos que se pudieron ubicar y sus montones de hojas): cada vez que
+   * tiene que elegir por dónde pasar. El generador las suma para que la
+   * dificultad suba pareja (ver LOAD_TUNING en config/balance.ts).
+   */
+  load: (placed: readonly ObstaclePlacement[], decals: readonly DecalPlacement[]) => number;
 }
 
 const poop = (x: number, y: number, rng: RNG): ObstaclePlacement => ({ type: 'poop', x: Math.round(x), y: Math.round(y), variant: rng.int(0, 2) });
@@ -62,9 +69,27 @@ function wall(c: PatternContext, x: number, gapCenter: number, gapH: number): Ob
 
 const empty = (): PatternResult => ({ obstacles: [], decals: [] });
 
+/** Paredes (columnas de soretes) entre los obstáculos ubicados: se agrupan los que están casi a la misma x. */
+export function wallCount(placed: readonly ObstaclePlacement[], tolerance = 6): number {
+  const xs = placed.map((o) => o.x).sort((a, b) => a - b);
+  let walls = 0;
+  let last = -Infinity;
+  for (const x of xs) {
+    if (x - last > tolerance) walls++;
+    last = x;
+  }
+  return walls;
+}
+
+const count = (placed: readonly ObstaclePlacement[], type: ObstaclePlacement['type']) => placed.filter((o) => o.type === type).length;
+/** Lo que pesa cada obstáculo suelto, en decisiones (los que forman paredes o filas se cuentan por pared). */
+const LOOSE_LOAD = { poop: 0.6, looseTile: 0.5, giant: 1, camo: 0.6 } as const;
+const looseLoad = (placed: readonly ObstaclePlacement[]) => placed.reduce((a, o) => a + LOOSE_LOAD[o.type], 0);
+
 export const PATTERNS: Pattern[] = [
   {
     id: 'rest',
+    load: () => 0,
     minD: 0,
     weight: (d) => 1.6 * (1 - d) + 0.3,
     width: (_d, rng) => rng.int(70, 120),
@@ -72,6 +97,7 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'scatter',
+    load: looseLoad,
     minD: 0,
     weight: () => 3,
     width: (_d, rng) => rng.int(150, 210),
@@ -84,6 +110,7 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'tiles',
+    load: looseLoad,
     minD: 0.05,
     weight: () => 1,
     width: (_d, rng) => rng.int(120, 170),
@@ -100,6 +127,8 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'wall',
+    // Una pared con un hueco: hay que ir hasta el hueco.
+    load: (placed) => 1.2 * wallCount(placed),
     minD: 0.1,
     weight: () => 1.5,
     width: (_d, rng) => rng.int(100, 140),
@@ -111,6 +140,8 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'diagonal',
+    // Una fila en diagonal: hay que rodearla por una punta.
+    load: (placed) => (placed.length >= 2 ? 1.3 : looseLoad(placed)),
     minD: 0.15,
     weight: () => 1.2,
     width: (_d, rng) => rng.int(150, 200),
@@ -127,6 +158,8 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'leaves',
+    // Cada montón es una duda (puede esconder un sorete); los soretes sueltos, aparte.
+    load: (placed, decals) => 0.6 * decals.length + 0.6 * count(placed, 'poop'),
     minD: 0.2,
     weight: () => 1.3,
     width: (_d, rng) => rng.int(150, 200),
@@ -150,6 +183,7 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'giant',
+    load: looseLoad,
     minD: 0.3,
     weight: (d) => 1 + d,
     width: (_d, rng) => rng.int(140, 190),
@@ -162,6 +196,8 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'zigzag',
+    // Dos paredes con los huecos en lados opuestos.
+    load: (placed) => 1.2 * wallCount(placed),
     minD: 0.25,
     weight: (d) => 2.4 * d,
     width: (_d, rng) => rng.int(190, 240),
@@ -179,6 +215,8 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'tileRow',
+    // La fila de baldosas se esquiva entera; el sorete del final, aparte.
+    load: (placed) => (count(placed, 'looseTile') > 0 ? 1 : 0) + 0.6 * count(placed, 'poop'),
     minD: 0.2,
     weight: () => 0.9,
     width: (_d, rng) => rng.int(140, 180),
@@ -193,6 +231,8 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'slalom',
+    // Medias paredes alternadas: una decisión por pared.
+    load: (placed) => wallCount(placed),
     minD: 0.35,
     weight: () => 1.4,
     width: (_d, rng) => rng.int(200, 250),
@@ -214,6 +254,8 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'corridor',
+    // Un pasillo largo: se entra una vez y se sigue derecho.
+    load: (placed) => (placed.length > 0 ? 1.5 : 0),
     minD: 0.45,
     weight: () => 1,
     width: (_d, rng) => rng.int(200, 250),
@@ -230,6 +272,8 @@ export const PATTERNS: Pattern[] = [
   },
   {
     id: 'minefield',
+    // Muchos soretes juntos: cada uno pesa un poco menos que suelto.
+    load: (placed) => 0.45 * count(placed, 'poop') + 0.8 * count(placed, 'giant'),
     minD: 0.6,
     weight: (d) => 1.6 * d,
     width: (_d, rng) => rng.int(180, 230),
