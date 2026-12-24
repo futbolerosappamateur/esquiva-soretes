@@ -71,6 +71,8 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
 - **Logros persistentes** que desbloquean personajes, con aviso en pantalla.
 - **La tienda del barrio:** objetos que ayudan en la partida, con las monedas que se juntan jugando
   y sin dinero real. Está explicada en "Cómo jugar".
+- **Carteleras en el barrio:** avisos de la casa y, cuando haya anunciantes, publicidad
+  identificada que nunca interrumpe ([docs/PUBLICIDAD.md](docs/PUBLICIDAD.md)).
 
 ## Novedades de la versión 0.2
 
@@ -179,6 +181,8 @@ y poné el teléfono en horizontal.
 
 - `?objetos=todos` da los cuatro objetos de la tienda sin comprarlos (o `?objetos=espinaca,botas`,
   sólo esos). En desarrollo o con `?debug`.
+- `?avisos=casa-toby` pone ese aviso en todas las carteleras y `?avisos=no` las saca. En desarrollo o
+  con `?debug`.
 
 Los atajos que cambian el nivel, la posición o los objetos (`?seed`, `?env`, `?block`, `?objetos`)
 marcan la partida como asistida: no entra al ranking de velocidad.
@@ -308,6 +312,7 @@ src/
   npc/                    NPC con comportamientos (lógica separada de la vista)
   systems/                colisiones, puntuación, cámara, efectos, monedas y misiones
   world/                  generador de niveles, vista del mundo, temas
+    ads/                  carteleras: dónde van, qué aviso toca, cuándo se cuenta una vista
     crossing/             semáforo, tránsito, lógica y vista de los cruces
     ground/               vereda, cordón y calle de plastilina
     sky/                  cielo, nubes, luna y ciudad lejana de plastilina
@@ -320,16 +325,17 @@ src/
 supabase/migrations/      esquema, seguridad (RLS) y funciones del servidor; reglas generadas
 docs/ONLINE.md            guía del modo online (configuración, seguridad, privacidad, moderación)
 docs/PLAN.md              rumbo acordado y orden de trabajo
+docs/PUBLICIDAD.md        carteleras: reglas, medidas, cómo cargar un aviso y cuántas veces se vio
 docs/PUBLICAR.md          cómo se arma y se sube el sitio (portada pública + demo con contraseña)
 sitio/                    la portada de esquivasoretes.com.ar (npm run sitio arma todo en dist-sitio/)
 tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, guardado, mapa, poderes,
                           cronómetro y récords, perfiles y logros, tienda, vecinas y perro perdido,
-                          rasgos de barrio, gente caminando y música de los barrios)
+                          rasgos de barrio, gente caminando, música de los barrios y carteleras)
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
                           online-rules.mjs (reglas del servidor), online-sandbox/ (servidor de prueba),
-                          suelo/, cielo/ y objetos/ (los modelan con plastilina/) y los conversores de
-                          arte (sprites/, urbanos/, animales/...)
+                          suelo/, cielo/, objetos/ y carteleras/ (los modelan con plastilina/) y los
+                          conversores de arte (sprites/, urbanos/, animales/...)
 ```
 
 ## Cómo extenderlo

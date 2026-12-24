@@ -5,7 +5,8 @@
 //   npm run dev:sandbox                 → (otra terminal) el juego usando este servidor
 //
 // Imita sólo lo que usa el juego: las cuentas (Supabase Auth: crear cuenta,
-// entrar, renovar la sesión, salir) y las llamadas a funciones RPC (PostgREST).
+// entrar, renovar la sesión, salir), las llamadas a funciones RPC (PostgREST) y
+// las imágenes de los avisos (de avisos/, con uno pago de mentira para ver cómo queda).
 // Las funciones son las REALES: corre las migraciones de supabase/migrations
 // en un PostgreSQL local (PGlite), con los mismos roles y permisos.
 //
@@ -45,8 +46,11 @@ const serial = (task) => {
 };
 
 async function setup() {
-  const [{ exists }] = (await db.query(`select exists (select 1 from pg_namespace where nspname = 'auth') as exists`)).rows;
-  if (!exists) await db.exec(fs.readFileSync(path.join(here, 'supabase-shim.sql'), 'utf8'));
+  const has = async (schema) => (await db.query('select 1 from pg_namespace where nspname = $1', [schema])).rows.length > 0;
+  const shim = fs.readFileSync(path.join(here, 'supabase-shim.sql'), 'utf8');
+  if (!(await has('auth'))) await db.exec(shim);
+  // Una base guardada con --persist de antes de que hubiera almacenamiento de archivos.
+  else if (!(await has('storage'))) await db.exec(shim.slice(shim.indexOf('create schema storage')));
   await db.exec(`
     create schema if not exists sandbox;
     create table if not exists sandbox.migrations (name text primary key, applied_at timestamptz not null default now());
@@ -62,6 +66,12 @@ async function setup() {
     await db.query('insert into sandbox.migrations (name) values ($1)', [f]);
     log(`migración aplicada: ${f}`);
   }
+  await db.exec(`
+    insert into public.ads (id, advertiser, label, image_2x1, image_2x3, active)
+    values ('prueba-bicicleteria', 'Bicicletería La Cadena (inventada)', 'BICICLETERÍA LA CADENA',
+      'prueba/bicicleteria-2x1.webp', 'prueba/bicicleteria-2x3.webp', true)
+    on conflict (id) do nothing;
+  `);
 }
 
 // ------------------------------------------------------------------ JWT
@@ -219,6 +229,16 @@ async function handleRpc(fn, body, bearer, apikey) {
   });
 }
 
+// ------------------------------------------------------------- archivos
+
+const AD_FILE = /^\/storage\/v1\/object\/public\/avisos\/([a-z0-9][a-z0-9/_-]*\.webp)$/;
+/** La imagen de un aviso, o null si no está. */
+function adFile(pathname) {
+  const file = AD_FILE.exec(pathname)?.[1];
+  const full = file && path.join(here, 'avisos', file);
+  return full && fs.existsSync(full) ? fs.readFileSync(full) : null;
+}
+
 // ------------------------------------------------------------- HTTP
 
 const CORS = {
@@ -240,6 +260,11 @@ const server = http.createServer((req, res) => {
   req.on('end', async () => {
     try {
       const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`);
+      const image = req.method === 'GET' ? adFile(url.pathname) : null;
+      if (image) {
+        res.writeHead(200, { ...CORS, 'Content-Type': 'image/webp' });
+        return res.end(image);
+      }
       const raw = Buffer.concat(chunks).toString('utf8');
       let body = {};
       if (raw) {
@@ -254,7 +279,7 @@ const server = http.createServer((req, res) => {
       let out;
       if (url.pathname.startsWith('/auth/v1/')) out = await handleAuth(req.method, url.pathname.slice('/auth/v1/'.length), url.searchParams, body, bearer);
       else if (url.pathname.startsWith('/rest/v1/rpc/')) out = await handleRpc(url.pathname.slice('/rest/v1/rpc/'.length), body, bearer, apikey);
-      else out = { status: 404, body: { message: 'Sólo se simulan /auth/v1 y /rest/v1/rpc' } };
+      else out = { status: 404, body: { message: 'Sólo se simulan /auth/v1, /rest/v1/rpc y las imágenes de los avisos' } };
       send(out.status, out.body);
     } catch (e) {
       console.error('[sandbox] error', e);

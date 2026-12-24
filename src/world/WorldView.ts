@@ -6,7 +6,7 @@ import type { SfxName } from '../audio/sfx';
 import { ANIMATED_TREES, TREE_TUNING, treeArtUrl, treeCycle, treeFrameAt, type AnimatedTreeArt } from '../data/trees';
 import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, fallenTints, FOREGROUND_TREES, spotHash, URBAN_ART, URBAN_KEYS } from '../data/urban';
 import { RNG } from '../core/rng';
-import { chooseClayTree, planLevelTrees, plannedTree, visibleBoxes, type Box, type LevelTreePlan } from './clayTrees';
+import { chooseClayTree, coveredByBoxes, coveredByTrees, planLevelTrees, plannedTree, visibleBoxes, type Box, type DrawnTree, type LevelTreePlan } from './clayTrees';
 import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
@@ -151,6 +151,12 @@ export class WorldView {
   /** Los árboles animados del nivel (se cambian por el quieto cuando llega su dibujo). */
   private readonly animatedTrees: AnimatedTree[] = [];
   private treePlan: LevelTreePlan | null = null;
+  /** Los árboles de plastilina con su tamaño (para saber qué tapan). */
+  private readonly drawnTrees: DrawnTree[] = [];
+  /** Los faroles de plastilina: el poste y la luz de cada uno (también para saber qué tapan). */
+  private readonly lampBoxes: Box[] = [];
+  /** Tramos con fondo por capas: ahí no se dibujan las casas del juego. */
+  private readonly backdropSpans: { x0: number; x1: number }[];
   /** Los árboles de plastilina y de qué color son las flores que caen a su pie (null: hojas secas). */
   private readonly fallen: { x: number; y: number; tints: readonly number[] | null }[] = [];
   /** Un sonido de un árbol con evento (el pájaro, el gato), con el volumen según la distancia al pibe. */
@@ -185,6 +191,7 @@ export class WorldView {
 
     const bd = opts.backdrop;
     const segments = bd?.segments ?? [];
+    this.backdropSpans = segments.map((s) => ({ x0: s.facadeX0, x1: s.facadeX1 }));
     for (const f of layout.facades) {
       // Las casas de las cuadras con fondo por capas no se dibujan (las esquinas, sí).
       if (segments.some((s) => f.x >= s.facadeX0 - 0.5 && f.x < s.facadeX1)) continue;
@@ -353,13 +360,16 @@ export class WorldView {
     const halfW = (art.w * size) / art.ppu / 2;
     const entry = this.track(img, p.x - halfW, p.x + halfW);
     if (p.kind === 'tree') {
-      const drawn = this.treePlan ? this.planAnimatedTree(p, entry, tint, this.treePlan) : id!;
-      this.fallen.push({ x: p.x, y: p.y, tints: fallenTints(drawn) });
+      const drawn = this.treePlan ? this.planAnimatedTree(p, entry, tint, this.treePlan) : { id: id!, scale: size, flip };
+      this.drawnTrees.push({ id: drawn.id, scale: drawn.scale, flip: drawn.flip, x: p.x, y: p.y });
+      this.fallen.push({ x: p.x, y: p.y, tints: fallenTints(drawn.id) });
     }
     if (p.kind === 'lamp' && art.head) {
       const headX = p.x + ((art.head.x - art.foot.x) / art.ppu) * (flip ? -1 : 1);
       const headY = p.y + (art.head.y - art.foot.y) / art.ppu;
       this.lampSpots.push({ x: p.x, y: p.y, headX, headY });
+      const top = p.y - art.foot.y / art.ppu;
+      this.lampBoxes.push({ x0: p.x - 2.5, x1: p.x + 2.5, y0: headY + 9, y1: p.y }, { x0: Math.min(p.x, headX) - 8, x1: Math.max(p.x, headX) + 8, y0: top, y1: headY + 9 });
     }
     return true;
   }
@@ -497,16 +507,26 @@ export class WorldView {
    * queda hasta que llega el animado (se baja en segundo plano). Devuelve qué
    * dibujo es el del lugar.
    */
-  private planAnimatedTree(p: PropPlacement, entry: Cullable, tint: number, plan: LevelTreePlan): string {
+  private planAnimatedTree(p: PropPlacement, entry: Cullable, tint: number, plan: LevelTreePlan): { id: string; scale: number; flip: boolean } {
     const choice = plannedTree(p, (this.visible ??= visibleBoxes(this.layout)), plan);
     const art = ANIMATED_TREES[choice.id];
-    if (!art) return choice.id;
+    if (!art) return choice;
     const phase = (((spotHash(p.x, p.y) >>> 7) % 1000) / 1000) * treeCycle(art);
     const tree: AnimatedTree = { entry, art, x: p.x, y: p.y, scale: choice.scale, flip: choice.flip, tint, sprite: null, phase, frame: -1, started: null };
     this.animatedTrees.push(tree);
     // Si su dibujo ya está (otro intento del nivel), va directo: todavía no se dibujó nada.
     if (this.scene.textures.exists(art.key)) this.swapInAnimatedTree(tree);
-    return choice.id;
+    return choice;
+  }
+
+  /** Qué parte de una caja (0 a 1) tapan los árboles y los faroles. */
+  coverOf(box: Box): number {
+    return Math.min(1, coveredByTrees(this.drawnTrees, box) + coveredByBoxes(this.lampBoxes, box));
+  }
+
+  /** ¿Este tramo de vereda tiene un fondo por capas en lugar de las casas del juego? */
+  hasBackdrop(x0: number, x1: number): boolean {
+    return this.backdropSpans.some((s) => x1 > s.x0 && x0 < s.x1);
   }
 
   /** Pone a bajar (en segundo plano) los dibujos de los árboles animados del nivel. Devuelve cuántos faltaban. */

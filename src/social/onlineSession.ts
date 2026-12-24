@@ -272,6 +272,12 @@ export class OnlineSession {
     }
   }
 
+  /** Pedido que no necesita cuenta (los avisos de las carteleras). Espera a que arranque el modo online. */
+  async publicCall<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+    await this.init();
+    return this.need().rpc<T>(fn, args);
+  }
+
   private redirectUrl(): string {
     return `${window.location.origin}${window.location.pathname}`;
   }

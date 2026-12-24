@@ -8,7 +8,10 @@ import { UI_COLORS } from '../config/palette';
 import { PHRASES, TEXTS2 } from '../config/texts';
 import { addPending, bankAchievements, checkCharacterUnlocks } from '../core/achievementsLogic';
 import type { AchievementCounts } from '../data/achievements';
+import { ads } from '../social/adsService';
 import { online } from '../social/onlineSession';
+import { planBillboards } from '../world/ads/adPlan';
+import { AdSystem, billboardsReady } from '../world/ads/AdSystem';
 import { LevelClock } from '../core/LevelClock';
 import type { GameMode, RecordEntry } from '../core/leaderboard';
 import { clamp } from '../core/math';
@@ -239,6 +242,8 @@ export class GameScene extends Phaser.Scene {
   private vehicleTint = 0xffffff;
   /** Animales del barrio (gatos, perros, palomas, gorriones, ratas y lagartijas). */
   private animals?: AnimalSystem;
+  /** Carteleras con avisos, en las paredes y contra las casas. */
+  private billboards?: AdSystem;
   private mode: Mode = 'playing';
   private freeze = 0;
   private phraseCooldown = 0;
@@ -316,6 +321,31 @@ export class GameScene extends Phaser.Scene {
     if (!this.animalsDisabled()) loadAnimalArt(this, ['paloma']);
   }
 
+  /**
+   * Carteleras: siempre en los mismos lugares del nivel, con avisos distintos
+   * en cada intento. ?avisos=no las saca y ?avisos=<id> pone uno solo (para probar; así no se cuentan).
+   */
+  private setupBillboards(): void {
+    const flag = import.meta.env.DEV || debugFlags.enabled ? debugFlags.ads : null;
+    if (flag === 'no' || !billboardsReady(this.textures)) return;
+    const barrioId = this.built.barrio.id;
+    const only = flag === null ? [] : ads.inventory.filter((a) => a.id === flag);
+    this.billboards = new AdSystem(this, {
+      spots: planBillboards(this.layout, {
+        seed: this.built.seed,
+        cover: (box) => this.world.coverOf(box),
+        blocked: (x0, x1) => this.world.hasBackdrop(x0, x1),
+      }),
+      ads: only.length ? only : ads.inventory,
+      barrioId,
+      env: this.built.env,
+      seed: Math.floor(Math.random() * 2 ** 31),
+      onView: (ad) => {
+        if (flag === null) ads.viewed(ad, barrioId);
+      },
+    });
+  }
+
   /** ?animal=no (en desarrollo o con ?debug): sin animales nuevos (quedan las palomas provisorias). */
   private animalsDisabled(): boolean {
     return (import.meta.env.DEV || debugFlags.enabled) && debugFlags.animal === 'no';
@@ -378,6 +408,7 @@ export class GameScene extends Phaser.Scene {
     this.world.onTreeSound = (name, volume) => audio.play(name, volume);
     // Sus dibujos se bajan en segundo plano: hasta que llegan quedan los árboles quietos.
     if (this.world.queueAnimatedTreeArt() > 0) this.load.start();
+    this.setupBillboards();
     this.effects = new EffectsSystem(this);
     this.obstacles = new ObstacleManager(this, layout.obstacles, this.effects);
     this.obstacles.skipBefore(startX);
@@ -624,6 +655,10 @@ export class GameScene extends Phaser.Scene {
     this.traffic = undefined;
     this.animals?.destroy();
     this.animals = undefined;
+    this.billboards?.destroy();
+    this.billboards = undefined;
+    // Lo que se vio en este intento (sin modo online queda en el dispositivo).
+    void ads.flush();
     this.coins.destroy();
     this.mission.destroy();
     this.npcs.destroy();
@@ -747,6 +782,7 @@ export class GameScene extends Phaser.Scene {
     const lookAhead = zoneCtl && !zoneCtl.completed ? zoneCtl.geo.x0 + CROSSING_TUNING.width / 2 - GAME_WIDTH / 2 + 24 : null;
     this.cameraCtl.update(dt, this.player.x, lookAhead);
     this.world.update(dt, this.cameraCtl.left, this.player.x, this.player.y);
+    this.billboards?.update(dt, this.cameraCtl.left);
     this.animals?.update(dt, { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy }, this.cameraCtl.left, this.cameraCtl.right);
     this.traffic?.update(dt, this.cameraCtl.left, this.cameraCtl.right);
     const specialCtx = this.specials ? this.specialContext() : null;

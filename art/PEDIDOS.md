@@ -118,10 +118,9 @@ van aparte: la calle que cruza vista desde arriba, con la senda peatonal.
 > piso: [el objeto].
 
 - El **cartel de la parada de colectivo** (poste con el cartel y el número de la línea).
-- Una **cartelera vacía** para publicidad, en tres formatos (2:1 para paredón o kiosco, 2:3
-  para refugio de colectivo, 16:9 para pantalla): el marco y, adentro, un rectángulo liso de un
-  solo color.
-- El **kiosco de diarios** con su cartelera atrás, también vacía.
+- El **refugio de colectivo** con su cartelera vacía (2:3): el marco y, adentro, un rectángulo liso
+  de un solo color. Las carteleras de paredón y las de pie ya están.
+- El **kiosco de diarios** con su cartelera atrás, también vacía (2:1).
 - **Bolardos, macetones y canteros**, de a varios por imagen y separados.
 
 ### 2.3 Árboles
@@ -201,4 +200,5 @@ Adjuntá la lámina del mismo animal (`animales/`): tiene que ser **el mismo** a
 - ✅ **Los cielos** (24 de diciembre de 2026): día, atardecer, noche y nublado, con las nubes, la
   luna, el sol y las estrellas sueltas, y la **ciudad lejana** de día y de noche. Ver "El cielo" en
   [README.md](README.md).
-- **Carteleras vacías** simples (el marco liso).
+- ✅ **Las carteleras y seis avisos de la casa** (24 de diciembre de 2026). Ver
+  [docs/PUBLICIDAD.md](../docs/PUBLICIDAD.md).

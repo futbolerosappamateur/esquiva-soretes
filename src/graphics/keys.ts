@@ -25,6 +25,9 @@ export const TEX = {
   clayCityNight: 'cielo-ciudad-noche',
   /** Parada, bolsas, kiosco y carteles de esquina de plastilina (scripts/objetos): ver CLAY_PROPS. */
   clayProps: 'objetos-calle',
+  /** Marcos de las carteleras y avisos de la casa de cada formato (scripts/carteleras). */
+  adFrames: 'carteleras-marcos',
+  ads: (format: string) => `carteleras-avisos-${format}`,
   /** Autos y colectivos de plastilina de las calles que cruzan (cuadros `<id>-front` y `<id>-rear`). */
   clayCross: 'objetos-cruces',
   sidewalk: 'sidewalk',

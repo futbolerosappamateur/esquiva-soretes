@@ -152,6 +152,13 @@ const objectArt = (): AssetEntry[] => {
   ];
 };
 
+/** Carteleras de plastilina (npm run carteleras): los marcos y los avisos de la casa. Sin esto, no hay carteleras. */
+const billboardArt = (): AssetEntry[] => {
+  const scale = detectArtScale([4, 6]);
+  const atlas = (key: string, name: string): AssetEntry => ({ kind: 'atlas', key, url: `assets/carteleras/${name}@${scale}.webp`, atlasUrl: `assets/carteleras/${name}@${scale}.json`, smooth: true });
+  return [atlas(TEX.adFrames, 'marcos'), atlas(TEX.ads('2x1'), 'avisos-2x1'), atlas(TEX.ads('2x3'), 'avisos-2x3')];
+};
+
 export const ASSET_MANIFEST: AssetEntry[] = [
   // Logo de la portada, de plastilina y por capas (art/source/marca/logo-principal.png →
   // npm run logo): la placa, el sorete, sus chispas y la luz del farol, que anima ui/clayLogo.ts.
@@ -175,6 +182,7 @@ export const ASSET_MANIFEST: AssetEntry[] = [
   ...groundArt(),
   ...skyArt(),
   ...objectArt(),
+  ...billboardArt(),
   // Ejemplos (descomentar cuando existan los archivos):
   // { kind: 'atlas', key: 'char-pibe-0', url: 'assets/characters/pibe-0.png', atlasUrl: 'assets/characters/pibe-0.json', origin: { x: 0.5, y: 47 / 48 } },
   // { kind: 'image', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },

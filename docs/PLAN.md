@@ -92,8 +92,19 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      (`npm run objetos`).
    - **Falta:** jugar un rato y ajustar los precios y los totales si se hacen cortos o largos
      (`src/data/shop.ts` y `src/data/characters.ts`).
-5. **Publicidad en el juego:** carteleras que traen los avisos del servidor, con avisos de la
-   casa hasta que haya anunciantes, y un conteo de cuántas veces se vio cada uno.
+5. ✅ **Publicidad en el juego** (24 de diciembre de 2026): carteleras que traen los avisos del
+   servidor, con avisos de la casa hasta que haya anunciantes, y un conteo de cuántas veces se vio
+   cada uno. Cómo cargar uno, las medidas y las reglas: [PUBLICIDAD.md](PUBLICIDAD.md).
+   - Unas 10 por nivel: apaisadas sobre los paredones lisos de San Telmo y de pie entre dos casas
+     en los tres barrios. No tapan puertas, esquinas, vecinas ni la misión, y no cambian el nivel.
+   - Seis avisos de la casa, de plastilina (`npm run carteleras`).
+   - Un aviso pago lleva la chapita "PUBLICIDAD", sale en las carteleras por nivel que se le
+     asignen y se puede limitar a un barrio y a unas fechas.
+   - **Para probar:** `?avisos=casa-toby` (uno solo en todas) y `?avisos=no`. El servidor de prueba
+     trae un aviso pago de mentira.
+   - **Falta:** un correo de contacto para anunciantes en la portada (la cartelera "TU AVISO ACÁ"
+     manda ahí), la revisión legal y sumar más lugares (la parte de atrás de los kioscos, los
+     colectivos, pantallas en el centro).
 6. **Online:** prueba cerrada en esquivasoretes.com.ar: el proyecto de Supabase, entrar con
    Google y Facebook, las páginas legales y la publicación automática.
 7. **Arte de plastilina:** que el motor cargue fondos en alta resolución (con la primera pieza

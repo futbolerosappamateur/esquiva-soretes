@@ -11,180 +11,14 @@
 import { generar } from '../plastilina/exportar.mjs';
 import { ball, both, box, cut, join, model, stick } from '../plastilina/formas.mjs';
 import { letters } from '../plastilina/letras.mjs';
-import { clamp, fbm, hash, hex, lerp, mixColor, noise, range, roundEdge, smooth } from '../plastilina/plastilina.mjs';
+import { alfajor, barrel, botas, broche, coin, espinaca, zapatilla, zapatillaChata } from './piezas.mjs';
+import { clamp, hash, hex, mixColor, noise, range, roundEdge, smooth } from '../plastilina/plastilina.mjs';
 
 /** Los íconos se muestran hasta al doble de su tamaño (en la tienda): llevan el doble de detalle. */
 const ICON = { zoom: 2 };
 
-/** Abombado de cilindro parado, con el eje en `cx`. */
-const barrel = (cx, r, tall) => (x) => tall * Math.sqrt(Math.max(0, 1 - ((x - cx) / r) ** 2));
-
-// ================================================================== los objetos de la tienda
-
-function broche() {
-  const wood = (seed) => (x, y) => {
-    const grain = fbm(x * 2.2, y * 0.35, 1.6, 2, seed);
-    return mixColor(hex('#dfa765'), hex('#a8702f'), clamp(0.28 + 0.75 * grain));
-  };
-  // El hueco del agarre y la boca, entre las dos maderitas.
-  const mouth = join(0, ball(7, 11.6, 1.15, 1.5), box(7, 14.6, 0.32, 2.2, 0.2));
-  const leg = (dir) => cut(join(0.4, box(7 + dir * 2.05, 8, 1.75, 7.2, 1, dir * 0.09), box(7 + dir * 2.6, 2.6, 1.6, 2, 0.9, dir * 0.16)), mouth);
-  return model(
-    14,
-    16,
-    [
-      // El resorte: vueltas de alambre.
-      { d: box(7, 6.7, 5.2, 1.65, 1.1), color: hex('#b4bac6'), h: (x, y, d) => 1.5 * roundEdge(d, 1.4) + 0.5 * Math.abs(Math.sin(x * 2.3)), shine: 0.55, skin: 0.3 },
-      { d: leg(-1), color: wood(11), tall: 1.3, bevel: 1.2 },
-      { d: leg(1), color: wood(17), tall: 1.3, bevel: 1.2 },
-    ],
-    { ...ICON, seed: 10 },
-  );
-}
-
-function espinaca() {
-  const round = barrel(7, 6.4, 2.9);
-  const turn = -0.75;
-  const c = Math.cos(turn);
-  const s = Math.sin(turn);
-  // La hoja de la etiqueta, en diagonal.
-  const along = (x, y) => (x - 7) * c + (y - 8.4) * s;
-  const across = (x, y) => -(x - 7) * s + (y - 8.4) * c;
-  const leaf = (x, y) => both(ball(0, 2.1, 3.9), ball(0, -2.1, 3.9))(along(x, y), across(x, y));
-  return model(
-    14,
-    16,
-    [
-      { d: stick(4.2, 11.4, 5.4, 10.1, 0.42), color: hex('#d3e98f'), h: (x, y, d) => round(x) + 0.9 + 0.4 * roundEdge(d, 0.4), skin: 0.2 },
-      {
-        d: leaf,
-        color: (x, y) => mixColor(hex('#d8ee96'), hex('#6f9a3c'), 0.85 * smooth(0.3, 0.08, Math.abs(across(x, y)))),
-        h: (x, y, d) => round(x) + 0.6 + 0.7 * roundEdge(d, 0.7) - 0.35 * smooth(0.35, 0, Math.abs(across(x, y))) + 0.12 * Math.sin((along(x, y) + Math.abs(across(x, y))) * 5),
-        skin: 0.3,
-      },
-      // Los rebordes de arriba y de abajo.
-      { d: box(7, 14.4, 6.05, 0.95, 0.9), color: hex('#aeb5c1'), h: (x, y, d) => round(x) + 0.8 * roundEdge(d, 0.9), shine: 0.5, skin: 0.3 },
-      { d: ball(7, 1.95, 5.3, 1.05), color: hex('#d9dde4'), tall: 0.35, bevel: 0.7, shine: 0.4, skin: 0.5 },
-      { d: box(7, 2.25, 6.05, 1.35, 1.2), color: hex('#b7bdc8'), h: (x, y, d) => round(x) + 0.8 * roundEdge(d, 0.9), shine: 0.5, skin: 0.3 },
-      { d: box(7, 8.35, 5.95, 4.3, 0.5), color: hex('#3c9a48'), h: (x, y, d) => round(x) + 0.45 * roundEdge(d, 0.6), skin: 0.8 },
-      { d: box(7, 8.2, 5.7, 6.6, 1), color: hex('#b7bdc8'), h: (x, y) => round(x) + 0.16 * Math.sin(y * 4.4), shine: 0.5, skin: 0.3 },
-    ],
-    { ...ICON, seed: 40 },
-  );
-}
-
-function botas() {
-  const boot = (dx, dy, light, base, band) => {
-    const shaft = box(dx + 3.7, dy + 5.4, 2.75, 5, 1.1);
-    const foot = join(0, box(dx + 6, dy + 10.2, 4.7, 2.3, 2.2), ball(dx + 8, dy + 9.9, 3, 2.6));
-    return [
-      { d: box(dx + 3.7, dy + 1.35, 3.1, 1, 0.85), color: hex(band), tall: 1, bevel: 0.9, shine: 0.25 },
-      { d: box(dx + 5.9, dy + 12.35, 5.1, 0.95, 0.75), color: hex(base).map((c) => c * 0.62), tall: 0.9, bevel: 0.8 },
-      { d: join(1.6, shaft, foot), color: (x, y) => mixColor(hex(light), hex(base), smooth(dy + 2, dy + 12, y)), h: (x, y, d) => 2.2 * roundEdge(d, 2.3), shine: 0.35 },
-    ];
-  };
-  return model(16, 14, [...boot(0.2, 0.3, '#ffd84a', '#f2b11e', '#dd4433'), ...boot(4.6, 0, '#eebb2c', '#d99a18', '#b93528')], { ...ICON, seed: 70 });
-}
-
-function alfajor() {
-  const crumbs = (x, y, seed) => 0.28 * fbm(x, y, 1, 2, seed);
-  const flakes = Array.from({ length: 34 }, (_, k) => {
-    const r = (n) => hash(k, n, 95);
-    const x = 8 + range(r(1), -6.2, 6.2);
-    const y = 8.75 + range(r(2), -1.25, 1.35);
-    const a = r(3) * Math.PI;
-    const l = range(r(4), 0.25, 0.6);
-    return stick(x - Math.cos(a) * l, y - Math.sin(a) * l, x + Math.cos(a) * l, y + Math.sin(a) * l, 0.21);
-  });
-  const cookie = (light, dark, seed) => (x, y) => mixColor(hex(light), hex(dark), clamp(0.35 + 0.7 * fbm(x, y, 2.2, 3, seed)));
-  return model(
-    16,
-    15,
-    [
-      // La tapa, vista un poco de arriba.
-      { d: ball(8, 4.35, 6.15, 2.15), color: cookie('#fbe9bf', '#e8c98d', 91), h: (x, y, d) => 0.8 * roundEdge(d, 1.6) + crumbs(x, y, 92), shine: 0.04 },
-      { d: join(0, ball(8, 4.6, 6.7, 2.5), box(8, 5.6, 6.7, 1.9, 1.7)), color: cookie('#edcf95', '#cf9f57', 93), h: (x, y, d) => 1.2 * roundEdge(d, 1.5) + crumbs(x, y, 94), shine: 0.04 },
-      // El coco rallado, pegado al dulce de leche.
-      { d: join(0, ...flakes), color: hex('#fbf6ea'), h: (x, y, d) => 2 + 0.4 * roundEdge(d, 0.25), skin: 0, flat: true },
-      { d: join(0.6, box(8, 8.7, 6.35, 1.75, 1.6), ball(4.4, 9.3, 2.2, 1.7), ball(10.8, 9.4, 2.4, 1.7)), color: hex('#ad6428'), tall: 1.7, bevel: 1.6, shine: 0.45 },
-      { d: box(8, 11.4, 6.7, 2.25, 1.8), color: cookie('#e8c688', '#c8954c', 97), h: (x, y, d) => 1.3 * roundEdge(d, 1.6) + crumbs(x, y, 98), shine: 0.04 },
-    ],
-    { ...ICON, seed: 90 },
-  );
-}
-
-// ================================================================== la moneda del barrio
-
-/** La huellita de un perro: es la moneda del barrio. */
-const paw = join(0, ball(4.5, 5.55, 1.5, 1.2), ball(2.6, 4.25, 0.56, 0.74), ball(3.8, 3.05, 0.58, 0.8), ball(5.2, 3.05, 0.58, 0.8), ball(6.4, 4.25, 0.56, 0.74));
-
-/** `turn`: cuánto se ve de la cara (1, de frente). `size` agranda la moneda entera. */
-function coin({ turn = 1, back = false, size = 1, ...opts }) {
-  const c = 4.5 * size;
-  const at = (f, dx = 0) => (x, y) => f((x - c - dx) / (turn * size) + 4.5, y / size) * size * Math.max(0.5, turn);
-  const disc = ball(4.5, 4.5, 4.25);
-  const side = (1 - turn) * 1.9 * size;
-  const gold = (x, y, d) => mixColor(hex('#f6c945'), hex('#d9962a'), 0.55 * smooth(0.2, 0.9, d / size) * smooth(1.6, 0.9, d / size));
-  // El canto: la misma cara, corrida de a poquito hacia el costado.
-  const rim = join(0, ...[-0.5, -0.25, 0, 0.25, 0.5].map((k) => at(disc, k * side)));
-  return model(
-    Math.round(9 * size),
-    Math.round(9 * size),
-    [
-      ...(back || turn < 0.4 ? [] : [{ d: at(paw, -side / 2), color: hex('#ffe07a'), tall: 0.9, bevel: 0.55, shine: 0.5, skin: 0.2 }]),
-      { d: at(disc, -side / 2), color: gold, h: (x, y, d) => 1.1 * roundEdge(d, 0.8 * size) - 0.55 * smooth(0.75 * size, 1.25 * size, d), shine: 0.6, skin: 0.5 },
-      ...(side > 0 ? [{ d: rim, color: hex('#cf8d25'), tall: 1.2, bevel: 1, shine: 0.4 }] : []),
-    ],
-    { seed: 120, ...opts },
-  );
-}
-
-// ================================================================== las zapatillas del marcador
-
-function zapatilla(state) {
-  const white = state === 'sucia' ? '#dcd2c1' : '#ebeae6';
-  const upper = join(1.8, box(6.2, 6.1, 4.1, 3.9, 1.7), box(11, 8, 6.8, 2.5, 2.2), ball(15.3, 8.2, 3.4, 2.6));
-  const mud = join(1.2, ball(13.4, 9.9, 4.8, 2.2), ball(8.2, 10.6, 3.4, 1.7), ball(16.4, 8.7, 2.2, 1.9), ball(4.2, 11, 1.8, 1.1), ball(11.2, 8.4, 1.7, 1.5));
-  const laces = [0, 1, 2].map((k) => stick(8.4 + k * 1.55, 4.6 + k * 0.72, 9.9 + k * 1.5, 5.9 + k * 0.6, 0.34));
-  const smell = (x0) => (x, y) => 0.4 - Math.abs(x - x0 - 0.6 * Math.sin(y * 1.9)) - Math.max(0, Math.abs(y - 3) - 2.1);
-  return model(
-    20,
-    14,
-    [
-      ...(state === 'sucia'
-        ? [
-            { d: smell(16.6), color: hex('#9cc94a'), tall: 0.5, bevel: 0.4, skin: 0, flat: true },
-            { d: smell(18.8), color: hex('#9cc94a'), tall: 0.5, bevel: 0.4, skin: 0, flat: true },
-            { d: mud, color: (x, y) => mixColor(hex('#8a5327'), hex('#5f3516'), clamp(0.4 + fbm(x, y, 2.4, 2, 151))), h: (x, y, d) => 1.7 * roundEdge(d, 1.5) + 0.5 * noise(x / 1.3, y / 1.3, 152), shine: 0.4 },
-          ]
-        : []),
-      { d: join(0, ...laces), color: hex('#4a5266'), tall: 0.6, bevel: 0.35, skin: 0.2 },
-      { d: join(0, stick(5.6, 9, 8.3, 6, 0.62), stick(8.6, 9.1, 11, 6.9, 0.62)), color: hex('#5fb2e8'), tall: 0.55, bevel: 0.5, skin: 0.3 },
-      { d: ball(5.6, 3.05, 2.9, 0.95), color: hex('#5c6578'), tall: 0.2, bevel: 0.5, flat: true },
-      { d: box(10.2, 11.2, 8.8, 1.45, 1.2), color: hex(state === 'sucia' ? '#8d7a66' : '#c3cad6'), h: (x, y, d) => 1.5 * roundEdge(d, 1.1) + 0.12 * Math.sin(x * 3.2) },
-      { d: upper, color: hex(white), h: (x, y, d) => 2.1 * roundEdge(d, 2.4), shine: 0.15 },
-    ],
-    { ...ICON, seed: 140 },
-  );
-}
-
-/** La pisó un auto: chata y con la marca de la cubierta. */
-function zapatillaChata() {
-  const body = join(1.4, ball(10, 9, 8.7, 2.6), box(10, 10.6, 9, 1.3, 1.1));
-  const tread = (x, y) => 0.55 - Math.abs((((x - Math.abs(y - 8.8) * 0.7) % 3) + 3) % 3 - 1.5);
-  const spark = (x, y, a) => stick(x, y, x + Math.cos(a) * 2, y + Math.sin(a) * 2, 0.45);
-  return model(
-    20,
-    14,
-    [
-      { d: join(0, spark(3.4, 5.4, -2.2), spark(10, 4.4, -1.57), spark(16.6, 5.4, -0.94)), color: hex('#ffd23f'), tall: 0.6, bevel: 0.45, skin: 0, flat: true },
-      { d: both(tread, both(body, box(10, 9, 5.6, 4, 1))), color: hex('#4b4754'), h: (x, y, d) => 1.1 - 0.4 * roundEdge(d, 0.4), skin: 0.3, flat: true },
-      { d: stick(4.6, 8, 7, 7.2, 0.5), color: hex('#5fb2e8'), h: () => 1.7, skin: 0.2, flat: true },
-      { d: body, color: (x, y) => mixColor(hex('#eceaf0'), hex('#aeb4c0'), smooth(9.6, 11, y)), tall: 1.6, bevel: 1.9, shine: 0.1 },
-    ],
-    { ...ICON, seed: 160 },
-  );
-}
+/** Una pieza de piezas.mjs, sola. */
+const solo = (p, opts = {}) => model(p.w, p.h, p.parts, { seed: p.seed, ...opts });
 
 // ================================================================== la vereda
 
@@ -486,21 +320,21 @@ function colectivo(facing) {
 const atlases = {
   /** Objetos de la tienda, moneda y zapatillas (ICON_FRAMES y UI_FRAMES). */
   iconos: {
-    'item-broche': broche,
-    'item-espinaca': espinaca,
-    'item-botas': botas,
-    'item-alfajor': alfajor,
-    coin: () => coin({ ...ICON }),
-    'sneaker-clean': () => zapatilla('limpia'),
-    'sneaker-dirty': () => zapatilla('sucia'),
-    'sneaker-flat': zapatillaChata,
+    'item-broche': () => solo(broche(), ICON),
+    'item-espinaca': () => solo(espinaca(), ICON),
+    'item-botas': () => solo(botas(), ICON),
+    'item-alfajor': () => solo(alfajor(), ICON),
+    coin: () => solo(coin(), ICON),
+    'sneaker-clean': () => solo(zapatilla('limpia'), ICON),
+    'sneaker-dirty': () => solo(zapatilla('sucia'), ICON),
+    'sneaker-flat': () => solo(zapatillaChata(), ICON),
   },
   /** La moneda de la vereda, girando. */
   monedas: {
-    c0: () => coin({ size: 10 / 9 }),
-    c1: () => coin({ size: 10 / 9, turn: 0.66 }),
-    c2: () => coin({ size: 10 / 9, turn: 0.16 }),
-    c3: () => coin({ size: 10 / 9, turn: 0.66, back: true }),
+    c0: () => solo(coin({ size: 10 / 9 })),
+    c1: () => solo(coin({ size: 10 / 9, turn: 0.66 })),
+    c2: () => solo(coin({ size: 10 / 9, turn: 0.16 })),
+    c3: () => solo(coin({ size: 10 / 9, turn: 0.66, back: true })),
   },
   /** Lo que se junta en la misión de la basura. */
   basura: { paper: () => basura('paper'), can: () => basura('can'), bottle: () => basura('bottle') },

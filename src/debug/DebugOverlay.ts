@@ -26,6 +26,8 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=arboles     todos los árboles animados, junto a los quietos de siempre (en desarrollo o con ?debug)
  *   ?arbol=todos        en un nivel, todos los dibujos con brisa; ?arbol=naranjo-gato (o el id de otro) hace que todos
  *                       los eventos del nivel sean ese; ?arbol=no, todos quietos (en desarrollo o con ?debug)
+ *   ?avisos=casa-toby   en un nivel, todas las carteleras con ese aviso (no se cuentan las vistas); ?avisos=no, sin
+ *                       carteleras (en desarrollo o con ?debug)
  *   ?prueba=musica      el tema del juego en todos los géneros, para escucharlos uno por uno (en desarrollo o con ?debug)
  *   ?musica=tango       en un nivel, suena ese género en vez del de su barrio; ?musica=villa-crespo, la música de
  *                       ese otro barrio (en desarrollo o con ?debug)
@@ -59,6 +61,8 @@ export interface DebugFlags {
   items: string | null;
   /** Árboles animados: 'todos', el id de uno o 'no' (?arbol=). */
   tree: string | null;
+  /** Avisos de las carteleras: el id de uno para que salga en todas, o 'no' (?avisos=). */
+  ads: string | null;
   /** Música del nivel en vez de la de su barrio: un género (?musica=tango) u otro barrio (?musica=villa-crespo). */
   music: string | null;
 }
@@ -87,6 +91,7 @@ function readFlags(): DebugFlags {
     animal: params.get('animal'),
     items: params.get('objetos'),
     tree: params.get('arbol'),
+    ads: params.get('avisos'),
     music: params.get('musica'),
   };
 }

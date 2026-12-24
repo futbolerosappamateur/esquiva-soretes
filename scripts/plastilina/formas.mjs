@@ -36,6 +36,18 @@ export const cut = (a, b) => (x, y) => Math.min(a(x, y), -b(x, y));
 /** Sólo lo que comparten las dos. */
 export const both = (a, b) => (x, y) => Math.min(a(x, y), b(x, y));
 
+/** Las partes de una pieza, corridas y agrandadas, para ponerla adentro de otro dibujo. */
+export const place = ({ w, h, parts }, x, y, s = 1) =>
+  parts.map((p) => {
+    const inside = (px, py) => px > x - 2 && px < x + w * s + 2 && py > y - 2 && py < y + h * s + 2;
+    return {
+      ...p,
+      d: (px, py) => (inside(px, py) ? p.d((px - x) / s, (py - y) / s) * s : -9),
+      ...(p.h ? { h: (px, py, d) => p.h((px - x) / s, (py - y) / s, d / s) * s } : { tall: (p.tall ?? 1) * s, bevel: (p.bevel ?? 1) * s }),
+      ...(typeof p.color === 'function' ? { color: (px, py, d) => p.color((px - x) / s, (py - y) / s, d / s) } : {}),
+    };
+  });
+
 /**
  * Arma un objeto con partes, de adelante hacia atrás. Cada parte:
  *   d       la forma

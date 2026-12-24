@@ -86,6 +86,41 @@ export function treeOverlap(art: TreeShape, scale: number, flip: boolean, x: num
   return n;
 }
 
+/** Un árbol ya elegido, donde se dibuja. */
+export interface DrawnTree {
+  id: string;
+  scale: number;
+  flip: boolean;
+  x: number;
+  y: number;
+}
+
+/** Qué parte de una caja (0 a 1) queda detrás de los árboles. */
+export function coveredByTrees(trees: readonly DrawnTree[], box: Box): number {
+  let area = 0;
+  for (const t of trees) {
+    const art = treeShapeOf(t.id);
+    if (!art?.rows) continue;
+    const s = t.scale / art.ppu;
+    for (const [ry, l, r] of art.rows) {
+      const y0 = t.y + (ry - art.foot.y) * s;
+      const h = Math.min(y0 + 3 * s, box.y1) - Math.max(y0, box.y0);
+      if (h <= 0) continue;
+      const x0 = t.x + (t.flip ? art.foot.x - r : l - art.foot.x) * s;
+      const w = Math.min(x0 + (r - l) * s, box.x1) - Math.max(x0, box.x0);
+      if (w > 0) area += w * h;
+    }
+  }
+  return Math.min(1, area / ((box.x1 - box.x0) * (box.y1 - box.y0)));
+}
+
+/** Qué parte de una caja (0 a 1) tapan otras cajas. */
+export function coveredByBoxes(boxes: readonly Box[], box: Box): number {
+  let area = 0;
+  for (const b of boxes) area += Math.max(0, Math.min(b.x1, box.x1) - Math.max(b.x0, box.x0)) * Math.max(0, Math.min(b.y1, box.y1) - Math.max(b.y0, box.y0));
+  return Math.min(1, area / ((box.x1 - box.x0) * (box.y1 - box.y0)));
+}
+
 /** Sólo importan las cajas cerca (las copas miden hasta ~110 unidades de ancho a cada lado). */
 function boxesNear(p: PropPlacement, boxes: readonly Box[]): Box[] {
   return boxes.filter((b) => b.x1 > p.x - 130 && b.x0 < p.x + 130 && b.y0 < p.y);

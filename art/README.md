@@ -194,6 +194,9 @@ arman con formas simples. Tarda unos segundos y deja un atlas por grupo en
 | `semaforos`, `peatonal` | Los semáforos de los cruces, y el del marcador, al doble de tamaño |
 | `cruces` | Los autos, el taxi y el colectivo de las calles que cruzan, de frente y de atrás, con su sombra |
 
+Las carteleras y los avisos de la casa salen igual, con `npm run carteleras`
+(`scripts/carteleras/` → `public/assets/carteleras/`).
+
 - **Para sumar o cambiar una pieza:** cada una es una lista de partes, de adelante hacia
   atrás, armada con bolas, cajas redondeadas y choricitos (`scripts/plastilina/formas.mjs`).
   Las letras en relieve salen de `scripts/plastilina/letras.mjs`, con la tipografía del juego.
@@ -470,9 +473,13 @@ donde va y los árboles propios del tramo).
 
 ### Carteleras para publicidad
 
-El juego va a mostrar avisos en el escenario: carteleras en los paredones, la
-parte de atrás de los kioscos de diarios, el panel de los refugios de
-colectivo, pantallas en el centro, el costado de los colectivos... Para eso:
+Ya hay dos, hechas por programa (24 de diciembre de 2026): la **cartelera** de
+paredón, apaisada, y la **afichera** de pie, vertical. Las medidas de los avisos
+están en [docs/PUBLICIDAD.md](../docs/PUBLICIDAD.md).
+
+Más adelante puede haber en otros lugares: la parte de atrás de los kioscos de
+diarios, el panel de los refugios de colectivo, pantallas en el centro, el
+costado de los colectivos... Para dibujar una:
 
 - Dibujá la cartelera **vacía**: el marco y, adentro, un rectángulo liso de un
   solo color. El juego pone el aviso adentro (y lo cambia sin tocar el dibujo).

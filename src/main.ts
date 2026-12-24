@@ -30,6 +30,7 @@ import { ProfileSelectScene } from './scenes/ProfileSelectScene';
 import { RecordsScene } from './scenes/RecordsScene';
 import { ShopScene } from './scenes/ShopScene';
 import { WorldMapScene } from './scenes/WorldMapScene';
+import { ads } from './social/adsService';
 import { online } from './social/onlineSession';
 import { openAccountPanel, openPublicProfile } from './social/ui/accountPanel';
 import { attachOverlay, isPanelOpen } from './social/ui/overlay';
@@ -109,6 +110,7 @@ online.on(() => {
   }
 });
 void online.init();
+void ads.start();
 
 // Acceso para pruebas automatizadas y depuración (sólo en desarrollo o con ?debug).
 if (import.meta.env.DEV || debugFlags.enabled) {

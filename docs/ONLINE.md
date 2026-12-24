@@ -109,6 +109,8 @@ El servidor de prueba corre las **mismas migraciones** en un PostgreSQL local
 (PGlite) e imita lo mínimo de Supabase. No manda correos (las cuentas quedan
 confirmadas en el acto) y los datos se borran al cerrarlo; con
 `npm run online:sandbox -- --persist` se guardan en `.online-sandbox/`.
+Trae cargado un aviso pago de mentira, para ver cómo queda en las carteleras
+([PUBLICIDAD.md](PUBLICIDAD.md)).
 **No es para producción.**
 
 ## Configurar Supabase paso a paso
@@ -290,6 +292,9 @@ apodo, avatar elegido de una lista, personaje favorito, progreso, partidas y
 preferencias de privacidad. **Qué no se pide:** nombres reales, fotos,
 ubicación ni fecha de nacimiento.
 
+**Los avisos de las carteleras** no dependen de quién juega y se cuentan sólo en
+totales por aviso, día y barrio: no queda registrado quién vio qué.
+
 - La cuenta la crea un **adulto**, que lo confirma en el primer ingreso
   (queda registrado con la versión de las condiciones).
 - Los **perfiles supervisados** (para chicos) no tienen correo propio y
@@ -381,6 +386,7 @@ monedas, la misma migración les da el personaje a quienes ya llegaban.
 | `profile_items`, `purchases` | Objetos de la tienda que tiene cada perfil y sus compras. |
 | `runs` | Cada partida: usuario, perfil y apodo, personaje, barrio, nivel, tiempo, puntaje, fecha, modalidad, estado de validación, si se retomó desde un checkpoint y objetos usados. |
 | `friendships`, `blocks`, `reports`, `challenges` | Funciones sociales. |
+| `ads`, `ad_daily_views` | Avisos de las carteleras y cuántas veces se vio cada uno por día y barrio ([PUBLICIDAD.md](PUBLICIDAD.md)). |
 
 Funciones para el juego: `get_my_state`, `accept_terms`, `create_profile`,
 `update_profile`, `delete_profile`, `delete_my_data`, `submit_run`, `buy_item`,
@@ -388,8 +394,10 @@ Funciones para el juego: `get_my_state`, `accept_terms`, `create_profile`,
 `find_profile`, `import_local_progress`, `block_profile`, `unblock_profile`,
 `get_blocked`, `report_profile`, `send_friend_request`,
 `respond_friend_request`, `remove_friend`, `get_friends`, `create_challenge`,
-`respond_challenge`, `get_challenges`. Sólo con la clave secreta (moderación):
-`moderate_nickname`, `set_run_status`, `set_account_ban`, `resolve_report`.
+`respond_challenge`, `get_challenges`, `get_active_ads`, `add_ad_views` (estas dos
+y los rankings, también sin cuenta). Sólo con la clave secreta (moderación e
+informes): `moderate_nickname`, `set_run_status`, `set_account_ban`,
+`resolve_report`, `ad_report`.
 
 ## Próximas etapas
 
