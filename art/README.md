@@ -16,8 +16,9 @@ textura y marcas de dedos, luz cálida de atardecer y colores porteños
 (adoquines, baldosas, faroles, toldos a rayas, paredes descascaradas). Ya
 están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
 `piba-plastilina-*.png` y `skater-plastilina-*.png`), los autos, los animales,
-los árboles y los objetos de la vereda. Siguen provisionales, en pixel art, las
-fachadas, el suelo, la gente del barrio y los demás personajes; y dibujados por
+los árboles, los objetos de la vereda y el piso (éste no sale de un dibujo: lo
+modela un programa, ver "El piso"). Siguen provisionales, en pixel art, las
+fachadas, la gente del barrio y los demás personajes; y dibujados por
 código, los íconos (los de la tienda ya están pedidos en [PEDIDOS.md](PEDIDOS.md)).
 
 **En el juego los fondos van de frente**, no en perspectiva como en esas dos
@@ -50,8 +51,8 @@ capas, de atrás para adelante (medidas en píxeles):
 | Esquina (fin de cuadra) | La calle que cruza, con la senda peatonal, vista desde arriba. | 112 × 170 u | 448 × 680 | 672 × 1020 |
 | Cruce con semáforo | Ochavas, calzada y senda. Los semáforos y los autos que cruzan van aparte. | 140 × 214 u | 560 × 856 | 840 × 1284 |
 
-Vereda, cordón y calle pueden venir juntos, en una sola tira de 142 u de alto
-(568 px ×4, 852 px ×6).
+La vereda, el cordón, la calle y las dos esquinas **ya están** ("El piso", más
+abajo): no hace falta pedirlos.
 
 ### Fachadas
 
@@ -121,11 +122,39 @@ antes del nivel) y `frente` (las copas de primer plano: se bajan después).
   la luz se prende donde está el farol del dibujo.
 - **Soretes** (10): cada tipo de obstáculo (común, gigante, camuflado) conserva
   su huella y alterna entre dos dibujos parecidos según el lugar.
-- **Falta**: el sorete **pisado** de plastilina (mientras tanto se ve el
-  provisional), árboles de otoño e invierno (pelados), el cartel de la parada
+- **Falta**: árboles de otoño e invierno (pelados), el cartel de la parada
   de colectivo, y los árboles con **más resolución**: vinieron a 2 px por
   unidad (la mitad de lo mínimo para 1920×1080). Un árbol de 6 m mide 190 u:
   760 px de alto a ×4, 1140 a ×6.
+
+### El piso
+
+El piso no sale de ningún dibujo: `npm run suelo` (`scripts/suelo/`) lo modela con
+cuentas. Cada pieza es un relieve (bordes redondeados, amasado, huellas de dedos) y un
+color, iluminados con el mismo sol cálido de arriba a la izquierda. Así las baldosas
+respetan justo la grilla del juego, cosa que a los generadores de imágenes les cuesta.
+Tarda unos 15 segundos y deja todo en `public/assets/suelo/`, a ×4 y a ×6 (hace falta
+Python con Pillow, para los `.webp`). El juego lo carga por el manifiesto
+(`groundArt`, en `src/assets/manifest.ts`); si un archivo falta, queda el provisional.
+
+| Archivo | Qué tiene |
+| --- | --- |
+| `vereda` | Baldosas de 16 × 8 u y el cordón. Se repite cada 320 u y vuelve a empezar en cada cuadra, como la grilla de las baldosas flojas |
+| `calle` | Adoquines; se repite cada 320 u en todo el nivel |
+| `cruce`, `final` | La calle que cruza (con semáforo, y la última): adoquines, senda, rampas con baldosas amarillas de botones y, al fondo, las copas de la cuadra siguiente |
+| `detalles` | Tapas, remiendos, pozos, grietas, rejillas, papeles, cazuelas, baldosas levantadas por las raíces y hojas sueltas |
+| `floja` | La baldosa floja, quieta y pisada |
+| `hojas`, `hojas-tapa` | Los montones de hojas secas y las que tapan a medias al sorete camuflado |
+| `pisados` | Los soretes pisados, con la suela marcada |
+
+- **Para ajustar algo** (un color, el ancho de las juntas): los valores están arriba de
+  todo en `scripts/suelo/generar-suelo.mjs`. `npm run suelo -- vereda` hace una sola
+  pieza y `-- --rapido`, todas en 4 segundos con menos detalle, para ir probando.
+- **Nada marrón** que no sea un sorete: la tierra de los pozos es gris a propósito.
+- **Las flores caídas** toman el color del árbol que quedó en ese lugar (`fallenTints`,
+  en `src/data/urban.ts`).
+- El dibujo no cambia el nivel: los lugares, las colisiones y los récords son los mismos
+  (`tests/ground.test.ts` revisa que las flojas y las tapas caigan justo en una baldosa).
 
 **Filtro suave.** El juego nació en pixel art y por defecto muestra las
 texturas sin suavizar. Los atlas de plastilina (personajes, objetos de la
@@ -363,16 +392,11 @@ donde va y los árboles propios del tramo).
    caminar en profundidad (344 px ×4, 516 px ×6) y **50 u de calle**. Llegó
    aparte en el **paquete v02 ("suelo técnico", 29 de noviembre de 2026)**:
    vereda, cordón y calle de adoquines vistos desde arriba, a ×6 y repetibles
-   cada 960 px (160 u). El juego ya lo usa (sus fuentes están en
-   `source/fondos/aguaribay-suelo-v02/`), pero es un **patrón de prueba**, no
-   de plastilina. Para el definitivo:
-   - De plastilina, con la misma luz que las fachadas.
-   - **Baldosas de 16 × 8 u** (96 × 48 px ×6, 64 × 32 px ×4), con la primera
-     fila apoyada en el borde de arriba de la vereda: es la grilla de las
-     baldosas flojas del juego. Las del v02 miden unas 13 × 11 u y las flojas
-     (los rectángulos grises) no coinciden con las dibujadas.
-   - **La baldosa floja dibujada aparte**, igual a las de la vereda (quieta y
-     levantada), y las cazuelas de los árboles.
+   cada 960 px (160 u). Era un **patrón de prueba** (sus fuentes están en
+   `source/fondos/aguaribay-suelo-v02/`) y sus baldosas, de unas 13 × 11 u, no
+   coincidían con las flojas. **Ya no hace falta pedirlo:** en los niveles se usa
+   el piso de plastilina del juego ("El piso", arriba) también en estos tramos.
+   El del paquete se ve sólo en la escena de prueba.
 3. **Escala: realista** (decidido el 29 de noviembre de 2026, después de
    probar las tres). Las puertas y las casas miden lo que medirían al lado del
    pibe, que así se ve como un chico de 1,35 m. El precio: la franja de 128 u

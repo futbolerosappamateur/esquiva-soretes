@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { DEPTH } from '../config/constants';
 import { PLAYER_TUNING } from '../config/balance';
 import { clamp } from '../core/math';
 import { ANIM, type PlayerAnim } from '../graphics/animations';
-import { FX_FRAMES, TEX } from '../graphics/keys';
+import { TEX } from '../graphics/keys';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
+import { addShadow } from '../graphics/shadow';
 import type { CelebrationStyle, CharacterStats } from '../data/characters';
 import type { Footprint } from '../systems/Collision';
 import { PlayerMotor, type BlockedFn, type MotorBounds, type MotorControls } from './PlayerMotor';
@@ -70,7 +70,7 @@ export class Player {
   ) {
     this.motor = new PlayerMotor(x, y, stats);
     this.dirt = clamp(dirt, 0, 2);
-    this.shadow = scene.add.image(x, y, TEX.fx, FX_FRAMES.shadow).setAlpha(0.3).setDepth(DEPTH.shadow);
+    this.shadow = addShadow(scene, x, y);
     this.sprite = fitToTexture(scene.add.sprite(x, y, TEX.player(this.dirt), 'idle0').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY));
     this.playAnim('idle');
     this.syncSprite();
@@ -173,7 +173,7 @@ export class Player {
     this.sprite.setFlipX(m.facing < 0);
     this.shadow.setPosition(Math.round(m.x), Math.round(m.y));
     const s = 1 - Math.min(0.5, m.z / 60);
-    this.shadow.setScale(s);
+    fitToTexture(this.shadow, s);
     this.shadow.setAlpha(0.3 * (0.5 + 0.5 * s));
   }
 

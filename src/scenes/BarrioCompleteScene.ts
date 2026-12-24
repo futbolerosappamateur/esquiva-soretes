@@ -10,6 +10,7 @@ import { ANIM } from '../graphics/animations';
 import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
+import { addShadow } from '../graphics/shadow';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
 import { addText } from '../ui/text';
@@ -46,7 +47,7 @@ export class BarrioCompleteScene extends Phaser.Scene {
     // El personaje festeja.
     const hero = fitToTexture(this.add.sprite(cx - 96, 178, TEX.player(0), 'win0').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY), 2);
     hero.play(ANIM.player(0, 'win'));
-    this.add.image(cx - 96, 178, TEX.fx, FX_FRAMES.shadow).setScale(2).setAlpha(0.3).setDepth(-1);
+    addShadow(this, cx - 96, 178, 2).setDepth(-1);
 
     if (barrio) {
       const { stars, max } = barrioStars(saveStore.get(), barrio);

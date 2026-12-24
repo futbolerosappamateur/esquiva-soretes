@@ -91,6 +91,27 @@ function plaf(): PixelCanvas {
   return pc;
 }
 
+/** Sombra del piso: se desvanece hacia el borde (a tamaño 1, la mancha oscura mide unas 16 × 6 u). Se muestra con addShadow. */
+function softShadow(textures: Phaser.Textures.TextureManager): void {
+  const W = 20;
+  const H = 8;
+  const PPU = 6;
+  const tex = textures.createCanvas(TEX.softShadow, W * PPU, H * PPU);
+  if (!tex) return;
+  const ctx = tex.context;
+  const fade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  fade.addColorStop(0, 'rgba(42, 24, 56, 1)');
+  fade.addColorStop(0.55, 'rgba(42, 24, 56, 0.92)');
+  fade.addColorStop(1, 'rgba(42, 24, 56, 0)');
+  ctx.translate((W * PPU) / 2, (H * PPU) / 2);
+  ctx.scale((W * PPU) / 2, (H * PPU) / 2);
+  ctx.fillStyle = fade;
+  ctx.fillRect(-1, -1, 2, 2);
+  tex.refresh();
+  tex.customData = { meta: { displayScale: 1 / PPU, smooth: true } };
+  tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+}
+
 export function generateEffectTextures(textures: Phaser.Textures.TextureManager): void {
   const drop = new PixelCanvas(2, 2);
   drop.rect(0, 0, 2, 2, '#8fb8cc').px(0, 0, '#d4ecf7');
@@ -98,8 +119,6 @@ export function generateEffectTextures(textures: Phaser.Textures.TextureManager)
   chunk.rect(0, 0, 3, 3, PAL.poop).px(0, 0, PAL.poopLight).px(2, 2, PAL.poopDark);
   const confetti = new PixelCanvas(3, 2);
   confetti.rect(0, 0, 3, 2, '#ffffff');
-  const shadow = new PixelCanvas(16, 6);
-  shadow.ellipse(0, 0, 16, 6, '#2a1838');
 
   packStrip(textures, TEX.fx, [
     { name: FX_FRAMES.dust, canvas: dust(6) },
@@ -108,11 +127,12 @@ export function generateEffectTextures(textures: Phaser.Textures.TextureManager)
     { name: FX_FRAMES.chunk, canvas: chunk },
     { name: FX_FRAMES.spark, canvas: spark() },
     { name: FX_FRAMES.confetti, canvas: confetti },
-    { name: FX_FRAMES.shadow, canvas: shadow },
+
     { name: FX_FRAMES.exclaim, canvas: exclaim() },
     { name: FX_FRAMES.leaf, canvas: leaf() },
   ]);
   buildSheet(textures, TEX.stink, stinkFrames(), 3);
   buildSheet(textures, TEX.fly, flyFrames(), 2);
   plaf().addTo(textures, TEX.plaf);
+  softShadow(textures);
 }

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { DEPTH } from '../config/constants';
 import { ANIM } from '../graphics/animations';
-import { FX_FRAMES, TEX } from '../graphics/keys';
+import { TEX } from '../graphics/keys';
+import { addShadow } from '../graphics/shadow';
 import { NPC_FRAME } from '../graphics/textures/npcTextures';
 import { SpeechBubble } from '../ui/speechBubble';
 import { Pedestrian, type CrowdBlocker, type CrowdPlayer } from '../world/crowd';
@@ -46,7 +46,7 @@ export class CrowdSystem {
     this.blockers = [...blockers].sort((a, b) => a.x - b.x);
     for (const p of placements) {
       const logic = new Pedestrian(p);
-      const shadow = scene.add.image(p.x, p.y, TEX.fx, FX_FRAMES.shadow).setAlpha(0.3).setDepth(DEPTH.shadow);
+      const shadow = addShadow(scene, p.x, p.y);
       const sprite = scene.add
         .sprite(p.x, p.y, TEXTURES[p.kind], 'walk0')
         .setOrigin(0.5, (NPC_FRAME.groundY + 1) / NPC_FRAME.h)

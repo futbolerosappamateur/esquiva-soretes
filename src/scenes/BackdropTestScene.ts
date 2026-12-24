@@ -15,6 +15,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
 import { CameraController } from '../systems/CameraController';
 import { footprintsOverlap, type Footprint } from '../systems/Collision';
 import { addText } from '../ui/text';
+import { addClayGround, addCornerStreet } from '../world/ground/groundView';
 import { CROSS_STREET_WIDTH } from '../world/LevelGenerator';
 import { backdropLoaded, prepareBackdrop, queueBackdrop } from '../world/backdrop/backdropAssets';
 import {
@@ -219,17 +220,21 @@ export class BackdropTestScene extends Phaser.Scene {
       return o;
     };
     add(this.add.image(endA, LAYOUT.facadeBaseY, TEX.facade('esquina-final')).setOrigin(0, 1).setDepth(DEPTH.facades));
-    add(this.add.image(crossX, LAYOUT.facadeBaseY - 28, TEX.crossStreet).setOrigin(0, 0).setDepth(DEPTH.groundOverlay + 1));
+    add(addCornerStreet(this, TEX.crossStreet, crossX, LAYOUT.facadeBaseY - 28));
     add(this.add.image(startB, LAYOUT.facadeBaseY, TEX.facade('esquina-inicio')).setOrigin(0, 1).setDepth(DEPTH.facades));
     // Debajo de la calle transversal, el piso de siempre (en los niveles cubre toda la pantalla).
-    const floor = (y: number, h: number, key: string) => {
-      const x0 = crossX - 16;
-      const ts = add(this.add.tileSprite(x0, y, startB - x0 + 16, h, key).setOrigin(0, 0).setDepth(DEPTH.ground));
-      ts.tilePositionX = x0;
-    };
-    floor(LAYOUT.sidewalkTop, LAYOUT.sidewalkBottom - LAYOUT.sidewalkTop, TEX.sidewalk);
-    floor(LAYOUT.curbTop, LAYOUT.curbHeight, TEX.curb);
-    floor(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street);
+    const corner = { anchor: 0, x0: crossX - 16, x1: startB + 16 };
+    const clay = addClayGround(this, [corner], corner);
+    if (clay) for (const p of clay) add(p.img);
+    else {
+      const floor = (y: number, h: number, key: string) => {
+        const ts = add(this.add.tileSprite(corner.x0, y, corner.x1 - corner.x0, h, key).setOrigin(0, 0).setDepth(DEPTH.ground));
+        ts.tilePositionX = corner.x0;
+      };
+      floor(LAYOUT.sidewalkTop, LAYOUT.sidewalkBottom - LAYOUT.sidewalkTop, TEX.sidewalk);
+      floor(LAYOUT.curbTop, LAYOUT.curbHeight, TEX.curb);
+      floor(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street);
+    }
     this.corners = [
       { x: endA, label: 'ESQUINA PROVISIONAL' },
       { x: crossX, label: 'CALLE TRANSVERSAL' },

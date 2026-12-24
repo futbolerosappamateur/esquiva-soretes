@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { DEPTH, LAYOUT } from '../../config/constants';
 import { vehicleTextureKey } from '../../data/vehicles';
-import { TEX } from '../../graphics/keys';
+import { STOP_LINE_FRAME, TEX } from '../../graphics/keys';
+import { fitToTexture } from '../../graphics/renderScale';
 import { CROSSING_TOP_Y, SIGNAL_FRAMES } from '../../graphics/textures/crossingTextures';
+import { addCornerStreet } from '../ground/groundView';
 import { CROSSWALK_Y0, TRAFFIC_NEAR_STOP_Y, type CrossingController } from './CrossingController';
 import type { Vehicle } from './TrafficSim';
 
@@ -15,7 +17,8 @@ const FAR_CLIP_Y = CROSSING_TOP_Y + 2;
  */
 export class CrossingView {
   private readonly road: Phaser.GameObjects.Image;
-  private readonly stopLine: Phaser.GameObjects.Rectangle;
+  /** Línea de frenado: pintada con plastilina o, si no se cargó, un rectángulo. */
+  private readonly stopLine: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle;
   private readonly vehSignal: Phaser.GameObjects.Image;
   private readonly pedSignal: Phaser.GameObjects.Image;
   private readonly pedSignalNear: Phaser.GameObjects.Image;
@@ -31,11 +34,18 @@ export class CrossingView {
     nightLights: boolean,
   ) {
     const g = ctl.geo;
-    this.road = scene.add.image(g.x0, CROSSING_TOP_Y, TEX.crossingRoad).setOrigin(0, 0).setDepth(DEPTH.groundOverlay + 1);
+    this.road = addCornerStreet(scene, TEX.crossingRoad, g.x0, CROSSING_TOP_Y);
     // Línea de frenado del lado por donde llegan los autos (los que vienen desde la cámara
     // frenan antes de la calle principal, fuera de la pantalla).
     const stopY = g.dir === 1 ? CROSSWALK_Y0 - 5 : TRAFFIC_NEAR_STOP_Y + 1;
-    this.stopLine = scene.add.rectangle(g.roadX0 + 2, stopY, g.roadX1 - g.roadX0 - 4, 2, 0xf2efe6, 0.9).setOrigin(0, 0).setDepth(DEPTH.groundOverlay + 2);
+    const painted = scene.textures.get(TEX.decals).has(STOP_LINE_FRAME);
+    this.stopLine = (
+      painted
+        ? fitToTexture(scene.add.image(g.roadX0 + 2, stopY, TEX.decals, STOP_LINE_FRAME))
+        : scene.add.rectangle(g.roadX0 + 2, stopY, g.roadX1 - g.roadX0 - 4, 2, 0xf2efe6, 0.9)
+    )
+      .setOrigin(0, 0)
+      .setDepth(DEPTH.groundOverlay + 2);
 
     // Semáforo vehicular en la ochava de este lado; el peatonal, enfrente (mirando al jugador).
     const baseY = LAYOUT.walkMinY - 6;
@@ -133,7 +143,8 @@ export class CrossingView {
 
   setTint(tint: number): void {
     this.road.setTint(tint);
-    this.stopLine.setFillStyle(0xf2efe6, 0.6);
+    if (this.stopLine instanceof Phaser.GameObjects.Image) this.stopLine.setTint(tint);
+    else this.stopLine.setFillStyle(0xf2efe6, 0.6);
     this.poles.forEach((p) => p.setTint(tint));
   }
 

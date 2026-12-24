@@ -18,6 +18,7 @@
     "logo": "node scripts/logo/capas-logo.mjs",
     "sitio": "node scripts/build-sitio.mjs",
     "fondos": "node scripts/fondos/convert-tramo.mjs",
+    "suelo": "node scripts/suelo/generar-suelo.mjs",
     "vehiculos": "node scripts/vehiculos/convert-vehiculos.mjs",
     "urbanos": "node scripts/urbanos/convert-urbanos.mjs",
     "animales": "node scripts/animales/convert-animales.mjs",

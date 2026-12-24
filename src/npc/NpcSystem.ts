@@ -4,6 +4,7 @@ import { npcLookFor } from '../data/characters';
 import { NPC_DEFS } from '../data/npcs';
 import { ANIM } from '../graphics/animations';
 import { FX_FRAMES, TEX } from '../graphics/keys';
+import { addShadow } from '../graphics/shadow';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
 import { SpeechBubble } from '../ui/speechBubble';
 import { createBehavior } from './behaviors';
@@ -28,7 +29,7 @@ class NpcView {
     private readonly actor: NpcActor,
     private readonly look: string,
   ) {
-    this.shadow = scene.add.image(actor.x, actor.y, TEX.fx, FX_FRAMES.shadow).setAlpha(0.3).setDepth(DEPTH.shadow);
+    this.shadow = addShadow(scene, actor.x, actor.y);
     this.sprite = scene.add.sprite(actor.x, actor.y, TEX.npc(look), 'idle').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY);
   }
 

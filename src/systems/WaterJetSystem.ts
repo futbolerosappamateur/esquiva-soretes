@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { DEPTH } from '../config/constants';
 import { ANIM } from '../graphics/animations';
-import { FX_FRAMES, TEX } from '../graphics/keys';
+import { TEX } from '../graphics/keys';
+import { addShadow } from '../graphics/shadow';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
 import { SpeechBubble } from '../ui/speechBubble';
 import type { WaterLadyPlacement } from '../world/LevelLayout';
@@ -52,7 +53,7 @@ export class WaterJetSystem {
   ) {
     for (const p of placements) {
       const logic = new Sprinkler(p.x, p.y, p.offset, startX);
-      const shadow = scene.add.image(p.x, p.y, TEX.fx, FX_FRAMES.shadow).setAlpha(0.3).setDepth(DEPTH.shadow);
+      const shadow = addShadow(scene, p.x, p.y);
       const sprite = scene.add
         .sprite(p.x, p.y, TEX.npc('senora'), 'idle')
         .setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY)

@@ -21,6 +21,7 @@
  * `char-<look>-2` (zapatillas limpias, una sucia, dos sucias). Opcionalmente,
  * `char-<look>-portrait`: la ilustración grande para la selección de personaje.
  */
+import { TEX } from '../graphics/keys';
 import { detectArtScale } from '../graphics/renderScaleDetect';
 
 export interface Origin {
@@ -87,6 +88,30 @@ export function portraitKey(look: string): string {
   return `char-${look}-portrait`;
 }
 
+/**
+ * Piso de plastilina (scripts/suelo/generar-suelo.mjs → npm run suelo): vereda
+ * con cordón, calle, las dos esquinas, los detalles del piso, la baldosa floja,
+ * las hojas secas y los soretes pisados.
+ */
+const groundArt = (): AssetEntry[] => {
+  const scale = detectArtScale([4, 6]);
+  const url = (name: string, ext = 'webp') => `assets/suelo/${name}@${scale}.${ext}`;
+  const image = (key: string, name: string): AssetEntry => ({ kind: 'image', key, url: url(name), smooth: true, displayScale: 1 / scale });
+  // La escala de los atlas viene en su .json.
+  const atlas = (key: string, name: string): AssetEntry => ({ kind: 'atlas', key, url: url(name), atlasUrl: url(name, 'json'), smooth: true });
+  return [
+    image(TEX.claySidewalk, 'vereda'),
+    image(TEX.clayStreet, 'calle'),
+    image(TEX.crossingRoad, 'cruce'),
+    image(TEX.crossStreet, 'final'),
+    atlas(TEX.decals, 'detalles'),
+    atlas(TEX.looseTile, 'floja'),
+    atlas(TEX.leafPile, 'hojas'),
+    image(TEX.leafCover, 'hojas-tapa'),
+    atlas(TEX.claySquash, 'pisados'),
+  ];
+};
+
 export const ASSET_MANIFEST: AssetEntry[] = [
   // Logo de la portada, de plastilina y por capas (art/source/marca/logo-principal.png →
   // npm run logo): la placa, el sorete, sus chispas y la luz del farol, que anima ui/clayLogo.ts.
@@ -107,6 +132,7 @@ export const ASSET_MANIFEST: AssetEntry[] = [
   // La Nena del Monopatín: art/source/skater-plastilina-*.png.
   ...characterArt('skater', [4, 6]),
   characterPortrait('skater'),
+  ...groundArt(),
   // Ejemplos (descomentar cuando existan los archivos):
   // { kind: 'atlas', key: 'char-pibe-0', url: 'assets/characters/pibe-0.png', atlasUrl: 'assets/characters/pibe-0.json', origin: { x: 0.5, y: 47 / 48 } },
   // { kind: 'image', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },

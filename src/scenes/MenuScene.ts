@@ -9,10 +9,11 @@ import { saveStore } from '../core/save';
 import { applyPlayerCharacter } from '../graphics/characterTextures';
 import { ObstacleManager } from '../entities/obstacles/ObstacleManager';
 import { ANIM, cycleDistance } from '../graphics/animations';
-import { FX_FRAMES, TEX, UI_FRAMES } from '../graphics/keys';
+import { TEX, UI_FRAMES } from '../graphics/keys';
 import { isTouchPrimary } from '../input/device';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
+import { addShadow } from '../graphics/shadow';
 import { profileSession } from '../core/profileSession';
 import { online } from '../social/onlineSession';
 import { onlineStatusLabel } from '../social/onlineStatusLabel';
@@ -62,7 +63,7 @@ export class MenuScene extends Phaser.Scene {
     this.obstacles = new ObstacleManager(this, this.layout.obstacles, this.effects);
     this.world.onPigeonScared = () => audio.play('flap');
 
-    this.walkerShadow = this.add.image(0, WALKER_Y, TEX.fx, FX_FRAMES.shadow).setAlpha(0.3).setDepth(DEPTH.shadow);
+    this.walkerShadow = addShadow(this, 0, WALKER_Y);
     this.walker = this.add
       .sprite(0, WALKER_Y, TEX.player(0), 'walk0')
       .setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY)

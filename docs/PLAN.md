@@ -102,11 +102,17 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      atrás, fachadas y suelo en coordenadas del mundo, árboles ordenados por profundidad,
      escena de prueba (`?prueba=fondo`) y prueba en los niveles (`?fondo=aguaribay`, y
      `&escala=` para comparar escalas). Escala decidida: la realista (el pibe se ve como un
-     chico y casi no se ve el cielo). El paquete v02 trajo la vereda, el cordón y la calle
-     vistos desde arriba, con las medidas del juego: ya se usan, pero son un patrón de
-     prueba. Falta el suelo de plastilina con baldosas de 16 × 8 u, el dibujo más grande
-     (con la escala realista, el de este paquete se ve apenas borroso en 1920×1080) y más
-     tramos (ver "Fondos por capas" en `art/README.md`).
+     chico y casi no se ve el cielo). Falta el dibujo más grande (con la escala realista, el
+     de este paquete se ve apenas borroso en 1920×1080) y más tramos (ver "Fondos por capas"
+     en `art/README.md`).
+   - ✅ **Piso de plastilina** (24 de diciembre de 2026), en todos los barrios: lo modela un
+     programa (`npm run suelo`), sin generador de imágenes.
+     - Vereda con baldosas de 16 × 8 u, cordón, adoquines, los cruces y la última esquina.
+     - Lo que va encima: baldosa floja, tapas, remiendos, pozos, grietas, cazuelas, baldosas
+       levantadas por las raíces, hojas sueltas y en montón, y el **sorete pisado** con la suela
+       marcada. Las sombras de los personajes ahora son suaves.
+     - Las flores caídas son del color del árbol. Los niveles no cambiaron.
+     - Ver "El piso" en `art/README.md`.
    - ✅ **Tránsito y objetos de la vereda** (30 de noviembre de 2026):
      - **No hay más autos estacionados.** La calle tiene dos carriles con sentidos opuestos
        y autos de plastilina que circulan.
@@ -131,7 +137,6 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - **Falta:**
        - las ruedas aparte en los dibujos;
        - los autos de frente y de atrás para las calles que cruzan;
-       - el sorete pisado;
        - árboles con más resolución y de otoño e invierno.
        - Ver "Objetos de la vereda de plastilina" y "Vehículos" en `art/README.md`.
    - ✅ **Animales del barrio** (1 de diciembre de 2026):

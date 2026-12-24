@@ -220,9 +220,9 @@ Adjuntá: `urbanos/graficos-1.png` (el material y la luz).
 
 ## Lo que puedo hacer yo, sin generador
 
-- **El piso** (vereda, cordón y calle de adoquines): por código sale con la grilla exacta de las
-  baldosas flojas (16 × 8 u), cosa que a los generadores les cuesta (el paquete v02 vino con
-  baldosas de 13 × 11 u).
-- **El sorete pisado**, aplastando el sorete de plastilina que ya está.
+- ✅ **El piso** (24 de diciembre de 2026): vereda, cordón, calle, esquinas, baldosa floja, hojas,
+  cazuelas y **el sorete pisado**, con la suela marcada. Por código sale con la grilla exacta de las
+  baldosas flojas (16 × 8 u), cosa que a los generadores les cuesta. Ver "El piso" en
+  [README.md](README.md).
 - **Los cielos** (día, atardecer, noche y nublado) y la **ciudad lejana** en siluetas.
 - **Carteleras vacías** simples (el marco liso).

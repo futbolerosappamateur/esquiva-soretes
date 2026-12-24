@@ -19,10 +19,11 @@ import { CHARACTERS, isPlayable, statBars, type CharacterDef } from '../data/cha
 import { ITEMS, type ItemId } from '../data/shop';
 import { ANIM } from '../graphics/animations';
 import { ensureCharacterPreview } from '../graphics/characterTextures';
-import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
+import { ICON_FRAMES } from '../graphics/keys';
 import { addIcon, addPanelImage } from '../graphics/textures/uiTextures';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
+import { addShadow } from '../graphics/shadow';
 import { Button } from '../ui/Button';
 import { addText } from '../ui/text';
 import { isTouchPrimary } from '../input/device';
@@ -211,7 +212,7 @@ export class CharacterSelectScene extends Phaser.Scene {
 
     // Imagen grande del personaje.
     const feet = this.textures.exists(portraitKey(c.lookId)) ? PANEL.y + 81 : PANEL.y + 92;
-    this.keep(this.add.image(PANEL.x + 40, feet, TEX.fx, FX_FRAMES.shadow).setScale(2).setAlpha(0.35));
+    this.keep(addShadow(this, PANEL.x + 40, feet, 2).setAlpha(0.35).setDepth(0));
     const big = this.keep(this.figure(c, PANEL.x + 40, feet, PORTRAIT_H, 2, 0));
     if (!unlocked) big.setTint(0x120c18);
     if (sound) this.tweens.add({ targets: big, alpha: { from: 0, to: 1 }, y: { from: big.y + 4, to: big.y }, duration: 160, ease: 'Quad.easeOut' });

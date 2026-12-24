@@ -4,18 +4,21 @@ import type { BackdropDef } from '../data/backdrops';
 import { ENVIRONMENTS, type EnvironmentDef } from '../data/environments';
 import type { SfxName } from '../audio/sfx';
 import { ANIMATED_TREES, TREE_TUNING, treeArtUrl, treeCycle, treeFrameAt, type AnimatedTreeArt } from '../data/trees';
-import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, FOREGROUND_TREES, spotHash, URBAN_ART, URBAN_KEYS } from '../data/urban';
+import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, fallenTints, FOREGROUND_TREES, spotHash, URBAN_ART, URBAN_KEYS } from '../data/urban';
 import { RNG } from '../core/rng';
 import { chooseClayTree, planLevelTrees, plannedTree, visibleBoxes, type Box, type LevelTreePlan } from './clayTrees';
 import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
-import { FX_FRAMES, TEX } from '../graphics/keys';
+import { FX_FRAMES, PETAL_FRAME, TEX } from '../graphics/keys';
+import { fitToTexture } from '../graphics/renderScale';
 import { ensureCornerSign } from '../graphics/textures/propTextures';
 import { canopySwayAngle, swayAmplitudeFor, type BackdropSegment } from './backdrop/backdropMath';
 import { BackdropView, type BackdropTree } from './backdrop/BackdropView';
-import { CROSS_STREET_WIDTH } from './LevelGenerator';
-import { PROP_DEFS, type LevelLayout, type PropPlacement } from './LevelLayout';
+import { decalX, sidewalkSpans } from './ground/groundMath';
+import { addClayGround, addCornerStreet } from './ground/groundView';
+import { CROSS_STREET_WIDTH, PETAL_TINTS } from './LevelGenerator';
+import { PROP_DEFS, type DecalPlacement, type LevelLayout, type PropPlacement } from './LevelLayout';
 
 interface Cullable {
   obj: Phaser.GameObjects.Image;
@@ -146,6 +149,8 @@ export class WorldView {
   /** Los árboles animados del nivel (se cambian por el quieto cuando llega su dibujo). */
   private readonly animatedTrees: AnimatedTree[] = [];
   private treePlan: LevelTreePlan | null = null;
+  /** Los árboles de plastilina y de qué color son las flores que caen a su pie (null: hojas secas). */
+  private readonly fallen: { x: number; y: number; tints: readonly number[] | null }[] = [];
   /** Un sonido de un árbol con evento (el pájaro, el gato), con el volumen según la distancia al pibe. */
   onTreeSound?: (sound: SfxName, volume: number) => void;
 
@@ -171,16 +176,21 @@ export class WorldView {
       .setDepth(DEPTH.skyline);
     if (env.sky === 'dusk') this.skyline.setTint(0xe8d2c8);
 
-    const ground = (y: number, h: number, key: string, depth: number) => {
-      const ts = scene.add.tileSprite(0, y, GAME_WIDTH, h, key).setOrigin(0).setScrollFactor(0).setDepth(depth).setTint(worldTint);
-      this.groundLayers.push(ts);
-      return ts;
-    };
-    ground(LAYOUT.sidewalkTop, LAYOUT.sidewalkBottom - LAYOUT.sidewalkTop, TEX.sidewalk, DEPTH.ground);
-    ground(LAYOUT.sidewalkTop, 8, TEX.wallShadow, DEPTH.groundOverlay);
-    ground(LAYOUT.curbTop, LAYOUT.curbHeight, TEX.curb, DEPTH.ground);
-    ground(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street, DEPTH.ground);
-    ground(LAYOUT.streetTop, 6, TEX.wallShadow, DEPTH.groundOverlay);
+    const sidewalk = sidewalkSpans(layout);
+    const clay = addClayGround(scene, sidewalk, { anchor: 0, x0: 0, x1: layout.worldWidth }, worldTint);
+    if (clay) for (const p of clay) this.track(p.img, p.x0, p.x1);
+    else {
+      // Provisional: capas que cubren la pantalla y corren con la cámara.
+      const ground = (y: number, h: number, key: string, depth: number) => {
+        const ts = scene.add.tileSprite(0, y, GAME_WIDTH, h, key).setOrigin(0).setScrollFactor(0).setDepth(depth).setTint(worldTint);
+        this.groundLayers.push(ts);
+      };
+      ground(LAYOUT.sidewalkTop, LAYOUT.sidewalkBottom - LAYOUT.sidewalkTop, TEX.sidewalk, DEPTH.ground);
+      ground(LAYOUT.sidewalkTop, 8, TEX.wallShadow, DEPTH.groundOverlay);
+      ground(LAYOUT.curbTop, LAYOUT.curbHeight, TEX.curb, DEPTH.ground);
+      ground(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street, DEPTH.ground);
+      ground(LAYOUT.streetTop, 6, TEX.wallShadow, DEPTH.groundOverlay);
+    }
 
     const bd = opts.backdrop;
     const segments = bd?.segments ?? [];
@@ -195,11 +205,7 @@ export class WorldView {
     }
 
     // Esquina final: calle transversal decorativa (sin tránsito) y la cuadra siguiente.
-    const cross = scene.add
-      .image(layout.crossStreetX, LAYOUT.facadeBaseY - 28, TEX.crossStreet)
-      .setOrigin(0, 0)
-      .setDepth(DEPTH.groundOverlay + 1)
-      .setTint(worldTint);
+    const cross = addCornerStreet(scene, TEX.crossStreet, layout.crossStreetX, LAYOUT.facadeBaseY - 28).setTint(worldTint);
     this.track(cross, layout.crossStreetX, layout.crossStreetX + CROSS_STREET_WIDTH);
     if (layout.finalStreet) this.addCornerSign(layout.crossStreetX - 8, layout.finalStreet);
     for (const c of layout.crossings) if (c.street) this.addCornerSign(c.x0 - 8, c.street);
@@ -232,6 +238,7 @@ export class WorldView {
         scrollMax: Math.max(0, layout.worldWidth - GAME_WIDTH),
         // De noche (o nublado) queda el cielo de la ambientación; el del dibujo es de día.
         sky: env.sky === 'day',
+        ground: !clay,
         tint: worldTint,
         treeTint,
         canopyTint: env.foliage === 'autumn' ? multiplyColor(treeTint ?? 0xffffff, 0xffb46a) : undefined,
@@ -242,12 +249,15 @@ export class WorldView {
     }
 
     for (const d of layout.decals) {
-      const img = scene.add.image(d.x, d.y, d.texture, d.frame).setDepth(d.depth ?? DEPTH.groundDecal - 1);
+      const fallen = this.fallenTint(d);
+      const art = this.decalArt(d.texture, d.frame, fallen !== undefined);
+      const x = clay ? decalX(d.frame, d.x, sidewalk) : d.x;
+      const img = fitToTexture(scene.add.image(x, d.y, art.texture, art.frame)).setDepth(d.depth ?? DEPTH.groundDecal - 1);
       if (d.flip) img.setFlipX(true);
-      const tint = d.tint !== undefined ? multiplyColor(d.tint, worldTint) : worldTint;
+      const tint = fallen !== undefined ? multiplyColor(fallen, worldTint) : worldTint;
       if (tint !== 0xffffff) img.setTint(tint);
       if (d.texture === TEX.leafPile) this.leafPiles.push({ img, x: d.x, y: d.y, cleared: false });
-      else this.track(img, d.x - img.width / 2, d.x + img.width / 2);
+      else this.track(img, x - img.displayWidth / 2, x + img.displayWidth / 2);
     }
 
     // En la calle no hay autos estacionados: los que circulan los maneja el tránsito (world/traffic).
@@ -266,6 +276,29 @@ export class WorldView {
 
     // Ordenar por x permite cortar el recorrido del recorte temprano.
     this.cullables.sort((a, b) => a.x0 - b.x0);
+  }
+
+  /**
+   * Cazuelas, baldosas levantadas y hojas sueltas están en hojas provisionales
+   * compartidas (TEX.props, TEX.fx): si los detalles del piso ya son de
+   * plastilina, se usa el de ahí. Las hojas que se tiñen parten de una casi blanca.
+   */
+  private decalArt(texture: string, frame: string | undefined, tinted: boolean): { texture: string; frame?: string } {
+    if (texture !== TEX.props && texture !== TEX.fx) return { texture, frame };
+    const clay = texture === TEX.fx && frame === FX_FRAMES.leaf && tinted ? PETAL_FRAME : frame;
+    return clay && this.scene.textures.get(TEX.decals).has(clay) ? { texture: TEX.decals, frame: clay } : { texture, frame };
+  }
+
+  /**
+   * De qué color es una hoja o un pétalo caído: el nivel los sortea para el
+   * árbol provisional, y el de plastilina que quedó en ese lugar puede dar
+   * flores de otro color. Las hojas del otoño quedan como están.
+   */
+  private fallenTint(d: DecalPlacement): number | undefined {
+    if (d.frame !== FX_FRAMES.leaf || (d.tint !== undefined && !PETAL_TINTS.includes(d.tint))) return d.tint;
+    const tree = this.fallen.find((t) => Math.abs(t.x - d.x) <= 34 && d.y < t.y && d.y >= t.y - 50);
+    if (!tree) return d.tint;
+    return tree.tints?.[spotHash(d.x, d.y) % tree.tints.length];
   }
 
   private addCornerSign(x: number, street: string): void {
@@ -327,7 +360,10 @@ export class WorldView {
     if (tint !== 0xffffff) img.setTint(tint);
     const halfW = (art.w * size) / art.ppu / 2;
     const entry = this.track(img, p.x - halfW, p.x + halfW);
-    if (p.kind === 'tree' && this.treePlan) this.planAnimatedTree(p, entry, tint);
+    if (p.kind === 'tree') {
+      const drawn = this.treePlan ? this.planAnimatedTree(p, entry, tint, this.treePlan) : id!;
+      this.fallen.push({ x: p.x, y: p.y, tints: fallenTints(drawn) });
+    }
     if (p.kind === 'lamp' && art.head) {
       const headX = p.x + ((art.head.x - art.foot.x) / art.ppu) * (flip ? -1 : 1);
       const headY = p.y + (art.head.y - art.foot.y) / art.ppu;
@@ -423,8 +459,8 @@ export class WorldView {
   private createFallingLeaves(): void {
     const tints = [0xd9822b, 0xe3a13a, 0xb35a24, 0xd9b14a];
     for (let i = 0; i < 14; i++) {
-      const sprite = this.scene.add
-        .image(Math.random() * GAME_WIDTH, Math.random() * GAME_HEIGHT, TEX.fx, FX_FRAMES.leaf)
+      const art = this.decalArt(TEX.fx, FX_FRAMES.leaf, true);
+      const sprite = fitToTexture(this.scene.add.image(Math.random() * GAME_WIDTH, Math.random() * GAME_HEIGHT, art.texture, art.frame))
         .setScrollFactor(0)
         .setDepth(DEPTH.effects - 5)
         .setTint(tints[i % tints.length])
@@ -440,7 +476,7 @@ export class WorldView {
       if (p.cleared || p.x < x0 || p.x > x1 || p.y < y0 - 6 || p.y > y1 + 6) continue;
       p.cleared = true;
       out.push({ x: p.x, y: p.y });
-      this.scene.tweens.add({ targets: p.img, alpha: 0, scaleX: 1.4, duration: 260, onComplete: () => p.img.setVisible(false) });
+      this.scene.tweens.add({ targets: p.img, alpha: 0, scaleX: p.img.scaleX * 1.4, duration: 260, onComplete: () => p.img.setVisible(false) });
     }
     return out;
   }
@@ -453,18 +489,19 @@ export class WorldView {
 
   /**
    * Si al árbol le toca un dibujo animado en este nivel, lo anota: el quieto
-   * queda hasta que llega el animado (se baja en segundo plano).
+   * queda hasta que llega el animado (se baja en segundo plano). Devuelve qué
+   * dibujo es el del lugar.
    */
-  private planAnimatedTree(p: PropPlacement, entry: Cullable, tint: number): void {
-    if (!this.treePlan) return;
-    const choice = plannedTree(p, (this.visible ??= visibleBoxes(this.layout)), this.treePlan);
+  private planAnimatedTree(p: PropPlacement, entry: Cullable, tint: number, plan: LevelTreePlan): string {
+    const choice = plannedTree(p, (this.visible ??= visibleBoxes(this.layout)), plan);
     const art = ANIMATED_TREES[choice.id];
-    if (!art) return;
+    if (!art) return choice.id;
     const phase = (((spotHash(p.x, p.y) >>> 7) % 1000) / 1000) * treeCycle(art);
     const tree: AnimatedTree = { entry, art, x: p.x, y: p.y, scale: choice.scale, flip: choice.flip, tint, sprite: null, phase, frame: -1, started: null };
     this.animatedTrees.push(tree);
     // Si su dibujo ya está (otro intento del nivel), va directo: todavía no se dibujó nada.
     if (this.scene.textures.exists(art.key)) this.swapInAnimatedTree(tree);
+    return choice.id;
   }
 
   /** Pone a bajar (en segundo plano) los dibujos de los árboles animados del nivel. Devuelve cuántos faltaban. */

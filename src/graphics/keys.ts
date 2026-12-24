@@ -22,6 +22,13 @@ export const TEX = {
   street: 'street',
   crossStreet: 'cross-street',
   decals: 'decals',
+  /** Vereda con cordón y calle de plastilina, si se cargaron (ver world/ground/). */
+  claySidewalk: 'suelo-vereda',
+  clayStreet: 'suelo-calle',
+  /** Soretes de plastilina ya pisados (cuadros CLAY_SQUASHES), si se cargaron. */
+  claySquash: 'suelo-pisados',
+  /** Sombra redonda y suave de los que están parados en la vereda (ver graphics/shadow.ts). */
+  softShadow: 'fx-soft-shadow',
 
   facade: (id: string) => `facade-${id}`,
 
@@ -137,7 +144,6 @@ export const FX_FRAMES = {
   chunk: 'chunk',
   spark: 'spark',
   confetti: 'confetti',
-  shadow: 'shadow',
   exclaim: 'exclaim',
   leaf: 'leaf',
 } as const;
@@ -167,6 +173,10 @@ export const PROP_FRAMES = {
 
 /** Calcomanías decorativas del piso. */
 export const DECAL_FRAMES = ['crack1', 'crack2', 'stain1', 'stain2', 'gum', 'cover', 'patch', 'paper', 'butt'] as const;
+
+/** Lo que sólo está en los detalles de plastilina: la línea de frenado de las esquinas y una hoja casi blanca, para teñir. */
+export const STOP_LINE_FRAME = 'freno';
+export const PETAL_FRAME = 'petal';
 
 /** Marcas extra de la vereda rota (aparte de DECAL_FRAMES, para no cambiar los niveles existentes). */
 export const BROKEN_DECAL_FRAMES = ['hole', 'bigCrack', 'rubble', 'crack1', 'crack2', 'patch'] as const;
