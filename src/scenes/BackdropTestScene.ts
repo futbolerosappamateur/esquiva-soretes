@@ -7,7 +7,7 @@ import { BACKDROPS, DEFAULT_BACKDROP, getBackdrop, type BackdropDef, type Parall
 import { DEFAULT_CHARACTER_ID, getCharacter } from '../data/characters';
 import { debugFlags } from '../debug/DebugOverlay';
 import { Player } from '../entities/Player';
-import { applyPlayerCharacter } from '../graphics/characterTextures';
+import { applyPlayerCharacter, queueCharacter } from '../graphics/characterTextures';
 import { POOP_FRAMES, TEX } from '../graphics/keys';
 import { onRenderScaleChange, renderScale } from '../graphics/renderScale';
 import { InputController } from '../input/InputController';
@@ -145,6 +145,7 @@ export class BackdropTestScene extends Phaser.Scene {
     this.def = getBackdrop(debugFlags.backdrop) ?? BACKDROPS[DEFAULT_BACKDROP];
     queueBackdrop(this, this.def);
     queueHouses(this, Object.values(CORNERS), false);
+    queueCharacter(this, DEFAULT_CHARACTER_ID);
   }
 
   create(): void {

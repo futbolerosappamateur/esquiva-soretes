@@ -154,6 +154,20 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - Los árboles eligen un dibujo que deje ver al vecino de la misión y a la que riega.
      - Ocupan el mismo lugar que antes: los niveles y los récords no cambiaron.
      - Ver "La gente del barrio y los perros" en `art/README.md`.
+   - ✅ **Los personajes que faltaban, de plastilina** (25 de diciembre de 2026), también por
+     programa (`npm run personajes`).
+     - **La Corredora**, con la que ya están los cuatro del comienzo, y los cuatro que se destraban:
+       **el Portero, la Vieja de la Manguera, el Paseador y el Policía**. Del Vecino Desconfiado,
+       que todavía no se juega, el retrato.
+     - Tienen todas las poses del pibe: caminan, corren sin patinar, saltan, usan su poder, se
+       embarran las zapatillas, miran la suela, se marean y festejan.
+     - Los adultos miden 1,7 m también cuando se juegan. Ocupan el mismo lugar en la vereda: los
+       choques, los niveles y los récords no cambiaron.
+     - El juego baja sólo el personaje elegido, y las hojas del pibe y las nenas pasaron a pesar la
+       quinta parte: abrir el juego quedó mucho más liviano.
+     - **Para probar:** `?level=versalles-1&personaje=runner` (o `portero`, `vieja`, `paseador`,
+       `policia`), en desarrollo o con `?debug`.
+     - Ver "Personajes" en `art/README.md`.
    - ✅ **Tránsito y objetos de la vereda** (30 de noviembre de 2026):
      - **No hay más autos estacionados.** La calle tiene dos carriles con sentidos opuestos
        y autos de plastilina que circulan.
@@ -226,9 +240,8 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
        la segunda mancha le caía en la remera.
      - **Para probar:** `?level=versalles-1&personaje=skater` (o `piba`), en desarrollo o con
        `?debug`.
-     - **Falta:** la Corredora (la cuarta del comienzo) y los personajes que se destraban; una
-       pose de pie y tranquila para la Nena del Barrio (hoy espera en guardia) y otra para su
-       doble salto. Ver "Personajes" en `art/README.md`.
+     - **Falta:** una pose de pie y tranquila para la Nena del Barrio (hoy espera en guardia) y otra
+       para su doble salto. Ver "Personajes" en `art/README.md`.
 8. ✅ **La música de cada barrio** (4 de diciembre de 2026): el tema del juego, la "Milonga del
    Sorete", suena en cada barrio en un género de la música argentina.
    - **13 géneros:** milonga (la original), tango, vals criollo, candombe, murga, chacarera,
@@ -290,9 +303,8 @@ reales** de quien juega.
 - **Cuentas:** Supabase, Google Cloud (para entrar con Google), Meta (para entrar con Facebook),
   y el hosting con la delegación del dominio en NIC Argentina. Algunas aprobaciones, como la de
   la red de anuncios, tardan semanas y piden el sitio publicado.
-- **Arte:** las piezas del escenario por separado, la hoja de proporciones y la Corredora, la
-  que falta de los 4 personajes iniciales en plastilina (las dos nenas llegaron el 3 de
-  diciembre de 2026).
+- **Arte:** lo que no conviene modelar por programa: los árboles de otoño y de invierno, y las
+  animaciones que les faltan a los animales. Los 4 personajes iniciales ya están.
 - **Revisión legal** antes de lanzar con publicidad: juegan chicos, así que los avisos tienen que
   ser no personalizados, la ley de etiquetado frontal (27.642) prohíbe publicitarles alimentos
   con sellos, y hacen falta las condiciones y la política de privacidad.

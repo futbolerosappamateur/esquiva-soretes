@@ -50,6 +50,10 @@ Adjuntá: `piba-plastilina-poder.png` y `piba-plastilina-saltar.png`.
 
 ### 1.2 La Corredora (la cuarta del comienzo)
 
+✅ **Ya no hace falta** (25 de diciembre de 2026): la hace un programa, con todas sus poses. Ver "Los
+que se modelan por programa" en [README.md](README.md). Si algún día la querés dibujada como el
+pibe, este es el pedido:
+
 "Entrena todas las mañanas por Defensa. Lo suyo es el cronómetro." Su poder es el pique
 (sprint). Primero el diseño y, cuando te guste, las cinco láminas.
 
@@ -127,28 +131,13 @@ Adjuntá: `urbanos/graficos-1.png` y una lámina de los árboles animados (`arbo
 
 ## 3. Los que se destraban
 
-✅ **La gente del barrio ya no hace falta** (25 de diciembre de 2026): los vecinos, los peatones del
-centro, Toby y los perros de los paseadores los hace un programa. Ver "La gente del barrio y los
-perros" en [README.md](README.md).
+✅ **Ya no hacen falta** (25 de diciembre de 2026): el Portero, la Vieja de la Manguera, el Paseador y
+el Policía los hace un programa, con todas sus poses y sus poderes. Ver "Los que se modelan por
+programa" en [README.md](README.md). También la gente del barrio, los peatones del centro, Toby y los
+perros de los paseadores: ver "La gente del barrio y los perros".
 
-Los personajes que se destraban todavía son de pixel art.
-
-Adjuntá: `pibe-plastilina-caminar.png` y `piba-plastilina-caminar.png` (estilo y escala: un
-adulto mide 1,7 m, el pibe 1,35 m).
-
-> Diseñá a [personaje], vecino de un barrio porteño, del mismo estilo de las referencias y en
-> escala con el pibe (un adulto mide 1,7 m y el pibe 1,35 m). De costado mirando a la derecha,
-> parado, de cuerpo entero.
-
-Y después, con el diseño elegido, la lámina de caminar (8 poses) y la de su acción:
-
-| Quién | Su acción | Su poder |
-| --- | --- | --- |
-| **Roberto, el portero** | Barre (6 poses) | La escoba |
-| **Doña Marta, la vieja de la manguera** | Riega (6 poses; el chorro aparte) | La manguera |
-| **El paseador de perros** | Camina con sus perros de la correa (8 poses, los perros aparte) | Los perros olfatean |
-| **El agente de la esquina** | Toca el silbato y para el tránsito (6 poses) | El silbatazo |
-| **Don Tito, el vecino desconfiado** | Mira de reojo desde la puerta (4 poses) | Todavía sin definir |
+De **Don Tito, el Vecino Desconfiado**, está sólo el retrato: todavía no se puede jugar y falta
+definir su poder.
 
 ---
 
@@ -175,6 +164,9 @@ Adjuntá la lámina del mismo animal (`animales/`): tiene que ser **el mismo** a
 
 ## Lo que puedo hacer yo, sin generador
 
+- ✅ **La Corredora, el Portero, la Vieja de la Manguera, el Paseador y el Policía** (25 de diciembre
+  de 2026): 30 cuadros cada uno, con las zapatillas limpias y embarradas, y su retrato. Ver "Los que
+  se modelan por programa" en [README.md](README.md).
 - ✅ **La gente del barrio y los perros** (25 de diciembre de 2026): 15 vecinos que barren, riegan,
   saludan y caminan, los perros de los paseadores y Toby. Ver "La gente del barrio y los perros" en
   [README.md](README.md).

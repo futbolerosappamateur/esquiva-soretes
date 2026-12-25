@@ -7,12 +7,13 @@ import { formatThousands } from '../core/math';
 import { records } from '../core/records';
 import { pixelHouses } from '../debug/DebugOverlay';
 import { saveStore } from '../core/save';
-import { applyPlayerCharacter } from '../graphics/characterTextures';
+import { applyPlayerCharacter, queueCharacter } from '../graphics/characterTextures';
 import { ObstacleManager } from '../entities/obstacles/ObstacleManager';
 import { ANIM, cycleDistance } from '../graphics/animations';
 import { TEX, UI_FRAMES } from '../graphics/keys';
 import { isTouchPrimary } from '../input/device';
-import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
+import { standUp } from '../graphics/people';
+import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
 import { profileSession } from '../core/profileSession';
@@ -24,6 +25,7 @@ import { EffectsSystem } from '../systems/EffectsSystem';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
 import { addClayLogo } from '../ui/clayLogo';
+import { showSlowLoading } from '../ui/slowLoading';
 import { addText } from '../ui/text';
 import { queueHouses } from '../world/houses/houseArt';
 import { housesNear, type PlacedHouse } from '../world/houses/housePlan';
@@ -56,6 +58,8 @@ export class MenuScene extends Phaser.Scene {
   preload(): void {
     ({ layout: this.layout, houses: this.houses, skyColor: this.skyColor } = menuStreet());
     queueHouses(this, housesNear(this.houses, 0), false);
+    queueCharacter(this, saveStore.get().selectedCharacter);
+    showSlowLoading(this);
   }
 
   create(): void {
@@ -71,11 +75,7 @@ export class MenuScene extends Phaser.Scene {
     this.world.onPigeonScared = () => audio.play('flap');
 
     this.walkerShadow = addShadow(this, 0, WALKER_Y);
-    this.walker = this.add
-      .sprite(0, WALKER_Y, TEX.player(0), 'walk0')
-      .setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY)
-      .setDepth(WALKER_Y + 0.5);
-    fitToTexture(this.walker);
+    this.walker = standUp(this.add.sprite(0, WALKER_Y, TEX.player(0), 'walk0').setDepth(WALKER_Y + 0.5), PLAYER_FEET);
     this.walker.play(ANIM.player(0, 'walk'));
     // Acá pasea más lento que en el juego: el paso se frena en la misma medida, para que los pies no patinen
     // (si el arte dice cuánto avanza en una vuelta del ciclo; si no, queda con su ritmo).

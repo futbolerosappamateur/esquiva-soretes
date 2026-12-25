@@ -16,13 +16,13 @@
  * `origin` es el punto de apoyo del sprite (fracción del cuadro): para los
  * personajes es el punto entre los pies, así todos se paran en el mismo lugar.
  *
- * Personajes: para dar arte propio a un look (ver graphics/characterLooks.ts)
- * se cargan sus hojas con las claves `char-<look>-0`, `char-<look>-1` y
- * `char-<look>-2` (zapatillas limpias, una sucia, dos sucias). Opcionalmente,
- * `char-<look>-portrait`: la ilustración grande para la selección de personaje.
+ * Personajes: acá van sólo sus retratos (`char-<look>-portrait`, la ilustración
+ * grande para elegirlos). Las hojas animadas pesan más y se baja sólo la del
+ * elegido: ver data/playerArt.ts y graphics/characterTextures.ts.
  */
 import type { SkyKind } from '../data/environments';
 import { PEOPLE_ATLASES } from '../data/people';
+import { PORTRAIT_LOOKS, portraitKey } from '../data/playerArt';
 import { COIN_SPIN, TEX } from '../graphics/keys';
 import { detectArtScale } from '../graphics/renderScaleDetect';
 
@@ -59,36 +59,14 @@ export type AssetEntry =
   | (BaseEntry & { kind: 'spritesheet'; frameWidth: number; frameHeight: number; frames?: string[] })
   | (BaseEntry & { kind: 'atlas'; atlasUrl: string });
 
-/**
- * Hojas de un personaje convertidas con scripts/sprites/convert-sheet.mjs (atlas
- * con los nombres de cuadro del juego). Si se generaron en varios detalles
- * ("renderScales" en la configuración), se descarga el que necesita este
- * equipo: `scales` dice cuáles hay.
- */
-const characterArt = (look: string, scales?: number[]): AssetEntry[] => {
-  const suffix = scales ? `@${detectArtScale(scales)}` : '';
-  return [0, 1, 2].map((d) => ({
-    kind: 'atlas' as const,
-    key: `char-${look}-${d}`,
-    url: `assets/characters/${look}-${d}${suffix}.png`,
-    atlasUrl: `assets/characters/${look}-${d}${suffix}.json`,
-    origin: { x: 0.5, y: 47 / 48 },
-  }));
-};
-
-/** Retrato de un personaje (ilustración grande, a su resolución original): ver portraitKey. */
+/** Retrato de un personaje (ilustración grande, en una sola versión): apoyado en el borde de abajo. */
 const characterPortrait = (look: string): AssetEntry => ({
   kind: 'image',
   key: portraitKey(look),
-  url: `assets/characters/${look}-portrait.png`,
+  url: `assets/characters/${look}-portrait.webp`,
   origin: { x: 0.5, y: 1 },
   smooth: true,
 });
-
-/** Clave de la textura del retrato de un look. */
-export function portraitKey(look: string): string {
-  return `char-${look}-portrait`;
-}
 
 /**
  * Piso de plastilina (scripts/suelo/generar-suelo.mjs → npm run suelo): vereda
@@ -180,22 +158,14 @@ export const ASSET_MANIFEST: AssetEntry[] = [
     atlasUrl: 'assets/ui/logo-capas.json',
     smooth: true,
   },
-  // El Pibe de la Gorra, de plastilina (estética definitiva): art/source/pibe-plastilina-*.png.
-  ...characterArt('pibe', [4, 6]),
-  characterPortrait('pibe'),
-  // La Nena del Barrio: art/source/piba-plastilina-*.png.
-  ...characterArt('piba', [4, 6]),
-  characterPortrait('piba'),
-  // La Nena del Monopatín: art/source/skater-plastilina-*.png.
-  ...characterArt('skater', [4, 6]),
-  characterPortrait('skater'),
+  // Los personajes, para elegirlos.
+  ...PORTRAIT_LOOKS.map(characterPortrait),
   ...groundArt(),
   ...skyArt(),
   ...objectArt(),
   ...billboardArt(),
   ...peopleArt(),
   // Ejemplos (descomentar cuando existan los archivos):
-  // { kind: 'atlas', key: 'char-pibe-0', url: 'assets/characters/pibe-0.png', atlasUrl: 'assets/characters/pibe-0.json', origin: { x: 0.5, y: 47 / 48 } },
   // { kind: 'image', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },
   // { kind: 'spritesheet', key: 'poops', url: 'assets/poops.png', frameWidth: 32, frameHeight: 32, frames: ['pile', 'log', 'nuggets', 'squash', 'giant', 'giant-squash', 'camo'] },
 ];

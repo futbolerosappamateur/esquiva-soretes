@@ -636,8 +636,58 @@ revisar las cajas donde los busca el script (`SORETE_BOX`, `SPARK_BOX` y `LAMP_B
 | El Pibe de la Gorra | `pibe` | plastilina |
 | La Nena del Barrio | `piba` | plastilina (3 de diciembre de 2026) |
 | La Nena del Monopatín | `skater` | plastilina (3 de diciembre de 2026) |
-| La Corredora | `runner` | provisional: falta su paquete |
-| Los que se destraban | `portero`, `vieja`, `paseador`, `policia` | provisional |
+| La Corredora | `runner` | plastilina, por programa (25 de diciembre de 2026) |
+| Los que se destraban | `portero`, `vieja`, `paseador`, `policia` | plastilina, por programa (25 de diciembre de 2026) |
+| El Vecino Desconfiado | `neighbor` | sólo su retrato: todavía no se juega |
+
+Hay dos maneras de hacer un personaje: **dibujado**, a partir de láminas (el
+pibe y las dos nenas), o **modelado por programa** (los demás). El juego no
+nota la diferencia: los dos dan las mismas hojas con los mismos nombres de
+cuadro, anotadas en `src/data/playerArt.ts`.
+
+**Se baja sólo el elegido.** Las tres hojas de un personaje (zapatillas
+limpias, una sucia y las dos sucias) pesan entre 370 y 550 KB en ×4. Al abrir el
+juego se bajan los retratos de todos y las hojas de uno solo; al quedarse un
+momento sobre otro en la pantalla de elegir, las suyas se van adelantando. Si no
+llegan, ese personaje se ve pixelado y se juega igual
+(`src/graphics/characterTextures.ts`).
+
+### Los que se modelan por programa
+
+`npm run personajes` (`scripts/gente/`) los hace con el mismo esqueleto que
+[la gente del barrio](#la-gente-del-barrio-y-los-perros). Cada uno tiene 30
+cuadros: esperar, respirar, parpadear, 8 de caminar, 8 de correr, el salto, el
+poder, los cuatro del sorete pisado, el mareo y el festejo.
+
+| Archivo de `scripts/gente/` | Qué tiene |
+| --- | --- |
+| `jugables.mjs` | Cómo es cada uno, qué lleva, cómo se mueve y su retrato |
+| `poses.mjs` | Las poses que comparten, desde la espera hasta el festejo |
+| `generar-personajes.mjs` | Arma las hojas, los retratos y los datos para el juego |
+
+- **La Corredora:** vincha, colita al viento, calza y un reloj cronómetro. Mide lo mismo que el
+  pibe y las nenas.
+- **El Portero** es Roberto, el mismo que barre en las misiones, con zapatillas claras (en unos
+  zapatos marrones no se notaría el barro). Saca la escoba sólo para su poder.
+- **La Vieja de la Manguera** es Marta: vestido floreado, delantal y el rollo de manguera al
+  hombro, con la punta siempre en la mano. El agua sale de ahí.
+- **El Paseador** lleva las correas en la mano, y la mano se mueve con él.
+- **El Policía:** camisa celeste, guantes blancos y el silbato colgado, que se lleva a la boca.
+
+`npm run personajes -- vieja` hace sólo sus hojas, `-- vieja-portrait`, su retrato, y
+`-- --rapido`, una pasada de prueba con menos detalle. Los cinco enteros tardan varios minutos.
+El `.json` de cada hoja dice, además de los cuadros:
+
+- `origin`: dónde apoya los pies. Ahí se para y sobre ese punto se da vuelta.
+- `cycles`: cuánto avanza en una vuelta de caminar y de correr. La corrida sigue la velocidad y
+  los pies no patinan.
+- `spots`: dónde está, en cada cuadro, la mano de las correas, la punta de la manguera o la boca.
+- El cuadro `head`: la cabecita de la barra de progreso y del mapa.
+
+Los adultos miden 1,7 m al lado del pibe, también cuando se juegan. **Es sólo dibujo:** la
+huella, los choques y los récords son los mismos. `tests/playerArt.test.ts` revisa todo esto.
+
+### Los que vienen de láminas
 
 Cada personaje de a pie viene en **cinco imágenes, una por animación**. Las del
 pibe:
@@ -677,8 +727,6 @@ imágenes de control (más abajo).
 
 **Falta dibujar:**
 
-- **La Corredora** (`runner`), la cuarta del comienzo, y los personajes que se
-  destraban.
 - **La Nena del Barrio de pie y tranquila.** Hoy espera en guardia y con el
   ceño fruncido: son las únicas poses de pie de su paquete (las de `poder`).
 - **El doble salto de la Nena del Barrio.** Su imagen `poder` trae una
@@ -730,10 +778,12 @@ npm run sprites -- scripts/sprites/pibe.json --debug    # o piba.json, skater.js
 
 Genera, en `public/assets/characters/`:
 
-- `<look>-0@4.png`, `-1@4` y `-2@4` (y los `@6`), cada uno con su `.json`:
+- `<look>-0@4.webp`, `-1@4` y `-2@4` (y los `@6`), cada uno con su `.json`:
   zapatillas limpias, una sucia y dos sucias, en cuadros de 192×192 (×4) y de
   288×288 (×6). El juego descarga los del tamaño que necesita su pantalla.
-- `<look>-portrait.png`: el retrato.
+- `<look>-portrait.webp`: el retrato.
+
+Los `.webp` los escribe Python con Pillow, como en el resto del arte.
 
 Con `--debug` además genera, en `art/debug/` (no se sube al repositorio):
 
@@ -745,17 +795,12 @@ Con `--debug` además genera, en `art/debug/` (no se sube al repositorio):
 - `<look>-portrait-check.png`: el retrato sobre fondo oscuro y claro, para
   revisar que no le queden bordes del fondo original.
 
-Después se declara el personaje en `src/assets/manifest.ts`:
-
-```ts
-...characterArt('runner', [4, 6]),
-characterPortrait('runner'),
-```
-
-El look es el de `src/graphics/characterLooks.ts`: `pibe`, `piba`, `skater`,
-`runner`, `portero`, `vieja`, `paseador` o `policia`. Si un look tiene sus
-hojas, el juego usa ese dibujo en todos lados (partida, menú, selección, barra
-de progreso, mapa y avatar online); si no, el provisional.
+Después se suma el personaje a `DRAWN_LOOKS`, en `src/data/playerArt.ts` (y si
+antes se modelaba por programa, se saca de `MODELED_LOOKS`). El look es el de
+`src/graphics/characterLooks.ts`: `pibe`, `piba`, `skater`, `runner`,
+`portero`, `vieja`, `paseador` o `policia`. Si un look está en esas listas, el
+juego usa su dibujo en todos lados (partida, menú, selección, barra de
+progreso, mapa y avatar online); si no, el provisional.
 
 Para verlo jugar sin elegirlo en el menú: `?level=versalles-1&personaje=runner`
 (el look o el id del personaje; en desarrollo o con `?debug`). Y su

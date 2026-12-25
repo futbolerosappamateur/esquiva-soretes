@@ -523,7 +523,7 @@
  },
  "meta": {
   "app": "esquiva-soretes convert-sheet",
-  "image": "pibe-2@6.png",
+  "image": "pibe-2@6.webp",
   "size": {
    "w": 2304,
    "h": 1152
@@ -538,6 +538,7 @@
    "run": {
     "distance": 33
    }
-  }
+  },
+  "mud": 0.0734
  }
 }

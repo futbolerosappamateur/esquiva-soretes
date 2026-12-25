@@ -49,7 +49,9 @@ const curve = (z0, z1, fn, n = 7) => Array.from({ length: n }, (_, i) => {
 
 /** Los ojos: el blanco, la pupila con su brillito y, si hace falta, el párpado. */
 function eyes(H, skull, look, face) {
-  const { size = 1, gap = 2.65, y: ey = 0.7 } = look.eyes ?? {};
+  const { size: usual = 1, gap = 2.65, y: ey = 0.7 } = look.eyes ?? {};
+  // `wide`: bien abiertos, del susto.
+  const size = usual * (face.wide ?? 1);
   const [gz, gy] = face.gaze ?? [0, 0];
   const out = [];
   for (const side of [1, -1]) {
@@ -63,11 +65,23 @@ function eyes(H, skull, look, face) {
       out.push(crease(H, skull, curve(z - 1.5, z + 1.5, (q) => ey - 0.2 * c + c * 0.42 * ((q - z) ** 2) - (c < 0 ? 0.1 : 0.4), 6), 0.34, { color: '#3a2320', g: `raya${side}` }, 0.05));
       continue;
     }
+    if (face.eyes === 'apretados') {
+      // Cerrados con fuerza: > <
+      out.push(crease(H, skull, [[z + side * 1.5, ey + 1.25], [z - side * 1.05, ey], [z + side * 1.5, ey - 1.25]], 0.36, { color: '#3a2320', g: `raya${side}`, k: 0.3 }, 0.05));
+      continue;
+    }
     const pupil = (px, py, pz) => {
       const a = (py - ey) / r[1] - (0.02 + gy * 0.34);
       // Las pupilas se juntan apenas: mira hacia adelante.
       const b = (pz - z) / r[2] + side * 0.16 - gz * 0.34;
       const d = Math.hypot(a / 0.52, b / 0.52);
+      if (face.eyes === 'mareados') {
+        // Un caracol: todo le da vueltas.
+        const v = (py - ey) / r[1];
+        const w = (pz - z) / r[2] + side * 0.1;
+        const turn = Math.atan2(v, w * side) / (Math.PI * 2) + Math.hypot(v, w) * 2.1;
+        return mixColor([0.97, 0.96, 0.93], [0.22, 0.16, 0.2], smooth(0.12, 0.2, 0.5 - Math.abs((((turn % 1) + 1) % 1) - 0.5)) * smooth(0.92, 0.84, Math.hypot(v, w)));
+      }
       if (Math.hypot((a - 0.17) / 0.17, (b - 0.15) / 0.17) < 1) return [1, 1, 1];
       return mixColor([0.1, 0.08, 0.1], [0.97, 0.96, 0.93], smooth(0.93, 1.07, d));
     };

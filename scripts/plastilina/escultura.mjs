@@ -310,9 +310,10 @@ const CELL = 2.6;
 
 /**
  * Dibuja un muñeco en un cuadro de w × h unidades, con el piso a `ground` del borde de arriba
- * y los pies centrados en `cx`. `tilt` lo mira apenas desde arriba.
+ * y los pies centrados en `cx`. `tilt` lo mira apenas desde arriba. `retoque` parte de otro dibujo
+ * igual y rehace sólo unos recuadros: { base, cajas: [[x0, y0, x1, y1], ...] }, en unidades del cuadro.
  */
-export function sculpt(w, h, pieces, { ground = h - 2, cx = w / 2, zoom = 1, tilt = 0.1, seed = 1 } = {}) {
+export function sculpt(w, h, pieces, { ground = h - 2, cx = w / 2, zoom = 1, tilt = 0.1, seed = 1, retoque = null } = {}) {
   const clay = clayOf(w, h, { zoom, front: true });
   const { pw, ph, s } = clay;
   const parts = [...pieces.flat(9).filter(Boolean)];
@@ -398,7 +399,7 @@ export function sculpt(w, h, pieces, { ground = h - 2, cx = w / 2, zoom = 1, til
     return best;
   };
 
-  const out = new Float32Array(pw * ph * 4);
+  const out = retoque ? Float32Array.from(retoque.base.data) : new Float32Array(pw * ph * 4);
   const ct = Math.cos(tilt);
   const st = Math.sin(tilt);
   // La cámara mira desde un poquito más arriba: el dibujo no se aplasta, se inclina.
@@ -501,7 +502,14 @@ export function sculpt(w, h, pieces, { ground = h - 2, cx = w / 2, zoom = 1, til
     const [lit, color] = shade(p, hit);
     return { p, t: hit[3], lit, color };
   };
-  for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) cells2[j * cw + i] = spot(((i + 0.5) * step) / s, ((j + 0.5) * step) / s);
+  // Lo que hay que dibujar: todo, o los recuadros del retoque.
+  const wanted = (i, j) => {
+    if (!retoque) return true;
+    const x = ((i + 0.5) * step) / s;
+    const y = ((j + 0.5) * step) / s;
+    return retoque.cajas.some(([x0, y0, x1, y1]) => x >= x0 && x < x1 && y >= y0 && y < y1);
+  };
+  for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) if (wanted(i, j)) cells2[j * cw + i] = spot(((i + 0.5) * step) / s, ((j + 0.5) * step) / s);
   const paint = (px, py, c) => {
     const o = (py * pw + px) * 4;
     out[o] = c.lit[0];
@@ -512,6 +520,7 @@ export function sculpt(w, h, pieces, { ground = h - 2, cx = w / 2, zoom = 1, til
   const same = (a, b) => (!a && !b) || (a && b && a.p === b.p && Math.abs(a.t - b.t) < 0.4 && Math.abs(a.color[0] - b.color[0]) + Math.abs(a.color[1] - b.color[1]) + Math.abs(a.color[2] - b.color[2]) < 0.09);
   for (let j = 0; j < ch; j++) {
     for (let i = 0; i < cw; i++) {
+      if (!wanted(i, j)) continue;
       const c = cells2[j * cw + i];
       let even = step > 1;
       for (let b = -1; even && b <= 1; b++) {
@@ -520,7 +529,7 @@ export function sculpt(w, h, pieces, { ground = h - 2, cx = w / 2, zoom = 1, til
           if (x >= 0 && y >= 0 && x < cw && y < ch && !same(c, cells2[y * cw + x])) even = false;
         }
       }
-      if (even && !c) continue;
+      if (even && !c && !retoque) continue;
       for (let b = 0; b < step; b++) {
         for (let a = 0; a < step; a++) {
           const px = i * step + a;
@@ -528,6 +537,7 @@ export function sculpt(w, h, pieces, { ground = h - 2, cx = w / 2, zoom = 1, til
           if (px >= pw || py >= ph) continue;
           const q = even || step === 1 ? c : spot((px + 0.5) / s, (py + 0.5) / s);
           if (q) paint(px, py, q);
+          else if (retoque) out.fill(0, (py * pw + px) * 4, (py * pw + px) * 4 + 4);
         }
       }
     }

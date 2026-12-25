@@ -25,23 +25,6 @@ export function applySmoothFilter(tex: Phaser.Textures.Texture): void {
   if (meta?.smooth === true) tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
 }
 
-/** Copia una textura con otra clave (mismos frames). Sirve para el arte propio de cada personaje. */
-export function aliasTexture(textures: Phaser.Textures.TextureManager, from: string, to: string): boolean {
-  if (!textures.exists(from)) return false;
-  const src = textures.get(from);
-  if (textures.exists(to)) textures.remove(to);
-  const tex = textures.addImage(to, src.getSourceImage() as HTMLImageElement);
-  if (!tex) return false;
-  // Datos del atlas (por ejemplo, la escala con la que se muestra un dibujo hecho al doble).
-  tex.customData = { ...src.customData };
-  applySmoothFilter(tex);
-  for (const name of src.getFrameNames()) {
-    const f = src.get(name);
-    tex.add(name, 0, f.cutX, f.cutY, f.cutWidth, f.cutHeight);
-  }
-  return true;
-}
-
 function nameFrames(textures: Phaser.Textures.TextureManager, e: AssetEntry): void {
   if (e.kind !== 'spritesheet' || !e.frames) return;
   const tex = textures.get(e.key);

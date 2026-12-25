@@ -8,8 +8,8 @@ import { saveStore } from '../core/save';
 import { getBarrio } from '../data/campaign';
 import { ANIM } from '../graphics/animations';
 import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
-import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
-import { fitToTexture } from '../graphics/renderScale';
+import { heightOf, standUp } from '../graphics/people';
+import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { addShadow } from '../graphics/shadow';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
@@ -44,8 +44,9 @@ export class BarrioCompleteScene extends Phaser.Scene {
     const badge = addIcon(this, cx, 112, ICON_FRAMES.badge, 4);
     this.tweens.add({ targets: badge, angle: { from: -8, to: 8 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    // El personaje festeja.
-    const hero = fitToTexture(this.add.sprite(cx - 96, 178, TEX.player(0), 'win0').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY), 2);
+    // El personaje festeja, al doble (un adulto un poco menos: con los brazos en alto llegaría al título).
+    const tall = heightOf(this.textures.get(TEX.player(0)), 'win0') ?? 0;
+    const hero = standUp(this.add.sprite(cx - 96, 178, TEX.player(0), 'win0'), PLAYER_FEET, Math.min(2, 100 / Math.max(50, tall)));
     hero.play(ANIM.player(0, 'win'));
     addShadow(this, cx - 96, 178, 2).setDepth(-1);
 

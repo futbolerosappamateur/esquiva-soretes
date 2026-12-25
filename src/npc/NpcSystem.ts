@@ -6,7 +6,7 @@ import { ANIM } from '../graphics/animations';
 import { FX_FRAMES, NPC_ANIM, TEX } from '../graphics/keys';
 import { personMeta, standUp } from '../graphics/people';
 import { addShadow } from '../graphics/shadow';
-import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
+import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { SpeechBubble } from '../ui/speechBubble';
 import { createBehavior } from './behaviors';
 import { NpcActor, type NpcContext, type NpcEvent, type NpcPlayerView } from './NpcActor';
@@ -33,7 +33,7 @@ class NpcView {
     private readonly look: string,
   ) {
     this.shadow = addShadow(scene, actor.x, actor.y);
-    this.sprite = standUp(scene.add.sprite(actor.x, actor.y, TEX.npc(look), 'idle'), { x: PLAYER_FRAME.originX, y: PLAYER_FRAME.originY });
+    this.sprite = standUp(scene.add.sprite(actor.x, actor.y, TEX.npc(look), 'idle'), PLAYER_FEET);
     this.tall = personMeta(this.sprite.texture) ? 60 : 52;
   }
 

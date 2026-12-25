@@ -24,6 +24,7 @@
     "carteleras": "node scripts/carteleras/generar-carteleras.mjs",
     "fachadas": "node scripts/fachadas/generar-fachadas.mjs",
     "gente": "node scripts/gente/generar-gente.mjs",
+    "personajes": "node scripts/gente/generar-personajes.mjs",
     "vehiculos": "node scripts/vehiculos/convert-vehiculos.mjs",
     "urbanos": "node scripts/urbanos/convert-urbanos.mjs",
     "animales": "node scripts/animales/convert-animales.mjs",

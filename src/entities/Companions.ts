@@ -63,7 +63,8 @@ export class CompanionDogs {
       d.shadow?.setPosition(Math.round(d.x), Math.round(d.y));
       this.animate(d, speed);
       const collar = spotOf(d.sprite, 'collar') ?? { x: d.x + 3 * dir, y: d.y - 7 };
-      drawLeash(this.leash, { x: p.x - 4 * dir, y: p.y - p.z - 20 }, collar, tangled ? 0xff5a4e : this.clay ? LEASH_COLORS[d.kind] : 0x3a2a20, this.clay ? 0.8 : 1, this.clay && !tangled ? 2 : 0);
+      const hand = spotOf(p.sprite, 'hand') ?? { x: p.x - 4 * dir, y: p.y - p.z - 20 };
+      drawLeash(this.leash, hand, collar, tangled ? 0xff5a4e : this.clay ? LEASH_COLORS[d.kind] : 0x3a2a20, this.clay ? 0.8 : 1, this.clay && !tangled ? 2 : 0);
     });
   }
 

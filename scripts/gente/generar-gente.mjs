@@ -23,6 +23,9 @@ for (const [name, { look, size: [w, h], cx, frames, cosas, meta: extra = {} }] o
     Object.entries(frames).map(([frame, f]) => [frame, () => sculpt(w, h, muneco(look, f.pose, f.cosas ?? (cosas ? (S) => cosas(S, f) : null)), { ground: h - FLOOR_GAP, cx })]),
   );
   meta[name] = { origin: { x: cx / w, y: (h - FLOOR_GAP) / h }, ...extra };
+  // Las poses se piensan en la medida de un adulto: quien es más bajo da pasos más cortos.
+  const { walk } = extra.cycles ?? {};
+  if (walk) meta[name].cycles = { walk: { distance: Math.round(walk.distance * (look.k ?? 1) * 10) / 10 } };
 }
 
 const round = ([x, y]) => ({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
@@ -49,4 +52,4 @@ for (const [id, d] of Object.entries(PERROS)) {
   meta[name] = { origin: { x: cx / w, y: (h - FLOOR_GAP) / h }, cycles: { walk: { distance: Math.round(zancada(d) * 10) / 10 } }, collar: round(spots.collar) };
 }
 
-await generar({ script: import.meta.url, carpeta: 'gente', atlases, meta });
+await generar({ script: import.meta.url, carpeta: 'gente', atlases, recortar: true, meta });

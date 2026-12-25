@@ -15,14 +15,17 @@ const TAU = Math.PI * 2;
 
 /**
  * Una pose:
- *   hip     cadera: { x, y (cuánto baja o sube), yaw, lean, roll }. La altura sale sola de dónde están los pies.
+ *   hip     cadera: { x, y (cuánto baja o sube), yaw, lean, roll }. La altura sale sola de dónde están los
+ *           pies, salvo que se diga con `high` (en el aire, por ejemplo).
  *   chest   tronco, respecto de la cadera: { yaw, lean, roll }
  *   head    cabeza, respecto del piso: { yaw, lean, roll, x, y }
- *   feet    [el de este lado, el del otro]: { x, y, z, pitch (levanta el talón si es positivo), yaw }
+ *   feet    [el de este lado, el del otro]: { x, y, z, pitch (levanta el talón si es positivo), yaw,
+ *           roll (lo da vuelta hacia quien mira), pole (para dónde va la rodilla) }
  *   arms    [el de este lado, el del otro]: { swing, bend, out } (colgando) o { hand: [x, y, z], pole }
  *           en las medidas del cuerpo (la altura, desde la cadera)
  *   grips   qué manos agarran algo
  *   face    la expresión (ver cabeza.mjs)
+ *   stuck   lleva un sorete pegado en la suela de este lado
  */
 export const PARADO = {
   hip: { yaw: 0.5 },
@@ -80,7 +83,7 @@ export function armar(pose, { k = 1, big = 1, wideHip = 1, shoulders = 1 } = {})
     const pivot = pitch > 0 ? 3.6 : -1.7;
     const ahead = pivot - Math.cos(pitch) * pivot + Math.sin(pitch) * B.ankle;
     const ankle = at(G, (f.x ?? 0) + Math.cos(yaw) * ahead, (f.y ?? 0) + Math.cos(pitch) * B.ankle + Math.sin(pitch) * pivot, (f.z ?? side * 2.3) + Math.sin(yaw) * ahead);
-    return { side, pitch, yaw, ankle, weight: f.weight ?? 1, pole: f.pole };
+    return { side, pitch, yaw, roll: f.roll ?? 0, ankle, weight: f.weight ?? 1, pole: f.pole };
   });
   // La cadera, a la altura que le dan las piernas: la que está apoyada queda casi estirada.
   const h = pose.hip ?? {};
@@ -93,7 +96,7 @@ export function armar(pose, { k = 1, big = 1, wideHip = 1, shoulders = 1 } = {})
     const d2 = ((top[0] - f.ankle[0]) ** 2 + (top[2] - f.ankle[2]) ** 2) / (k * k);
     high = Math.min(high, f.ankle[1] / k + Math.sqrt(Math.max(4, legs * legs - d2)));
   }
-  const pelvis = joint(G, [h.x ?? 0, (high === Infinity ? B.ankle + legs : high) + 0.4 + (h.y ?? 0), h.z ?? 0], h);
+  const pelvis = joint(G, [h.x ?? 0, (h.high ?? (high === Infinity ? B.ankle + legs : high) + 0.4) + (h.y ?? 0), h.z ?? 0], h);
   const c = pose.chest ?? {};
   // Lo de la cintura para arriba se mide igual que lo de abajo: desde la cadera.
   const spine = joint(FLOOR, [0, B.waist, 0], c);
@@ -108,7 +111,7 @@ export function armar(pose, { k = 1, big = 1, wideHip = 1, shoulders = 1 } = {})
   const legsOut = feet.map((f) => {
     const top = at(pelvis, 0, -0.4, f.side * B.hip * wideHip);
     const { mid, end } = bend(top, f.ankle, B.thigh * k, B.shin * k, f.pole ?? [1, 0.1, f.side * 0.12 + Math.sin(f.yaw) * 0.6]);
-    return { side: f.side, top, knee: mid, ankle: end, foot: joint({ ...G, o: end }, [0, 0, 0], { yaw: f.yaw, lean: f.pitch }) };
+    return { side: f.side, top, knee: mid, ankle: end, foot: joint({ ...G, o: end }, [0, 0, 0], { yaw: f.yaw, lean: f.pitch, roll: f.roll }) };
   });
 
   const arms = pose.arms.map((a, i) => {
@@ -200,8 +203,21 @@ function brazo(arm, look, girth, k) {
   return [...bare, roll(F, [0, 0, 0], [0, end, 0], r[0] + 0.3, r[1] + 0.65, { ...wear, cut: (x, y) => end + 0.15 - y, bump: folds(end, 0.6) }), ring(F, [0, end - 0.3, 0], r[1] + 0.38, 0.4, { color: cuff, skin: 0.4 })];
 }
 
-/** Zapatos: la capellada, la suela y sus detalles. */
-function zapato(leg, look) {
+const MUD = '#6f4322';
+/** Lo que queda en un zapato después de pisar un sorete: grumos en el borde y, si está `stuck`, el pegote en la suela. */
+function barro(F, base, long, g, { mud, stuck }) {
+  const opts = { color: MUD, g, k: 0.9, shine: 0.42, skin: 1.2 };
+  const out = [];
+  if (mud) for (const [x, z, r] of [[long + 1.9, 0.7, 0.85], [long + 0.2, 2.2, 0.95], [1.2, 2.25, 0.8], [-1.7, 1.5, 0.95], [long + 0.9, -1.7, 0.8]]) out.push(ball(F, [x, base + 0.72, z], [r * 1.25, r * 0.8, r], opts));
+  if (stuck) {
+    const goo = { ...opts, g: `pegote${g}`, k: 1.1 };
+    out.push(ball(F, [2.6, base - 0.1, 0.1], [3, 0.95, 1.95], goo), ball(F, [0.2, base - 0.1, -0.2], [2, 0.85, 1.6], goo), ball(F, [3.4, base - 0.95, 0.3], [1.5, 1, 1.15], goo));
+  }
+  return out;
+}
+
+/** Zapatos: la capellada, la suela y sus detalles. `mud` los embarra. */
+function zapato(leg, look, dirt = {}) {
   const { foot: F, side } = leg;
   const { kind = 'zapatilla', color, sole = '#efe9dc', accent = null, toe = null } = look.shoes;
   const base = -BONES.ankle;
@@ -215,8 +231,16 @@ function zapato(leg, look) {
     const v = Math.abs(y - y0) - half + 0.3;
     return Math.hypot(Math.max(e, 0), Math.max(v, 0)) + Math.min(Math.max(e, v), 0) - 0.3;
   };
-  const upper = { color, g, k: 1.6, cut: (x, y) => y - base - thick * 1.2, skin: 0.8, shine: kind === 'zapato' ? 0.45 : 0.14 };
-  const out = [piece(F, plate(base + thick, thick, 0.22), 7, { mid: [1.2, base + thick, 0], color: sole, skin: 0.6 })];
+  // Embarrado: marrón de la mitad para abajo, con el borde irregular.
+  const line = (x, z) => base + 2.5 + 0.55 * Math.sin(x * 1.7 + 0.6) + 0.4 * Math.sin(z * 2.3 + x * 0.8);
+  const soiled = (c) => {
+    if (!dirt.mud) return c;
+    const fn = typeof c === 'function' ? c : () => rgb(c);
+    return (x, y, z) => (y < line(x, z) ? rgb(MUD) : fn(x, y, z));
+  };
+  const lumps = dirt.mud ? (x, y, z) => 0.24 * smooth(0.25, -0.25, y - line(x, z)) : null;
+  const upper = { color: soiled(color), g, k: 1.6, cut: (x, y) => y - base - thick * 1.2, skin: 0.8, shine: kind === 'zapato' ? 0.45 : 0.14, bump: lumps };
+  const out = [piece(F, plate(base + thick, thick, 0.22), 7, { mid: [1.2, base + thick, 0], color: dirt.mud ? MUD : sole, skin: 0.6 }), barro(F, base, long, g, dirt)];
   if (kind === 'sandalia') {
     // El pie (o la media) y dos tiras.
     const sock = { color: look.socks?.color ?? look.skin, warm: look.socks ? 0 : 1, g, k: 1.6, skin: 0.7 };
@@ -224,7 +248,7 @@ function zapato(leg, look) {
     for (const x of [2.5, 0.4]) out.push(ring(joint(F, [x, base + 1.35, 0], { lean: Math.PI / 2 }), [0, 0, 0], [x > 1 ? 1.75 : 2.15, 2.1], 0.42, { color, skin: 0.4 }));
     return out;
   }
-  out.push(ball(F, [long - 0.6, base + 1.5, 0], [3.1, 1.95, 2.35], toe ? { ...upper, color: (x) => (x > long + 0.4 ? rgb(toe) : rgb(color)) } : upper));
+  out.push(ball(F, [long - 0.6, base + 1.5, 0], [3.1, 1.95, 2.35], toe ? { ...upper, color: soiled((x) => (x > long + 0.4 ? rgb(toe) : rgb(color))) } : upper));
   out.push(ball(F, [0.9, base + 1.9, 0], [3.3, 2.2, 2.15], upper));
   if (kind !== 'pantufla') out.push(ball(F, [-0.7, base + 2.3, 0], [2.15, 2.3, 2.05], upper));
   if (kind === 'zapatilla') {
@@ -253,6 +277,19 @@ function pierna(leg, look, girth, k) {
       roll(F, [0, 0.4, 0], [0, l1, 0], 3.05 * girth, 2.5 * girth, { ...cloth, bump: folds(l1) }),
       roll(G, [0, 0, 0], [0, l2 - 0.5, 0], 2.5 * girth, 2.3 * girth, { ...cloth, bump: folds(l2 - 1.2, 0.9), cut: (x, y) => l2 - 0.65 - y }),
       ring(G, [0, l2 - 1, 0], 2.05 * girth, 0.52, { color: darker(tone, 0.14), skin: 0.5 }),
+    ];
+  }
+  if (kind === 'calza') {
+    // Ajustada, hasta la mitad de la pantorrilla, con una franja al costado.
+    const end = l2 * (look.bottom.long ?? 0.5);
+    const { stripe } = look.bottom;
+    const tight = { ...cloth, color: stripe ? (x, y, z) => (z * side > 1.2 && Math.abs(x + 0.2) < 0.62 ? rgb(stripe) : rgb(tone)) : tone };
+    return [
+      roll(G, [0, end - 1, 0], [0, l2, 0], 1.9 * girth, 1.5 * girth, skin),
+      roll(F, [0, 0.4, 0], [0, l1, 0], 2.75 * girth, 2.2 * girth, { ...tight, bump: folds(l1, 0.5) }),
+      roll(G, [0, 0, 0], [0, end + 1, 0], 2.2 * girth, 1.98 * girth, { ...tight, bump: folds(0, 0.5), cut: (x, y) => end - y }),
+      ring(G, [0, end - 0.2, 0], 1.8 * girth, 0.36, { color: stripe ?? darker(tone, 0.14), skin: 0.4 }),
+      look.socks ? roll(G, [0, l2 - (look.socks.tall ?? 2.8), 0], [0, l2, 0], 1.8 * girth, 1.62 * girth, { color: look.socks.color, bump: (x, y) => 0.09 * Math.sin(y * 7) }) : null,
     ];
   }
   const tall = look.socks?.tall ?? 2.8;
@@ -309,7 +346,7 @@ function tronco(S, look, pose) {
     const h0 = into(S.pelvis, a)[1] - hem;
     const above = (x, y, z) => h0 + n[0] * x + n[1] * y + n[2] * z;
     const paint = t.paint ? (x, y, z) => t.paint(...into(S.pelvis, at(F, x, y, z))) : null;
-    return roll(F, [0, 0, 0], [0, l, 0], r0, r1, { color: (x, y, z) => (above(x, y, z) < 0.8 ? rgb(trim) : paint ? paint(x, y, z) : rgb(t.color)), g: 'ropa', k: dress ? 2.6 : 1.4, cut: (x, y, z) => above(x, y, z), bump: (x, y, z) => 0.14 * noise3(x * 0.3, y * 0.5, z * 0.3, 4) });
+    return roll(F, [0, 0, 0], [0, l, 0], r0, r1, { color: (x, y, z) => (above(x, y, z) < 0.8 ? rgb(trim) : paint ? paint(x, y, z) : rgb(t.color)), g: 'ropa', k: dress ? 2.6 : 1.4, cut: dress ? (x, y, z) => above(x, y, z) : (x, y, z) => Math.min(above(x, y, z), 3.4 - y), bump: (x, y, z) => 0.14 * noise3(x * 0.3, y * 0.5, z * 0.3, 4) });
   };
   const thigh = (look.bottom?.kind ?? 'largo') === 'nada' ? 2.5 : 3.05;
   const drape = S.legs.flatMap((l) => [over(l.top, l.knee, thigh * (look.body?.girth ?? 1) + 0.35, (dress ? 2.9 : 2.75) * (look.body?.girth ?? 1) + 0.35), dress ? over(l.knee, l.ankle, 3.2, 2.9) : null]);
@@ -359,9 +396,9 @@ export const ROPA = {
 
 /**
  * El muñeco entero en una pose. `cosas(S)` agrega lo que lleva (una escoba, un changuito) con
- * las articulaciones ya ubicadas.
+ * las articulaciones ya ubicadas. `mud`: qué zapatos están embarrados (el de este lado, el del otro).
  */
-export function muneco(look, pose, cosas = null) {
+export function muneco(look, pose, cosas = null, { mud = [] } = {}) {
   const k = look.k ?? 1;
   const S = armar(pose, { k, big: look.big ?? 1, wideHip: look.body?.hips ?? 1, shoulders: look.body?.shoulders ?? 1 });
   const girth = look.body?.girth ?? 1;
@@ -371,7 +408,7 @@ export function muneco(look, pose, cosas = null) {
   return [
     cabeza(S.head, look, pose.face ?? {}, { sway: pose.sway ?? 0 }),
     tronco(S, look, pose),
-    S.legs.map((l) => [pierna(l, look, girth, k), zapato(l, look)]),
+    S.legs.map((l, i) => [pierna(l, look, girth, k), zapato(l, look, { mud: mud[i], stuck: i === 0 && pose.stuck })]),
     S.arms.map((a, i) => [brazo(a, look, girth, k), mano(a, look, { grip: grips[i] })]),
     look.wears ? look.wears(S) : null,
     cosas ? cosas(S) : null,

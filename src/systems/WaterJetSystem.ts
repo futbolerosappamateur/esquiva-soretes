@@ -4,7 +4,7 @@ import { ANIM } from '../graphics/animations';
 import { NPC_ANIM, TEX } from '../graphics/keys';
 import { personMeta, spotOf, standUp } from '../graphics/people';
 import { addShadow } from '../graphics/shadow';
-import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
+import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { SpeechBubble } from '../ui/speechBubble';
 import type { WaterLadyPlacement } from '../world/LevelLayout';
 import { Sprinkler, type SprinklerPlayer } from '../world/sprinkler';
@@ -55,7 +55,7 @@ export class WaterJetSystem {
     for (const p of placements) {
       const logic = new Sprinkler(p.x, p.y, p.offset, startX);
       const shadow = addShadow(scene, p.x, p.y);
-      const sprite = standUp(scene.add.sprite(p.x, p.y, TEX.npc('senora'), 'idle'), { x: PLAYER_FRAME.originX, y: PLAYER_FRAME.originY }).setDepth(p.y + 0.4);
+      const sprite = standUp(scene.add.sprite(p.x, p.y, TEX.npc('senora'), 'idle'), PLAYER_FEET).setDepth(p.y + 0.4);
       if (tint !== 0xffffff) sprite.setTint(tint);
       const ground = scene.add.graphics().setDepth(DEPTH.groundDecal + 2);
       const jet = scene.add.graphics().setDepth(logic.reachY + 0.6);

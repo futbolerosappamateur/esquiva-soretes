@@ -34,7 +34,7 @@ import type { Obstacle } from '../entities/obstacles/Obstacle';
 import { variantOf } from '../entities/obstacles/ObstacleTypes';
 import { ObstacleManager, type ObstacleEvents } from '../entities/obstacles/ObstacleManager';
 import { Player, type StepCallbacks } from '../entities/Player';
-import { applyPlayerCharacter } from '../graphics/characterTextures';
+import { applyPlayerCharacter, queueCharacter } from '../graphics/characterTextures';
 import { applyDaylight, parseHourParam } from '../graphics/daylight';
 import { TEX } from '../graphics/keys';
 import { InputController } from '../input/InputController';
@@ -61,6 +61,7 @@ import { PROP_DEFS, type DecalPlacement, type LevelLayout } from '../world/Level
 import { WorldView, type WorldViewOptions } from '../world/WorldView';
 import { TRAFFIC_TUNING } from '../data/traffic';
 import { multiplyColor } from '../graphics/color';
+import { showSlowLoading } from '../ui/slowLoading';
 import { SpecialEventManager, type SpecialContext, type SpecialReaction } from '../world/traffic/SpecialEvents';
 import { isSpecialId, loadSpecialHistory, markSpecialShown, planSpecials, saveSpecialHistory, specialArt } from '../world/traffic/specialPlan';
 import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
@@ -338,6 +339,8 @@ export class GameScene extends Phaser.Scene {
     queueUrbanAtlas(this, 'urbanos');
     // Las palomas del nivel ya están al empezar (el resto de los animales se baja después).
     if (!this.animalsDisabled()) loadAnimalArt(this, ['paloma']);
+    queueCharacter(this, this.run.characterId);
+    showSlowLoading(this);
   }
 
   /**
@@ -871,7 +874,7 @@ export class GameScene extends Phaser.Scene {
     if (perfect) {
       this.perfectBlocks++;
       this.score.addBonus(SCORING.perfectBlockBonus);
-      this.effects.popup(this.player.x, this.player.y - 54, `+${SCORING.perfectBlockBonus}`, UI_COLORS.green);
+      this.effects.popup(this.player.x, this.player.over(10), `+${SCORING.perfectBlockBonus}`, UI_COLORS.green);
       this.showPhrase(PHRASES.perfect, UI_COLORS.green, true);
       audio.play('bonus');
     } else {
@@ -947,7 +950,7 @@ export class GameScene extends Phaser.Scene {
     if (ev.phaseChanged === 'pedGreen' && near && !ctl.completed) audio.play('walkSignal');
     if (ev.enteredOnRed && this.mode === 'playing') {
       audio.play('warning');
-      this.effects.exclaim(this.player.x + 8, this.player.y - 50);
+      this.effects.exclaim(this.player.x + 8, this.player.over(6));
       this.showPhrase(TEXTS2.game.redLight, UI_COLORS.red, true);
     }
     if (ev.honk) {
@@ -967,7 +970,7 @@ export class GameScene extends Phaser.Scene {
       if (bonus > 0) {
         this.score.addBonus(bonus);
         this.crossingBonus += bonus;
-        this.effects.popup(this.player.x, this.player.y - 54, `+${bonus}`, UI_COLORS.green);
+        this.effects.popup(this.player.x, this.player.over(10), `+${bonus}`, UI_COLORS.green);
         audio.play('bonus');
       }
       const msg = ev.crossed.green ? TEXTS2.game.greenCross : ev.crossed.clean ? TEXTS2.game.clean : null;
@@ -995,7 +998,7 @@ export class GameScene extends Phaser.Scene {
     void vehicle;
     this.player.scare(lastLife, {
       onImpact: () => {
-        this.effects.exclaim(this.player.x + 8, this.player.y - 50 - this.player.z);
+        this.effects.exclaim(this.player.x + 8, this.player.over(6) - this.player.z);
         this.events.emit('hud:life-lost', this.run.lives, 'car');
         if (spare) this.showPhrase(PHRASES.alfajor, UI_COLORS.green, true);
         else this.showPhrase(pickRandom(PHRASES.carHit), UI_COLORS.red, true);
@@ -1034,7 +1037,7 @@ export class GameScene extends Phaser.Scene {
   private onMissionPickup(collected: number, required: number): void {
     if (this.mission.isAnimal) {
       audio.play('woof');
-      this.effects.exclaim(this.player.x + 8, this.player.y - 50);
+      this.effects.exclaim(this.player.x + 8, this.player.over(6));
       this.showPhrase(TEXTS2.game.dogFound, UI_COLORS.celeste, true);
       this.events.emit('hud:mission', collected, required);
       return;
@@ -1059,7 +1062,7 @@ export class GameScene extends Phaser.Scene {
     this.score.addBonus(def.rewardPoints);
     audio.play('missionDone');
     this.effects.confettiBurst(this.cameraCtl.left);
-    this.effects.popup(this.player.x, this.player.y - 58, `+${coins} MONEDAS`, UI_COLORS.yellow);
+    this.effects.popup(this.player.x, this.player.over(14), `+${coins} MONEDAS`, UI_COLORS.yellow);
     this.showPhrase(def.kind === 'animal' ? TEXTS2.game.dogDelivered : TEXTS2.game.missionDone, UI_COLORS.yellow, true);
     if (def.kind === 'animal') audio.play('woof');
     this.events.emit('hud:mission-done', coins);
@@ -1076,7 +1079,7 @@ export class GameScene extends Phaser.Scene {
     this.player.motor.slip(WATER_TUNING.slipTime, WATER_TUNING.slipDecel);
     audio.play('water');
     this.effects.splash(this.player.x, this.player.y);
-    if (lost > 0) this.effects.popup(this.player.x, this.player.y - 50, `-${lost}`, UI_COLORS.celeste);
+    if (lost > 0) this.effects.popup(this.player.x, this.player.over(6), `-${lost}`, UI_COLORS.celeste);
     this.showPhrase(TEXTS2.game.wet, UI_COLORS.celeste, true);
   }
 
@@ -1085,8 +1088,8 @@ export class GameScene extends Phaser.Scene {
     const lost = this.score.deduct(CROWD_TUNING.bumpPenalty);
     this.player.slowDown();
     audio.play('tangle');
-    this.effects.exclaim(this.player.x + 8, this.player.y - 50);
-    if (lost > 0) this.effects.popup(this.player.x, this.player.y - 50, `-${lost}`, UI_COLORS.orange);
+    this.effects.exclaim(this.player.x + 8, this.player.over(6));
+    if (lost > 0) this.effects.popup(this.player.x, this.player.over(6), `-${lost}`, UI_COLORS.orange);
     this.showPhrase(pickRandom(PHRASES.bump), UI_COLORS.orange, true);
   }
 
@@ -1181,8 +1184,8 @@ export class GameScene extends Phaser.Scene {
     const lost = this.score.deduct(CHASE_TUNING.penalty);
     this.player.slowDown();
     audio.play('growl');
-    this.effects.exclaim(this.player.x + 8, this.player.y - 50);
-    if (lost > 0) this.effects.popup(this.player.x, this.player.y - 50, `-${lost}`, UI_COLORS.orange);
+    this.effects.exclaim(this.player.x + 8, this.player.over(6));
+    if (lost > 0) this.effects.popup(this.player.x, this.player.over(6), `-${lost}`, UI_COLORS.orange);
     this.showPhrase(pickRandom(PHRASES.dogBite), UI_COLORS.orange, true);
   }
 
@@ -1218,7 +1221,7 @@ export class GameScene extends Phaser.Scene {
     this.freeze = 0.08;
     audio.play('splat');
     this.effects.splat(o.x, o.y);
-    this.effects.exclaim(this.player.x + 8, this.player.y - 50);
+    this.effects.exclaim(this.player.x + 8, this.player.over(6));
     this.cameras.main.shake(160, 0.006);
     if (lastLife) audio.stopMusic();
 
@@ -1259,7 +1262,7 @@ export class GameScene extends Phaser.Scene {
     if (!this.spendItem('espinaca')) return;
     this.abilities.startBoost();
     audio.play('turbo');
-    this.effects.sparkle(this.player.x, this.player.y - 40 - this.player.z);
+    this.effects.sparkle(this.player.x, this.player.over(-4) - this.player.z);
     this.showPhrase(PHRASES.espinaca, UI_COLORS.green, true);
   }
 
@@ -1297,7 +1300,7 @@ export class GameScene extends Phaser.Scene {
     if (res.multiplierUp) {
       this.showPhrase(`${pickRandom(PHRASES.combo)} ×${res.multiplier}`, UI_COLORS.yellow, true);
       audio.play('combo');
-      this.effects.sparkle(this.player.x, this.player.y - 40);
+      this.effects.sparkle(this.player.x, this.player.over(-4));
     } else if (closeCall) {
       this.showPhrase(pickRandom(PHRASES.closeCall), UI_COLORS.celeste);
       audio.play('closeCall');
@@ -1371,7 +1374,7 @@ export class GameScene extends Phaser.Scene {
       this.score.addBonus(SCORING.perfectBlockBonus);
       this.time.delayedCall(800, () => {
         audio.play('bonus');
-        this.effects.popup(this.player.x, this.player.y - 54, `+${SCORING.perfectBlockBonus}`, UI_COLORS.green);
+        this.effects.popup(this.player.x, this.player.over(10), `+${SCORING.perfectBlockBonus}`, UI_COLORS.green);
       });
     }
     const speed = this.speedBonusFor(timeMs);

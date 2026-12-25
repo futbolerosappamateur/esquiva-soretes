@@ -4,11 +4,13 @@ import { applyManifest, queueManifest } from '../assets/AssetLoader';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import { createRun } from '../core/RunState';
+import { saveStore } from '../core/save';
 import { BARRIOS } from '../data/campaign';
-import { CHARACTERS } from '../data/characters';
+import { CHARACTERS, DEFAULT_CHARACTER_ID, type CharacterDef } from '../data/characters';
 import { debugFlags, pixelHouses } from '../debug/DebugOverlay';
 import { createAnimations } from '../graphics/animations';
 import { loadGameFont, registerFonts } from '../graphics/BitmapFontBuilder';
+import { queueCharacter } from '../graphics/characterTextures';
 import { TEXTURE_STEPS } from '../graphics/textures';
 import { addText } from '../ui/text';
 import { queueHouses } from '../world/houses/houseArt';
@@ -33,6 +35,8 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     queueManifest(this.load);
+    // De los personajes, sólo el elegido: es el que pasea por el menú (los demás, cuando se eligen).
+    queueCharacter(this, debugFlags.level ? (this.askedCharacter()?.id ?? DEFAULT_CHARACTER_ID) : saveStore.get().selectedCharacter);
     // Los árboles, faroles y soretes de plastilina ya se ven en la vereda del menú (si no, ahí quedaban los pixelados hasta jugar un nivel).
     queueUrbanAtlas(this, 'urbanos');
     // Las primeras casas del menú (las demás se bajan a medida que pasan).
@@ -41,6 +45,12 @@ export class BootScene extends Phaser.Scene {
     this.load.on(Phaser.Loader.Events.PROGRESS, (fraction: number) => setLoadingProgress(fraction));
     // Un archivo faltante no rompe nada: queda el gráfico provisional.
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => console.warn(`No se pudo cargar ${file.key}`));
+  }
+
+  /** ?personaje=skater (el look o el id): con quién se prueba el nivel de ?level=, en desarrollo o con ?debug. */
+  private askedCharacter(): CharacterDef | undefined {
+    const wanted = import.meta.env.DEV || debugFlags.enabled ? debugFlags.character : null;
+    return wanted ? CHARACTERS.find((c) => c.id === wanted || c.lookId === wanted) : undefined;
   }
 
   create(): void {
@@ -110,9 +120,7 @@ export class BootScene extends Phaser.Scene {
     }
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
     if (debugFlags.level) {
-      // ?personaje=skater (el look o el id) elige con quién, en desarrollo o con ?debug.
-      const wanted = import.meta.env.DEV || debugFlags.enabled ? debugFlags.character : null;
-      const character = wanted ? CHARACTERS.find((c) => c.id === wanted || c.lookId === wanted) : undefined;
+      const character = this.askedCharacter();
       for (const barrio of BARRIOS) {
         const levelIndex = barrio.levels.findIndex((l) => l.id === debugFlags.level);
         if (levelIndex >= 0) {

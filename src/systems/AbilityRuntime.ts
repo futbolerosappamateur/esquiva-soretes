@@ -15,6 +15,7 @@ import type { ObstacleManager } from '../entities/obstacles/ObstacleManager';
 import type { Player } from '../entities/Player';
 import type { BlockedFn, MotorBounds } from '../entities/PlayerMotor';
 import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
+import { spotOf } from '../graphics/people';
 import type { InputController } from '../input/InputController';
 import type { CrossingSystem } from '../world/crossing/CrossingSystem';
 import type { WorldView } from '../world/WorldView';
@@ -339,9 +340,10 @@ export class AbilityRuntime implements AbilityHost {
         this.water = on ? { dir, timer: 0 } : null;
       },
       whistle: () => {
-        this.d.effects.popup(player.x, player.y - 56, '¡PRRRIIIP!', UI_COLORS.white);
+        this.d.effects.popup(player.x, player.over(12), '¡PRRRIIIP!', UI_COLORS.white);
+        const mouth = spotOf(player.sprite, 'mouth') ?? { x: player.x + 6, y: player.y - 34 };
         for (let k = 0; k < 3; k++) {
-          const ring = scene.add.circle(player.x + 6, player.y - 34, 6).setStrokeStyle(1, 0xffffff, 0.8).setDepth(DEPTH.effects);
+          const ring = scene.add.circle(mouth.x, mouth.y, 6).setStrokeStyle(1, 0xffffff, 0.8).setDepth(DEPTH.effects);
           scene.tweens.add({ targets: ring, scale: 4, alpha: 0, delay: k * 120, duration: 420, onComplete: () => ring.destroy() });
         }
       },
@@ -359,7 +361,7 @@ export class AbilityRuntime implements AbilityHost {
     lines.timer = 0.045;
     const p = this.d.player;
     const back = -p.facing;
-    const y = p.y - p.z - 6 - Math.random() * 26;
+    const y = p.y - p.z - 6 - Math.random() * (p.tall - 18);
     const line = this.d.scene.add.rectangle(p.x + back * (6 + Math.random() * 8), y, 10 + Math.random() * 8, 1, lines.color, 0.9).setDepth(p.y - 0.2);
     this.d.scene.tweens.add({ targets: line, x: line.x + back * 26, alpha: 0, duration: 220, onComplete: () => line.destroy() });
   }
@@ -371,8 +373,10 @@ export class AbilityRuntime implements AbilityHost {
     this.water.timer = 0.03;
     const p = this.d.player;
     const dir = this.water.dir;
+    // Sale de la punta de la manguera, siempre para el lado al que apuntó (aunque se dé vuelta).
+    const nozzle = spotOf(p.sprite, 'nozzle') ?? { x: p.x + 12, y: p.y - p.z - 22 };
     const drop = this.d.scene.add
-      .image(p.x + dir * 12, p.y - p.z - 22, TEX.fx, FX_FRAMES.drop)
+      .image(p.x + dir * Math.abs(nozzle.x - p.x), nozzle.y, TEX.fx, FX_FRAMES.drop)
       .setTint(0x8fd6ff)
       .setDepth(p.y + 1);
     this.d.scene.tweens.add({

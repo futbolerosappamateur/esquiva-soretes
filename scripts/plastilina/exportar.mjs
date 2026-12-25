@@ -5,10 +5,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import pngjs from 'pngjs';
 import { Clay } from './plastilina.mjs';
+import { escribirWebp, pythonConPillow } from './webp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** --rapido: una pasada de prueba, sólo en ×4 y con los bordes sin suavizar. */
@@ -24,15 +24,16 @@ export const clayOf = (w, h, { zoom = 1, ...opts } = {}) => new Clay(w, h, { sam
 /**
  * Genera las piezas pedidas en la línea de comandos (o todas) en public/assets/<carpeta>.
  *   pieces   imágenes sueltas: nombre → función que devuelve el dibujo (Clay) o sus versiones ({ sufijo: Clay })
- *   atlases  dibujos que van juntos: nombre → { cuadro → función }
+ *   atlases  dibujos que van juntos: nombre → { cuadro → función que devuelve el dibujo, o sus versiones ({ sufijo: Clay }) }
  *   soft     piezas sin detalle fino (un cielo): van en una sola versión, a esos píxeles por unidad
  *   zoom     atlas que el juego muestra agrandados: cuántas veces más detalle llevan
  *   grow     atlas que van más grandes de lo que se modelaron: cuántas veces
- *   meta     datos de cada atlas para el juego (van en "meta" de su .json)
+ *   recortar guarda cada cuadro sin el aire de alrededor (el juego lo muestra igual): para los que se mueven mucho
+ *   meta     datos de cada atlas para el juego (van en "meta" de su .json). Con `origin`, los cuadros
+ *            llevan ese punto de apoyo: ahí se paran y sobre ese punto se dan vuelta.
  */
-export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft = {}, zoom = {}, grow = {}, meta: extra = {} }) {
-  const python = ['python', 'python3', 'py'].find((cmd) => spawnSync(cmd, ['-c', 'import PIL'], { stdio: 'ignore' }).status === 0);
-  if (!python) throw new Error('Hace falta Python con Pillow para escribir los .webp (pip install pillow).');
+export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft = {}, zoom = {}, grow = {}, recortar = false, meta: extra = {} }) {
+  pythonConPillow();
   const names = [...Object.keys(pieces), ...Object.keys(atlases)];
   const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
   const unknown = wanted.filter((n) => !names.includes(n));
@@ -55,21 +56,56 @@ export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft
   const OUT = path.join(ROOT, 'public', 'assets', carpeta);
   fs.mkdirSync(OUT, { recursive: true });
   const jobs = [];
-  const save = (name, img, quality) => {
-    const png = new pngjs.PNG({ width: img.w, height: img.h });
-    img.data.copy(png.data);
-    const tmp = path.join(OUT, `${name}.tmp.png`);
-    fs.writeFileSync(tmp, pngjs.PNG.sync.write(png, { deflateLevel: 1 }));
-    jobs.push([tmp, path.join(OUT, `${name}.webp`), quality]);
-  };
+  const save = (name, img, quality) => jobs.push({ img, out: path.join(OUT, `${name}.webp`), quality });
   const flush = () => {
-    const code = ['import sys, json', 'from PIL import Image', 'for a, b, q in json.loads(sys.stdin.read()):', "    Image.open(a).save(b, 'WEBP', quality=q, method=4, alpha_quality=95)"].join('\n');
-    const r = spawnSync(python, ['-c', code], { input: JSON.stringify(jobs), encoding: 'utf8' });
-    if (r.status !== 0) throw new Error(`No se pudieron escribir los .webp: ${r.stderr}`);
-    for (const [tmp, out] of jobs) {
-      fs.rmSync(tmp);
-      console.log(`  ${path.relative(ROOT, out)}: ${Math.round(fs.statSync(out).size / 1024)} KB`);
+    escribirWebp(jobs);
+    for (const { out } of jobs) console.log(`  ${path.relative(ROOT, out)}: ${Math.round(fs.statSync(out).size / 1024)} KB`);
+  };
+  /** Dónde hay dibujo en un cuadro: [x, y, ancho, alto], con un píxel de margen. */
+  const drawn = ({ w, h, data }) => {
+    let [x0, y0, x1, y1] = [w, h, -1, -1];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] < 3) continue;
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+      }
     }
+    if (x1 < 0) return [0, 0, 1, 1];
+    [x0, y0, x1, y1] = [Math.max(0, x0 - 1), Math.max(0, y0 - 1), Math.min(w - 1, x1 + 1), Math.min(h - 1, y1 + 1)];
+    return [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+  };
+  /** Como atlas(), pero cada cuadro recortado y en una hoja más o menos cuadrada. */
+  const tightAtlas = (file, key, rendered, version) => {
+    const scale = version * (zoom[key] ?? 1);
+    const pad = 2;
+    const cells = Object.entries(rendered).map(([name, clay]) => {
+      const img = clay.pixels(scale);
+      return { name, img, box: drawn(img) };
+    });
+    const area = cells.reduce((sum, { box }) => sum + (box[2] + pad * 2) * (box[3] + pad * 2), 0);
+    const sheetW = Math.max(Math.ceil(Math.sqrt(area * 1.08)), ...cells.map(({ box }) => box[2] + pad * 2));
+    // Los más altos primero: los renglones quedan parejos.
+    let [x, y, rowH] = [0, 0, 0];
+    for (const cell of [...cells].sort((a, b) => b.box[3] - a.box[3])) {
+      const [, , w, h] = cell.box;
+      if (x + w + pad * 2 > sheetW) [x, y, rowH] = [0, y + rowH, 0];
+      cell.at = [x + pad, y + pad];
+      x += w + pad * 2;
+      rowH = Math.max(rowH, h + pad * 2);
+    }
+    const sheet = { w: sheetW, h: y + rowH, data: Buffer.alloc(sheetW * (y + rowH) * 4) };
+    const { origin } = extra[key] ?? {};
+    const frames = {};
+    for (const { name, img, box: [bx, by, w, h], at: [ox, oy] } of cells) {
+      for (let j = 0; j < h; j++) img.data.copy(sheet.data, ((oy + j) * sheetW + ox) * 4, ((by + j) * img.w + bx) * 4, ((by + j) * img.w + bx + w) * 4);
+      frames[name] = { frame: { x: ox, y: oy, w, h }, rotated: false, trimmed: true, spriteSourceSize: { x: bx, y: by, w, h }, sourceSize: { w: img.w, h: img.h }, ...(origin ? { pivot: origin } : {}) };
+    }
+    save(`${file}@${version}`, sheet, 90);
+    const meta = { image: `${file}@${version}.webp`, format: 'RGBA8888', size: { w: sheet.w, h: sheet.h }, scale: '1', displayScale: 1 / scale, smooth: true, ...extra[key] };
+    fs.writeFileSync(path.join(OUT, `${file}@${version}.json`), JSON.stringify({ frames, meta }));
   };
   /** Junta los dibujos sueltos en una sola imagen, en renglones, con aire alrededor de cada uno. */
   const atlas = (file, rendered, version) => {
@@ -101,16 +137,30 @@ export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft
   };
 
   const [name] = wanted;
-  if (soft[name]) save(name, pieces[name]().pixels(soft[name]), 92);
-  else if (pieces[name]) {
+  /** Una imagen sin el aire de alrededor. */
+  const crop = (img) => {
+    const [x, y, w, h] = drawn(img);
+    const data = Buffer.alloc(w * h * 4);
+    for (let j = 0; j < h; j++) img.data.copy(data, j * w * 4, ((y + j) * img.w + x) * 4, ((y + j) * img.w + x + w) * 4);
+    return { w, h, data };
+  };
+  if (soft[name]) {
+    const img = pieces[name]().pixels(soft[name]);
+    save(name, recortar ? crop(img) : img, 92);
+  } else if (pieces[name]) {
     // Una pieza puede tener varias versiones (de día y de noche): sufijo → dibujo.
     const made = pieces[name]();
     for (const [suffix, clay] of Object.entries(made instanceof Clay ? { '': made } : made)) {
       for (const scale of SCALES) save(`${name}${suffix}@${scale}`, clay.pixels(scale), 84);
     }
   } else {
-    const rendered = Object.fromEntries(Object.entries(atlases[name]).map(([frame, draw]) => [frame, draw()]));
-    for (const scale of SCALES) atlas(name, rendered, scale);
+    // Un atlas también puede venir en varias versiones (zapatillas limpias y embarradas): una hoja por cada una.
+    const sheets = {};
+    for (const [frame, draw] of Object.entries(atlases[name])) {
+      const made = draw();
+      for (const [suffix, clay] of Object.entries(made instanceof Clay ? { '': made } : made)) (sheets[suffix] ??= {})[frame] = clay;
+    }
+    for (const [suffix, rendered] of Object.entries(sheets)) for (const scale of SCALES) recortar ? tightAtlas(`${name}${suffix}`, name, rendered, scale) : atlas(`${name}${suffix}`, rendered, scale);
   }
   flush();
 }

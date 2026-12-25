@@ -14,8 +14,12 @@ interface Point {
   x: number;
   y: number;
 }
+interface Size {
+  w: number;
+  h: number;
+}
 interface Atlas {
-  frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+  frames: Record<string, { frame: Point & Size; sourceSize: Size; pivot: Point }>;
   meta: { size: { w: number; h: number }; displayScale: number; smooth: boolean; origin: Point; cycles?: { walk?: { distance: number } }; hand?: Point; nozzle?: Point; collar?: Point };
 }
 const ATLASES = import.meta.glob('../public/assets/gente/*.json', { eager: true, import: 'default' }) as Record<string, Atlas>;
@@ -54,11 +58,24 @@ describe('gente de plastilina: los dibujos', () => {
       const [low, high] = [atlas(file, 4), atlas(file, 6)];
       expect(Object.keys(low.frames), file).toEqual(Object.keys(high.frames));
       for (const [k, f] of Object.entries(low.frames)) {
-        expect(f.frame.w * low.meta.displayScale, `${file}/${k}`).toBeCloseTo(high.frames[k].frame.w * high.meta.displayScale, 6);
-        expect(f.frame.h * low.meta.displayScale, `${file}/${k}`).toBeCloseTo(high.frames[k].frame.h * high.meta.displayScale, 6);
+        const other = high.frames[k];
+        for (const side of ['w', 'h'] as const) {
+          expect(f.sourceSize[side] * low.meta.displayScale, `${file}/${k}`).toBeCloseTo(other.sourceSize[side] * high.meta.displayScale, 6);
+          // Lo dibujado va recortado: puede cambiar en menos de una unidad, por el redondeo de los píxeles.
+          expect(Math.abs(f.frame[side] * low.meta.displayScale - other.frame[side] * high.meta.displayScale), `${file}/${k}`).toBeLessThan(1);
+        }
       }
       expect({ ...low.meta, image: 0, size: 0, displayScale: 0 }, file).toEqual({ ...high.meta, image: 0, size: 0, displayScale: 0 });
       expect(Math.max(high.meta.size.w, high.meta.size.h), file).toBeLessThanOrEqual(4096);
+    }
+  });
+
+  it('se dan vuelta sin correrse de lugar: cada cuadro trae su punto de apoyo', () => {
+    for (const { file } of PEOPLE_ATLASES) {
+      for (const scale of [4, 6]) {
+        const { frames, meta } = atlas(file, scale);
+        for (const [k, f] of Object.entries(frames)) expect(f.pivot, `${file}@${scale}/${k}`).toEqual(meta.origin);
+      }
     }
   });
 

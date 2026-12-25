@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { portraitKey } from '../assets/manifest';
 import { audio } from '../audio/AudioManager';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
@@ -16,9 +15,10 @@ import { ABILITIES, abilityCooldown } from '../data/abilities';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { getLevel, type LevelRef } from '../data/campaign';
 import { CHARACTERS, isPlayable, statBars, type CharacterDef } from '../data/characters';
+import { portraitKey } from '../data/playerArt';
 import { ITEMS, type ItemId } from '../data/shop';
 import { ANIM } from '../graphics/animations';
-import { ensureCharacterPreview } from '../graphics/characterTextures';
+import { ensureCharacterPreview, prefetchCharacter } from '../graphics/characterTextures';
 import { ICON_FRAMES } from '../graphics/keys';
 import { addIcon, addPanelImage } from '../graphics/textures/uiTextures';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
@@ -36,9 +36,13 @@ const CELL_H = 50;
 const GRID_X = 10;
 const GRID_Y = 30;
 const PANEL = { x: 152, y: 28, w: 322, h: 204 };
+/** Cuánto hay que quedarse en un personaje para que se adelante la bajada de sus dibujos (ms). */
+const PREFETCH_DELAY = 250;
 /** Alto del retrato (ilustración grande) en la vista del personaje y en las fichas. */
 const PORTRAIT_H = 76;
 const CARD_PORTRAIT_H = 41;
+/** Silueta de lo que todavía no se tiene: un violeta más claro que el panel, para que se adivine quién (o qué) es. */
+const SILHOUETTE = 0x5f4a75;
 
 /**
  * Selección de personaje (antes de cada partida), con estética arcade.
@@ -52,6 +56,7 @@ export class CharacterSelectScene extends Phaser.Scene {
   private index = 0;
   private cells: { frame: Phaser.GameObjects.Image; sprite: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image }[] = [];
   private detail: Phaser.GameObjects.GameObject[] = [];
+  private prefetch?: Phaser.Time.TimerEvent;
   private playButton!: Button;
   private coinText!: Phaser.GameObjects.BitmapText;
   private coinIcon!: Phaser.GameObjects.Image;
@@ -97,7 +102,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       const unlocked = this.isUnlocked(c);
       if (!unlocked) {
         // Silueta con candado (y signo de pregunta si es un personaje futuro).
-        sprite.setTint(0x120c18).setAlpha(0.9);
+        sprite.setTintFill(SILHOUETTE);
         addIcon(this, x + 12, y + 12, ICON_FRAMES.lock);
         if (c.unlock.kind === 'future') addText(this, x - 14, y + 4, '?', { color: UI_COLORS.gray });
       } else if (!save.seenCharacters.includes(c.id)) {
@@ -170,7 +175,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.bag.forEach(({ id, icon }) => {
       // Los que no lleva, en silueta (como los personajes trabados).
       if (carried.includes(id)) icon.clearTint().setAlpha(1);
-      else icon.setTint(0x120c18).setAlpha(0.55);
+      else icon.setTintFill(SILHOUETTE).setAlpha(0.8);
     });
   }
 
@@ -214,7 +219,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     const feet = this.textures.exists(portraitKey(c.lookId)) ? PANEL.y + 81 : PANEL.y + 92;
     this.keep(addShadow(this, PANEL.x + 40, feet, 2).setAlpha(0.35).setDepth(0));
     const big = this.keep(this.figure(c, PANEL.x + 40, feet, PORTRAIT_H, 2, 0));
-    if (!unlocked) big.setTint(0x120c18);
+    if (!unlocked) big.setTintFill(SILHOUETTE);
     if (sound) this.tweens.add({ targets: big, alpha: { from: 0, to: 1 }, y: { from: big.y + 4, to: big.y }, duration: 160, ease: 'Quad.easeOut' });
 
     const tx = PANEL.x + 84;
@@ -289,6 +294,9 @@ export class CharacterSelectScene extends Phaser.Scene {
         this.keep(addText(this, px + 14, y + 11, challenge, { color: prog.done ? UI_COLORS.green : UI_COLORS.white }));
       }
     }
+
+    this.prefetch?.remove(false);
+    if (unlocked) this.prefetch = this.time.delayedCall(PREFETCH_DELAY, () => prefetchCharacter(c.id));
 
     this.playButton.setEnabled(unlocked);
     this.playButton.setText(unlocked ? t.play : c.unlock.kind === 'future' ? t.soon : t.locked);

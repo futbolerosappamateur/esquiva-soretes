@@ -87,6 +87,8 @@ export const PLAYER_FRAME = {
   originX: 0.5,
   originY: 47 / 48,
 };
+/** Dónde apoya los pies un personaje pixelado (o uno que no dice el suyo), en fracción del cuadro: ver standUp. */
+export const PLAYER_FEET = { x: PLAYER_FRAME.originX, y: PLAYER_FRAME.originY };
 
 export type Expression = 'normal' | 'happy' | 'focus' | 'shock' | 'lookDown' | 'disgust' | 'dizzy' | 'blink';
 type FootStyle = 'flat' | 'toe' | 'sole';

@@ -6,16 +6,21 @@ interface Point {
   y: number;
 }
 
-/** Lo que dice de sí mismo el atlas de un vecino o de un perro de plastilina (scripts/gente/generar-gente.mjs). */
-export interface PersonMeta {
+/** Los puntos del dibujo que usa el juego: dónde lleva las correas, la punta de la manguera, el collar y la boca. */
+export type Spot = 'hand' | 'nozzle' | 'collar' | 'mouth';
+
+/**
+ * Lo que dice de sí mismo el atlas de alguien de plastilina: un vecino o un perro
+ * (scripts/gente/generar-gente.mjs) o un personaje que se juega (generar-personajes.mjs).
+ * Los puntos van en unidades desde los pies, con y hacia arriba.
+ */
+export interface PersonMeta extends Partial<Record<Spot, Point>> {
   /** Dónde apoya los pies, en fracción del cuadro. */
   origin: Point;
   /** Cuánto avanza (u) en una vuelta de caminar. */
   cycles?: { walk?: { distance?: number } };
-  /** Dónde lleva las correas, la punta de la manguera o el collar: unidades desde los pies, con y hacia arriba. */
-  hand?: Point;
-  nozzle?: Point;
-  collar?: Point;
+  /** Los puntos que cambian de lugar en cada cuadro (la mano del paseador): cuadro → puntos. */
+  spots?: Record<string, Partial<Record<Spot, Point>>>;
 }
 
 /** Los datos del dibujo de plastilina, o null si quedó el pixelado. */
@@ -24,11 +29,19 @@ export function personMeta(texture: Phaser.Textures.Texture): PersonMeta | null 
   return meta?.origin ? (meta as PersonMeta) : null;
 }
 
-/** Para a alguien en el piso, a su tamaño: el de plastilina trae su apoyo, y el pixelado usa `fallback`. */
-export function standUp<T extends Phaser.GameObjects.Sprite>(sprite: T, fallback: Point): T {
+/** Para a alguien en el piso, a su tamaño (por `base`): el de plastilina trae su apoyo, y el pixelado usa `fallback`. */
+export function standUp<T extends Phaser.GameObjects.Sprite>(sprite: T, fallback: Point, base = 1): T {
   const o = personMeta(sprite.texture)?.origin ?? fallback;
-  sprite.setOrigin(o.x, o.y).setScale(displayScaleOf(sprite.texture));
+  sprite.setOrigin(o.x, o.y).setScale(base * displayScaleOf(sprite.texture));
   return sprite;
+}
+
+/** Alto (u) de alguien parado, de los pies a la punta de la gorra, si su atlas trae los cuadros recortados (o null). */
+export function heightOf(texture: Phaser.Textures.Texture, frame: string): number | null {
+  const meta = personMeta(texture);
+  if (!meta || !texture.has(frame)) return null;
+  const f = texture.get(frame);
+  return f.trimmed ? (meta.origin.y * f.realHeight - f.y) * displayScaleOf(texture) : null;
 }
 
 /** Ajusta el ritmo del caminar a la velocidad (u/s): así los pies no patinan. La animación dura un segundo por vuelta. */
@@ -37,9 +50,10 @@ export function paceWalk(sprite: Phaser.GameObjects.Sprite, speed: number, faste
   sprite.anims.timeScale = distance ? Math.min(fastest, Math.max(0.2, speed / distance)) : 1;
 }
 
-/** Dónde queda en la pantalla un punto del dibujo (la mano, el collar), según para dónde mira. */
-export function spotOf(sprite: Phaser.GameObjects.Sprite, name: 'hand' | 'nozzle' | 'collar'): Point | null {
-  const p = personMeta(sprite.texture)?.[name];
+/** Dónde queda en la pantalla un punto del dibujo (la mano, el collar), según el cuadro y para dónde mira. */
+export function spotOf(sprite: Phaser.GameObjects.Sprite, name: Spot): Point | null {
+  const meta = personMeta(sprite.texture);
+  const p = meta?.spots?.[sprite.frame.name]?.[name] ?? meta?.[name];
   return p ? { x: sprite.x + (sprite.flipX ? -p.x : p.x), y: sprite.y - p.y } : null;
 }
 

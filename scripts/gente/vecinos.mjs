@@ -75,7 +75,7 @@ const vuelta = (n, make, extra = {}) => Object.fromEntries(Array.from({ length: 
  * Barrer: el palo pasa de atrás hacia adelante. `t` va de 0 (la escoba atrás) a 1 (adelante).
  * Las manos se acomodan al palo.
  */
-function barrer(t, look) {
+export function barrer(t, look) {
   const reach = lerp(6.5, 17.5, t);
   const lift = 0.2 + 1.6 * smooth(0.8, 1, t) * 0;
   const pose = {

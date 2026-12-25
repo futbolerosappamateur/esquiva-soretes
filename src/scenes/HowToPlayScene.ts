@@ -6,7 +6,8 @@ import { OBSTACLE_TYPES, type ObstacleTypeId } from '../entities/obstacles/Obsta
 import { ANIM } from '../graphics/animations';
 import { clayPoopFor, URBAN_KEYS } from '../data/urban';
 import { TEX } from '../graphics/keys';
-import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
+import { standUp } from '../graphics/people';
+import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
 import { Button } from '../ui/Button';
@@ -87,7 +88,7 @@ export class HowToPlayScene extends Phaser.Scene {
     this.keep(addText(this, cx, 210, 'TIP: EL MOVIMIENTO VERTICAL ES PROFUNDIDAD, NO UN SALTO.', { outline: false, color: UI_COLORS.gray, origin: [0.5, 0] }));
 
     this.keep(addShadow(this, 390, 150).setDepth(0));
-    const runner = this.keep(fitToTexture(this.add.sprite(390, 150, TEX.player(0), 'run0').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY)));
+    const runner = this.keep(standUp(this.add.sprite(390, 150, TEX.player(0), 'run0'), PLAYER_FEET));
     runner.play(ANIM.player(0, 'run'));
   }
 

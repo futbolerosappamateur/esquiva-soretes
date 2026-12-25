@@ -333,8 +333,8 @@ docs/PUBLICAR.md          cómo se arma y se sube el sitio (portada pública + d
 sitio/                    la portada de esquivasoretes.com.ar (npm run sitio arma todo en dist-sitio/)
 tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, guardado, mapa, poderes,
                           cronómetro y récords, perfiles y logros, tienda, vecinas y perro perdido,
-                          rasgos de barrio, gente caminando y su dibujo, música de los barrios, casas y
-                          carteleras)
+                          rasgos de barrio, gente caminando y su dibujo, dibujos de los personajes,
+                          música de los barrios, casas y carteleras)
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
                           online-rules.mjs (reglas del servidor), online-sandbox/ (servidor de prueba),
@@ -359,7 +359,7 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
   tono u otro tempo). **Un género nuevo:** una entrada en `STYLES` (`src/audio/styles.ts`), con
   el patrón de cada instrumento para un compás. Se escuchan en `?prueba=musica`.
 - **Vehículos:** `src/data/vehicles.ts`. **Personajes:** `src/data/characters.ts` + un look en
-  `src/graphics/characterLooks.ts`. **NPC:** `src/data/npcs.ts` (se arman combinando
+  `src/graphics/characterLooks.ts` y su dibujo en `src/data/playerArt.ts`. **NPC:** `src/data/npcs.ts` (se arman combinando
   comportamientos de `src/npc/behaviors.ts`). **Misiones:** `src/data/missions.ts`.
 - **Objetos de la tienda:** nombre, efecto y precio en `src/data/shop.ts`; cuánto dura o cuánto
   ayuda cada uno, en `ITEM_TUNING` (`src/config/balance.ts`). El total de monedas de cada personaje
@@ -373,26 +373,25 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 - **Dibujos de personajes:** las ilustraciones originales van en `art/source/` (una imagen por
   animación) y se convierten con `npm run sprites -- scripts/sprites/<look>.json` (limpia el fondo,
   recorta cada dibujo, lo achica conservando el sombreado, apoya los pies y arma las versiones con
-  zapatillas sucias, en dos tamaños según la pantalla). Cómo pedir las imágenes y cómo
-  configurarlas: [art/README.md](art/README.md).
+  zapatillas sucias, en dos tamaños según la pantalla). Los que no tienen láminas se modelan por
+  programa: `npm run personajes` (`scripts/gente/jugables.mjs`). Cómo pedir las imágenes, cómo
+  configurarlas y cómo se modela uno: [art/README.md](art/README.md).
 - **Estética definitiva:** plastilina, con los fondos de frente. Las referencias, las capas del
   fondo con sus medidas (`art/guia-capas-fondo.png`) y cómo pedir cada pieza están en
   [art/README.md](art/README.md).
 
 ## Elementos provisionales
 
-- **Ya son definitivos, de plastilina:** El Pibe de la Gorra, La Nena del Barrio y La Nena del
-  Monopatín, la gente del barrio con sus perros, los autos, los animales, los árboles, faroles,
-  tachos y soretes, el logo, el piso, las casas, el cielo y la ciudad lejana, las esquinas con sus
-  autos y semáforos y los objetos de la tienda.
-- **Siguen provisionales**, en pixel art generado por código (original, sin recursos de terceros): los
-  demás personajes y varios íconos. Cada pieza que falta, con su pedido:
-  [art/PEDIDOS.md](art/PEDIDOS.md).
+- **Ya son definitivos, de plastilina:** los ocho personajes que se juegan, la gente del barrio con
+  sus perros, los autos, los animales, los árboles, faroles, tachos y soretes, el logo, el piso, las
+  casas, el cielo y la ciudad lejana, las esquinas con sus autos y semáforos y los objetos de la
+  tienda.
+- **Siguen provisionales**, en pixel art generado por código (original, sin recursos de terceros): las
+  moscas, el olor y varios íconos. Si un dibujo de plastilina no llega a bajar, en su lugar se ve el
+  pixelado. Cada pieza que falta, con su pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
 - Efectos de sonido y música **sintetizados** con Web Audio API.
 - Monserrat y Versalles tienen un recorrido provisional.
-- Los personajes nuevos usan el mismo esqueleto pixelado con otra ropa y un objeto (escoba,
-  manguera, silbato, monopatín). Cada uno tiene una pose de poder provisional; si falta una
-  animación, se usa la de reposo sin errores.
+- Si a un personaje le falta una animación, se usa la de reposo sin errores.
 - Otros NPC (paseador, policía, gato...) están definidos como datos pero todavía no aparecen.
   La lluvia y las otras estaciones están preparadas como estructura.
 

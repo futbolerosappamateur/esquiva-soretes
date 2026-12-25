@@ -3,12 +3,16 @@ import { PLAYER_TUNING } from '../config/balance';
 import { clamp } from '../core/math';
 import { ANIM, type PlayerAnim } from '../graphics/animations';
 import { TEX } from '../graphics/keys';
-import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
+import { heightOf, standUp } from '../graphics/people';
+import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
 import type { CelebrationStyle, CharacterStats } from '../data/characters';
 import type { Footprint } from '../systems/Collision';
 import { PlayerMotor, type BlockedFn, type MotorBounds, type MotorControls } from './PlayerMotor';
+
+/** Alto de un chico con su gorra (u): los personajes que no dicen el suyo miden esto. */
+const KID_HEIGHT = 44;
 
 export type PlayerState = 'normal' | 'stepped' | 'scared' | 'dead' | 'victory';
 export type PlayerBounds = MotorBounds;
@@ -50,6 +54,8 @@ export class Player {
   readonly footprint: Footprint = PLAYER_TUNING.footprint;
   readonly sprite: Phaser.GameObjects.Sprite;
   readonly shadow: Phaser.GameObjects.Image;
+  /** Alto (u) del dibujo, parado. No cambia nada del juego: es para lo que flota sobre su cabeza. */
+  readonly tall: number;
 
   private dirt: number;
   private specialTimer = 0;
@@ -71,7 +77,8 @@ export class Player {
     this.motor = new PlayerMotor(x, y, stats);
     this.dirt = clamp(dirt, 0, 2);
     this.shadow = addShadow(scene, x, y);
-    this.sprite = fitToTexture(scene.add.sprite(x, y, TEX.player(this.dirt), 'idle0').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY));
+    this.sprite = standUp(scene.add.sprite(x, y, TEX.player(this.dirt), 'idle0'), PLAYER_FEET);
+    this.tall = Math.max(KID_HEIGHT, heightOf(this.sprite.texture, 'idle0') ?? 0);
     this.playAnim('idle');
     this.syncSprite();
   }
@@ -109,6 +116,11 @@ export class Player {
   }
   get onGround(): boolean {
     return this.motor.onGround;
+  }
+
+  /** Dónde poner (y) algo que flota `gap` unidades por encima de su cabeza. */
+  over(gap: number): number {
+    return this.motor.y - this.tall - gap;
   }
 
   get canBeHit(): boolean {
