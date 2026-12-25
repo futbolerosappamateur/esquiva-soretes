@@ -230,6 +230,28 @@ export const COIN_TUNING = {
   newStarCoins: 10,
 };
 
+/**
+ * Objetos de la tienda (data/shop.ts). Ayudan sin salirse de lo que el servidor
+ * da por posible: con ninguno se pasa RECORD_RULES.maxPlausibleSpeed ni se
+ * suman puntos que no se puedan sumar sin ellos.
+ */
+export const ITEM_TUNING = {
+  /** Cuántos de cada uno se pueden tener guardados. */
+  maxStock: 99,
+  /**
+   * Lata de espinaca: turbo. Los segundos corren sólo con el control del
+   * personaje (un tropezón no los gasta). Si además hay un poder de velocidad
+   * activo, vale el más fuerte de los dos: no se multiplican.
+   */
+  espinaca: { duration: 5, speed: 1.6, accel: 1.4, depth: 1.2 },
+  /** Broche: cuánto dura el tropezón con el broche puesto (sin él, PLAYER_TUNING.stepStunTime). */
+  broche: { stunTime: 0.4 },
+  /** Botas: después de pisar uno, un instante para salir de los que están pegados. */
+  botas: { graceTime: 0.8 },
+  /** Alfajor: zapatillas de más con las que se arranca. */
+  alfajor: { extraLives: 1 },
+};
+
 // ---------------------------------------------------------------------------
 // v0.3: habilidades, cronómetro y récords
 // ---------------------------------------------------------------------------

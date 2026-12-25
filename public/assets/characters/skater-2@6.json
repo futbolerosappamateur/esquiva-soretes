@@ -403,7 +403,7 @@
  },
  "meta": {
   "app": "esquiva-soretes convert-sheet",
-  "image": "skater-2@6.png",
+  "image": "skater-2@6.webp",
   "size": {
    "w": 2304,
    "h": 864
@@ -437,6 +437,7 @@
      "run1"
     ]
    }
-  }
+  },
+  "mud": 0.0251
  }
 }

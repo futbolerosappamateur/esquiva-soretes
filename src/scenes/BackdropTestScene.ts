@@ -7,15 +7,18 @@ import { BACKDROPS, DEFAULT_BACKDROP, getBackdrop, type BackdropDef, type Parall
 import { DEFAULT_CHARACTER_ID, getCharacter } from '../data/characters';
 import { debugFlags } from '../debug/DebugOverlay';
 import { Player } from '../entities/Player';
-import { applyPlayerCharacter } from '../graphics/characterTextures';
+import { applyPlayerCharacter, queueCharacter } from '../graphics/characterTextures';
 import { POOP_FRAMES, TEX } from '../graphics/keys';
-import { onRenderScaleChange, renderScale } from '../graphics/renderScale';
+import { onRenderScaleChange, renderScale, snapToPixel } from '../graphics/renderScale';
 import { InputController } from '../input/InputController';
 import { uniqueKeyEvents } from '../input/keyEvents';
 import { CameraController } from '../systems/CameraController';
 import { footprintsOverlap, type Footprint } from '../systems/Collision';
 import { addText } from '../ui/text';
+import { addClayGround, addCornerStreet } from '../world/ground/groundView';
 import { CROSS_STREET_WIDTH } from '../world/LevelGenerator';
+import { HOUSES } from '../data/houses';
+import { addHouse, queueHouses } from '../world/houses/houseArt';
 import { backdropLoaded, prepareBackdrop, queueBackdrop } from '../world/backdrop/backdropAssets';
 import {
   artPixelsPerUnit,
@@ -37,6 +40,8 @@ const ZOOMS = [1, 0.5, 0.3] as const;
 const TRAMOS_A = 4;
 const TRAMOS_B = 2;
 const START = { x: 70, y: 182 };
+/** Las esquinas de plastilina que cierran la primera cuadra y abren la segunda. */
+const CORNERS = { end: 'esquina-bazar', start: 'esquina-despensa' } as const;
 
 const PARALLAX_PRESETS: { name: string; factors: ParallaxFactors | null }[] = [
   { name: 'DEL PAQUETE', factors: null },
@@ -45,14 +50,12 @@ const PARALLAX_PRESETS: { name: string; factors: ParallaxFactors | null }[] = [
   { name: 'SIN PARALLAX', factors: { sky: 1, city: 1, rearTrees: 1 } },
 ];
 
-type CameraMode = 'juego' | 'suave' | 'libre';
-const CAMERA_MODES: readonly CameraMode[] = ['juego', 'suave', 'libre'];
+type CameraMode = 'juego' | 'libre';
 const CAMERA_LABELS: Record<CameraMode, string> = {
-  juego: 'JUEGO (SÓLO AVANZA, DE A 1 U)',
-  suave: 'SUAVE (SÓLO AVANZA, SIN REDONDEAR)',
+  juego: 'JUEGO (SÓLO AVANZA)',
   libre: 'LIBRE (SIGUE PARA LOS DOS LADOS)',
 };
-const CAMERA_SHORT: Record<CameraMode, string> = { juego: 'JUEGO', suave: 'SUAVE', libre: 'LIBRE' };
+const CAMERA_SHORT: Record<CameraMode, string> = { juego: 'JUEGO', libre: 'LIBRE' };
 
 const LAYER_LABELS: Record<BackdropLayerId, string> = {
   sky: 'CIELO',
@@ -139,6 +142,8 @@ export class BackdropTestScene extends Phaser.Scene {
   preload(): void {
     this.def = getBackdrop(debugFlags.backdrop) ?? BACKDROPS[DEFAULT_BACKDROP];
     queueBackdrop(this, this.def);
+    queueHouses(this, Object.values(CORNERS), false);
+    queueCharacter(this, DEFAULT_CHARACTER_ID);
   }
 
   create(): void {
@@ -190,10 +195,9 @@ export class BackdropTestScene extends Phaser.Scene {
     // Las esquinas y la calle transversal en unidades enteras, como en los niveles: el borde de
     // una imagen de pixel art y el de un tramo con decimales pueden dejar una rayita de 1 píxel.
     const endA = Math.round(TRAMOS_A * tramo);
-    const cornerW = this.textures.get(TEX.facade('esquina-final')).getSourceImage().width;
-    const crossX = endA + cornerW;
+    const crossX = endA + HOUSES[CORNERS.end].w;
     const startB = crossX + CROSS_STREET_WIDTH;
-    const facadesB = startB + cornerW;
+    const facadesB = startB + HOUSES[CORNERS.start].w;
     const endB = facadesB + Math.round(TRAMOS_B * tramo);
     this.worldWidth = endB;
     this.segments = [
@@ -213,27 +217,31 @@ export class BackdropTestScene extends Phaser.Scene {
     });
     for (const layer of this.hiddenLayers) this.view.setLayerVisible(layer, false);
 
-    // Fin de cuadra como en los niveles: esquina (provisional), calle transversal y la esquina de enfrente.
+    // Fin de cuadra como en los niveles: esquina, calle transversal y la esquina de enfrente.
     const add = <T extends Phaser.GameObjects.GameObject>(o: T) => {
       this.streetObjects.push(o);
       return o;
     };
-    add(this.add.image(endA, LAYOUT.facadeBaseY, TEX.facade('esquina-final')).setOrigin(0, 1).setDepth(DEPTH.facades));
-    add(this.add.image(crossX, LAYOUT.facadeBaseY - 28, TEX.crossStreet).setOrigin(0, 0).setDepth(DEPTH.groundOverlay + 1));
-    add(this.add.image(startB, LAYOUT.facadeBaseY, TEX.facade('esquina-inicio')).setOrigin(0, 1).setDepth(DEPTH.facades));
+    add(addHouse(this, CORNERS.end, false, endA, LAYOUT.facadeBaseY).setDepth(DEPTH.facades));
+    add(addCornerStreet(this, TEX.crossStreet, crossX, LAYOUT.facadeBaseY - 28));
+    add(addHouse(this, CORNERS.start, false, startB, LAYOUT.facadeBaseY).setDepth(DEPTH.facades));
     // Debajo de la calle transversal, el piso de siempre (en los niveles cubre toda la pantalla).
-    const floor = (y: number, h: number, key: string) => {
-      const x0 = crossX - 16;
-      const ts = add(this.add.tileSprite(x0, y, startB - x0 + 16, h, key).setOrigin(0, 0).setDepth(DEPTH.ground));
-      ts.tilePositionX = x0;
-    };
-    floor(LAYOUT.sidewalkTop, LAYOUT.sidewalkBottom - LAYOUT.sidewalkTop, TEX.sidewalk);
-    floor(LAYOUT.curbTop, LAYOUT.curbHeight, TEX.curb);
-    floor(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street);
+    const corner = { anchor: 0, x0: crossX - 16, x1: startB + 16 };
+    const clay = addClayGround(this, [corner], corner);
+    if (clay) for (const p of clay) add(p.img);
+    else {
+      const floor = (y: number, h: number, key: string) => {
+        const ts = add(this.add.tileSprite(corner.x0, y, corner.x1 - corner.x0, h, key).setOrigin(0, 0).setDepth(DEPTH.ground));
+        ts.tilePositionX = corner.x0;
+      };
+      floor(LAYOUT.sidewalkTop, LAYOUT.sidewalkBottom - LAYOUT.sidewalkTop, TEX.sidewalk);
+      floor(LAYOUT.curbTop, LAYOUT.curbHeight, TEX.curb);
+      floor(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street);
+    }
     this.corners = [
-      { x: endA, label: 'ESQUINA PROVISIONAL' },
+      { x: endA, label: 'ESQUINA' },
       { x: crossX, label: 'CALLE TRANSVERSAL' },
-      { x: startB, label: 'ESQUINA PROVISIONAL' },
+      { x: startB, label: 'ESQUINA' },
     ];
 
     // Referencias de escala y profundidad: soretes y un farol (los de siempre; en la calle no hay autos estacionados).
@@ -288,10 +296,7 @@ export class BackdropTestScene extends Phaser.Scene {
 
   /** La cámara del juego (o la libre) desde un scroll dado. */
   private resetCamera(scroll: number): void {
-    this.cameraCtl = new CameraController(this.cameras.main, this.worldWidth, scroll, this.cameraMode === 'suave');
-    // Con roundPixels, Phaser lleva el scroll a unidades enteras en cada cuadro: las cámaras
-    // suave y libre lo apagan (la del juego queda como en los niveles).
-    this.cameras.main.roundPixels = this.cameraMode === 'juego';
+    this.cameraCtl = new CameraController(this.cameras.main, this.worldWidth, scroll);
     this.freeScroll = this.cameras.main.scrollX;
   }
 
@@ -312,7 +317,7 @@ export class BackdropTestScene extends Phaser.Scene {
       const anchor = this.zoom < 1 ? 0.5 : 0.36;
       const target = clamp(p.x - this.viewWidth * anchor, -this.viewWidth * 0.5, this.worldWidth - this.viewWidth * 0.5);
       this.freeScroll += (target - this.freeScroll) * Math.min(1, dt * 6);
-      this.cameras.main.setScroll(this.freeScroll, this.scrollY);
+      this.cameras.main.setScroll(snapToPixel(this.freeScroll), this.scrollY);
     } else {
       this.cameraCtl?.update(dt, p.x);
       this.freeScroll = this.cameras.main.scrollX;
@@ -345,7 +350,7 @@ export class BackdropTestScene extends Phaser.Scene {
     const p = this.player;
     if (!p || !this.view) return;
     const spots = [...this.view.tramoStarts.filter((x) => x > 1), ...this.corners.map((c) => c.x)].sort((a, b) => a - b);
-    const next = dir > 0 ? spots.find((x) => x > p.x + 30) : [...spots].reverse().find((x) => x < p.x - 30);
+    const next = dir > 0 ? spots.find((x) => x > p.x + 45) : [...spots].reverse().find((x) => x < p.x - 30);
     if (next === undefined) return;
     p.placeAt(next - 40, p.y);
     const scroll = next - this.viewWidth / 2;
@@ -393,7 +398,7 @@ export class BackdropTestScene extends Phaser.Scene {
         this.toast(`PARALLAX ${PARALLAX_PRESETS[this.parallaxIndex].name}`);
         break;
       case 'KeyC':
-        this.cameraMode = CAMERA_MODES[(CAMERA_MODES.indexOf(this.cameraMode) + 1) % CAMERA_MODES.length];
+        this.cameraMode = this.cameraMode === 'juego' ? 'libre' : 'juego';
         this.resetCamera(this.cameras.main.scrollX);
         this.toast(`CÁMARA ${CAMERA_LABELS[this.cameraMode]}`);
         break;
@@ -584,12 +589,6 @@ export class BackdropTestScene extends Phaser.Scene {
     this.controls.consumeSpecial();
     this.controls.consumeRestart();
     p.update(dt, this.controls, this.bounds(), this.isBlocked);
-    // El pibe se dibuja en unidades enteras, como la cámara del juego. Con las cámaras que no
-    // redondean, también se lo dibuja sin redondear: si no, temblaría contra la vereda.
-    if (this.cameraMode !== 'juego' || this.zoom < 1) {
-      p.sprite.setPosition(p.x, p.y - p.z);
-      p.shadow.setPosition(p.x, p.y);
-    }
     this.updateCamera(dt);
     this.view?.update(dt, this.cameras.main.scrollX, this.viewWidth);
     this.drawGuides();

@@ -43,6 +43,8 @@ export interface BackdropViewOptions {
   parallax?: ParallaxFactors;
   /** Dibujar el cielo del paquete (de noche se deja el cielo de la ambientación). */
   sky?: boolean;
+  /** Dibujar el piso del paquete (false: queda el de plastilina de los niveles, con la grilla de las baldosas flojas). */
+  ground?: boolean;
   /** Tinte de la ambientación para el fondo y para los árboles. */
   tint?: number;
   treeTint?: number;
@@ -174,6 +176,7 @@ export class BackdropView {
         this.cropTo(img, span.width + overlap);
         this.tramoStarts.push(span.x);
       });
+      if (this.opts.ground === false) continue;
       // El suelo trae sus propias columnas de más (GROUND_PAD), iguales a las primeras: no hace falta estirarlo.
       const ground = tileSpans(seg.groundX0, seg.groundX1, groundPeriod);
       ground.forEach((span, i) => {

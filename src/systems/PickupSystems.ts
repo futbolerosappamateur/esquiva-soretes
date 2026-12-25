@@ -2,7 +2,11 @@ import Phaser from 'phaser';
 import { DEPTH, LAYOUT } from '../config/constants';
 import { MISSIONS, type MissionDef } from '../data/missions';
 import { ANIM } from '../graphics/animations';
-import { ICON_FRAMES, TEX } from '../graphics/keys';
+import { ICON_FRAMES, NPC_ANIM, TEX } from '../graphics/keys';
+import { paceWalk, personMeta, standUp } from '../graphics/people';
+import { fitToTexture } from '../graphics/renderScale';
+import { addShadow } from '../graphics/shadow';
+import { addIcon } from '../graphics/textures/uiTextures';
 import type { CoinPlacement, MissionPlacement } from '../world/LevelLayout';
 
 interface PlayerPos {
@@ -27,7 +31,7 @@ export class CoinSystem {
 
   constructor(scene: Phaser.Scene, placements: CoinPlacement[], skipBeforeX: number, tint: number) {
     for (const p of placements) {
-      const sprite = scene.add.sprite(p.x, p.y - 6, TEX.coin, 'c0').setDepth(p.y + 0.1);
+      const sprite = fitToTexture(scene.add.sprite(p.x, p.y - 6, TEX.coin, 'c0')).setDepth(p.y + 0.1);
       sprite.play({ key: ANIM.coin, startFrame: (p.x / 16) % 4 | 0 });
       if (tint !== 0xffffff) sprite.setTint(tint);
       const taken = p.x < skipBeforeX;
@@ -84,7 +88,7 @@ export class MissionSystem {
   collected = 0;
   private readonly items: MissionItem[] = [];
   /** El perro rescatado (sigue al jugador y después se queda con su dueña). */
-  private dog: { x: number; y: number; sprite: Phaser.GameObjects.Sprite; home: boolean } | null = null;
+  private dog: { x: number; y: number; sprite: Phaser.GameObjects.Sprite; shadow?: Phaser.GameObjects.Image; home: boolean; clay: boolean } | null = null;
   private readonly targetArrow?: Phaser.GameObjects.Image;
   private readonly itemArrows: Phaser.GameObjects.Image[] = [];
   private clock = 0;
@@ -107,21 +111,23 @@ export class MissionSystem {
     for (const it of placement.items) {
       let sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
       if (animal) {
-        const dog = scene.add.sprite(it.x, it.y, TEX.npcDog(LOST_DOG_KIND), 'walk0').setOrigin(0.5, 1).setDepth(it.y);
+        const dog = standUp(scene.add.sprite(it.x, it.y, TEX.npcDog(LOST_DOG_KIND), 'walk0'), { x: 0.5, y: 1 }).setDepth(it.y);
+        const clay = personMeta(dog.texture) !== null;
         dog.play(ANIM.dog(LOST_DOG_KIND));
-        dog.anims.pause();
-        this.dog = { x: it.x, y: it.y, sprite: dog, home: false };
+        // El de plastilina espera moviendo la cola.
+        if (clay) dog.play(NPC_ANIM.dogWag(LOST_DOG_KIND));
+        else dog.anims.pause();
+        this.dog = { x: it.x, y: it.y, sprite: dog, home: false, clay, shadow: clay ? addShadow(scene, it.x, it.y, 1.3, 0.8).setVisible(!alreadyDone) : undefined };
         sprite = dog;
       } else {
-        sprite = scene.add.image(it.x, it.y, TEX.litter, it.frame).setOrigin(0.5, 0.8).setDepth(DEPTH.groundDecal + 1);
+        sprite = fitToTexture(scene.add.image(it.x, it.y, TEX.litter, it.frame)).setOrigin(0.5, 0.8).setDepth(DEPTH.groundDecal + 1);
       }
       sprite.setVisible(!alreadyDone);
       this.items.push({ x: it.x, y: it.y, sprite, taken: alreadyDone });
-      const arrow = scene.add.image(it.x, it.y - 14, TEX.icons, ICON_FRAMES.arrowDown).setDepth(DEPTH.floatingText - 1).setVisible(false);
+      const arrow = addIcon(scene, it.x, it.y - 14, ICON_FRAMES.arrowDown).setDepth(DEPTH.floatingText - 1).setVisible(false);
       this.itemArrows.push(arrow);
     }
-    this.targetArrow = scene.add
-      .image(placement.target.x, placement.target.y - 34, TEX.icons, ICON_FRAMES.arrowDown)
+    this.targetArrow = addIcon(scene, placement.target.x, placement.target.y - 34, ICON_FRAMES.arrowDown)
       .setDepth(DEPTH.floatingText - 1)
       .setVisible(false);
   }
@@ -151,14 +157,14 @@ export class MissionSystem {
   update(dt: number, player: PlayerPos): void {
     if (!this.placement || !this.def) return;
     this.clock += dt;
-    const bob = Math.round(Math.sin(this.clock * 5) * 2);
+    const bob = Math.sin(this.clock * 5) * 2;
     const animal = this.isAnimal;
     // El perro perdido se ve desde lejos (no hace falta que te ofrezcan la misión).
     const showItemArrows = this.status === 'active' || (animal && this.status === 'available');
     this.items.forEach((it, i) => {
       const arrow = this.itemArrows[i];
       arrow.setVisible(showItemArrows && !it.taken);
-      arrow.setY(it.y - (animal ? 26 : 16) + bob);
+      arrow.setY(it.y - (animal ? (this.dog?.clay ? 32 : 26) : 16) + bob);
       if (it.taken || this.status === 'done' || this.status === 'missed') return;
       // Se puede juntar aunque todavía no hayas hablado con el portero.
       const r = animal ? 1.4 : this.pickupRadius;
@@ -166,7 +172,7 @@ export class MissionSystem {
     });
     this.updateDog(dt, player);
     const ready = this.status === 'active' && this.collected >= this.required;
-    this.targetArrow?.setVisible(ready).setY(this.placement.target.y - (animal ? 58 : 36) + bob);
+    this.targetArrow?.setVisible(ready).setY(this.placement.target.y - (animal ? (this.dog?.clay ? 64 : 58) : 36) + bob);
     if (ready) {
       const t = this.placement.target;
       const delivered = animal
@@ -202,9 +208,16 @@ export class MissionSystem {
     const dy = (ty - d.y) * follow;
     d.x += dx;
     d.y += dy;
-    d.sprite.setPosition(Math.round(d.x), Math.round(d.y)).setDepth(d.y).setVisible(true);
+    d.sprite.setPosition(d.x, d.y).setDepth(d.y).setVisible(true);
+    d.shadow?.setPosition(d.x, d.y).setVisible(true);
     if (Math.abs(dx) > 0.05) d.sprite.setFlipX(dx < 0);
     const moving = Math.abs(dx) + Math.abs(dy) > 0.15;
+    if (d.clay) {
+      d.sprite.play(moving ? NPC_ANIM.dog(LOST_DOG_KIND) : NPC_ANIM.dogWag(LOST_DOG_KIND), true);
+      if (moving) paceWalk(d.sprite, Math.hypot(dx, dy) / Math.max(dt, 0.001));
+      else d.sprite.anims.timeScale = 1;
+      return;
+    }
     if (moving && !d.sprite.anims.isPlaying) d.sprite.anims.resume();
     if (!moving && d.sprite.anims.isPlaying) d.sprite.anims.pause();
   }

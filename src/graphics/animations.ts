@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { PLAYER_TUNING } from '../config/balance';
-import { DOG_KINDS, TEX } from './keys';
+import { COIN_SPIN, DOG_KINDS, FLY_BUZZ, NPC_ANIM, STINK_WAVE, TEX } from './keys';
 import { WAVING_NPC_LOOKS } from './textures/npcActorTextures';
 
 /** Claves de animación. */
@@ -8,17 +8,17 @@ export const ANIM = {
   player: (dirt: number, name: PlayerAnim) => `player-${dirt}-${name}`,
   pigeonPeck: 'pigeon-peck',
   pigeonFly: 'pigeon-fly',
-  walker: 'npc-walker-walk',
-  lady: 'npc-lady-walk',
-  tourist: 'npc-tourist-walk',
-  dog: (n: number) => `npc-dog-${n}-walk`,
-  stink: 'fx-stink',
-  fly: 'fx-fly',
+  walker: NPC_ANIM.walk('walker'),
+  lady: NPC_ANIM.walk('lady'),
+  tourist: NPC_ANIM.walk('tourist'),
+  dog: NPC_ANIM.dog,
+  stink: STINK_WAVE.key,
+  fly: FLY_BUZZ.key,
   mascot: 'mascot-idle',
-  coin: 'coin-spin',
-  npcSweep: (look: string) => `npc-${look}-sweep`,
-  npcWave: (look: string) => `npc-${look}-wave`,
-  npcWater: (look: string) => `npc-${look}-water`,
+  coin: COIN_SPIN.key,
+  npcSweep: NPC_ANIM.sweep,
+  npcWave: NPC_ANIM.wave,
+  npcWater: NPC_ANIM.water,
   preview: (characterId: string) => `preview-${characterId}`,
 } as const;
 
@@ -118,10 +118,10 @@ export function createAnimations(anims: Phaser.Animations.AnimationManager): voi
   make(ANIM.lady, TEX.npcLady, ['walk0', 'walk1'], 3);
   make(ANIM.tourist, TEX.npcTourist, ['walk0', 'walk1'], 4);
   DOG_KINDS.forEach((_, i) => make(ANIM.dog(i), TEX.npcDog(i), ['walk0', 'walk1'], 7));
-  make(ANIM.stink, TEX.stink, ['stink0', 'stink1', 'stink2'], 8);
-  make(ANIM.fly, TEX.fly, ['fly0', 'fly1'], 20);
+  make(ANIM.stink, TEX.stink, STINK_WAVE.frames, STINK_WAVE.frameRate);
+  make(ANIM.fly, TEX.fly, FLY_BUZZ.frames, FLY_BUZZ.frameRate);
   make(ANIM.mascot, TEX.mascot, ['idle', 'idle', 'idle', 'idle', 'idle', 'idle', 'blink', 'idle', 'idle', 'idle'], 6);
-  make(ANIM.coin, TEX.coin, ['c0', 'c1', 'c2', 'c3'], 8);
+  make(ANIM.coin, TEX.coin, COIN_SPIN.frames, COIN_SPIN.frameRate);
   for (const look of ['portero', 'portero-alt']) make(ANIM.npcSweep(look), TEX.npc(look), ['sweep0', 'sweep1', 'sweep2', 'sweep1'], 5);
   for (const look of WAVING_NPC_LOOKS) make(ANIM.npcWave(look), TEX.npc(look), ['wave', 'idle', 'wave', 'idle'], 4, 0);
   make(ANIM.npcWater('senora'), TEX.npc('senora'), ['water0', 'water1'], 8);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_HEIGHT, GAME_WIDTH, LAYOUT } from '../src/config/constants';
 import { BACKDROPS } from '../src/data/backdrops';
+import { levelHouses } from '../src/world/houses/levelHouses';
 import { buildLevel } from '../src/world/levelBuilder';
 import type { BackdropPack } from '../src/world/backdrop/backdropPack';
 import {
@@ -273,14 +274,15 @@ describe('Fondos por capas en un nivel', () => {
     const layout = built.layout;
     const blocks = blocksWithStreets(layout, def.streets);
     expect(blocks).toEqual([0, 1, 2]);
-    const segments = backdropSegmentsFor(layout, blocks);
+    const houses = levelHouses(built);
+    const segments = backdropSegmentsFor(layout, blocks, houses);
     expect(segments).toHaveLength(3);
     for (const seg of segments) {
       const block = layout.blocks[seg.blockIndex];
       expect(seg.facadeX0).toBeLessThan(seg.facadeX1);
-      // Las esquinas provisionales quedan fuera del tramo: una termina donde empieza y la otra empieza donde termina.
-      expect(layout.facades.some((f) => Math.abs(f.x + f.width - seg.facadeX0) < 0.5)).toBe(true);
-      expect(layout.facades.some((f) => Math.abs(f.x - seg.facadeX1) < 0.5)).toBe(true);
+      // Las esquinas quedan fuera del tramo: una termina donde empieza y la otra empieza donde termina.
+      expect(houses.some((h) => h.id.startsWith('esquina-') && Math.abs(h.x + h.width - seg.facadeX0) < 0.5)).toBe(true);
+      expect(houses.some((h) => h.id.startsWith('esquina-') && Math.abs(h.x - seg.facadeX1) < 0.5)).toBe(true);
       // El suelo cubre toda la vereda de la cuadra, hasta el cruce (sin meterse en la calzada).
       expect(seg.groundX0).toBeLessThanOrEqual(block.startX);
       expect(seg.groundX1).toBe(layout.crossings[seg.blockIndex]?.x0 ?? layout.crossStreetX);
@@ -290,8 +292,11 @@ describe('Fondos por capas en un nivel', () => {
   });
 
   it('en un nivel sin esas calles se puede probar en todas las cuadras', () => {
-    const layout = buildLevel({ barrioId: 'san-telmo', levelIndex: 0 }).layout;
+    const built = buildLevel({ barrioId: 'san-telmo', levelIndex: 0 });
+    const layout = built.layout;
     expect(blocksWithStreets(layout, def.streets)).toEqual(layout.blocks.map((b) => b.index));
-    expect(backdropSegmentsFor(layout, blocksWithStreets(layout, def.streets))).toHaveLength(layout.blocks.length);
+    for (const houses of [undefined, levelHouses(built)]) {
+      expect(backdropSegmentsFor(layout, blocksWithStreets(layout, def.streets), houses)).toHaveLength(layout.blocks.length);
+    }
   });
 });

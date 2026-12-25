@@ -10,6 +10,7 @@ class TouchStateStore {
   private jumpQueued = false;
   private pauseQueued = false;
   private specialQueued = false;
+  private itemQueued = false;
   /** Lo actualiza la escena de juego para dibujar el botón especial (0..1, 1 = listo). */
   specialCharge = 1;
   specialIcon: string | null = null;
@@ -25,6 +26,16 @@ class TouchStateStore {
   consumeSpecial(): boolean {
     const v = this.specialQueued;
     this.specialQueued = false;
+    return v;
+  }
+
+  queueItem(): void {
+    this.itemQueued = true;
+  }
+
+  consumeItem(): boolean {
+    const v = this.itemQueued;
+    this.itemQueued = false;
     return v;
   }
 
@@ -51,6 +62,7 @@ class TouchStateStore {
     this.jumpQueued = false;
     this.pauseQueued = false;
     this.specialQueued = false;
+    this.itemQueued = false;
   }
 }
 

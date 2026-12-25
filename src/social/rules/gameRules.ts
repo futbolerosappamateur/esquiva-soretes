@@ -1,6 +1,7 @@
 import {
   COIN_TUNING,
   CROSSING_TUNING,
+  ITEM_TUNING,
   PIXELS_PER_METER,
   RECORD_RULES,
   SCORING,
@@ -11,6 +12,7 @@ import { ACHIEVEMENTS, ACHIEVEMENT_IDS } from '../../data/achievements';
 import { BARRIOS } from '../../data/campaign';
 import { CHARACTERS, isPlayable } from '../../data/characters';
 import { MISSIONS } from '../../data/missions';
+import { ITEMS } from '../../data/shop';
 import { OBSTACLE_TYPES } from '../../entities/obstacles/ObstacleTypes';
 import { buildLevel, speedTargets } from '../../world/levelBuilder';
 import { AVATARS } from '../avatars';
@@ -65,7 +67,17 @@ export interface GameRulesData {
   maxProfilesPerAccount: number;
   barrios: { id: string; sortOrder: number; name: string }[];
   levels: LevelRules[];
-  characters: { id: string; name: string; playable: boolean; starter: boolean; unlockCounter: string | null; unlockTarget: number | null }[];
+  characters: {
+    id: string;
+    name: string;
+    playable: boolean;
+    starter: boolean;
+    unlockCounter: string | null;
+    unlockTarget: number | null;
+    /** Total de monedas juntadas que también lo destraba (null = no se destraba con monedas). */
+    unlockCoins: number | null;
+  }[];
+  items: { id: string; name: string; price: number; maxStock: number; extraShoes: number }[];
   achievements: { id: string; label: string }[];
   avatars: { id: string; label: string }[];
   bannedWords: { word: string; match: 'exact' | 'contains' }[];
@@ -140,6 +152,14 @@ export function computeGameRules(): GameRulesData {
       starter: c.unlock.kind === 'starter',
       unlockCounter: c.unlock.kind === 'starter' ? null : c.unlock.counter,
       unlockTarget: c.unlock.kind === 'starter' ? null : c.unlock.target,
+      unlockCoins: c.unlock.kind === 'achievement' ? c.unlock.coins : null,
+    })),
+    items: ITEMS.map((i) => ({
+      id: i.id,
+      name: i.name,
+      price: i.price,
+      maxStock: ITEM_TUNING.maxStock,
+      extraShoes: i.id === 'alfajor' ? ITEM_TUNING.alfajor.extraLives : 0,
     })),
     achievements: ACHIEVEMENT_IDS.map((id) => ({ id, label: ACHIEVEMENTS[id].label })),
     avatars: AVATARS.map((a) => ({ id: a.id, label: a.label })),
@@ -177,6 +197,7 @@ const upsert = (table: string, cols: string[], rows: (string | number | boolean 
 /** Migración que carga (o actualiza) las reglas en la base de datos. */
 export function renderRulesSql(data: GameRulesData = computeGameRules()): string {
   const levelIds = data.levels.map((l) => q(l.id)).join(', ');
+  const itemIds = data.items.map((i) => q(i.id)).join(', ');
   return [
     '-- =====================================================================',
     '-- ESQUIVA SORETES · Reglas del juego para validar partidas online.',
@@ -210,12 +231,22 @@ export function renderRulesSql(data: GameRulesData = computeGameRules()): string
     `update public.game_levels set active = false where id not in (${levelIds});\n`,
     upsert(
       'game_characters',
-      ['id', 'name', 'playable', 'starter', 'unlock_counter', 'unlock_target'],
-      data.characters.map((c) => [c.id, c.name, c.playable, c.starter, c.unlockCounter, c.unlockTarget]),
+      ['id', 'name', 'playable', 'starter', 'unlock_counter', 'unlock_target', 'unlock_coins'],
+      data.characters.map((c) => [c.id, c.name, c.playable, c.starter, c.unlockCounter, c.unlockTarget, c.unlockCoins]),
       'id',
     ),
+    upsert(
+      'game_items',
+      ['id', 'name', 'price', 'max_stock', 'extra_shoes', 'active'],
+      data.items.map((i) => [i.id, i.name, i.price, i.maxStock, i.extraShoes, true]),
+      'id',
+    ),
+    `update public.game_items set active = false where id not in (${itemIds});\n`,
     upsert('game_achievements', ['id', 'label'], data.achievements.map((a) => [a.id, a.label]), 'id'),
     upsert('game_avatars', ['id', 'label'], data.avatars.map((a) => [a.id, a.label]), 'id'),
+    '-- Si bajó un desafío o un total de monedas, quien ya llegaba recibe su personaje ahora: el',
+    '-- juego se lo muestra destrabado enseguida, y una partida con uno trabado se rechaza.',
+    "do $$ begin perform private.refresh_unlocks(id, 'challenge') from public.profiles; end $$;\n",
     'delete from public.game_banned_words;',
     `insert into public.game_banned_words (word, match) values\n${data.bannedWords.map((w) => row([w.word, w.match])).join(',\n')};\n`,
   ].join('\n');

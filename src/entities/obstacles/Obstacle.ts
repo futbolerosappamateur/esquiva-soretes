@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { DEPTH } from '../../config/constants';
 import { ANIM } from '../../graphics/animations';
 import { TEX } from '../../graphics/keys';
-import { clayPoopFor, URBAN_KEYS, type UrbanArt } from '../../data/urban';
+import { fitToTexture } from '../../graphics/renderScale';
+import { clayPoopFor, claySquashFor, URBAN_KEYS, type UrbanArt } from '../../data/urban';
 import type { EffectsSystem, FlySwarm } from '../../systems/EffectsSystem';
 import type { Footprint } from '../../systems/Collision';
 import type { ObstaclePlacement } from '../../world/LevelLayout';
@@ -32,6 +33,7 @@ export class Obstacle {
   private visible = true;
   /** Dibujo de plastilina (si el atlas de la vereda está cargado; si no, el provisional). */
   private readonly clay: UrbanArt | null;
+  private readonly placementVariant: number;
 
   constructor(
     scene: Phaser.Scene,
@@ -42,6 +44,7 @@ export class Obstacle {
     this.variant = variantOf(placement.type, placement.variant);
     this.x = placement.x;
     this.y = placement.y;
+    this.placementVariant = placement.variant;
     const flip = placement.variant % 2 === 1 && this.def.id === 'poop';
     this.clay = scene.textures.exists(URBAN_KEYS.urbanos) ? clayPoopFor(this.def.id, placement.variant, this.x, this.y) : null;
     if (this.clay) {
@@ -56,18 +59,17 @@ export class Obstacle {
         .setFlipX(flip)
         .setDepth(this.def.layer === 'pile' ? this.y : DEPTH.groundDecal);
     } else {
-      this.sprite = scene.add
-        .image(this.x, this.y, this.variant.texture, this.variant.frame)
+      this.sprite = fitToTexture(scene.add.image(this.x, this.y, this.variant.texture, this.variant.frame))
         .setOrigin(0.5, this.variant.originY)
         .setDepth(this.def.layer === 'pile' ? this.y : DEPTH.groundDecal);
       if (flip) this.sprite.setFlipX(true);
     }
 
     if (this.def.id === 'camo') {
-      this.cover = scene.add.image(this.x, this.y + 1, TEX.leafCover).setOrigin(0.5, 0.75).setDepth(this.y + 0.3);
+      this.cover = fitToTexture(scene.add.image(this.x, this.y + 1, TEX.leafCover)).setOrigin(0.5, 0.75).setDepth(this.y + 0.3);
     }
     if (this.def.id === 'giant') {
-      this.stinkSprite = scene.add.sprite(this.x + 2, this.y - 20, TEX.stink, 'stink0').setOrigin(0.5, 1).setDepth(this.y + 0.2).setAlpha(0.8);
+      this.stinkSprite = fitToTexture(scene.add.sprite(this.x + 2, this.y - 20, TEX.stink, 'stink0')).setOrigin(0.5, 1).setDepth(this.y + 0.2).setAlpha(0.8);
       this.stinkSprite.play(ANIM.stink);
       this.swarm = effects.flies(() => ({ x: this.x, y: this.y - 16, depth: this.y, visible: this.visible }), 2, 11);
     }
@@ -88,9 +90,12 @@ export class Obstacle {
   /** Cambia al dibujo "usado" (aplastado o baldosa salpicada). */
   markUsed(): void {
     this.state = 'hit';
-    if (this.clay && this.variant.usedFrame) {
-      // Todavía no hay sorete pisado de plastilina (art/README.md): se usa el dibujo pisado de
-      // siempre, en vez de aplastar la imagen (no se inventan deformaciones).
+    const squash = this.clay ? claySquashFor(this.def.id, this.placementVariant) : null;
+    if (squash && this.sprite.scene.textures.exists(TEX.claySquash)) {
+      // Aplastado contra la baldosa, con la suela marcada: queda centrado donde estaba.
+      fitToTexture(this.sprite.setTexture(TEX.claySquash, squash)).setOrigin(0.5);
+    } else if (this.clay && this.variant.usedFrame) {
+      // Sin el dibujo pisado de plastilina, el provisional (no se aplasta la imagen: no se inventan deformaciones).
       this.sprite.setTexture(this.variant.texture, this.variant.usedFrame).setScale(1).setFlipX(false);
       this.sprite.setOrigin(0.5, this.variant.usedOriginY ?? this.variant.originY);
     } else if (this.variant.usedFrame) {

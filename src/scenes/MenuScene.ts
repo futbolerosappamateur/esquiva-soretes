@@ -5,37 +5,49 @@ import { UI_COLORS } from '../config/palette';
 import { TEXTS, TEXTS2 } from '../config/texts';
 import { formatThousands } from '../core/math';
 import { records } from '../core/records';
+import { pixelHouses } from '../debug/DebugOverlay';
 import { saveStore } from '../core/save';
-import { applyPlayerCharacter } from '../graphics/characterTextures';
+import { applyPlayerCharacter, queueCharacter } from '../graphics/characterTextures';
 import { ObstacleManager } from '../entities/obstacles/ObstacleManager';
 import { ANIM, cycleDistance } from '../graphics/animations';
-import { FX_FRAMES, TEX, UI_FRAMES } from '../graphics/keys';
+import { TEX, UI_FRAMES } from '../graphics/keys';
 import { isTouchPrimary } from '../input/device';
-import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
-import { fitToTexture } from '../graphics/renderScale';
+import { standUp } from '../graphics/people';
+import { PLAYER_FEET } from '../graphics/textures/playerTextures';
+import { fitToTexture, snapToPixel } from '../graphics/renderScale';
+import { addShadow } from '../graphics/shadow';
+import { addIcon } from '../graphics/textures/uiTextures';
 import { profileSession } from '../core/profileSession';
 import { online } from '../social/onlineSession';
 import { onlineStatusLabel } from '../social/onlineStatusLabel';
 import { openAccountPanel } from '../social/ui/accountPanel';
 import { isPanelOpen } from '../social/ui/overlay';
+import { loadAnimalArt } from '../systems/AnimalSystem';
 import { EffectsSystem } from '../systems/EffectsSystem';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
 import { addClayLogo } from '../ui/clayLogo';
+import { showSlowLoading } from '../ui/slowLoading';
 import { addText } from '../ui/text';
-import { generateMenuLayout } from '../world/LevelGenerator';
+import { queueHouses } from '../world/houses/houseArt';
+import { housesNear, type PlacedHouse } from '../world/houses/housePlan';
+import { menuStreet } from '../world/houses/levelHouses';
 import type { LevelLayout } from '../world/LevelLayout';
-import { THEMES } from '../world/themes';
+import { prefetchCityArt } from '../world/map/cityArt';
 import { WorldView } from '../world/WorldView';
 
 const UI_DEPTH = DEPTH.overlay;
 const WALK_SPEED = 30;
 const WALKER_SCREEN_X = 104;
 const WALKER_Y = 199;
+/** Cuándo empieza a bajar el mapa, para no competir con lo que muestra el menú (ms). */
+const MAP_PREFETCH_DELAY = 500;
 
 /** Menú principal con una vereda de San Telmo animada de fondo. */
 export class MenuScene extends Phaser.Scene {
   private layout!: LevelLayout;
+  private houses!: PlacedHouse[];
+  private skyColor = 0;
   private world!: WorldView;
   private obstacles!: ObstacleManager;
   private effects!: EffectsSystem;
@@ -48,26 +60,28 @@ export class MenuScene extends Phaser.Scene {
     super(SCENES.MENU);
   }
 
+  preload(): void {
+    ({ layout: this.layout, houses: this.houses, skyColor: this.skyColor } = menuStreet());
+    queueHouses(this, housesNear(this.houses, 0), false);
+    queueCharacter(this, saveStore.get().selectedCharacter);
+    loadAnimalArt(this, ['paloma']);
+    showSlowLoading(this);
+  }
+
   create(): void {
     this.scroll = 0;
-    const theme = THEMES['san-telmo'];
-    this.layout = generateMenuLayout(theme, 20241116);
     applyPlayerCharacter(this, saveStore.get().selectedCharacter);
     // Carril libre para el paseante del menú.
     this.layout.obstacles = this.layout.obstacles.filter((o) => o.y < WALKER_Y - 16);
-    this.cameras.main.setBackgroundColor(theme.skyColor);
+    this.cameras.main.setBackgroundColor(this.skyColor);
 
-    this.world = new WorldView(this, this.layout);
+    this.world = new WorldView(this, this.layout, { houses: pixelHouses() ? null : this.houses });
     this.effects = new EffectsSystem(this);
     this.obstacles = new ObstacleManager(this, this.layout.obstacles, this.effects);
     this.world.onPigeonScared = () => audio.play('flap');
 
-    this.walkerShadow = this.add.image(0, WALKER_Y, TEX.fx, FX_FRAMES.shadow).setAlpha(0.3).setDepth(DEPTH.shadow);
-    this.walker = this.add
-      .sprite(0, WALKER_Y, TEX.player(0), 'walk0')
-      .setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY)
-      .setDepth(WALKER_Y + 0.5);
-    fitToTexture(this.walker);
+    this.walkerShadow = addShadow(this, 0, WALKER_Y);
+    this.walker = standUp(this.add.sprite(0, WALKER_Y, TEX.player(0), 'walk0').setDepth(WALKER_Y + 0.5), PLAYER_FEET);
     this.walker.play(ANIM.player(0, 'walk'));
     // Acá pasea más lento que en el juego: el paso se frena en la misma medida, para que los pies no patinen
     // (si el arte dice cuánto avanza en una vuelta del ciclo; si no, queda con su ritmo).
@@ -76,6 +90,8 @@ export class MenuScene extends Phaser.Scene {
     if (stride && walk) this.walker.anims.timeScale = (WALK_SPEED * walk.frames.length) / (stride * walk.frameRate);
 
     this.buildUi();
+    // Lo próximo que se abre es el mapa: se va trayendo mientras tanto.
+    this.time.delayedCall(MAP_PREFETCH_DELAY, prefetchCityArt);
     audio.playMusic('menu');
     this.cameras.main.fadeIn(350, 18, 12, 24);
   }
@@ -118,7 +134,9 @@ export class MenuScene extends Phaser.Scene {
     const recordsBtn = make(first + 80, TEXTS2.menu.records, () => this.openOverlay(SCENES.RECORDS));
     this.menu = new ButtonMenu(this, [{ button: play }, { button: profile }, { button: howTo }, { button: options }, { button: recordsBtn }], { depth: UI_DEPTH });
 
-    addText(this, 6, 6, `${TEXTS2.profiles.playingAs}: ${saveStore.activeProfile().nickname}`, { color: UI_COLORS.celeste, scrollFactor: 0, depth: UI_DEPTH });
+    // Quién juega, con un fondo suave: por atrás pasan los carteles de los negocios.
+    const backing = this.add.graphics().setScrollFactor(0).setDepth(UI_DEPTH);
+    const player = addText(this, 6, 6, `${TEXTS2.profiles.playingAs}: ${saveStore.activeProfile().nickname}`, { color: UI_COLORS.celeste, scrollFactor: 0, depth: UI_DEPTH });
     // Estado online (modo local, invitado, conectado...). Tocándolo se abre la cuenta.
     const status = addText(this, 6, 16, '', { outline: false, scrollFactor: 0, depth: UI_DEPTH });
     // Área táctil más grande que el texto (para tocarlo con el dedo).
@@ -128,6 +146,7 @@ export class MenuScene extends Phaser.Scene {
       const label = onlineStatusLabel();
       status.setText(label.text).setTint(label.color);
       hit.setTo(-6, -6, status.width + 12, status.height + 10);
+      backing.clear().fillStyle(0x120c18, 0.6).fillRoundedRect(2, 2, Math.max(player.width, status.width) + 9, 27, 4);
     };
     refreshStatus();
     const off = online.on(refreshStatus);
@@ -152,8 +171,7 @@ export class MenuScene extends Phaser.Scene {
     addText(this, GAME_WIDTH - 4, GAME_HEIGHT - 4, TEXTS2.menu.version, { outline: false, color: UI_COLORS.gray, origin: [1, 1], scrollFactor: 0, depth: UI_DEPTH });
 
     if (touch && this.scale.fullscreen.available) {
-      const fs = this.add
-        .image(GAME_WIDTH - 14, 14, TEX.ui, UI_FRAMES.fullscreen)
+      const fs = addIcon(this, GAME_WIDTH - 14, 14, UI_FRAMES.fullscreen)
         .setScrollFactor(0)
         .setDepth(UI_DEPTH)
         .setInteractive({ useHandCursor: true });
@@ -194,12 +212,12 @@ export class MenuScene extends Phaser.Scene {
     const dt = Math.min(delta, 50) / 1000;
     this.scroll += WALK_SPEED * dt;
     if (this.scroll > this.layout.length - GAME_WIDTH * 2) this.scroll = 0;
-    const sx = Math.round(this.scroll);
+    const sx = snapToPixel(this.scroll);
     this.cameras.main.setScroll(sx, 0);
     const wx = sx + WALKER_SCREEN_X;
     this.walker.setX(wx);
     this.walkerShadow.setX(wx);
-    this.world.update(dt, this.scroll, wx, WALKER_Y);
+    this.world.update(dt, sx, wx, WALKER_Y);
     this.obstacles.cull(sx, sx + GAME_WIDTH);
     this.effects.update(dt);
   }

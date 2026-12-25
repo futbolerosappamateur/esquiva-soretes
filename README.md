@@ -25,7 +25,7 @@ está en **[docs/PLAN.md](docs/PLAN.md)**.
 - **Progreso guardado en la nube** y sincronizado: se puede jugar sin conexión y las partidas se
   mandan solas cuando vuelve. **Historial de partidas** y **récords personales**.
 - **Rankings globales** por nivel: menor tiempo, mayor puntaje y mejor marca de cada personaje.
-  Sólo partidas **verificadas por el servidor, completas y sin ayudas**. En el juego:
+  Sólo partidas **verificadas por el servidor, completas y sin retomar desde un checkpoint**. En el juego:
   RANKING → **VER: GLOBAL** (o la tecla **G**). Tocando un apodo se ve su ficha y se puede
   **reportar** o **bloquear**.
 - **Seguridad:** el juego nunca escribe la base directamente; funciones del servidor validan cada
@@ -45,9 +45,11 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
   terminar todos los niveles y ningún poder es obligatorio.
   - Iniciales: **El Pibe de la Gorra** (esquive rápido), **La Nena del Barrio** (salto doble),
     **La Nena del Monopatín** (turbo, siempre en monopatín rosa) y **La Corredora** (sprint).
-  - Por desafíos (sin monedas): **El Portero** (escobazo; depositá 20 residuos), **La Vieja de la
-    Manguera** (manguerazo; esquivá 15 chorros), **El Paseador de Perros** (olfato canino; 10
-    misiones con animales) y **El Policía** (silbatazo que frena el tránsito; 25 cruces seguros).
+  - Con su desafío o juntando monedas, lo que pase primero: **El Portero** (escobazo; depositá 20
+    residuos o juntá 300 monedas), **La Vieja de la Manguera** (manguerazo; esquivá 15 chorros o
+    500), **El Paseador de Perros** (olfato canino; 10 misiones con animales o 700) y **El Policía**
+    (silbatazo que frena el tránsito; 25 cruces seguros o 900). Cuenta todo lo juntado: gastar
+    monedas no los vuelve a trabar.
   - **El Vecino Desconfiado** queda preparado para más adelante (no se puede elegir todavía).
 - **Selección arcade** con estadísticas, poder, pasiva, desventaja y tus mejores marcas con cada
   personaje. Los bloqueados se ven como silueta con candado y lo que falta para desbloquearlos.
@@ -67,8 +69,10 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
 - **Vecinas que riegan la vereda** (avisan antes del chorro y el carril del cordón queda seco) y
   la misión del **perro perdido**.
 - **Logros persistentes** que desbloquean personajes, con aviso en pantalla.
-- **Tienda preparada** (cerrada todavía): las monedas quedan guardadas para ropa, zapatillas y
-  accesorios. Sin dinero real.
+- **La tienda del barrio:** objetos que ayudan en la partida, con las monedas que se juntan jugando
+  y sin dinero real. Está explicada en "Cómo jugar".
+- **Carteleras en el barrio:** avisos de la casa y, cuando haya anunciantes, publicidad
+  identificada que nunca interrumpe ([docs/PUBLICIDAD.md](docs/PUBLICIDAD.md)).
 
 ## Novedades de la versión 0.2
 
@@ -99,6 +103,8 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
 | Ir hacia las casas / hacia el cordón | ↑ W / ↓ S | Joystick |
 | Saltar | Espacio, X o K | Tocar la mitad derecha |
 | Poder especial | E | Botón redondo (arriba del salto) |
+| Abrir la lata de espinaca (de la tienda) | Q | Su botón (a la izquierda del salto) |
+| Tienda (en el mapa y en la selección de personaje) | T | Botón TIENDA |
 | Reintentar (contrarreloj) | R | — |
 | Ranking: global / este dispositivo | G | Botón VER |
 | Pausa | Esc o P | Botón ❚❚ |
@@ -112,7 +118,13 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
 - En las esquinas: cruzá con el **hombrecito verde** (+250) y sin que te toque un auto (+150).
   Esperar el rojo no resta puntos ni corta la racha. Si te toca un auto perdés una zapatilla
   y volvés a la ochava.
-- Las **monedas** se guardan al completar cada cuadra (son para la futura tienda; no son puntos).
+- Las **monedas** se guardan al completar cada cuadra. No son puntos: destraban personajes y compran
+  objetos en la tienda.
+- **La tienda** vende un **broche de ropa** (30 monedas: el olor no te marea y el tropezón es más
+  corto), una **lata de espinaca** (40: turbo de 5 segundos, cuando quieras), **botas de lluvia**
+  (50: el primer sorete que pisás no te ensucia ni te frena) y un **alfajor** (60: salís con cuatro
+  zapatillas). A cada partida llevás uno de cada uno y se gastan recién cuando te ayudan. Las
+  partidas con objetos cuentan para los rankings.
 - Las **vecinas que riegan** avisan antes del chorro: mojarse resta 50 puntos y resbala un poco,
   pero no ensucia zapatillas. Pasar sin mojarte da +100 y cuenta para desbloquear a la vieja.
 - **Perro perdido:** tocalo, te sigue, y llevalo con su dueña (que espera más adelante).
@@ -167,8 +179,15 @@ y poné el teléfono en horizontal.
   versión de cada barrio. En un nivel, `?musica=tango` hace sonar ese género y
   `?musica=villa-crespo`, la música de ese barrio (las dos cosas, en desarrollo o con `?debug`).
 
-Los atajos que cambian el nivel o la posición (`?seed`, `?env`, `?block`) marcan la partida como
-asistida: no entra al ranking de velocidad.
+- `?objetos=todos` da los cuatro objetos de la tienda sin comprarlos (o `?objetos=espinaca,botas`,
+  sólo esos). En desarrollo o con `?debug`.
+- `?avisos=casa-toby` pone ese aviso en todas las carteleras y `?avisos=no` las saca. En desarrollo o
+  con `?debug`.
+- `?casas=pixel` dibuja las casas provisionales de antes, sin carteleras, para comparar. En
+  desarrollo o con `?debug`.
+
+Los atajos que cambian el nivel, la posición o los objetos (`?seed`, `?env`, `?block`, `?objetos`)
+marcan la partida como asistida: no entra al ranking de velocidad.
 
 Se pueden combinar: `http://localhost:5173/?debug&level=monserrat-1&block=2&env=night`
 
@@ -188,11 +207,15 @@ la escala, desde la esquina (`src/graphics/renderScale.ts`).
 - **Control de fluidez:** si durante la partida el juego va a menos de 50 cuadros por segundo, baja la
   resolución lo necesario (nunca por debajo de 960×540).
 - **Sin placa de video** (dibujo por software) se usa la resolución original, 480×270.
+- **El movimiento va de a un píxel de la pantalla,** no de a una unidad del juego (que en 1920×1080 son
+  cuatro). Phaser redondea a unidades enteras, algo que sólo servía para el pixel art:
+  `roundToCanvasPixels` (`src/graphics/renderScale.ts`) lo cambia para todas las escenas.
 - **Letras:** Geologica SemiBold (`src/assets/fonts/`), dibujada a la resolución actual con las
   mismas medidas que tenía la fuente pixelada (`src/graphics/BitmapFontBuilder.ts`). La fuente
   pixelada (`fontData.ts`) se sigue usando para los carteles dibujados en el mundo.
 - **Paneles, botones, logo y mascota** se dibujan con formas suaves y con el detalle de la pantalla
-  completa (`uiTextures.ts`); el resto de los gráficos provisionales sigue en pixel art, nítido.
+  completa (`uiTextures.ts`); los gráficos provisionales, en pixel art, sólo aparecen si un dibujo no
+  llega a bajar.
 
 ### Perspectiva 2.5D
 
@@ -221,10 +244,21 @@ para que la espera sea breve.
 
 `public/data/caba-barrios.geojson` es una versión simplificada (≈1.500 vértices, sin inventar
 límites) del dataset oficial **Barrios** de Buenos Aires Data. Se regenera con
-`node scripts/build-geo.mjs <barrios.geojson>`. En el juego se proyecta a 2D y se rasteriza sin
-antialias (pixel art nítido) en tres niveles de zoom. El río y la provincia de fondo son
-decorativos y aproximados. Si el archivo no se puede cargar, aparece un mapa provisional
-claramente marcado como tal.
+`node scripts/build-geo.mjs <barrios.geojson>`.
+
+- **Cada barrio es una pieza de plastilina** con esos límites, que `npm run mapa` modela casi
+  blanca y el juego tiñe: apagada si está bloqueado, de su color si se puede jugar. Los colores van
+  rotando en el orden de la campaña y dos barrios que se tocan nunca llevan el mismo
+  (`src/world/map/barrioColors.ts`).
+- **El elegido se levanta** con un borde amarillo. El que se acaba de destrabar aparece todavía con
+  candado: el camino avanza hasta él y se abre a la vista.
+- **Zoom continuo**, con la rueda, los botones, las teclas o el pellizco. En el más alejado entra la
+  ciudad entera.
+- **Es decorativo y aproximado** todo lo que no son los límites: las calles marcadas, el río, los
+  accesos y la provincia.
+- **Cuándo se baja:** mientras se mira el menú. Al empezar un nivel, se suelta de la memoria.
+- **Si falta un dibujo**, se ve el mapa pixelado (`PixelCity.ts`). Si faltan los límites, uno
+  provisional, claramente marcado como tal.
 
 ### Guardado
 
@@ -283,7 +317,7 @@ chacarera, carnavalito, chamamé, cuarteto, cumbia, rock nacional, cachengue y t
 src/
   main.ts                 configuración de Phaser y escenas
   config/                 dimensiones, balance, controles, paleta y textos
-  data/                   datos del escenario: campaña, ambientaciones, vehículos, personajes, NPC, misiones
+  data/                   datos del escenario: campaña, ambientaciones, vehículos, personajes, NPC, misiones, tienda
   core/                   LocalStorage, perfiles y progreso, cronómetro, rankings, logros, estado de la partida
   abilities/              poderes (uno por personaje) y pasivas
   assets/                 manifiesto y carga de gráficos definitivos
@@ -295,9 +329,13 @@ src/
   npc/                    NPC con comportamientos (lógica separada de la vista)
   systems/                colisiones, puntuación, cámara, efectos, monedas y misiones
   world/                  generador de niveles, vista del mundo, temas
+    ads/                  carteleras: dónde van, qué aviso toca, cuándo se cuenta una vista
     crossing/             semáforo, tránsito, lógica y vista de los cruces
-    map/                  GeoJSON, proyección, rasterizado y dibujo del mapa
-  scenes/                 Boot, Menú, Mapa, Barrio, Personaje, Juego, HUD, Pausa, Resultados...
+    ground/               vereda, cordón y calle de plastilina
+    houses/               casas de plastilina: cuál va en cada lugar y cuándo se baja su dibujo
+    sky/                  cielo, nubes, luna y ciudad lejana de plastilina
+    map/                  mapa de la ciudad: límites, proyección, colores y dibujo (plastilina o pixelado)
+  scenes/                 Boot, Menú, Mapa, Barrio, Personaje, Tienda, Juego, HUD, Pausa, Resultados...
   social/                 modo online: sesión, cola de partidas, reglas de apodos, avatares
     rules/                reglas del juego que se exportan al servidor
     ui/                   panel HTML de la cuenta (formularios, perfiles, historial, ficha pública)
@@ -305,14 +343,19 @@ src/
 supabase/migrations/      esquema, seguridad (RLS) y funciones del servidor; reglas generadas
 docs/ONLINE.md            guía del modo online (configuración, seguridad, privacidad, moderación)
 docs/PLAN.md              rumbo acordado y orden de trabajo
+docs/PUBLICIDAD.md        carteleras: reglas, medidas, cómo cargar un aviso y cuántas veces se vio
 docs/PUBLICAR.md          cómo se arma y se sube el sitio (portada pública + demo con contraseña)
 sitio/                    la portada de esquivasoretes.com.ar (npm run sitio arma todo en dist-sitio/)
 tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, guardado, mapa, poderes,
-                          cronómetro y récords, perfiles y logros, vecinas y perro perdido,
-                          rasgos de barrio, gente caminando y música de los barrios)
+                          cronómetro y récords, perfiles y logros, tienda, vecinas y perro perdido,
+                          rasgos de barrio, gente caminando y su dibujo, dibujos de los personajes,
+                          música de los barrios, casas y carteleras)
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
-                          online-rules.mjs (reglas del servidor) y online-sandbox/ (servidor de prueba)
+                          online-rules.mjs (reglas del servidor), online-sandbox/ (servidor de prueba),
+                          fachadas/, suelo/, cielo/, objetos/, mapa/, carteleras/ y gente/ (modelan con
+                          plastilina/)
+                          y los conversores de arte (sprites/, urbanos/, animales/...)
 ```
 
 ## Cómo extenderlo
@@ -324,13 +367,19 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 - **Personalidad de un barrio:** sus `traits` en `src/data/campaign.ts` (gente caminando por la
   vereda, árboles, estado de la vereda, palomas y peatones del fondo; ver
   `src/data/barrioTraits.ts`). Con los valores por defecto los niveles no cambian.
+- **Casas de un barrio:** su lista en `HOUSE_SETS` (`src/data/houses.ts`): esquinas, casas, negocios y
+  paredones. Una casa nueva se modela en `scripts/fachadas/casas.mjs` (`npm run fachadas`). Es sólo
+  dibujo: los niveles no cambian.
 - **Ambientación:** `src/data/environments.ts`.
 - **Música de un barrio:** su renglón en `src/data/barrioMusic.ts` (género y, si se quiere, otro
   tono u otro tempo). **Un género nuevo:** una entrada en `STYLES` (`src/audio/styles.ts`), con
   el patrón de cada instrumento para un compás. Se escuchan en `?prueba=musica`.
 - **Vehículos:** `src/data/vehicles.ts`. **Personajes:** `src/data/characters.ts` + un look en
-  `src/graphics/characterLooks.ts`. **NPC:** `src/data/npcs.ts` (se arman combinando
+  `src/graphics/characterLooks.ts` y su dibujo en `src/data/playerArt.ts`. **NPC:** `src/data/npcs.ts` (se arman combinando
   comportamientos de `src/npc/behaviors.ts`). **Misiones:** `src/data/missions.ts`.
+- **Objetos de la tienda:** nombre, efecto y precio en `src/data/shop.ts`; cuánto dura o cuánto
+  ayuda cada uno, en `ITEM_TUNING` (`src/config/balance.ts`). El total de monedas de cada personaje
+  está en `src/data/characters.ts`. Después de cambiar un precio o un total: `npm run online:rules`.
 - **Gráficos definitivos:** declarar los archivos en `src/assets/manifest.ts` (imágenes,
   spritesheets o atlas con fondo transparente, con nombres de frame y punto de apoyo). Reemplazan
   al gráfico provisional con la misma clave sin tocar la lógica. Cada personaje dibuja su versión de
@@ -340,27 +389,29 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 - **Dibujos de personajes:** las ilustraciones originales van en `art/source/` (una imagen por
   animación) y se convierten con `npm run sprites -- scripts/sprites/<look>.json` (limpia el fondo,
   recorta cada dibujo, lo achica conservando el sombreado, apoya los pies y arma las versiones con
-  zapatillas sucias, en dos tamaños según la pantalla). Cómo pedir las imágenes y cómo
-  configurarlas: [art/README.md](art/README.md).
+  zapatillas sucias, en dos tamaños según la pantalla). Los que no tienen láminas se modelan por
+  programa: `npm run personajes` (`scripts/gente/jugables.mjs`). Cómo pedir las imágenes, cómo
+  configurarlas y cómo se modela uno: [art/README.md](art/README.md).
 - **Estética definitiva:** plastilina, con los fondos de frente. Las referencias, las capas del
   fondo con sus medidas (`art/guia-capas-fondo.png`) y cómo pedir cada pieza están en
   [art/README.md](art/README.md).
 
 ## Elementos provisionales
 
-- Los gráficos del mundo, los íconos y los personajes son pixel art **generado por código**
-  (originales, sin recursos de terceros), salvo **El Pibe de la Gorra**, que ya tiene su dibujo
-  definitivo, de plastilina (`art/source/pibe-plastilina-*.png`): 30 poses (caminar, correr, saltar,
-  su poder y pisar un sorete) en alta resolución y su retrato en la selección de personaje. Los
-  fondos de plastilina todavía no llegaron: cuando lleguen, el motor tiene que aprender a cargar
-  fondos en alta resolución (hoy sólo lo hace con los personajes y los menús).
+- **Ya son definitivos, de plastilina:** los ocho personajes que se juegan, la gente del barrio con
+  sus perros, los autos, los animales, los árboles, faroles, tachos y soretes, el logo, el piso, las
+  casas, el cielo y la ciudad lejana, las esquinas con sus autos y semáforos, los objetos de la
+  tienda, los íconos, los botones táctiles, los efectos («¡PLAF!», moscas, olor, polvo, agua) y el
+  mapa de la ciudad.
+- **El pixel art de antes** (generado por código, original, sin recursos de terceros) quedó de
+  respaldo: sólo se ve si un dibujo de plastilina no llega a bajar.
+- El arte que se podría sumar, con su pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
 - Efectos de sonido y música **sintetizados** con Web Audio API.
-- Monserrat usa las fachadas de San Telmo y un recorrido provisional.
-- Los personajes nuevos usan el mismo esqueleto pixelado con otra ropa y un objeto (escoba,
-  manguera, silbato, monopatín). Cada uno tiene una pose de poder provisional; si falta una
-  animación, se usa la de reposo sin errores.
+- Monserrat y Versalles tienen un recorrido provisional.
+- Si a un personaje le falta una animación, se usa la de reposo sin errores.
 - Otros NPC (paseador, policía, gato...) están definidos como datos pero todavía no aparecen.
-  La lluvia y las otras estaciones están preparadas como estructura. La tienda está cerrada.
+  La lluvia y las otras estaciones están preparadas como estructura.
+
 
 ## Créditos
 

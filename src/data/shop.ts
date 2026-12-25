@@ -1,53 +1,76 @@
-import { CHARACTERS } from './characters';
-
 /**
- * Tienda del barrio: PREPARADA, TODAVÍA CERRADA (no hay compras en la v0.3).
+ * Tienda del barrio: objetos que ayudan en la partida. Se compran con las
+ * monedas que se juntan jugando (nunca con dinero real).
  *
- * Las monedas que se juntan jugando quedan guardadas para esta tienda. Reglas:
- *  - sólo monedas del juego, nunca dinero real;
- *  - las monedas no son puntos: gastarlas no cambia ningún récord;
- *  - los personajes que se ganan con desafíos NO se venden.
- * Cuando lleguen los gráficos definitivos, cada artículo apunta a su recurso.
+ * Reglas (decididas en docs/PLAN.md):
+ *  - Las partidas con objetos cuentan para los rankings: cuanto más se juega,
+ *    más facilidades se consiguen. El servidor sabe qué objetos se usaron en
+ *    cada partida y comprueba que el perfil los tenga (docs/ONLINE.md).
+ *  - A cada partida se lleva uno de cada uno de los que se tengan; los que el
+ *    jugador prefiere guardar quedan en casa.
+ *  - Un objeto se gasta recién cuando hace efecto: si no hizo falta, sigue ahí.
+ *  - Gastar monedas no vuelve a trabar a nadie: los personajes miran el total
+ *    juntado (CharacterUnlock.coins), no el saldo.
+ *
+ * El servidor usa estos mismos precios: si cambian, correr
+ * `npm run online:rules`. Lo que hace cada objeto está en ITEM_TUNING.
  */
-export type ShopCategory = 'clothes' | 'sneakers' | 'accessories' | 'variants' | 'animations' | 'characters';
+export type ItemId = 'broche' | 'espinaca' | 'botas' | 'alfajor';
 
-export interface ShopItem {
-  id: string;
-  category: ShopCategory;
+export interface ItemDef {
+  id: ItemId;
   name: string;
+  /** Qué hace, en pocas palabras (entra en su tarjeta de la tienda). */
+  effect: string;
   /** Precio en monedas del juego. */
   price: number;
-  /** false = se muestra como "próximamente" (todavía no se puede comprar). */
-  available: boolean;
-  /** Para quién es (si es de un personaje en particular). */
-  characterId?: string;
+  /** Cuadro del ícono (graphics/keys.ts). */
+  icon: string;
+  /** Cómo se usa: a pedido (tecla Q o su botón) o solo, cuando hace falta. */
+  usage: 'key' | 'auto';
 }
 
-/** La tienda abre cuando haya artículos con gráficos definitivos. */
-export const SHOP_OPEN = false;
-
-export const SHOP_CATEGORIES: Record<ShopCategory, string> = {
-  clothes: 'ROPA',
-  sneakers: 'ZAPATILLAS',
-  accessories: 'ACCESORIOS',
-  variants: 'COLORES',
-  animations: 'FESTEJOS',
-  characters: 'PERSONAJES',
-};
-
-export const SHOP_ITEMS: ShopItem[] = [
-  { id: 'shirt-albiceleste', category: 'clothes', name: 'REMERA ALBICELESTE', price: 120, available: false },
-  { id: 'hoodie-barrio', category: 'clothes', name: 'BUZO DEL BARRIO', price: 160, available: false },
-  { id: 'sneakers-white', category: 'sneakers', name: 'ZAPATILLAS BLANCAS IMPECABLES', price: 200, available: false },
-  { id: 'sneakers-boots', category: 'sneakers', name: 'BOTAS DE LLUVIA', price: 180, available: false },
-  { id: 'cap-red', category: 'accessories', name: 'GORRA ROJA', price: 90, available: false },
-  { id: 'scooter-neon', category: 'variants', name: 'MONOPATÍN NEÓN', price: 150, available: false, characterId: 'player_skater' },
-  { id: 'dance-murga', category: 'animations', name: 'FESTEJO MURGUERO', price: 220, available: false },
+/** De la más barata a la más cara: repetir un nivel da unas 50 monedas. */
+export const ITEMS: ItemDef[] = [
+  {
+    id: 'broche',
+    name: 'BROCHE DE ROPA',
+    effect: 'SI PISÁS UNO, EL OLOR NO TE MAREA: SEGUÍS AL TOQUE.',
+    price: 30,
+    icon: 'item-broche',
+    usage: 'auto',
+  },
+  {
+    id: 'espinaca',
+    name: 'LATA DE ESPINACA',
+    effect: 'TURBO POR 5 SEGUNDOS, CUANDO VOS QUERÉS.',
+    price: 40,
+    icon: 'item-espinaca',
+    usage: 'key',
+  },
+  {
+    id: 'botas',
+    name: 'BOTAS DE LLUVIA',
+    effect: 'EL PRIMER SORETE QUE PISÁS NO TE ENSUCIA NI TE FRENA.',
+    price: 50,
+    icon: 'item-botas',
+    usage: 'auto',
+  },
+  {
+    id: 'alfajor',
+    name: 'ALFAJOR',
+    effect: 'UNA ZAPATILLA DE MÁS: SALÍS CON CUATRO.',
+    price: 60,
+    icon: 'item-alfajor',
+    usage: 'auto',
+  },
 ];
 
-/** Los personajes que se desbloquean con desafíos nunca se venden. */
-export function isSellable(item: ShopItem): boolean {
-  if (item.category !== 'characters') return true;
-  const def = CHARACTERS.find((c) => c.id === item.characterId);
-  return !!def && def.unlock.kind === 'starter';
+export const ITEM_IDS: ItemId[] = ITEMS.map((i) => i.id);
+
+/** Cuántos hay de cada objeto (los que faltan, cero). */
+export type ItemStock = Partial<Record<ItemId, number>>;
+
+export function getItem(id: string): ItemDef | undefined {
+  return ITEMS.find((i) => i.id === id);
 }

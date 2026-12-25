@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER_TUNING } from '../src/config/balance';
-import { ASSET_MANIFEST, portraitKey } from '../src/assets/manifest';
+import { ASSET_MANIFEST } from '../src/assets/manifest';
 import { ANIMATION_FRAMES, CHARACTERS } from '../src/data/characters';
+import { DRAWN_LOOKS, portraitKey } from '../src/data/playerArt';
 import pibe from '../scripts/sprites/pibe.json';
 import piba from '../scripts/sprites/piba.json';
 import skater from '../scripts/sprites/skater.json';
@@ -22,11 +23,11 @@ interface SpriteConfig {
 }
 interface Atlas {
   frames: Record<string, unknown>;
-  meta: { smooth?: boolean; cycles?: Record<string, { distance?: number; seconds?: number; order?: string[] }> };
+  meta: { smooth?: boolean; mud?: number; cycles?: Record<string, { distance?: number; seconds?: number; order?: string[] }> };
 }
 
-// Los personajes de plastilina: cada uno sale de `npm run sprites -- scripts/sprites/<look>.json`
-// (limpio, sucio y muy sucio, en dos tamaños).
+// Los personajes que vienen de láminas: cada uno sale de `npm run sprites -- scripts/sprites/<look>.json`
+// (limpio, sucio y muy sucio, en dos tamaños). Los que se modelan por programa: ver playerArt.test.ts.
 const CONFIGS = [pibe, piba, skater] as unknown as SpriteConfig[];
 const ALL = import.meta.glob('../public/assets/characters/*.json', { eager: true, import: 'default' }) as Record<string, Atlas>;
 const atlasesOf = (look: string): [string, Atlas][] => Object.entries(ALL).filter(([file]) => new RegExp(`/${look}-\\d@\\d\\.json$`).test(file));
@@ -97,35 +98,21 @@ describe.each(CONFIGS)('Hojas de plastilina de $look', (config) => {
     }
   });
 
-  it('las versiones sucias cambian sólo un poco del dibujo', async () => {
+  it('las versiones sucias cambian sólo un poco del dibujo', () => {
     // El barro va en las zapatillas (o en las ruedas): si una hoja sucia difiere mucho de la limpia,
-    // se embarró otra cosa (una remera rayada, la raya de un pantalón).
-    const { PNG } = await import('pngjs');
-    const fs = await import('node:fs');
-    const read = (d: number) => PNG.sync.read(fs.readFileSync(`public/assets/characters/${config.look}-${d}@${config.renderScales[0]}.png`));
-    const clean = read(0);
-    let opaque = 0;
-    for (let i = 3; i < clean.data.length; i += 4) if (clean.data[i] > 128) opaque++;
-    const changed = [1, 2].map((d) => {
-      const dirty = read(d);
-      expect(dirty.width).toBe(clean.width);
-      let n = 0;
-      let silhouette = 0;
-      for (let i = 0; i < clean.data.length; i += 4) {
-        if (dirty.data[i + 3] !== clean.data[i + 3]) silhouette++;
-        if (Math.abs(dirty.data[i] - clean.data[i]) + Math.abs(dirty.data[i + 1] - clean.data[i + 1]) + Math.abs(dirty.data[i + 2] - clean.data[i + 2]) > 24) n++;
-      }
-      // El barro no cambia la silueta.
-      expect(silhouette).toBe(0);
-      return n / opaque;
-    });
-    expect(changed[0]).toBeGreaterThan(0.002);
-    expect(changed[1]).toBeGreaterThan(changed[0] * 1.3);
-    expect(changed[1]).toBeLessThan(0.08);
+    // se embarró otra cosa (una remera rayada, la raya de un pantalón). Lo mide el conversor, que
+    // además corta si cambió la silueta.
+    for (const scale of config.renderScales) {
+      const [clean, one, both] = [0, 1, 2].map((d) => atlases.find(([file]) => file.endsWith(`/${config.look}-${d}@${scale}.json`))![1].meta.mud);
+      expect(clean).toBeUndefined();
+      expect(one!).toBeGreaterThan(0.002);
+      expect(both!).toBeGreaterThan(one! * 1.3);
+      expect(both!).toBeLessThan(0.08);
+    }
   });
 
-  it('está en el manifiesto, con su retrato, y es de un personaje que se puede elegir', () => {
-    for (const d of [0, 1, 2]) expect(ASSET_MANIFEST.some((e) => e.key === `char-${config.look}-${d}`), `char-${config.look}-${d}`).toBe(true);
+  it('está en la lista de los dibujados, con su retrato, y es de un personaje que se puede elegir', () => {
+    expect(DRAWN_LOOKS).toContain(config.look);
     expect(ASSET_MANIFEST.some((e) => e.key === portraitKey(config.look))).toBe(true);
     expect(CHARACTERS.some((c) => c.lookId === config.look && c.unlock.kind === 'starter')).toBe(true);
   });

@@ -49,6 +49,8 @@ export function saveFromServer(state: ProfileState, local: SaveData | null): Sav
     // En un dispositivo nuevo no se repiten los avisos de lo que ya estaba desbloqueado.
     seenUnlocks: local ? local.seenUnlocks : unlockedBarrios,
     wallet: { coins: state.stats.coins, totalEarned: state.stats.coinsEarned },
+    // Cuántos tiene lo dice el servidor; cuáles deja en casa es una preferencia de este dispositivo.
+    items: { stock: state.items ?? {}, home: local?.items.home ?? [] },
     unlocks: { characters, cosmetics: local?.unlocks.cosmetics ?? [], rewards: local?.unlocks.rewards ?? [] },
     selectedCharacter: selected,
     missions: { completions: local?.missions.completions ?? {}, firstRewards: [...state.missionRewards] },
@@ -83,6 +85,8 @@ export function importPayloadFrom(save: SaveData, bestEntries: RecordEntry[]): I
   return {
     levels,
     coins: save.wallet.coins,
+    coinsEarned: save.wallet.totalEarned,
+    items: { ...save.items.stock },
     achievements: { ...save.achievements },
     missionRewards: [...save.missions.firstRewards],
     records,

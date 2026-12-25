@@ -1,10 +1,13 @@
 import Phaser from 'phaser';
 import { packStrip, PixelCanvas } from '../PixelCanvas';
-import { PROP_FRAMES, TEX } from '../keys';
+import { CLAY_PROPS, PROP_FRAMES, TEX } from '../keys';
 import { PAL } from '../../config/palette';
 import { RNG } from '../../core/rng';
 import { mix, shade } from '../color';
 import { measureText } from '../fontData';
+import { gameFont } from '../BitmapFontBuilder';
+import { displayScaleOf } from '../renderScale';
+import { hiResTexture } from './uiTextures';
 
 
 /** Medidas de los árboles: la base del tronco está en el borde inferior del lienzo. */
@@ -246,11 +249,54 @@ function drawPigeonFrames(): { name: string; canvas: PixelCanvas }[] {
   ];
 }
 
+/** Alto del cartel de la esquina con su poste, y de las mayúsculas en la chapa (unidades). */
+const SIGN_H = 66;
+const SIGN_CAP = 5.4;
+
+/** El cartel de plastilina: el poste, la chapa del ancho justo y el nombre en relieve. */
+function drawClayCornerSign(textures: Phaser.Textures.TextureManager, key: string, label: string): void {
+  const sheet = textures.get(TEX.clayProps);
+  const ppu = 1 / displayScaleOf(sheet);
+  const probe = document.createElement('canvas').getContext('2d');
+  if (!probe) return;
+  probe.font = gameFont(100);
+  const font = gameFont((SIGN_CAP * 100) / (probe.measureText('H').actualBoundingBoxAscent || 70));
+  probe.font = font;
+  const textW = probe.measureText(label).width;
+  const widths = CLAY_PROPS.plateWidths;
+  const W = widths.find((w) => w >= textW + 9) ?? widths[widths.length - 1];
+  const put = (ctx: CanvasRenderingContext2D, frame: string, x: number, y: number) => {
+    const f = sheet.get(frame);
+    ctx.drawImage(f.source.image as CanvasImageSource, f.cutX, f.cutY, f.cutWidth, f.cutHeight, x, y, f.cutWidth / ppu, f.cutHeight / ppu);
+  };
+  hiResTexture(textures, key, W, SIGN_H, (ctx) => {
+    put(ctx, CLAY_PROPS.pole, W / 2 - 2.5, SIGN_H - 56);
+    put(ctx, CLAY_PROPS.plate(W), 0, 0);
+    ctx.font = font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    // Un nombre más largo que la chapa más ancha se angosta para entrar.
+    ctx.translate(W / 2, 6.5 + SIGN_CAP / 2);
+    ctx.scale(Math.min(1, (W - 9) / textW), 1);
+    // De abajo hacia arriba: la sombra, el canto y la cara iluminada.
+    for (const [dx, dy, color] of [
+      [0.45, 0.6, 'rgba(8, 5, 12, 0.7)'],
+      [0.18, 0.24, '#b9b3a7'],
+      [0, 0, '#f7f3ea'],
+    ] as const) {
+      ctx.fillStyle = color;
+      ctx.fillText(label, dx, dy);
+    }
+  });
+}
+
 /** Cartel de calle de la esquina (fondo negro y letras blancas). */
 export function ensureCornerSign(textures: Phaser.Textures.TextureManager, street: string): string {
   const key = TEX.cornerSign(street);
   if (textures.exists(key)) return key;
   const label = street.toUpperCase();
+  if (textures.exists(TEX.clayProps)) drawClayCornerSign(textures, key, label);
+  if (textures.exists(key)) return key;
   const tw = measureText(label);
   const W = Math.max(30, tw + 10);
   const pc = new PixelCanvas(W, 66);

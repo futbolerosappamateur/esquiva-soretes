@@ -3,6 +3,7 @@ import { DEPTH, GAME_WIDTH } from '../config/constants';
 import { ANIM } from '../graphics/animations';
 import { FONT_SIZE, FONTS } from '../graphics/BitmapFontBuilder';
 import { FX_FRAMES, TEX } from '../graphics/keys';
+import { displayScaleOf, fitToTexture } from '../graphics/renderScale';
 
 export interface FlyTarget {
   x: number;
@@ -28,7 +29,7 @@ export class FlySwarm {
 
   setCount(count: number): void {
     while (this.sprites.length < count) {
-      const s = this.scene.add.sprite(0, 0, TEX.fly, 'fly0');
+      const s = fitToTexture(this.scene.add.sprite(0, 0, TEX.fly, 'fly0'));
       s.play(ANIM.fly);
       this.sprites.push(s);
       this.phases.push(Math.random() * Math.PI * 2);
@@ -47,7 +48,7 @@ export class FlySwarm {
       const sp = 3.1 + i * 0.8;
       const x = tg.x + Math.cos(this.t * sp + p) * this.radius + Math.sin(this.t * 7.3 + p) * 2;
       const y = tg.y + Math.sin(this.t * sp * 1.3 + p) * this.radius * 0.45 + Math.cos(this.t * 5.1 + p) * 1.5;
-      s.setPosition(Math.round(x), Math.round(y));
+      s.setPosition(x, y);
       s.setDepth(tg.depth + (Math.sin(this.t * sp + p) > 0 ? 1 : -1));
       s.setVisible(tg.visible !== false);
     });
@@ -73,14 +74,16 @@ export class EffectsSystem {
   private readonly swarms = new Set<FlySwarm>();
 
   constructor(private readonly scene: Phaser.Scene) {
+    // La hoja de plastilina está dibujada con más detalle: "1" es el tamaño del dibujo en el juego.
+    const one = displayScaleOf(scene.textures.get(TEX.fx));
     const make = (frame: string, config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig) =>
-      scene.add.particles(0, 0, TEX.fx, { frame, emitting: false, ...config }).setDepth(DEPTH.effects);
+      scene.add.particles(0, 0, TEX.fx, { frame, emitting: false, scale: one, ...config }).setDepth(DEPTH.effects);
 
     this.dust = make(FX_FRAMES.dust, {
       lifespan: { min: 260, max: 460 },
       speed: { min: 6, max: 26 },
       angle: { min: 190, max: 350 },
-      scale: { start: 1, end: 0.3 },
+      scale: { start: one, end: one * 0.3 },
       alpha: { start: 0.85, end: 0 },
       gravityY: -12,
     });
@@ -102,7 +105,7 @@ export class EffectsSystem {
       lifespan: 420,
       speed: { min: 20, max: 65 },
       angle: { min: 0, max: 360 },
-      scale: { start: 1, end: 0 },
+      scale: { start: one, end: 0 },
     });
     this.leaves = make(FX_FRAMES.leaf, {
       lifespan: 700,
@@ -137,14 +140,12 @@ export class EffectsSystem {
   /** Pisada: pedacitos marrones, "¡PLAF!" de historieta y olor. */
   splat(x: number, y: number): void {
     this.chunks.explode(12, x, y - 2);
-    const burst = this.scene.add
-      .image(Math.round(x), Math.round(y - 34), TEX.plaf)
+    const burst = fitToTexture(this.scene.add.image(Math.round(x), Math.round(y - 34), TEX.plaf), 0.4)
       .setDepth(DEPTH.floatingText)
-      .setScale(0.4)
       .setAngle(Phaser.Math.Between(-10, 10));
     this.scene.tweens.add({
       targets: burst,
-      scale: 1,
+      scale: displayScaleOf(burst.texture),
       duration: 160,
       ease: 'Back.easeOut',
       onComplete: () => {
@@ -179,8 +180,7 @@ export class EffectsSystem {
   /** Líneas de olor que suben y se desvanecen. */
   stink(x: number, y: number, count = 3, duration = 1300): void {
     for (let i = 0; i < count; i++) {
-      const s = this.scene.add
-        .sprite(Math.round(x + (i - (count - 1) / 2) * 7), Math.round(y), TEX.stink, 'stink0')
+      const s = fitToTexture(this.scene.add.sprite(Math.round(x + (i - (count - 1) / 2) * 7), Math.round(y), TEX.stink, 'stink0'))
         .setDepth(DEPTH.effects)
         .setOrigin(0.5, 1)
         .setAlpha(0);
@@ -199,8 +199,8 @@ export class EffectsSystem {
 
   /** Signo de exclamación sobre la cabeza. */
   exclaim(x: number, y: number): void {
-    const e = this.scene.add.image(Math.round(x), Math.round(y), TEX.fx, FX_FRAMES.exclaim).setDepth(DEPTH.floatingText).setScale(0.5);
-    this.scene.tweens.add({ targets: e, scale: 1, y: e.y - 4, duration: 140, ease: 'Back.easeOut' });
+    const e = fitToTexture(this.scene.add.image(Math.round(x), Math.round(y), TEX.fx, FX_FRAMES.exclaim), 0.5).setDepth(DEPTH.floatingText);
+    this.scene.tweens.add({ targets: e, scale: displayScaleOf(e.texture), y: e.y - 4, duration: 140, ease: 'Back.easeOut' });
     this.scene.tweens.add({ targets: e, alpha: 0, delay: 520, duration: 150, onComplete: () => e.destroy() });
   }
 

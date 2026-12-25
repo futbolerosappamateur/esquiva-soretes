@@ -2,21 +2,24 @@ import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import { barrioMusicKey, styleMusicKey, type MusicKey } from '../audio/catalog';
 import { isStyleId } from '../audio/styles';
-import { COIN_TUNING, CROSSING_TUNING, CROWD_TUNING, EFFECTS_TUNING, PLAYER_TUNING, RECORD_RULES, SCORING, SPEED_BONUS, WATER_TUNING } from '../config/balance';
+import { COIN_TUNING, CROSSING_TUNING, CROWD_TUNING, EFFECTS_TUNING, ITEM_TUNING, PLAYER_TUNING, RECORD_RULES, SCORING, SPEED_BONUS, WATER_TUNING } from '../config/balance';
 import { GAME_WIDTH, LAYOUT, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import { PHRASES, TEXTS2 } from '../config/texts';
 import { addPending, bankAchievements, checkCharacterUnlocks } from '../core/achievementsLogic';
 import type { AchievementCounts } from '../data/achievements';
+import { ads } from '../social/adsService';
 import { online } from '../social/onlineSession';
+import { planBillboards } from '../world/ads/adPlan';
+import { AdSystem, billboardsReady } from '../world/ads/AdSystem';
 import { LevelClock } from '../core/LevelClock';
 import type { GameMode, RecordEntry } from '../core/leaderboard';
 import { clamp } from '../core/math';
-import { applyLevelResult, creditCoins, isTimeTrialUnlocked, type LevelResultOutcome } from '../core/progress';
+import { applyLevelResult, carriedItems, consumeItem, creditCoins, isTimeTrialUnlocked, type LevelResultOutcome } from '../core/progress';
 import { records } from '../core/records';
 import { recordsRepo } from '../core/recordsRepository';
 import { pickRandom, randomSeed, RNG } from '../core/rng';
-import { createRun, takeUnbankedCoins, type Checkpoint, type LifeMark, type RunState } from '../core/RunState';
+import { createRun, equipItems, shoesLeft, spendRunItem, takeUnbankedCoins, type Checkpoint, type LifeMark, type RunState } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { settings } from '../core/settings';
 import { getBackdrop } from '../data/backdrops';
@@ -24,13 +27,14 @@ import { BARRIO_MUSIC } from '../data/barrioMusic';
 import type { LevelRef } from '../data/campaign';
 import { getCharacter, isPlayable, type CharacterDef } from '../data/characters';
 import { missionFirstKey, type MissionDef } from '../data/missions';
-import { DebugOverlay, debugFlags } from '../debug/DebugOverlay';
+import { ITEM_IDS, type ItemId } from '../data/shop';
+import { DebugOverlay, debugFlags, pixelHouses } from '../debug/DebugOverlay';
 import { CompanionDogs } from '../entities/Companions';
 import type { Obstacle } from '../entities/obstacles/Obstacle';
 import { variantOf } from '../entities/obstacles/ObstacleTypes';
 import { ObstacleManager, type ObstacleEvents } from '../entities/obstacles/ObstacleManager';
-import { Player } from '../entities/Player';
-import { applyPlayerCharacter } from '../graphics/characterTextures';
+import { Player, type StepCallbacks } from '../entities/Player';
+import { applyPlayerCharacter, queueCharacter } from '../graphics/characterTextures';
 import { applyDaylight, parseHourParam } from '../graphics/daylight';
 import { TEX } from '../graphics/keys';
 import { InputController } from '../input/InputController';
@@ -49,11 +53,16 @@ import { CrossingSystem, type CrossingHudInfo } from '../world/crossing/Crossing
 import type { Vehicle } from '../world/crossing/TrafficSim';
 import { backdropLoaded, prepareBackdrop, queueBackdrop } from '../world/backdrop/backdropAssets';
 import { backdropSegmentsFor, blocksWithStreets, presetScale, SCALE_PRESETS, type ScalePreset } from '../world/backdrop/backdropMath';
+import { queueHouses } from '../world/houses/houseArt';
+import { freeWalls, housesNear, type PlacedHouse } from '../world/houses/housePlan';
+import { levelHouses } from '../world/houses/levelHouses';
 import { buildLevel, speedTargets, starsFor, type BuiltLevel, type SpeedTargets, type StarThresholds } from '../world/levelBuilder';
 import { PROP_DEFS, type DecalPlacement, type LevelLayout } from '../world/LevelLayout';
 import { WorldView, type WorldViewOptions } from '../world/WorldView';
+import { dropCityArt } from '../world/map/cityArt';
 import { TRAFFIC_TUNING } from '../data/traffic';
 import { multiplyColor } from '../graphics/color';
+import { showSlowLoading } from '../ui/slowLoading';
 import { SpecialEventManager, type SpecialContext, type SpecialReaction } from '../world/traffic/SpecialEvents';
 import { isSpecialId, loadSpecialHistory, markSpecialShown, planSpecials, saveSpecialHistory, specialArt } from '../world/traffic/specialPlan';
 import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
@@ -80,6 +89,14 @@ export interface HudSnapshot {
   mission: { status: string; collected: number; required: number; kind: 'trash' | 'animal' } | null;
   timeMs: number;
   ability: AbilityHud | null;
+  /** Objetos de la tienda: los que lleva sin gastar y los que están haciendo efecto. */
+  items: ItemHud[];
+}
+
+export interface ItemHud {
+  id: ItemId;
+  /** null = guardado; si está haciendo efecto, cuánto le queda (1 → 0). */
+  left: number | null;
 }
 
 /** Datos que la escena de juego le pasa a la HUD al empezar. */
@@ -179,6 +196,8 @@ export interface LevelResult {
   /** Id de la partida en la cola online (null en modo local). */
   onlineRunId: string | null;
   shoesLeft: number;
+  /** Objetos de la tienda que hicieron efecto en este intento. */
+  itemsUsed: ItemId[];
   missionsDone: number;
   unlockedCharacters: string[];
 }
@@ -228,6 +247,10 @@ export class GameScene extends Phaser.Scene {
   private vehicleTint = 0xffffff;
   /** Animales del barrio (gatos, perros, palomas, gorriones, ratas y lagartijas). */
   private animals?: AnimalSystem;
+  /** Las casas del nivel (null: las provisionales, con ?casas=pixel). */
+  private houses: PlacedHouse[] | null = null;
+  /** Carteleras con avisos, en las paredes y contra las casas. */
+  private billboards?: AdSystem;
   private mode: Mode = 'playing';
   private freeze = 0;
   private phraseCooldown = 0;
@@ -261,6 +284,8 @@ export class GameScene extends Phaser.Scene {
     this.run = data?.run
       ? { ...data.run, lifeMarks: [...data.run.lifeMarks], achievements: { ...data.run.achievements }, splits: [...data.run.splits] }
       : createRun({ barrioId: 'san-telmo', levelIndex: 0 });
+    // Cada intento (también al retomar desde una esquina) lleva uno de cada objeto que tenga el perfil.
+    equipItems(this.run, this.debugItems() ?? carriedItems(saveStore.get()));
     this.mode = 'playing';
     this.freeze = 0;
     this.phraseCooldown = 0;
@@ -281,18 +306,69 @@ export class GameScene extends Phaser.Scene {
       debugFlags.env !== null ||
       debugFlags.traits !== null ||
       debugFlags.hour !== null ||
+      this.debugItems() !== null ||
       (debugFlags.block !== null && debugFlags.block > 0) ||
       ((import.meta.env.DEV || debugFlags.enabled) && debugFlags.animal !== null);
   }
 
-  /** ?fondo=aguaribay: las imágenes del fondo por capas (pesan varios MB: sólo se bajan si se piden). */
+  /** ?objetos=todos (o =botas,alfajor): los da para probarlos, sin comprarlos (en desarrollo o con ?debug). */
+  private debugItems(): ItemId[] | null {
+    if (!debugFlags.items || !(import.meta.env.DEV || debugFlags.enabled)) return null;
+    const asked = debugFlags.items.split(',');
+    return ITEM_IDS.filter((id) => debugFlags.items === 'todos' || asked.includes(id));
+  }
+
+  /** El nivel se arma acá, antes de dibujar nada, para saber qué casas se ven al empezar. */
   preload(): void {
+    // Prototipo de luz según la hora (?hora=): de noche se juega con la ambientación de noche.
+    const night = parseHourParam(debugFlags.hour)?.night;
+    this.built = buildLevel(this.run.levelRef, {
+      seed: debugFlags.seed ?? this.run.seed,
+      environment: debugFlags.env ?? (night ? 'night' : null),
+      traitsFrom: debugFlags.traits,
+    });
+    this.layout = this.built.layout;
+    this.applyDebugStart();
+    this.houses = pixelHouses() ? null : levelHouses(this.built);
+    // Las demás casas se bajan mientras se juega, a medida que se acercan.
+    if (this.houses) queueHouses(this, housesNear(this.houses, this.run.checkpoint?.x ?? this.layout.startX), this.built.env.nightFacades);
+
+    // ?fondo=aguaribay: las imágenes del fondo por capas (pesan varios MB: sólo se bajan si se piden).
     const backdrop = getBackdrop(debugFlags.backdrop);
     if (backdrop) queueBackdrop(this, backdrop);
     // Árboles, faroles, tachos y soretes de plastilina (los autos se bajan después, sin frenar el nivel).
     queueUrbanAtlas(this, 'urbanos');
     // Las palomas del nivel ya están al empezar (el resto de los animales se baja después).
     if (!this.animalsDisabled()) loadAnimalArt(this, ['paloma']);
+    queueCharacter(this, this.run.characterId);
+    // El mapa de la ciudad ya no se ve: deja lugar en la placa de video.
+    dropCityArt(this.textures);
+    showSlowLoading(this);
+  }
+
+  /**
+   * Carteleras: siempre en los mismos lugares del nivel, con avisos distintos
+   * en cada intento. ?avisos=no las saca y ?avisos=<id> pone uno solo (para probar; así no se cuentan).
+   */
+  private setupBillboards(): void {
+    const flag = import.meta.env.DEV || debugFlags.enabled ? debugFlags.ads : null;
+    if (flag === 'no' || !this.houses || !billboardsReady(this.textures)) return;
+    const barrioId = this.built.barrio.id;
+    const only = flag === null ? [] : ads.inventory.filter((a) => a.id === flag);
+    this.billboards = new AdSystem(this, {
+      spots: planBillboards(this.layout, this.houses, {
+        seed: this.built.seed,
+        cover: (box) => this.world.coverOf(box),
+        blocked: (x0, x1) => this.world.hasBackdrop(x0, x1),
+      }),
+      ads: only.length ? only : ads.inventory,
+      barrioId,
+      env: this.built.env,
+      seed: Math.floor(Math.random() * 2 ** 31),
+      onView: (ad) => {
+        if (flag === null) ads.viewed(ad, barrioId);
+      },
+    });
   }
 
   /** ?animal=no (en desarrollo o con ?debug): sin animales nuevos (quedan las palomas provisorias). */
@@ -305,7 +381,7 @@ export class GameScene extends Phaser.Scene {
     const def = getBackdrop(debugFlags.backdrop);
     if (!def || !backdropLoaded(this.textures, def)) return undefined;
     prepareBackdrop(this.textures, def);
-    const segments = backdropSegmentsFor(this.layout, blocksWithStreets(this.layout, def.streets));
+    const segments = backdropSegmentsFor(this.layout, blocksWithStreets(this.layout, def.streets), this.houses ?? undefined);
     if (this.built.env.sky === 'day') this.cameras.main.setBackgroundColor(def.pack.layers.sky.topColor);
     // ?escala= cambia sólo el dibujo (para comparar las escalas en un nivel de verdad).
     const asked = debugFlags.backdropScale as ScalePreset | null;
@@ -314,19 +390,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    // Prototipo de luz según la hora (?hora=): de noche se juega con la ambientación de noche.
-    const daylight = parseHourParam(debugFlags.hour);
-    this.built = buildLevel(this.run.levelRef, {
-      seed: debugFlags.seed ?? this.run.seed,
-      environment: debugFlags.env ?? (daylight?.night ? 'night' : null),
-      traitsFrom: debugFlags.traits,
-    });
-    this.layout = this.built.layout;
     // La contrarreloj sólo existe en niveles ya completados en modo normal.
     if (this.run.mode === 'timeTrial' && !isTimeTrialUnlocked(saveStore.get(), this.built.level.id)) this.run.mode = 'normal';
     const env = this.built.env;
     const layout = this.layout;
-    this.applyDebugStart();
     const cp = this.run.checkpoint;
     this.blockIndex = cp ? Math.min(cp.blocksCompleted, layout.blocks.length - 1) : 0;
     this.startBlock = this.blockIndex;
@@ -340,6 +407,7 @@ export class GameScene extends Phaser.Scene {
     this.run.characterId = character.id;
     applyPlayerCharacter(this, character.id);
     this.cameras.main.setBackgroundColor(this.built.theme.skyColor);
+    const daylight = parseHourParam(debugFlags.hour);
     if (daylight) applyDaylight(this.cameras.main, daylight.light);
 
     // Las palomas de plastilina reemplazan a las provisorias (si su dibujo llegó).
@@ -348,6 +416,7 @@ export class GameScene extends Phaser.Scene {
     const treeFlag = import.meta.env.DEV || debugFlags.enabled ? debugFlags.tree : null;
     this.world = new WorldView(this, layout, {
       env,
+      houses: this.houses,
       backdrop: this.backdropOption(),
       barrioId: this.built.barrio.id,
       pigeons: !clayPigeons,
@@ -357,6 +426,7 @@ export class GameScene extends Phaser.Scene {
     this.world.onTreeSound = (name, volume) => audio.play(name, volume);
     // Sus dibujos se bajan en segundo plano: hasta que llegan quedan los árboles quietos.
     if (this.world.queueAnimatedTreeArt() > 0) this.load.start();
+    this.setupBillboards();
     this.effects = new EffectsSystem(this);
     this.obstacles = new ObstacleManager(this, layout.obstacles, this.effects);
     this.obstacles.skipBefore(startX);
@@ -603,6 +673,10 @@ export class GameScene extends Phaser.Scene {
     this.traffic = undefined;
     this.animals?.destroy();
     this.animals = undefined;
+    this.billboards?.destroy();
+    this.billboards = undefined;
+    // Lo que se vio en este intento (sin modo online queda en el dispositivo).
+    void ads.flush();
     this.coins.destroy();
     this.mission.destroy();
     this.npcs.destroy();
@@ -681,8 +755,10 @@ export class GameScene extends Phaser.Scene {
 
     // Habilidad especial (E o botón) y salto doble en el aire.
     const special = this.controls.consumeSpecial();
+    const item = this.controls.consumeItem();
     if (this.mode === 'playing') {
       if (special) this.abilities.tryActivate();
+      if (item) this.openSpinach();
       if (!this.player.onGround && this.controls.jumpPending && this.abilities.handleAirJump()) this.controls.consumeJump();
     }
     if (inPlay) this.abilities.update(dt);
@@ -724,6 +800,7 @@ export class GameScene extends Phaser.Scene {
     const lookAhead = zoneCtl && !zoneCtl.completed ? zoneCtl.geo.x0 + CROSSING_TUNING.width / 2 - GAME_WIDTH / 2 + 24 : null;
     this.cameraCtl.update(dt, this.player.x, lookAhead);
     this.world.update(dt, this.cameraCtl.left, this.player.x, this.player.y);
+    this.billboards?.update(dt, this.cameraCtl.left);
     this.animals?.update(dt, { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy }, this.cameraCtl.left, this.cameraCtl.right);
     this.traffic?.update(dt, this.cameraCtl.left, this.cameraCtl.right);
     const specialCtx = this.specials ? this.specialContext() : null;
@@ -800,7 +877,7 @@ export class GameScene extends Phaser.Scene {
     if (perfect) {
       this.perfectBlocks++;
       this.score.addBonus(SCORING.perfectBlockBonus);
-      this.effects.popup(this.player.x, this.player.y - 54, `+${SCORING.perfectBlockBonus}`, UI_COLORS.green);
+      this.effects.popup(this.player.x, this.player.over(10), `+${SCORING.perfectBlockBonus}`, UI_COLORS.green);
       this.showPhrase(PHRASES.perfect, UI_COLORS.green, true);
       audio.play('bonus');
     } else {
@@ -876,13 +953,13 @@ export class GameScene extends Phaser.Scene {
     if (ev.phaseChanged === 'pedGreen' && near && !ctl.completed) audio.play('walkSignal');
     if (ev.enteredOnRed && this.mode === 'playing') {
       audio.play('warning');
-      this.effects.exclaim(this.player.x + 8, this.player.y - 50);
+      this.effects.exclaim(this.player.x + 8, this.player.over(6));
       this.showPhrase(TEXTS2.game.redLight, UI_COLORS.red, true);
     }
     if (ev.honk) {
       audio.play('horn');
       const sprite = this.crossings.viewOf(index)?.spriteOf(ev.honk.id);
-      if (sprite) this.effects.popup(sprite.x, sprite.y - sprite.height - 4, TEXTS2.game.honk, UI_COLORS.orange);
+      if (sprite) this.effects.popup(sprite.x, sprite.y - sprite.displayHeight - 4, TEXTS2.game.honk, UI_COLORS.orange);
     }
     if (ev.hit) this.handleCarHit(ev.hit, ctl);
     if (ev.crossed) {
@@ -896,7 +973,7 @@ export class GameScene extends Phaser.Scene {
       if (bonus > 0) {
         this.score.addBonus(bonus);
         this.crossingBonus += bonus;
-        this.effects.popup(this.player.x, this.player.y - 54, `+${bonus}`, UI_COLORS.green);
+        this.effects.popup(this.player.x, this.player.over(10), `+${bonus}`, UI_COLORS.green);
         audio.play('bonus');
       }
       const msg = ev.crossed.green ? TEXTS2.game.greenCross : ev.crossed.clean ? TEXTS2.game.clean : null;
@@ -908,6 +985,7 @@ export class GameScene extends Phaser.Scene {
     if (this.mode !== 'playing') return;
     this.abilities.interrupt();
     this.score.registerHit();
+    const spare = this.spendItem('alfajor');
     this.run.lives = Math.max(0, this.run.lives - 1);
     this.run.lifeMarks.push('car');
     this.run.carHits++;
@@ -923,9 +1001,10 @@ export class GameScene extends Phaser.Scene {
     void vehicle;
     this.player.scare(lastLife, {
       onImpact: () => {
-        this.effects.exclaim(this.player.x + 8, this.player.y - 50 - this.player.z);
+        this.effects.exclaim(this.player.x + 8, this.player.over(6) - this.player.z);
         this.events.emit('hud:life-lost', this.run.lives, 'car');
-        this.showPhrase(pickRandom(PHRASES.carHit), UI_COLORS.red, true);
+        if (spare) this.showPhrase(PHRASES.alfajor, UI_COLORS.green, true);
+        else this.showPhrase(pickRandom(PHRASES.carHit), UI_COLORS.red, true);
         if (!lastLife) audio.play('lifeLost');
       },
       onRespawn: () => {
@@ -961,7 +1040,7 @@ export class GameScene extends Phaser.Scene {
   private onMissionPickup(collected: number, required: number): void {
     if (this.mission.isAnimal) {
       audio.play('woof');
-      this.effects.exclaim(this.player.x + 8, this.player.y - 50);
+      this.effects.exclaim(this.player.x + 8, this.player.over(6));
       this.showPhrase(TEXTS2.game.dogFound, UI_COLORS.celeste, true);
       this.events.emit('hud:mission', collected, required);
       return;
@@ -986,7 +1065,7 @@ export class GameScene extends Phaser.Scene {
     this.score.addBonus(def.rewardPoints);
     audio.play('missionDone');
     this.effects.confettiBurst(this.cameraCtl.left);
-    this.effects.popup(this.player.x, this.player.y - 58, `+${coins} MONEDAS`, UI_COLORS.yellow);
+    this.effects.popup(this.player.x, this.player.over(14), `+${coins} MONEDAS`, UI_COLORS.yellow);
     this.showPhrase(def.kind === 'animal' ? TEXTS2.game.dogDelivered : TEXTS2.game.missionDone, UI_COLORS.yellow, true);
     if (def.kind === 'animal') audio.play('woof');
     this.events.emit('hud:mission-done', coins);
@@ -1003,7 +1082,7 @@ export class GameScene extends Phaser.Scene {
     this.player.motor.slip(WATER_TUNING.slipTime, WATER_TUNING.slipDecel);
     audio.play('water');
     this.effects.splash(this.player.x, this.player.y);
-    if (lost > 0) this.effects.popup(this.player.x, this.player.y - 50, `-${lost}`, UI_COLORS.celeste);
+    if (lost > 0) this.effects.popup(this.player.x, this.player.over(6), `-${lost}`, UI_COLORS.celeste);
     this.showPhrase(TEXTS2.game.wet, UI_COLORS.celeste, true);
   }
 
@@ -1012,8 +1091,8 @@ export class GameScene extends Phaser.Scene {
     const lost = this.score.deduct(CROWD_TUNING.bumpPenalty);
     this.player.slowDown();
     audio.play('tangle');
-    this.effects.exclaim(this.player.x + 8, this.player.y - 50);
-    if (lost > 0) this.effects.popup(this.player.x, this.player.y - 50, `-${lost}`, UI_COLORS.orange);
+    this.effects.exclaim(this.player.x + 8, this.player.over(6));
+    if (lost > 0) this.effects.popup(this.player.x, this.player.over(6), `-${lost}`, UI_COLORS.orange);
     this.showPhrase(pickRandom(PHRASES.bump), UI_COLORS.orange, true);
   }
 
@@ -1023,10 +1102,9 @@ export class GameScene extends Phaser.Scene {
 
   /**
    * Los animales del barrio: su propio sorteo (el nivel no cambia), escondites
-   * en tachos, bolsas, hojas y árboles, paredes para las lagartijas (las
-   * fachadas, sin la parte de la puerta) y las calles que cruzan, donde no se
-   * meten. ?animal= fuerza una especie, una variante, "perseguidor" o "todos"
-   * (en desarrollo o con ?debug).
+   * en tachos, bolsas, hojas y árboles, paredes lisas para las lagartijas y
+   * las calles que cruzan, donde no se meten. ?animal= fuerza una especie, una
+   * variante, "perseguidor" o "todos" (en desarrollo o con ?debug).
    */
   private setupAnimals(clayPigeons: boolean, startX: number, startY: number): void {
     if (this.animalsDisabled()) return;
@@ -1039,11 +1117,13 @@ export class GameScene extends Phaser.Scene {
     }
     for (const d of layout.decals) if (d.texture === TEX.leafPile) hideouts.push({ x: d.x, y: d.y, kind: 'hojas' });
     for (const b of layout.blocks) for (let x = b.startX + 90; x < b.endX - 60; x += 170) hideouts.push({ x, y: LAYOUT.facadeBaseY + 3, kind: 'pared' });
-    const walls: WallSpan[] = [];
-    for (const f of layout.facades) {
-      walls.push({ x0: f.x + 6, x1: f.x + f.width * 0.36 });
-      walls.push({ x0: f.x + f.width * 0.64, x1: f.x + f.width - 6 });
-    }
+    // En las casas provisionales, a los costados de la puerta.
+    const walls: WallSpan[] = this.houses
+      ? freeWalls(this.houses).map(([x0, x1]) => ({ x0, x1 }))
+      : layout.facades.flatMap(({ x, width }) => [
+          { x0: x + 6, x1: x + width * 0.36 },
+          { x0: x + width * 0.64, x1: x + width - 6 },
+        ]);
     const gaps = layout.crossings.map((c) => ({ x0: c.roadX0, x1: c.roadX1 }));
     const avoid = [
       ...layout.obstacles.map((o) => {
@@ -1107,8 +1187,8 @@ export class GameScene extends Phaser.Scene {
     const lost = this.score.deduct(CHASE_TUNING.penalty);
     this.player.slowDown();
     audio.play('growl');
-    this.effects.exclaim(this.player.x + 8, this.player.y - 50);
-    if (lost > 0) this.effects.popup(this.player.x, this.player.y - 50, `-${lost}`, UI_COLORS.orange);
+    this.effects.exclaim(this.player.x + 8, this.player.over(6));
+    if (lost > 0) this.effects.popup(this.player.x, this.player.over(6), `-${lost}`, UI_COLORS.orange);
     this.showPhrase(pickRandom(PHRASES.dogBite), UI_COLORS.orange, true);
   }
 
@@ -1125,36 +1205,83 @@ export class GameScene extends Phaser.Scene {
 
   private handleHazard(o: Obstacle): void {
     o.markUsed();
+    if (this.spendItem('botas')) {
+      this.stepWithBoots(o);
+      return;
+    }
     this.abilities.interrupt();
     this.score.registerHit();
     this.blockHits++;
+    // El alfajor es la zapatilla de más: es la primera que se pierde, y las propias siguen limpias.
+    const spare = this.spendItem('alfajor');
     this.run.lives = Math.max(0, this.run.lives - 1);
     this.run.lifeMarks.push('poop');
-    this.run.poopHits++;
+    if (!spare) this.run.poopHits++;
     const lastLife = this.run.lives <= 0;
+    // Con el broche en la nariz el olor no marea. Se gasta con la primera pisada y queda puesto hasta el final.
+    const pegged = !lastLife && (this.spendItem('broche') || this.run.itemsUsed.includes('broche'));
     this.mode = 'stepped';
     this.freeze = 0.08;
     audio.play('splat');
     this.effects.splat(o.x, o.y);
-    this.effects.exclaim(this.player.x + 8, this.player.y - 50);
+    this.effects.exclaim(this.player.x + 8, this.player.over(6));
     this.cameras.main.shake(160, 0.006);
     if (lastLife) audio.stopMusic();
 
-    this.player.stepIn(lastLife, {
+    const callbacks: StepCallbacks = {
       onDisgust: () => {
         audio.play('bleh');
         this.effects.stink(this.player.x - 8 * this.player.facing, this.player.y - 20, 3);
         this.player.setDirt(Math.min(2, this.run.poopHits));
         this.updatePlayerFlies();
         this.events.emit('hud:life-lost', this.run.lives, 'poop');
-        this.showPhrase(pickRandom(PHRASES.hit), UI_COLORS.red, true);
+        if (spare) this.showPhrase(PHRASES.alfajor, UI_COLORS.green, true);
+        else if (pegged) this.showPhrase(PHRASES.broche, UI_COLORS.celeste, true);
+        else this.showPhrase(pickRandom(PHRASES.hit), UI_COLORS.red, true);
         if (!lastLife) audio.play('lifeLost');
       },
       onRecovered: () => {
         if (this.mode === 'stepped') this.mode = 'playing';
       },
       onFallen: () => this.gameOver(),
-    });
+    };
+    this.player.stepIn(lastLife, callbacks, pegged ? ITEM_TUNING.broche.stunTime : undefined);
+  }
+
+  // -------------------------------------------------------------------------
+  // Objetos de la tienda
+  // -------------------------------------------------------------------------
+
+  /** Gasta un objeto que hizo efecto: sale del intento y del inventario del perfil. false = no lo llevaba. */
+  private spendItem(id: ItemId): boolean {
+    if (!spendRunItem(this.run, id)) return false;
+    if (this.debugItems() === null) saveStore.update((s) => void consumeItem(s, id));
+    this.events.emit('hud:item-used', id);
+    return true;
+  }
+
+  /** Q o su botón: abre la lata de espinaca (con el turbo puesto no se abre otra: se lleva una sola). */
+  private openSpinach(): void {
+    if (!this.spendItem('espinaca')) return;
+    this.abilities.startBoost();
+    audio.play('turbo');
+    this.effects.sparkle(this.player.x, this.player.over(-4) - this.player.z);
+    this.showPhrase(PHRASES.espinaca, UI_COLORS.green, true);
+  }
+
+  /** Lo pisó con las botas puestas: ni se ensucia ni se frena, y la racha y la cuadra perfecta siguen. */
+  private stepWithBoots(o: Obstacle): void {
+    audio.play('splat');
+    this.effects.splat(o.x, o.y);
+    this.player.protect(ITEM_TUNING.botas.graceTime);
+    this.showPhrase(PHRASES.botas, UI_COLORS.green, true);
+  }
+
+  private itemsHud(): ItemHud[] {
+    const out: ItemHud[] = this.run.items.map((id) => ({ id, left: null }));
+    if (this.abilities.boost > 0) out.push({ id: 'espinaca', left: this.abilities.boost });
+    if (this.run.itemsUsed.includes('broche')) out.push({ id: 'broche', left: 1 });
+    return out;
   }
 
   private handleNuisance(o: Obstacle): void {
@@ -1176,7 +1303,7 @@ export class GameScene extends Phaser.Scene {
     if (res.multiplierUp) {
       this.showPhrase(`${pickRandom(PHRASES.combo)} ×${res.multiplier}`, UI_COLORS.yellow, true);
       audio.play('combo');
-      this.effects.sparkle(this.player.x, this.player.y - 40);
+      this.effects.sparkle(this.player.x, this.player.over(-4));
     } else if (closeCall) {
       this.showPhrase(pickRandom(PHRASES.closeCall), UI_COLORS.celeste);
       audio.play('closeCall');
@@ -1250,7 +1377,7 @@ export class GameScene extends Phaser.Scene {
       this.score.addBonus(SCORING.perfectBlockBonus);
       this.time.delayedCall(800, () => {
         audio.play('bonus');
-        this.effects.popup(this.player.x, this.player.y - 54, `+${SCORING.perfectBlockBonus}`, UI_COLORS.green);
+        this.effects.popup(this.player.x, this.player.over(10), `+${SCORING.perfectBlockBonus}`, UI_COLORS.green);
       });
     }
     const speed = this.speedBonusFor(timeMs);
@@ -1340,7 +1467,7 @@ export class GameScene extends Phaser.Scene {
         timeMs,
         score: s.score,
         date: new Date().toISOString(),
-        shoesLeft: this.run.lives,
+        shoesLeft: shoesLeft(this.run),
         assisted: !official,
         continues: this.run.continues,
         splits: [...this.run.splits],
@@ -1361,7 +1488,7 @@ export class GameScene extends Phaser.Scene {
     const cp = this.run.checkpoint;
     const top = recordsRepo.speedRanking(levelId, mode, 1)[0] ?? null;
     return {
-      run: { ...this.run, lifeMarks: [...this.run.lifeMarks], splits: [...this.run.splits] },
+      run: { ...this.run, lifeMarks: [...this.run.lifeMarks], splits: [...this.run.splits], items: [...this.run.items], itemsUsed: [...this.run.itemsUsed] },
       ref: { ...this.run.levelRef },
       levelId,
       barrioId: this.built.barrio.id,
@@ -1407,7 +1534,8 @@ export class GameScene extends Phaser.Scene {
       newLevelTimeRecord,
       newLevelScoreRecord,
       speedRank,
-      shoesLeft: this.run.lives,
+      shoesLeft: shoesLeft(this.run),
+      itemsUsed: [...this.run.itemsUsed],
       missionsDone: this.run.missionsDone,
       unlockedCharacters: [...this.unlockedThisRun],
       assistReasons: this.assistReasons(),
@@ -1473,6 +1601,7 @@ export class GameScene extends Phaser.Scene {
       mission: m.def && (m.status === 'active' || m.status === 'done') ? { status: m.status, collected: m.collected, required: m.required, kind: m.def.kind } : null,
       timeMs: this.clock.elapsedMs,
       ability: this.abilities.hud(),
+      items: this.itemsHud(),
     };
   }
 

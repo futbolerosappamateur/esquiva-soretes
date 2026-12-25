@@ -16,8 +16,14 @@ textura y marcas de dedos, luz cálida de atardecer y colores porteños
 (adoquines, baldosas, faroles, toldos a rayas, paredes descascaradas). Ya
 están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
 `piba-plastilina-*.png` y `skater-plastilina-*.png`), los autos, los animales,
-los árboles y los objetos de la vereda. Siguen provisionales, en pixel art, las
-fachadas, el suelo, la gente del barrio y los demás personajes.
+los árboles, los objetos de la vereda, el piso, las casas, el cielo con la
+ciudad lejana, los objetos de la tienda, los cruces con sus autos y semáforos,
+la gente del barrio con sus perros, los demás personajes que se juegan, los
+íconos, los botones táctiles, los efectos y el mapa de la ciudad (desde el piso
+en adelante no salen de un dibujo: los modela un programa, ver "Las casas", "El
+piso", "El cielo", "Los objetos simples", "El mapa de la ciudad", "La gente del
+barrio y los perros" y "Personajes"). Con eso ya no queda nada en pixel art: lo
+de antes sólo aparece si un dibujo no llega a bajar.
 
 **En el juego los fondos van de frente**, no en perspectiva como en esas dos
 imágenes: las fachadas se ven derechas y la vereda, como en el juego de ahora.
@@ -42,17 +48,49 @@ capas, de atrás para adelante (medidas en píxeles):
 | --- | --- | --- | --- | --- |
 | Cielo | Fijo, atrás de todo. Se ve arriba de las casas bajas y en las esquinas. Uno por ambiente: día, atardecer, noche y nublado. | 480 × 270 u | 1920 × 1080 | 2880 × 1620 |
 | Ciudad lejana | Siluetas de edificios, cúpulas y tanques. Se mueve más lento que la calle y se repite a lo ancho. | 480 × 128 u | 1920 × 512 | 2880 × 768 |
-| Fachadas | Una casa por imagen, de frente, con el cielo transparente y la base recta. | 92–128 u de ancho; se ven los 128 u de abajo | 368–512 de ancho; 512 de alto visibles | 552–768 de ancho; 768 visibles |
+| Casas | Una por imagen, de frente, con el cielo transparente y la base recta. | 124–244 u de ancho y 132 de alto; se ven los 128 u de abajo | 496–976 × 528 | 744–1464 × 792 |
 | Vereda | Baldosas vistas desde arriba, en ángulo (como ahora), de 16 × 8 u (la grilla de las baldosas flojas). Se repite a lo ancho. | 86 u de alto | 344 de alto | 516 de alto |
 | Cordón | El frente del cordón. Se repite a lo ancho. | 6 u | 24 | 36 |
 | Calle | Adoquines. Se repite a lo ancho; los autos van aparte. | 50 u | 200 | 300 |
 | Esquina (fin de cuadra) | La calle que cruza, con la senda peatonal, vista desde arriba. | 112 × 170 u | 448 × 680 | 672 × 1020 |
-| Cruce con semáforo | Ochavas, calzada y senda. Los semáforos y los autos que cruzan van aparte. | 140 × 214 u | 560 × 856 | 840 × 1284 |
+| Cruce con semáforo | Ochavas, calzada y senda. Los semáforos y los autos que cruzan van aparte ("Los objetos simples"). | 140 × 214 u | 560 × 856 | 840 × 1284 |
 
-Vereda, cordón y calle pueden venir juntos, en una sola tira de 142 u de alto
-(568 px ×4, 852 px ×6).
+**Ya están todas** ("Las casas", "El piso" y "El cielo", más abajo): no hace falta
+pedirlas.
 
-### Fachadas
+### Las casas
+
+Las 46 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+(`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
+de San Telmo, el centro y Versalles, negocios, paredones y esquinas, cada uno de
+día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
+
+| Archivo de `scripts/fachadas/` | Qué tiene |
+| --- | --- |
+| `casas.mjs` | Cada casa: la lista de sus partes, de adelante hacia atrás |
+| `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
+| `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
+| `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
+| `noche.mjs` | La noche: el tinte del juego, las luces de adentro y su resplandor en la pared |
+
+- **Para cambiar o sumar una:** `npm run fachadas -- casona-rosa kiosco` hace sólo ésas y
+  `-- --rapido`, una pasada de prueba con menos detalle.
+- **Qué casas van en cada barrio:** `HOUSE_SETS`, en `src/data/houses.ts`.
+- **Las medidas** (ancho, alto y tramos de pared lisa) las anota el generador en
+  `src/data/houses.json`. Con eso el juego llena cada cuadra de esquina a esquina, sin
+  huecos ni casas cortadas (`src/world/houses/housePlan.ts`), y sabe dónde entra una
+  cartelera y por dónde trepa una lagartija.
+- **Es sólo dibujo:** los niveles, las colisiones y los récords son los mismos.
+- **Se bajan de a poco:** al empezar, las que se ven; las demás, a medida que se acercan.
+  Hasta que llega su dibujo, cada casa es una pared lisa de su color.
+- **Nada de marcas ni de diseños conocidos:** los negocios son inventados y la V azul de
+  los hinchas de Vélez va sin escudo.
+- En el borde derecho no va nada importante: la casa siguiente se monta hasta 3,5 u.
+- **Para comparar con las de antes:** `?level=san-telmo-1&casas=pixel` (en desarrollo o con
+  `?debug`).
+- `tests/houses.test.ts` revisa los archivos, las medidas y cómo se llena cada cuadra.
+
+**La medida:**
 
 - Se ve la franja de abajo, de **128 u**: la base de las casas está en la línea
   de 128 u y lo que sobresale por arriba de la pantalla no se ve.
@@ -66,14 +104,6 @@ Vereda, cordón y calle pueden venir juntos, en una sola tira de 142 u de alto
   las casas enteras, con el techo y el cielo, pero al lado de las puertas el
   pibe parecía de 1,83 m. La hoja de proporciones (abajo) sirve para
   chequearlo.
-- Las fachadas provisionales de pixel art todavía usan las proporciones viejas
-  (planta baja de 46 u y pisos de 32 u, con puertas de la mitad del pibe): no
-  sirven de modelo para el arte nuevo.
-- Hoy hay 14 casas (casa rosa, kiosco, verdulería, garage, antigüedades, casa
-  ocre, almacén, bar, casa terracota, pizzería, farmacia, paredón, casa celeste
-  y casa bordó) y 2 esquinas de 128 u: el café con cúpula del principio y del
-  final de cada cuadra. Las versiones de noche, con las ventanas prendidas, son
-  opcionales.
 
 ### Objetos sueltos
 
@@ -85,7 +115,7 @@ por detrás.
 | --- | --- | --- | --- |
 | Árbol (copa de ~46 × 50 u y tronco de ~16 × 82 u) | ~46 × 132 u | 185 × 530 | 280 × 800 |
 | Farol | 16 × 82 u | 64 × 328 | 96 × 492 |
-| Vecino, paseador, perro (con animación) | 26 × 40 u | 105 × 160 | 160 × 240 |
+| Vecino adulto (1,7 m) | ~52 u de alto | 208 | 312 |
 | Sorete común / gigante | ~16 × 10 u / ~30 × 24 u | 64 × 40 / 120 × 96 | 96 × 60 / 180 × 144 |
 
 - Árboles, faroles, bolardos y carteles se apoyan en la línea de **209 u**,
@@ -120,11 +150,148 @@ antes del nivel) y `frente` (las copas de primer plano: se bajan después).
   la luz se prende donde está el farol del dibujo.
 - **Soretes** (10): cada tipo de obstáculo (común, gigante, camuflado) conserva
   su huella y alterna entre dos dibujos parecidos según el lugar.
-- **Falta**: el sorete **pisado** de plastilina (mientras tanto se ve el
-  provisional), árboles de otoño e invierno (pelados), el cartel de la parada
+- **Falta**: árboles de otoño e invierno (pelados), el cartel de la parada
   de colectivo, y los árboles con **más resolución**: vinieron a 2 px por
   unidad (la mitad de lo mínimo para 1920×1080). Un árbol de 6 m mide 190 u:
   760 px de alto a ×4, 1140 a ×6.
+
+### El piso
+
+El piso no sale de ningún dibujo: `npm run suelo` (`scripts/suelo/`) lo modela con
+cuentas. Cada pieza es un relieve (bordes redondeados, amasado, huellas de dedos) y un
+color, iluminados con el mismo sol cálido de arriba a la izquierda. Así las baldosas
+respetan justo la grilla del juego, cosa que a los generadores de imágenes les cuesta.
+Tarda unos 15 segundos y deja todo en `public/assets/suelo/`, a ×4 y a ×6 (hace falta
+Python con Pillow, para los `.webp`). El juego lo carga por el manifiesto
+(`groundArt`, en `src/assets/manifest.ts`); si un archivo falta, queda el provisional.
+
+| Archivo | Qué tiene |
+| --- | --- |
+| `vereda` | Baldosas de 16 × 8 u y el cordón. Se repite cada 320 u y vuelve a empezar en cada cuadra, como la grilla de las baldosas flojas |
+| `calle` | Adoquines; se repite cada 320 u en todo el nivel |
+| `cruce`, `final` | La calle que cruza (con semáforo, y la última): adoquines, senda, rampas con baldosas amarillas de botones y, al fondo, las copas de la cuadra siguiente |
+| `detalles` | Tapas, remiendos, pozos, grietas, rejillas, papeles, cazuelas, baldosas levantadas por las raíces y hojas sueltas |
+| `floja` | La baldosa floja, quieta y pisada |
+| `hojas`, `hojas-tapa` | Los montones de hojas secas y las que tapan a medias al sorete camuflado |
+| `pisados` | Los soretes pisados, con la suela marcada |
+
+- **Para ajustar algo** (un color, el ancho de las juntas): los valores están arriba de
+  todo en `scripts/suelo/generar-suelo.mjs`. `npm run suelo -- vereda` hace una sola
+  pieza y `-- --rapido`, todas en 4 segundos con menos detalle, para ir probando.
+- **Nada marrón** que no sea un sorete: la tierra de los pozos es gris a propósito.
+- **Las flores caídas** toman el color del árbol que quedó en ese lugar (`fallenTints`,
+  en `src/data/urban.ts`).
+- El dibujo no cambia el nivel: los lugares, las colisiones y los récords son los mismos
+  (`tests/ground.test.ts` revisa que las flojas y las tapas caigan justo en una baldosa).
+
+### El cielo
+
+`npm run cielo` (`scripts/cielo/`) modela el cielo y la ciudad lejana con el mismo
+material y la misma luz que el piso (`scripts/plastilina/`). Tarda medio minuto y deja
+todo en `public/assets/cielo/`.
+
+| Archivo | Qué tiene |
+| --- | --- |
+| `dia`, `atardecer`, `noche`, `nublado` | Los cuatro cielos, estirados con los dedos. Van en una sola versión, a 2 píxeles por unidad: quedan apenas fuera de foco y no distraen |
+| `ciudad`, `ciudad-noche` | Edificios, cúpulas, tanques, una iglesia y copas de árboles. Se repite cada 512 u y se mueve a 0,3 de la calle. De noche, con ventanas prendidas |
+| `cosas` | Seis nubes, la luna, el sol y las estrellas, sueltas |
+
+- **Dónde va cada cosa:** `src/world/sky/skyMath.ts` (las nubes, su viento, la luna, el
+  sol y las estrellas, algunas titilan suave).
+- **El color según el ambiente** (nubes rosadas al atardecer, violetas de noche): `LIGHT`,
+  en `src/world/sky/skyView.ts`.
+- **Para ajustar un cielo:** sus colores, de arriba al horizonte, están en `SKIES`, en
+  `scripts/cielo/generar-cielo.mjs`. `npm run cielo -- dia` hace uno solo y
+  `-- --rapido`, todos en 6 segundos con menos detalle.
+- Si un tramo de fachadas trae su propio cielo (como el de Aguaribay), de día se ve ése.
+
+### Los objetos simples
+
+`npm run objetos` (`scripts/objetos/`) modela, con el mismo material, las piezas que se
+arman con formas simples. Tarda unos segundos y deja un atlas por grupo en
+`public/assets/objetos/`, a ×4 y a ×6.
+
+| Atlas | Qué tiene |
+| --- | --- |
+| `iconos` | Los objetos de la tienda, la moneda con la huellita, las zapatillas del marcador, las estrellas, el candado, las medallas, los poderes y el resto de los íconos (`iconos.mjs`). Con el doble de detalle, porque algunos se ven agrandados |
+| `controles` | Los botones de la pantalla táctil: la palanca, saltar, pausa y pantalla completa |
+| `efectos`, `plaf` | Polvo, gotas, chispas, papel picado, hojitas, el globo de «!» y el «¡PLAF!» (`efectos.mjs`) |
+| `olor`, `moscas` | Los hilitos de olor y las moscas, con su movimiento |
+| `monedas` | La moneda de la vereda, girando |
+| `basura` | El papel, la lata y la botella de la misión |
+| `calle` | Las bolsas de consorcio, la parada, el kiosco de diarios y el cartel de esquina: el poste y la chapa vacía en once anchos (el nombre de la calle lo escribe el juego) |
+| `semaforos`, `peatonal` | Los semáforos de los cruces, y el del marcador, al doble de tamaño |
+| `cruces` | Los autos, el taxi y el colectivo de las calles que cruzan, de frente y de atrás, con su sombra |
+
+Las carteleras y los avisos de la casa salen igual, con `npm run carteleras`
+(`scripts/carteleras/` → `public/assets/carteleras/`).
+
+- **Para sumar o cambiar una pieza:** cada una es una lista de partes, de adelante hacia
+  atrás, armada con bolas, cajas redondeadas y choricitos (`scripts/plastilina/formas.mjs`).
+  Las letras en relieve salen de `scripts/plastilina/letras.mjs`, con la tipografía del juego.
+- `npm run objetos -- cruces` hace un solo atlas y `-- --rapido`, todos con menos detalle.
+- **Nada de marcas ni de diseños conocidos** en etiquetas, tapas de revistas y carteles.
+- `tests/objects.test.ts` revisa que esté cada cuadro que usa el juego, de su tamaño.
+
+### El mapa de la ciudad
+
+`npm run mapa` (`scripts/mapa/`) modela el mapa a partir de los límites reales de los 48
+barrios (`public/data/caba-barrios.geojson`). Tarda algo más de un minuto y deja todo en
+`public/assets/mapa/`, a ×4 y a ×6.
+
+| Archivo | Qué tiene |
+| --- | --- |
+| `barrios-1` a `barrios-5` | Una pieza por barrio, casi blanca, con las calles marcadas con un palito. El juego las tiñe. Van con el doble de detalle, porque el mapa se ve agrandado |
+| `base` | Lo que queda abajo: el río con sus olas, el Riachuelo, la General Paz y los accesos, y la provincia con arbolitos y casas |
+| `cosas` | El velerito y la lancha de paseo |
+
+- **Los colores no están en el dibujo:** son los ocho de `CLAY_COLORS`, en
+  `src/world/map/barrioColors.ts`. Ninguno es celeste como el río ni verde como el pasto.
+- **Son reales sólo los límites de los barrios.** La dirección de las calles sale de la forma
+  de cada barrio, y el río, los accesos y la provincia están ubicados a ojo.
+- **Para ajustar algo:** la canaleta entre barrios y sus puntas redondeadas están en `PIECE`; las
+  calles, en `STREETS`; la costa, en `LAND`. `npm run mapa -- base` hace una sola pieza y
+  `-- --rapido`, todo con menos detalle.
+- **Si cambia el tamaño del mapa** (`CITY_FRAME`, en `src/world/map/geo.ts`) hay que volver a
+  generarlo: `tests/cityMap.test.ts` revisa que cada pieza caiga en su lugar.
+
+### La gente del barrio y los perros
+
+`npm run gente` (`scripts/gente/`) modela a los vecinos y a los perros que pasean. Son
+muñecos de bulto, con esqueleto: la cadera, la espalda, los codos y las rodillas se doblan y
+la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en un atlas en
+`public/assets/gente/`, a ×4 y a ×6. Entero tarda varios minutos; uno solo, menos de uno.
+
+| Archivo de `scripts/gente/` | Qué tiene |
+| --- | --- |
+| `vecinos.mjs` | Las 15 personas: medidas, ropa, lo que llevan y sus poses |
+| `muneco.mjs` | El esqueleto, la caminata y las prendas |
+| `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
+| `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
+| `perros.mjs` | Los cuatro perros: medidas, colores y trote |
+
+| Quiénes | Dónde aparecen |
+| --- | --- |
+| `portero` y `portero-alt` | Barren la vereda y piden ayuda en sus misiones |
+| `senora` | Riega la vereda, con ruleros y pantuflas |
+| `duena` | La dueña de Toby |
+| `walker` | El paseador, que va por atrás con sus tres perros |
+| `vecina`, `lady`, `abuelo`, `tourist`, `mate`, `mozo`, `musico` | Caminan por la vereda; los del centro son los que hay que esquivar |
+| `celular`, `oficinista`, `selfie` | Los distraídos: van con el celular en la mano y no se corren |
+| `perro-chico`, `perro-mediano`, `perro-grande` | Los perros de los paseadores |
+| `perro-salchicha` | Toby |
+
+- **Quién es cada uno en un nivel** lo decide `src/world/crowdLooks.ts`: los va turnando de
+  izquierda a derecha para que la misma cara no se repita en una pantalla.
+- **Los pies no patinan:** cada `.json` dice cuánto avanza la persona en una vuelta de
+  caminar y el juego ajusta el ritmo a su velocidad (`src/graphics/people.ts`).
+- **Para cambiar o sumar a alguien:** se agrega a `GENTE`, en `vecinos.mjs`, y a la lista de
+  `src/data/people.ts`. `npm run gente -- mozo abuelo` hace sólo ésos y `-- --rapido`, una
+  pasada de prueba con menos detalle.
+- **Es sólo dibujo:** son más altos que los pixelados (un adulto mide 1,7 m; el pibe, 1,35),
+  pero ocupan el mismo lugar en la vereda y los choques son iguales.
+- Todos son inventados: nadie se parece a una persona real ni a un personaje conocido.
+- `tests/people.test.ts` revisa que estén todos los cuadros y cómo se reparten las caras.
 
 **Filtro suave.** El juego nació en pixel art y por defecto muestra las
 texturas sin suavizar. Los atlas de plastilina (personajes, objetos de la
@@ -238,8 +405,9 @@ piso, casi a la rodilla del pibe. Al agrandarlos también se agranda su
   - rata: **asomarse** desde un escondite;
   - lagartija: **trepando de lomo** (hoy se gira la de la pared) y
     **entrando en una grieta**;
-  - los **perros de los paseadores** y el perro perdido (Toby) siguen siendo los
-    provisionales.
+  - los **perros de los paseadores** y el perro perdido (Toby) ya son de
+    plastilina, pero los hace un programa (ver "La gente del barrio y los
+    perros").
 
 ### Vehículos
 
@@ -286,8 +454,7 @@ van por el de adelante: en el del cordón taparían la vereda.
   mismo lugar** en todos (si se corre, rebota o cambia de tamaño, ese cuadro no
   se puede usar: pasó en algunos del jeep y del Mach 5).
 - El **tránsito de las calles que cruzan** (los autos que vienen de frente o
-  de atrás en los cruces) todavía es el provisional: falta cada auto **de
-  frente y de atrás** en plastilina.
+  de atrás en los cruces) lo modela un programa: ver "Los objetos simples".
 
 ### Fondos por capas (un tramo de cuadra entero)
 
@@ -343,7 +510,7 @@ donde va y los árboles propios del tramo).
 - `&escala=realista` (o `intermedia`, o `encuadre`) cambia la escala del fondo
   en un nivel, para comparar (sólo cambia el dibujo).
 - `?level=versalles-1&fondo=aguaribay` juega el nivel con el fondo en las
-  cuadras del pasaje Aguaribay (las de Madero siguen con las fachadas de
+  cuadras del pasaje Aguaribay (las de Madero siguen con las casas de
   siempre). Sólo cambia el dibujo: soretes, colisiones, cruces y récords son
   los mismos. Los árboles del nivel usan el árbol del paquete en el mismo lugar
   y con la misma huella.
@@ -362,16 +529,11 @@ donde va y los árboles propios del tramo).
    caminar en profundidad (344 px ×4, 516 px ×6) y **50 u de calle**. Llegó
    aparte en el **paquete v02 ("suelo técnico", 29 de noviembre de 2026)**:
    vereda, cordón y calle de adoquines vistos desde arriba, a ×6 y repetibles
-   cada 960 px (160 u). El juego ya lo usa (sus fuentes están en
-   `source/fondos/aguaribay-suelo-v02/`), pero es un **patrón de prueba**, no
-   de plastilina. Para el definitivo:
-   - De plastilina, con la misma luz que las fachadas.
-   - **Baldosas de 16 × 8 u** (96 × 48 px ×6, 64 × 32 px ×4), con la primera
-     fila apoyada en el borde de arriba de la vereda: es la grilla de las
-     baldosas flojas del juego. Las del v02 miden unas 13 × 11 u y las flojas
-     (los rectángulos grises) no coinciden con las dibujadas.
-   - **La baldosa floja dibujada aparte**, igual a las de la vereda (quieta y
-     levantada), y las cazuelas de los árboles.
+   cada 960 px (160 u). Era un **patrón de prueba** (sus fuentes están en
+   `source/fondos/aguaribay-suelo-v02/`) y sus baldosas, de unas 13 × 11 u, no
+   coincidían con las flojas. **Ya no hace falta pedirlo:** en los niveles se usa
+   el piso de plastilina del juego ("El piso", arriba) también en estos tramos.
+   El del paquete se ve sólo en la escena de prueba.
 3. **Escala: realista** (decidido el 29 de noviembre de 2026, después de
    probar las tres). Las puertas y las casas miden lo que medirían al lado del
    pibe, que así se ve como un chico de 1,35 m. El precio: la franja de 128 u
@@ -401,9 +563,13 @@ donde va y los árboles propios del tramo).
 
 ### Carteleras para publicidad
 
-El juego va a mostrar avisos en el escenario: carteleras en los paredones, la
-parte de atrás de los kioscos de diarios, el panel de los refugios de
-colectivo, pantallas en el centro, el costado de los colectivos... Para eso:
+Ya hay dos, hechas por programa (24 de diciembre de 2026): la **cartelera** de
+paredón, apaisada, y la **afichera** de pie, vertical. Las medidas de los avisos
+están en [docs/PUBLICIDAD.md](../docs/PUBLICIDAD.md).
+
+Más adelante puede haber en otros lugares: la parte de atrás de los kioscos de
+diarios, el panel de los refugios de colectivo, pantallas en el centro, el
+costado de los colectivos... Para dibujar una:
 
 - Dibujá la cartelera **vacía**: el marco y, adentro, un rectángulo liso de un
   solo color. El juego pone el aviso adentro (y lo cambia sin tocar el dibujo).
@@ -496,8 +662,58 @@ revisar las cajas donde los busca el script (`SORETE_BOX`, `SPARK_BOX` y `LAMP_B
 | El Pibe de la Gorra | `pibe` | plastilina |
 | La Nena del Barrio | `piba` | plastilina (3 de diciembre de 2026) |
 | La Nena del Monopatín | `skater` | plastilina (3 de diciembre de 2026) |
-| La Corredora | `runner` | provisional: falta su paquete |
-| Los que se destraban | `portero`, `vieja`, `paseador`, `policia` | provisional |
+| La Corredora | `runner` | plastilina, por programa (25 de diciembre de 2026) |
+| Los que se destraban | `portero`, `vieja`, `paseador`, `policia` | plastilina, por programa (25 de diciembre de 2026) |
+| El Vecino Desconfiado | `neighbor` | sólo su retrato: todavía no se juega |
+
+Hay dos maneras de hacer un personaje: **dibujado**, a partir de láminas (el
+pibe y las dos nenas), o **modelado por programa** (los demás). El juego no
+nota la diferencia: los dos dan las mismas hojas con los mismos nombres de
+cuadro, anotadas en `src/data/playerArt.ts`.
+
+**Se baja sólo el elegido.** Las tres hojas de un personaje (zapatillas
+limpias, una sucia y las dos sucias) pesan entre 370 y 550 KB en ×4. Al abrir el
+juego se bajan los retratos de todos y las hojas de uno solo; al quedarse un
+momento sobre otro en la pantalla de elegir, las suyas se van adelantando. Si no
+llegan, ese personaje se ve pixelado y se juega igual
+(`src/graphics/characterTextures.ts`).
+
+### Los que se modelan por programa
+
+`npm run personajes` (`scripts/gente/`) los hace con el mismo esqueleto que
+[la gente del barrio](#la-gente-del-barrio-y-los-perros). Cada uno tiene 30
+cuadros: esperar, respirar, parpadear, 8 de caminar, 8 de correr, el salto, el
+poder, los cuatro del sorete pisado, el mareo y el festejo.
+
+| Archivo de `scripts/gente/` | Qué tiene |
+| --- | --- |
+| `jugables.mjs` | Cómo es cada uno, qué lleva, cómo se mueve y su retrato |
+| `poses.mjs` | Las poses que comparten, desde la espera hasta el festejo |
+| `generar-personajes.mjs` | Arma las hojas, los retratos y los datos para el juego |
+
+- **La Corredora:** vincha, colita al viento, calza y un reloj cronómetro. Mide lo mismo que el
+  pibe y las nenas.
+- **El Portero** es Roberto, el mismo que barre en las misiones, con zapatillas claras (en unos
+  zapatos marrones no se notaría el barro). Saca la escoba sólo para su poder.
+- **La Vieja de la Manguera** es Marta: vestido floreado, delantal y el rollo de manguera al
+  hombro, con la punta siempre en la mano. El agua sale de ahí.
+- **El Paseador** lleva las correas en la mano, y la mano se mueve con él.
+- **El Policía:** camisa celeste, guantes blancos y el silbato colgado, que se lleva a la boca.
+
+`npm run personajes -- vieja` hace sólo sus hojas, `-- vieja-portrait`, su retrato, y
+`-- --rapido`, una pasada de prueba con menos detalle. Los cinco enteros tardan varios minutos.
+El `.json` de cada hoja dice, además de los cuadros:
+
+- `origin`: dónde apoya los pies. Ahí se para y sobre ese punto se da vuelta.
+- `cycles`: cuánto avanza en una vuelta de caminar y de correr. La corrida sigue la velocidad y
+  los pies no patinan.
+- `spots`: dónde está, en cada cuadro, la mano de las correas, la punta de la manguera o la boca.
+- El cuadro `head`: la cabecita de la barra de progreso y del mapa.
+
+Los adultos miden 1,7 m al lado del pibe, también cuando se juegan. **Es sólo dibujo:** la
+huella, los choques y los récords son los mismos. `tests/playerArt.test.ts` revisa todo esto.
+
+### Los que vienen de láminas
 
 Cada personaje de a pie viene en **cinco imágenes, una por animación**. Las del
 pibe:
@@ -537,8 +753,6 @@ imágenes de control (más abajo).
 
 **Falta dibujar:**
 
-- **La Corredora** (`runner`), la cuarta del comienzo, y los personajes que se
-  destraban.
 - **La Nena del Barrio de pie y tranquila.** Hoy espera en guardia y con el
   ceño fruncido: son las únicas poses de pie de su paquete (las de `poder`).
 - **El doble salto de la Nena del Barrio.** Su imagen `poder` trae una
@@ -590,10 +804,12 @@ npm run sprites -- scripts/sprites/pibe.json --debug    # o piba.json, skater.js
 
 Genera, en `public/assets/characters/`:
 
-- `<look>-0@4.png`, `-1@4` y `-2@4` (y los `@6`), cada uno con su `.json`:
+- `<look>-0@4.webp`, `-1@4` y `-2@4` (y los `@6`), cada uno con su `.json`:
   zapatillas limpias, una sucia y dos sucias, en cuadros de 192×192 (×4) y de
   288×288 (×6). El juego descarga los del tamaño que necesita su pantalla.
-- `<look>-portrait.png`: el retrato.
+- `<look>-portrait.webp`: el retrato.
+
+Los `.webp` los escribe Python con Pillow, como en el resto del arte.
 
 Con `--debug` además genera, en `art/debug/` (no se sube al repositorio):
 
@@ -605,17 +821,12 @@ Con `--debug` además genera, en `art/debug/` (no se sube al repositorio):
 - `<look>-portrait-check.png`: el retrato sobre fondo oscuro y claro, para
   revisar que no le queden bordes del fondo original.
 
-Después se declara el personaje en `src/assets/manifest.ts`:
-
-```ts
-...characterArt('runner', [4, 6]),
-characterPortrait('runner'),
-```
-
-El look es el de `src/graphics/characterLooks.ts`: `pibe`, `piba`, `skater`,
-`runner`, `portero`, `vieja`, `paseador` o `policia`. Si un look tiene sus
-hojas, el juego usa ese dibujo en todos lados (partida, menú, selección, barra
-de progreso, mapa y avatar online); si no, el provisional.
+Después se suma el personaje a `DRAWN_LOOKS`, en `src/data/playerArt.ts` (y si
+antes se modelaba por programa, se saca de `MODELED_LOOKS`). El look es el de
+`src/graphics/characterLooks.ts`: `pibe`, `piba`, `skater`, `runner`,
+`portero`, `vieja`, `paseador` o `policia`. Si un look está en esas listas, el
+juego usa su dibujo en todos lados (partida, menú, selección, barra de
+progreso, mapa y avatar online); si no, el provisional.
 
 Para verlo jugar sin elegirlo en el menú: `?level=versalles-1&personaje=runner`
 (el look o el id del personaje; en desarrollo o con `?debug`). Y su

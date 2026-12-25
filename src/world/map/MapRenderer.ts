@@ -2,15 +2,8 @@ import Phaser from 'phaser';
 import { hexToRgb, mix, shade } from '../../graphics/color';
 import { PixelCanvas } from '../../graphics/PixelCanvas';
 import { normalizeName } from '../../data/campaign';
+import type { BarrioVisual } from './barrioColors';
 import type { MapRaster, ProjectedMap } from './geo';
-
-export type BarrioStatus = 'locked' | 'next' | 'available' | 'completed';
-
-export interface BarrioVisual {
-  status: BarrioStatus;
-  /** 0..1 durante la animación de desbloqueo (de gris a color). */
-  unlockT?: number;
-}
 
 /** Colores por comuna (con una variación por barrio para distinguir vecinos). */
 const COMUNA_COLORS = [

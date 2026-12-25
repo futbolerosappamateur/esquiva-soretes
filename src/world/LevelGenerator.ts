@@ -34,6 +34,8 @@ const OBSTACLE_Y_MAX = LAYOUT.walkMaxY - 3;
 const START_X = 70;
 const START_Y = 182;
 const DRY_LEAF_TINTS = [0xd9822b, 0xe3a13a, 0xb35a24, 0xd9b14a, 0xc46a2a];
+/** Flores caídas al pie del jacarandá provisional. */
+export const PETAL_TINTS: number[] = [0xb59cf0, 0x9a7ce0, 0xd0c0f8];
 const REST = PATTERNS.find((p) => p.id === 'rest')!;
 
 /**
@@ -287,7 +289,7 @@ function placeProps(layout: LevelLayout, seg: BlockSegment, theme: NeighborhoodT
           frame: FX_FRAMES.leaf,
           x: x + rng.int(-34, 34),
           y: y - rng.int(4, 50),
-          tint: petals ? rng.pick([0xb59cf0, 0x9a7ce0, 0xd0c0f8]) : undefined,
+          tint: petals ? rng.pick(PETAL_TINTS) : undefined,
           flip: rng.chance(0.5),
           depth: DEPTH.groundDecal - 1,
         });

@@ -15,6 +15,8 @@ export const KEY_BINDINGS = {
   jump: ['Space', 'KeyX', 'KeyJ', 'KeyK'],
   /** Habilidad especial del personaje. */
   special: ['KeyE'],
+  /** Objeto que se usa a pedido (la lata de espinaca). */
+  item: ['KeyQ'],
   pause: ['Escape', 'KeyP'],
   /** Reinicio rápido (sólo en contrarreloj). */
   restart: ['KeyR'],

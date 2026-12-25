@@ -20,7 +20,7 @@ export class SpeechBubble {
     g.lineStyle(1, 0x21142b, 1).strokeRoundedRect(-w / 2, -h - 2, w, h, 3);
     g.fillStyle(0xfff4d6, 1).fillTriangle(-3, -3, 3, -3, 0, 2);
     label.setPosition(0, -5);
-    this.container = scene.add.container(Math.round(x), Math.round(y), [g, label]).setDepth(DEPTH.floatingText);
+    this.container = scene.add.container(x, y, [g, label]).setDepth(DEPTH.floatingText);
     this.timer = scene.time.delayedCall(ms, () => this.destroy());
   }
 
@@ -29,7 +29,7 @@ export class SpeechBubble {
   }
 
   setPosition(x: number, y: number): void {
-    if (this.alive) this.container.setPosition(Math.round(x), Math.round(y));
+    if (this.alive) this.container.setPosition(x, y);
   }
 
   destroy(): void {

@@ -16,8 +16,8 @@ export default defineConfig({
   },
   build: {
     target: 'es2020',
-    // Phaser ocupa ~1.2 MB minificado; es esperable y no es un error. (La librería de Supabase
-    // va en un archivo aparte que sólo se descarga si el modo online está configurado.)
-    chunkSizeWarningLimit: 1700,
+    // Phaser ocupa ~1.2 MB minificado y el juego, unos 700 KB; es esperable y no es un error. (La
+    // librería de Supabase va en un archivo aparte que sólo se descarga si el modo online está configurado.)
+    chunkSizeWarningLimit: 2100,
   },
 });

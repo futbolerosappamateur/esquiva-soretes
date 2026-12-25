@@ -74,6 +74,24 @@ describe('KeyboardInputState', () => {
     expect(s.direction()).toEqual({ x: 1, y: 0 });
   });
 
+  it('la Q pide el objeto una sola vez, y ninguna tecla hace dos cosas', () => {
+    const s = new KeyboardInputState();
+    s.keyDown('ArrowRight');
+    s.keyDown('KeyQ');
+    expect(s.consumeItemPress()).toBe(true);
+    expect(s.consumeItemPress()).toBe(false);
+    expect([s.consumeJumpPress(), s.consumeSpecialPress(), s.consumePausePress()]).toEqual([false, false, false]);
+    expect(s.direction()).toEqual({ x: 1, y: 0 });
+    // Mantenerla apretada no abre otra, y al salir de la partida no queda pedida.
+    s.keyDown('KeyQ', true);
+    expect(s.consumeItemPress()).toBe(false);
+    s.keyDown('KeyQ');
+    s.clear();
+    expect(s.consumeItemPress()).toBe(false);
+    const all = Object.values(KEY_BINDINGS).flat();
+    expect(new Set(all).size).toBe(all.length);
+  });
+
   it('pausa con Escape o P', () => {
     const s = new KeyboardInputState();
     s.keyDown('KeyP');

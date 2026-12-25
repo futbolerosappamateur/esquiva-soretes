@@ -16,12 +16,33 @@ export const TEX = {
   sky: 'sky',
   clouds: 'clouds',
   skyline: 'skyline',
+  /** Cielo de plastilina de cada ambiente (scripts/cielo): va atrás de las nubes, la luna y la ciudad. */
+  claySky: (kind: string) => `cielo-${kind}`,
+  /** Nubes, luna, sol y estrellas de plastilina, sueltas (atlas). */
+  claySkyThings: 'cielo-cosas',
+  /** Ciudad lejana de plastilina, de día y de noche: se repite a lo ancho. */
+  clayCity: 'cielo-ciudad',
+  clayCityNight: 'cielo-ciudad-noche',
+  /** Parada, bolsas, kiosco y carteles de esquina de plastilina (scripts/objetos): ver CLAY_PROPS. */
+  clayProps: 'objetos-calle',
+  /** Marcos de las carteleras y avisos de la casa de cada formato (scripts/carteleras). */
+  adFrames: 'carteleras-marcos',
+  ads: (format: string) => `carteleras-avisos-${format}`,
+  /** Autos y colectivos de plastilina de las calles que cruzan (cuadros `<id>-front` y `<id>-rear`). */
+  clayCross: 'objetos-cruces',
   sidewalk: 'sidewalk',
   wallShadow: 'wall-shadow',
   curb: 'curb',
   street: 'street',
   crossStreet: 'cross-street',
   decals: 'decals',
+  /** Vereda con cordón y calle de plastilina, si se cargaron (ver world/ground/). */
+  claySidewalk: 'suelo-vereda',
+  clayStreet: 'suelo-calle',
+  /** Soretes de plastilina ya pisados (cuadros CLAY_SQUASHES), si se cargaron. */
+  claySquash: 'suelo-pisados',
+  /** Sombra redonda y suave de los que están parados en la vereda (ver graphics/shadow.ts). */
+  softShadow: 'fx-soft-shadow',
 
   facade: (id: string) => `facade-${id}`,
 
@@ -51,6 +72,10 @@ export const TEX = {
   cursor: 'menu-cursor',
   /** Íconos de los menús dibujados con detalle (ver addIcon). */
   iconsHd: 'icons-hd',
+  /** Íconos y zapatillas del marcador de plastilina (scripts/objetos), con los mismos nombres de cuadro. */
+  clayIcons: 'iconos-plastilina',
+  /** Botones de la pantalla táctil de plastilina, con los nombres de UI_FRAMES. */
+  clayControls: 'controles-plastilina',
 
   // --- v0.2 ---------------------------------------------------------------
   /** Calzada transversal de los cruces (con senda peatonal). */
@@ -89,6 +114,8 @@ export const ICON_FRAMES = {
   lock: 'lock',
   check: 'check',
   badge: 'badge',
+  /** La medalla al doble, para mostrarla en grande (sólo de plastilina). */
+  badgeBig: 'badge-big',
   trash: 'trash',
   arrowDown: 'arrow-down',
   sneakerFlat: 'sneaker-flat',
@@ -111,6 +138,11 @@ export const ICON_FRAMES = {
   abHose: 'ab-hose',
   abSniff: 'ab-sniff',
   abWhistle: 'ab-whistle',
+  /** Objetos de la tienda (data/shop.ts). */
+  itemBroche: 'item-broche',
+  itemEspinaca: 'item-espinaca',
+  itemBotas: 'item-botas',
+  itemAlfajor: 'item-alfajor',
 } as const;
 
 /** Nombres de frames dentro de la hoja de soretes. */
@@ -132,7 +164,6 @@ export const FX_FRAMES = {
   chunk: 'chunk',
   spark: 'spark',
   confetti: 'confetti',
-  shadow: 'shadow',
   exclaim: 'exclaim',
   leaf: 'leaf',
 } as const;
@@ -163,9 +194,42 @@ export const PROP_FRAMES = {
 /** Calcomanías decorativas del piso. */
 export const DECAL_FRAMES = ['crack1', 'crack2', 'stain1', 'stain2', 'gum', 'cover', 'patch', 'paper', 'butt'] as const;
 
+/** Lo que sólo está en los detalles de plastilina: la línea de frenado de las esquinas y una hoja casi blanca, para teñir. */
+export const STOP_LINE_FRAME = 'freno';
+export const PETAL_FRAME = 'petal';
+
 /** Marcas extra de la vereda rota (aparte de DECAL_FRAMES, para no cambiar los niveles existentes). */
 export const BROKEN_DECAL_FRAMES = ['hole', 'bigCrack', 'rubble', 'crack1', 'crack2', 'patch'] as const;
 
 /** Razas de los perros del paseador. */
 export type DogKind = 'small' | 'medium' | 'big' | 'sausage';
 export const DOG_KINDS: DogKind[] = ['small', 'medium', 'big', 'sausage'];
+
+/** Animaciones de la gente y de los perros del barrio (`look`, el nombre de su textura: npc-<look>). */
+export const NPC_ANIM = {
+  walk: (look: string) => `npc-${look}-walk`,
+  idle: (look: string) => `npc-${look}-idle`,
+  sweep: (look: string) => `npc-${look}-sweep`,
+  wave: (look: string) => `npc-${look}-wave`,
+  water: (look: string) => `npc-${look}-water`,
+  dog: (n: number) => `npc-dog-${n}-walk`,
+  /** Parado, moviendo la cola (sólo los de plastilina). */
+  dogWag: (n: number) => `npc-dog-${n}-wag`,
+} as const;
+
+/** El giro de la moneda: lo usan igual el dibujo provisional y el de plastilina, que lo reemplaza. */
+export const COIN_SPIN = { key: 'coin-spin', frames: ['c0', 'c1', 'c2', 'c3'], frameRate: 8 };
+/** El olor que ondula y el aleteo de las moscas, igual que la moneda: con el dibujo que haya. */
+export const STINK_WAVE = { key: 'fx-stink', frames: ['stink0', 'stink1', 'stink2'], frameRate: 8 };
+export const FLY_BUZZ = { key: 'fx-fly', frames: ['fly0', 'fly1'], frameRate: 20 };
+
+/** Los dibujos de TEX.clayProps (scripts/objetos/generar-objetos.mjs, atlas "calle"). */
+export const CLAY_PROPS = {
+  busStop: 'parada',
+  bags: 'bolsas',
+  kiosk: 'kiosco',
+  /** Cartel de esquina: el poste y la chapa vacía, en varios anchos (unidades). */
+  pole: 'poste-chapa',
+  plate: (width: number) => `chapa-${width}`,
+  plateWidths: [30, 38, 46, 54, 62, 70, 78, 86, 94, 102, 110],
+};

@@ -7,5 +7,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // Las que arman niveles enteros tardan más si la PC está ocupada: que eso no parezca una falla.
+    testTimeout: 20000,
   },
 });

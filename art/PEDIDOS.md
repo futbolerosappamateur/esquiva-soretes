@@ -50,6 +50,10 @@ Adjuntá: `piba-plastilina-poder.png` y `piba-plastilina-saltar.png`.
 
 ### 1.2 La Corredora (la cuarta del comienzo)
 
+✅ **Ya no hace falta** (25 de diciembre de 2026): la hace un programa, con todas sus poses. Ver "Los
+que se modelan por programa" en [README.md](README.md). Si algún día la querés dibujada como el
+pibe, este es el pedido:
+
 "Entrena todas las mañanas por Defensa. Lo suyo es el cronómetro." Su poder es el pique
 (sprint). Primero el diseño y, cuando te guste, las cinco láminas.
 
@@ -95,33 +99,20 @@ Adjuntá: `pibe-plastilina-caminar.png`.
 
 ### 2.1 Fachadas
 
-Una casa por imagen, de frente y derecha. Las del pasaje Aguaribay y de Madero; si tenés fotos
-de la cuadra, adjuntalas: sirven para que cada casa se parezca a una de verdad.
+✅ **Ya no hacen falta** (25 de diciembre de 2026): las hace un programa, en los tres barrios y
+con sus esquinas, de día y de noche. Ver "Las casas" en [README.md](README.md).
 
-Adjuntá: `estetica-fondo.png` (el material y la luz) y, si tenés, la foto de la casa.
-
-> Una casa baja de Versalles (Buenos Aires) vista exactamente de frente, como una pieza de
-> maqueta de plastilina: [describí la casa o adjuntá la foto: por ejemplo, frente de ladrillo a
-> la vista con rejas negras, jardincito con un ligustro y portón de garage]. La pared de abajo
-> recta, apoyada sobre una línea horizontal, sin vereda. La puerta de entrada bien visible y de
-> tamaño real (2,2 m de alto; la uso para medir). El cielo transparente. La imagen de al menos
-> 2400 px de ancho.
-
-Hacen falta unas **ocho distintas**: casa de ladrillo con rejas, chalet con techo de tejas, PH
-con pasillo largo, casa con garage, almacén o kiosco, verdulería, el paredón con el mural de
-Vélez (sin escudo) y una casa de dos plantas. Las **esquinas** del pasaje (fin de cada cuadra)
-van aparte: la calle que cruza vista desde arriba, con la senda peatonal.
+Las de Versalles son inventadas. Si querés que alguna se parezca a una casa de verdad del pasaje
+Aguaribay o de Madero, dejá la foto en `Pendientes/casas/` y se modela a partir de ahí.
 
 ### 2.2 Objetos de la vereda
 
 > Cada objeto en una imagen aparte, de frente y de cuerpo entero, cortado justo donde toca el
 > piso: [el objeto].
 
-- El **cartel de la parada de colectivo** (poste con el cartel y el número de la línea).
-- Una **cartelera vacía** para publicidad, en tres formatos (2:1 para paredón o kiosco, 2:3
-  para refugio de colectivo, 16:9 para pantalla): el marco y, adentro, un rectángulo liso de un
-  solo color.
-- El **kiosco de diarios** con su cartelera atrás, también vacía.
+- El **refugio de colectivo** con su cartelera vacía (2:3): el marco y, adentro, un rectángulo liso
+  de un solo color. Las carteleras de paredón y las de pie ya están.
+- El **kiosco de diarios** con su cartelera atrás, también vacía (2:1).
 - **Bolardos, macetones y canteros**, de a varios por imagen y separados.
 
 ### 2.3 Árboles
@@ -138,32 +129,15 @@ Adjuntá: `urbanos/graficos-1.png` y una lámina de los árboles animados (`arbo
 
 ---
 
-## 3. La gente del barrio y los que se destraban
+## 3. Los que se destraban
 
-Hoy son de pixel art. Cuatro de ellos son también personajes que se destraban: conviene
-diseñarlos una sola vez y usar el mismo dibujo para los dos.
+✅ **Ya no hacen falta** (25 de diciembre de 2026): el Portero, la Vieja de la Manguera, el Paseador y
+el Policía los hace un programa, con todas sus poses y sus poderes. Ver "Los que se modelan por
+programa" en [README.md](README.md). También la gente del barrio, los peatones del centro, Toby y los
+perros de los paseadores: ver "La gente del barrio y los perros".
 
-Adjuntá: `pibe-plastilina-caminar.png` y `piba-plastilina-caminar.png` (estilo y escala: un
-adulto mide 1,7 m, el pibe 1,35 m).
-
-> Diseñá a [personaje], vecino de un barrio porteño, del mismo estilo de las referencias y en
-> escala con el pibe (un adulto mide 1,7 m y el pibe 1,35 m). De costado mirando a la derecha,
-> parado, de cuerpo entero.
-
-Y después, con el diseño elegido, la lámina de caminar (8 poses) y la de su acción:
-
-| Quién | Qué hace en el barrio | Su poder si se destraba |
-| --- | --- | --- |
-| **Roberto, el portero** | Barre la vereda (6 poses) y saluda (4) | La escoba |
-| **Doña Marta, la vieja de la manguera** | Riega la vereda (6 poses; el chorro aparte) | La manguera |
-| **El paseador de perros** | Camina con tres perros de la correa (8 poses, los perros aparte) | Los perros olfatean |
-| **El agente de la esquina** | Toca el silbato y para el tránsito (6 poses) | El silbatazo |
-| **Don Tito, el vecino desconfiado** | Mira de reojo desde la puerta (4 poses) | Todavía sin definir |
-| La señora que saluda, la dueña con su perro, el barrendero | Caminar y su acción (4 a 6 poses) | — |
-| Peatones del centro (oficinista, turista, señora con changuito, pibe con el celular) | Caminar (8 poses) | — |
-
-Los perros de los paseadores y **Toby**, el perro perdido de la misión, van como los animales
-(abajo).
+De **Don Tito, el Vecino Desconfiado**, está sólo el retrato: todavía no se puede jugar y falta
+definir su poder.
 
 ---
 
@@ -185,26 +159,28 @@ Adjuntá la lámina del mismo animal (`animales/`): tiene que ser **el mismo** a
   gorrión saltando.
 - **Rata:** asomándose desde un escondite. **Lagartija:** trepando de lomo y metiéndose en una
   grieta.
-- **Toby** (el perro perdido) y los **perros de los paseadores**: caminar, correr y sentarse.
-
----
-
-## 5. Autos de frente y de atrás
-
-Para el tránsito de las calles que cruzan (hoy provisional). Adjuntá el auto de costado
-(`vehiculos/`).
-
-> El mismo auto de la referencia, a la misma escala, en dos imágenes: visto exactamente de
-> frente y exactamente de atrás, sin perspectiva, con las ruedas apoyadas sobre la misma línea
-> y sin sombra en el piso.
 
 ---
 
 ## Lo que puedo hacer yo, sin generador
 
-- **El piso** (vereda, cordón y calle de adoquines): por código sale con la grilla exacta de las
-  baldosas flojas (16 × 8 u), cosa que a los generadores les cuesta (el paquete v02 vino con
-  baldosas de 13 × 11 u).
-- **El sorete pisado**, aplastando el sorete de plastilina que ya está.
-- **Los cielos** (día, atardecer, noche y nublado) y la **ciudad lejana** en siluetas.
-- **Carteleras vacías** simples (el marco liso).
+- ✅ **La Corredora, el Portero, la Vieja de la Manguera, el Paseador y el Policía** (25 de diciembre
+  de 2026): 30 cuadros cada uno, con las zapatillas limpias y embarradas, y su retrato. Ver "Los que
+  se modelan por programa" en [README.md](README.md).
+- ✅ **La gente del barrio y los perros** (25 de diciembre de 2026): 15 vecinos que barren, riegan,
+  saludan y caminan, los perros de los paseadores y Toby. Ver "La gente del barrio y los perros" en
+  [README.md](README.md).
+- ✅ **Las casas** (25 de diciembre de 2026): 46 frentes de San Telmo, el centro y Versalles, con sus
+  negocios, paredones y esquinas, de día y de noche. Ver "Las casas" en [README.md](README.md).
+- ✅ **Los objetos de la tienda, la moneda, las zapatillas del marcador, los semáforos, la parada,
+  las bolsas, el kiosco, los carteles de esquina y los autos de las calles que cruzan** (24 de
+  diciembre de 2026). Ver "Los objetos simples" en [README.md](README.md).
+- ✅ **El piso** (24 de diciembre de 2026): vereda, cordón, calle, esquinas, baldosa floja, hojas,
+  cazuelas y **el sorete pisado**, con la suela marcada. Por código sale con la grilla exacta de las
+  baldosas flojas (16 × 8 u), cosa que a los generadores les cuesta. Ver "El piso" en
+  [README.md](README.md).
+- ✅ **Los cielos** (24 de diciembre de 2026): día, atardecer, noche y nublado, con las nubes, la
+  luna, el sol y las estrellas sueltas, y la **ciudad lejana** de día y de noche. Ver "El cielo" en
+  [README.md](README.md).
+- ✅ **Las carteleras y seis avisos de la casa** (24 de diciembre de 2026). Ver
+  [docs/PUBLICIDAD.md](../docs/PUBLICIDAD.md).

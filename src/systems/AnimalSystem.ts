@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { DEPTH } from '../config/constants';
 import { ANIMAL_ART, ANIMAL_PPU, ANIMAL_TUNING, ANIMAL_VARIANT_BY_ID, animalArtUrl, animalMixFor, forcedVariants, type AnimalSpecies } from '../data/animals';
-import { FX_FRAMES, TEX } from '../graphics/keys';
+import { addShadow } from '../graphics/shadow';
 import { Animal, dist, rangeOf, freeSpot, type AnimalEvent, type AnimalPlayer, type AnimalSolid, type AnimalSound, type AnimalWorld, type Hideout, type WallSpan } from '../world/animals/animalCore';
 import { arriveAt, scareAnimal, setupChaser, stepAnimal } from '../world/animals/behaviors';
 import type { AnimalSpot } from '../world/animals/animalPlan';
@@ -332,10 +332,7 @@ export class AnimalSystem {
     if (this.opts.tint !== 0xffffff) sprite.setTint(this.opts.tint);
     const f = ANIMAL_VARIANT_BY_ID[a.variant];
     const foot = f ? a.tuning.foot : { w: 8, h: 3 };
-    const shadow = this.scene.add
-      .image(a.x, a.y, TEX.fx, FX_FRAMES.shadow)
-      .setScale((foot.w * 1.5) / 16, (foot.h * 1.7) / 6)
-      .setDepth(DEPTH.shadow);
+    const shadow = addShadow(this.scene, a.x, a.y, (foot.w * 1.5) / 16, (foot.h * 1.7) / 6);
     return { sprite, shadow, variant: a.variant };
   }
 

@@ -4,18 +4,25 @@ import type { BackdropDef } from '../data/backdrops';
 import { ENVIRONMENTS, type EnvironmentDef } from '../data/environments';
 import type { SfxName } from '../audio/sfx';
 import { ANIMATED_TREES, TREE_TUNING, treeArtUrl, treeCycle, treeFrameAt, type AnimatedTreeArt } from '../data/trees';
-import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, FOREGROUND_TREES, spotHash, URBAN_ART, URBAN_KEYS } from '../data/urban';
+import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, fallenTints, FOREGROUND_TREES, spotHash, URBAN_ART, URBAN_KEYS } from '../data/urban';
 import { RNG } from '../core/rng';
-import { chooseClayTree, planLevelTrees, plannedTree, visibleBoxes, type Box, type LevelTreePlan } from './clayTrees';
+import { chooseClayTree, coveredByBoxes, coveredByTrees, lampAt, lampBoxes, planLevelTrees, plannedTree, visibleBoxes, type Box, type DrawnTree, type LevelTreePlan } from './clayTrees';
+import { sidewalkLooks } from './crowdLooks';
 import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
-import { FX_FRAMES, TEX } from '../graphics/keys';
+import { CLAY_PROPS, FX_FRAMES, PETAL_FRAME, TEX } from '../graphics/keys';
+import { fitToTexture } from '../graphics/renderScale';
 import { ensureCornerSign } from '../graphics/textures/propTextures';
 import { canopySwayAngle, swayAmplitudeFor, type BackdropSegment } from './backdrop/backdropMath';
 import { BackdropView, type BackdropTree } from './backdrop/BackdropView';
-import { CROSS_STREET_WIDTH } from './LevelGenerator';
-import { PROP_DEFS, type LevelLayout, type PropPlacement } from './LevelLayout';
+import { decalX, sidewalkSpans } from './ground/groundMath';
+import { addClayGround, addCornerStreet } from './ground/groundView';
+import type { PlacedHouse } from './houses/housePlan';
+import { HouseRow } from './houses/HouseRow';
+import { addClaySky, type ClaySky } from './sky/skyView';
+import { CROSS_STREET_WIDTH, PETAL_TINTS } from './LevelGenerator';
+import { PROP_DEFS, type DecalPlacement, type LevelLayout, type PropPlacement } from './LevelLayout';
 
 interface Cullable {
   obj: Phaser.GameObjects.Image;
@@ -92,6 +99,8 @@ interface FallingLeaf {
 
 export interface WorldViewOptions {
   env?: EnvironmentDef;
+  /** Las casas de plastilina, ya ubicadas (world/houses). Sin esto, las provisionales del nivel. */
+  houses?: readonly PlacedHouse[] | null;
   /**
    * Fondo por capas para algunas cuadras (ver world/backdrop/): reemplaza el
    * dibujo de las fachadas entre las esquinas, el de la vereda y la calle, y
@@ -117,8 +126,10 @@ export interface WorldViewOptions {
  */
 export class WorldView {
   readonly env: EnvironmentDef;
-  private readonly clouds: Phaser.GameObjects.TileSprite;
-  private readonly skyline: Phaser.GameObjects.TileSprite;
+  /** Cielo y ciudad lejana de plastilina; si faltan los dibujos quedan los provisionales. */
+  private readonly claySky: ClaySky | null;
+  private clouds?: Phaser.GameObjects.TileSprite;
+  private skyline?: Phaser.GameObjects.TileSprite;
   private readonly groundLayers: Phaser.GameObjects.TileSprite[] = [];
   private readonly cullables: Cullable[] = [];
   private readonly pigeons: Pigeon[] = [];
@@ -136,7 +147,6 @@ export class WorldView {
   private readonly leaves: FallingLeaf[] = [];
   /** Montones de hojas (para que la escoba y la manguera los puedan correr). */
   private readonly leafPiles: { img: Phaser.GameObjects.Image; x: number; y: number; cleared: boolean }[] = [];
-  private cloudDrift = 0;
   private clock = 0;
   private readonly backdrop?: BackdropView;
   /** Árboles del nivel que se dibujan con el árbol del fondo por capas. */
@@ -146,6 +156,15 @@ export class WorldView {
   /** Los árboles animados del nivel (se cambian por el quieto cuando llega su dibujo). */
   private readonly animatedTrees: AnimatedTree[] = [];
   private treePlan: LevelTreePlan | null = null;
+  /** Los árboles de plastilina con su tamaño (para saber qué tapan). */
+  private readonly drawnTrees: DrawnTree[] = [];
+  /** Los faroles de plastilina: el poste y la luz de cada uno (también para saber qué tapan). */
+  private readonly lampBoxes: Box[] = [];
+  private readonly houses?: HouseRow;
+  /** Tramos con fondo por capas: ahí no se dibujan las casas del juego. */
+  private readonly backdropSpans: { x0: number; x1: number }[];
+  /** Los árboles de plastilina y de qué color son las flores que caen a su pie (null: hojas secas). */
+  private readonly fallen: { x: number; y: number; tints: readonly number[] | null }[] = [];
   /** Un sonido de un árbol con evento (el pájaro, el gato), con el volumen según la distancia al pibe. */
   onTreeSound?: (sound: SfxName, volume: number) => void;
 
@@ -157,36 +176,39 @@ export class WorldView {
     const env = (this.env = opts.env ?? ENVIRONMENTS.day);
     this.layout = layout;
     const worldTint = env.worldTint;
-    const skyKey = env.sky === 'night' ? TEX.skyNight : env.sky === 'dusk' ? TEX.skyDusk : env.sky === 'overcast' ? TEX.skyOvercast : TEX.sky;
-    scene.add.image(0, 0, scene.textures.exists(skyKey) ? skyKey : TEX.sky).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.sky);
-    this.clouds = scene.add.tileSprite(0, 4, GAME_WIDTH, 64, TEX.clouds).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.clouds);
-    this.clouds.setAlpha(env.cloudAlpha);
-    if (env.sky === 'night') this.clouds.setTint(0x50557a);
-    else if (env.sky === 'overcast') this.clouds.setTint(0xb8bec8);
-    const skylineKey = env.nightFacades && scene.textures.exists(TEX.skylineNight) ? TEX.skylineNight : TEX.skyline;
-    this.skyline = scene.add
-      .tileSprite(0, LAYOUT.facadeBaseY + 6 - 128, GAME_WIDTH, 128, skylineKey)
-      .setOrigin(0)
-      .setScrollFactor(0)
-      .setDepth(DEPTH.skyline);
-    if (env.sky === 'dusk') this.skyline.setTint(0xe8d2c8);
+    this.claySky = addClaySky(scene, env);
+    if (!this.claySky) this.createPixelSky(env);
 
-    const ground = (y: number, h: number, key: string, depth: number) => {
-      const ts = scene.add.tileSprite(0, y, GAME_WIDTH, h, key).setOrigin(0).setScrollFactor(0).setDepth(depth).setTint(worldTint);
-      this.groundLayers.push(ts);
-      return ts;
-    };
-    ground(LAYOUT.sidewalkTop, LAYOUT.sidewalkBottom - LAYOUT.sidewalkTop, TEX.sidewalk, DEPTH.ground);
-    ground(LAYOUT.sidewalkTop, 8, TEX.wallShadow, DEPTH.groundOverlay);
-    ground(LAYOUT.curbTop, LAYOUT.curbHeight, TEX.curb, DEPTH.ground);
-    ground(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street, DEPTH.ground);
-    ground(LAYOUT.streetTop, 6, TEX.wallShadow, DEPTH.groundOverlay);
+    const sidewalk = sidewalkSpans(layout);
+    const clay = addClayGround(scene, sidewalk, { anchor: 0, x0: 0, x1: layout.worldWidth }, worldTint);
+    if (clay) for (const p of clay) this.track(p.img, p.x0, p.x1);
+    else {
+      // Provisional: capas que cubren la pantalla y corren con la cámara.
+      const ground = (y: number, h: number, key: string, depth: number) => {
+        const ts = scene.add.tileSprite(0, y, GAME_WIDTH, h, key).setOrigin(0).setScrollFactor(0).setDepth(depth).setTint(worldTint);
+        this.groundLayers.push(ts);
+      };
+      ground(LAYOUT.sidewalkTop, LAYOUT.sidewalkBottom - LAYOUT.sidewalkTop, TEX.sidewalk, DEPTH.ground);
+      ground(LAYOUT.sidewalkTop, 8, TEX.wallShadow, DEPTH.groundOverlay);
+      ground(LAYOUT.curbTop, LAYOUT.curbHeight, TEX.curb, DEPTH.ground);
+      ground(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street, DEPTH.ground);
+      ground(LAYOUT.streetTop, 6, TEX.wallShadow, DEPTH.groundOverlay);
+    }
 
     const bd = opts.backdrop;
     const segments = bd?.segments ?? [];
-    for (const f of layout.facades) {
-      // Las casas de las cuadras con fondo por capas no se dibujan (las esquinas, sí).
-      if (segments.some((s) => f.x >= s.facadeX0 - 0.5 && f.x < s.facadeX1)) continue;
+    this.backdropSpans = segments.map((s) => ({ x0: s.facadeX0, x1: s.facadeX1 }));
+    // Las casas de las cuadras con fondo por capas no se dibujan (las esquinas, sí).
+    const hidden = (f: { x: number; width: number }) => segments.some((s) => f.x + f.width / 2 > s.facadeX0 && f.x + f.width / 2 < s.facadeX1);
+    if (opts.houses) {
+      this.houses = new HouseRow(scene, opts.houses.filter((h) => !hidden(h)), {
+        night: env.nightFacades,
+        tint: worldTint,
+        track: (img, x0, x1) => this.track(img, x0, x1),
+      });
+    }
+    for (const f of opts.houses ? [] : layout.facades) {
+      if (hidden(f)) continue;
       const nightKey = TEX.facadeNight(f.id);
       const useNight = env.nightFacades && scene.textures.exists(nightKey);
       const img = scene.add.image(f.x, LAYOUT.facadeBaseY, useNight ? nightKey : TEX.facade(f.id)).setOrigin(0, 1).setDepth(DEPTH.facades);
@@ -195,16 +217,13 @@ export class WorldView {
     }
 
     // Esquina final: calle transversal decorativa (sin tránsito) y la cuadra siguiente.
-    const cross = scene.add
-      .image(layout.crossStreetX, LAYOUT.facadeBaseY - 28, TEX.crossStreet)
-      .setOrigin(0, 0)
-      .setDepth(DEPTH.groundOverlay + 1)
-      .setTint(worldTint);
+    const cross = addCornerStreet(scene, TEX.crossStreet, layout.crossStreetX, LAYOUT.facadeBaseY - 28).setTint(worldTint);
     this.track(cross, layout.crossStreetX, layout.crossStreetX + CROSS_STREET_WIDTH);
     if (layout.finalStreet) this.addCornerSign(layout.crossStreetX - 8, layout.finalStreet);
     for (const c of layout.crossings) if (c.street) this.addCornerSign(c.x0 - 8, c.street);
     const kioskX = layout.crossStreetX + CROSS_STREET_WIDTH + 70;
-    const kiosk = scene.add.image(kioskX, LAYOUT.propFrontY, TEX.newsKiosk).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY).setTint(worldTint);
+    const [kioskTex, kioskFrame] = scene.textures.exists(TEX.clayProps) ? [TEX.clayProps, CLAY_PROPS.kiosk] : [TEX.newsKiosk];
+    const kiosk = fitToTexture(scene.add.image(kioskX, LAYOUT.propFrontY, kioskTex, kioskFrame)).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY).setTint(worldTint);
     this.track(kiosk, kioskX - 24, kioskX + 24);
 
     // Con fondo por capas, los árboles de esas cuadras usan el árbol del fondo (sin hojas en invierno quedan los de siempre).
@@ -232,6 +251,7 @@ export class WorldView {
         scrollMax: Math.max(0, layout.worldWidth - GAME_WIDTH),
         // De noche (o nublado) queda el cielo de la ambientación; el del dibujo es de día.
         sky: env.sky === 'day',
+        ground: !clay,
         tint: worldTint,
         treeTint,
         canopyTint: env.foliage === 'autumn' ? multiplyColor(treeTint ?? 0xffffff, 0xffb46a) : undefined,
@@ -242,12 +262,15 @@ export class WorldView {
     }
 
     for (const d of layout.decals) {
-      const img = scene.add.image(d.x, d.y, d.texture, d.frame).setDepth(d.depth ?? DEPTH.groundDecal - 1);
+      const fallen = this.fallenTint(d);
+      const art = this.decalArt(d.texture, d.frame, fallen !== undefined);
+      const x = clay ? decalX(d.frame, d.x, sidewalk) : d.x;
+      const img = fitToTexture(scene.add.image(x, d.y, art.texture, art.frame)).setDepth(d.depth ?? DEPTH.groundDecal - 1);
       if (d.flip) img.setFlipX(true);
-      const tint = d.tint !== undefined ? multiplyColor(d.tint, worldTint) : worldTint;
+      const tint = fallen !== undefined ? multiplyColor(fallen, worldTint) : worldTint;
       if (tint !== 0xffffff) img.setTint(tint);
       if (d.texture === TEX.leafPile) this.leafPiles.push({ img, x: d.x, y: d.y, cleared: false });
-      else this.track(img, d.x - img.width / 2, d.x + img.width / 2);
+      else this.track(img, x - img.displayWidth / 2, x + img.displayWidth / 2);
     }
 
     // En la calle no hay autos estacionados: los que circulan los maneja el tránsito (world/traffic).
@@ -256,7 +279,8 @@ export class WorldView {
     this.fgPending = (env.foliage !== 'bare' && opts.barrioId && FOREGROUND_TREES.barrios[opts.barrioId]) || null;
 
     if (opts.pigeons !== false) for (const p of layout.pigeons) this.pigeons.push(new Pigeon(scene, p.x, p.y));
-    for (const n of layout.npcs) this.npcs.push(new Npc(scene, n));
+    const looks = sidewalkLooks(layout.npcs);
+    layout.npcs.forEach((n, i) => this.npcs.push(new Npc(scene, n, looks[i])));
     if (env.actorTint !== 0xffffff) {
       this.pigeons.forEach((p) => p.setTint(env.actorTint));
       this.npcs.forEach((n) => n.setTint(multiplyColor(env.actorTint, 0xc8ccdc)));
@@ -268,11 +292,34 @@ export class WorldView {
     this.cullables.sort((a, b) => a.x0 - b.x0);
   }
 
+  /**
+   * Cazuelas, baldosas levantadas y hojas sueltas están en hojas provisionales
+   * compartidas (TEX.props, TEX.fx): si los detalles del piso ya son de
+   * plastilina, se usa el de ahí. Las hojas que se tiñen parten de una casi blanca.
+   */
+  private decalArt(texture: string, frame: string | undefined, tinted: boolean): { texture: string; frame?: string } {
+    if (texture !== TEX.props && texture !== TEX.fx) return { texture, frame };
+    const clay = texture === TEX.fx && frame === FX_FRAMES.leaf && tinted ? PETAL_FRAME : frame;
+    return clay && this.scene.textures.get(TEX.decals).has(clay) ? { texture: TEX.decals, frame: clay } : { texture, frame };
+  }
+
+  /**
+   * De qué color es una hoja o un pétalo caído: el nivel los sortea para el
+   * árbol provisional, y el de plastilina que quedó en ese lugar puede dar
+   * flores de otro color. Las hojas del otoño quedan como están.
+   */
+  private fallenTint(d: DecalPlacement): number | undefined {
+    if (d.frame !== FX_FRAMES.leaf || (d.tint !== undefined && !PETAL_TINTS.includes(d.tint))) return d.tint;
+    const tree = this.fallen.find((t) => Math.abs(t.x - d.x) <= 34 && d.y < t.y && d.y >= t.y - 50);
+    if (!tree) return d.tint;
+    return tree.tints?.[spotHash(d.x, d.y) % tree.tints.length];
+  }
+
   private addCornerSign(x: number, street: string): void {
     const key = ensureCornerSign(this.scene.textures, street);
-    const sign = this.scene.add.image(x, LAYOUT.propFrontY + 1, key).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY + 1);
+    const sign = fitToTexture(this.scene.add.image(x, LAYOUT.propFrontY + 1, key)).setOrigin(0.5, 1).setDepth(LAYOUT.propFrontY + 1);
     if (this.env.worldTint !== 0xffffff) sign.setTint(multiplyColor(this.env.worldTint, 0xdde0f0));
-    const halfW = sign.width / 2;
+    const halfW = sign.displayWidth / 2;
     this.track(sign, x - halfW, x + halfW);
     this.cornerSigns.push({ img: sign, x, halfW, alpha: 1 });
   }
@@ -284,7 +331,7 @@ export class WorldView {
   }
 
   private addProp(p: PropPlacement): void {
-    if (this.addClayProp(p)) return;
+    if (this.addClayProp(p) || this.addClayStreetProp(p)) return;
     const def = PROP_DEFS[p.kind];
     const texture = p.kind === 'tree' ? this.treeTexture(p.variant) : def.texture(p.variant);
     const img = this.scene.add.image(p.x, p.y, texture, def.frame).setOrigin(0.5, def.originY).setDepth(p.y);
@@ -327,12 +374,29 @@ export class WorldView {
     if (tint !== 0xffffff) img.setTint(tint);
     const halfW = (art.w * size) / art.ppu / 2;
     const entry = this.track(img, p.x - halfW, p.x + halfW);
-    if (p.kind === 'tree' && this.treePlan) this.planAnimatedTree(p, entry, tint);
-    if (p.kind === 'lamp' && art.head) {
-      const headX = p.x + ((art.head.x - art.foot.x) / art.ppu) * (flip ? -1 : 1);
-      const headY = p.y + (art.head.y - art.foot.y) / art.ppu;
-      this.lampSpots.push({ x: p.x, y: p.y, headX, headY });
+    if (p.kind === 'tree') {
+      const drawn = this.treePlan ? this.planAnimatedTree(p, entry, tint, this.treePlan) : { id: id!, scale: size, flip };
+      this.drawnTrees.push({ id: drawn.id, scale: drawn.scale, flip: drawn.flip, x: p.x, y: p.y });
+      this.fallen.push({ x: p.x, y: p.y, tints: fallenTints(drawn.id) });
     }
+    const lamp = p.kind === 'lamp' ? lampAt(p) : null;
+    if (lamp) {
+      this.lampSpots.push({ x: p.x, y: p.y, headX: lamp.headX, headY: lamp.headY });
+      this.lampBoxes.push(...lampBoxes(p));
+    }
+    return true;
+  }
+
+  /** La parada y las bolsas de plastilina (las bolsas, al pie de un tacho como los demás). */
+  private addClayStreetProp(p: PropPlacement): boolean {
+    if ((p.kind !== 'busStop' && p.kind !== 'binBags') || !this.scene.textures.exists(TEX.clayProps)) return false;
+    const bags = p.kind === 'binBags';
+    if (bags && !this.addClayProp({ ...p, kind: 'bin', x: p.x - 5 })) return false;
+    const img = fitToTexture(this.scene.add.image(p.x + (bags ? 4 : 0), p.y, TEX.clayProps, bags ? CLAY_PROPS.bags : CLAY_PROPS.busStop))
+      .setOrigin(0.5, 1)
+      .setDepth(p.y + (bags ? 0.1 : 0));
+    if (this.env.worldTint !== 0xffffff) img.setTint(multiplyColor(this.env.worldTint, 0xffffff, 0.55));
+    this.track(img, img.x - img.displayWidth / 2, img.x + img.displayWidth / 2);
     return true;
   }
 
@@ -423,8 +487,8 @@ export class WorldView {
   private createFallingLeaves(): void {
     const tints = [0xd9822b, 0xe3a13a, 0xb35a24, 0xd9b14a];
     for (let i = 0; i < 14; i++) {
-      const sprite = this.scene.add
-        .image(Math.random() * GAME_WIDTH, Math.random() * GAME_HEIGHT, TEX.fx, FX_FRAMES.leaf)
+      const art = this.decalArt(TEX.fx, FX_FRAMES.leaf, true);
+      const sprite = fitToTexture(this.scene.add.image(Math.random() * GAME_WIDTH, Math.random() * GAME_HEIGHT, art.texture, art.frame))
         .setScrollFactor(0)
         .setDepth(DEPTH.effects - 5)
         .setTint(tints[i % tints.length])
@@ -440,7 +504,7 @@ export class WorldView {
       if (p.cleared || p.x < x0 || p.x > x1 || p.y < y0 - 6 || p.y > y1 + 6) continue;
       p.cleared = true;
       out.push({ x: p.x, y: p.y });
-      this.scene.tweens.add({ targets: p.img, alpha: 0, scaleX: 1.4, duration: 260, onComplete: () => p.img.setVisible(false) });
+      this.scene.tweens.add({ targets: p.img, alpha: 0, scaleX: p.img.scaleX * 1.4, duration: 260, onComplete: () => p.img.setVisible(false) });
     }
     return out;
   }
@@ -453,18 +517,34 @@ export class WorldView {
 
   /**
    * Si al árbol le toca un dibujo animado en este nivel, lo anota: el quieto
-   * queda hasta que llega el animado (se baja en segundo plano).
+   * queda hasta que llega el animado (se baja en segundo plano). Devuelve qué
+   * dibujo es el del lugar.
    */
-  private planAnimatedTree(p: PropPlacement, entry: Cullable, tint: number): void {
-    if (!this.treePlan) return;
-    const choice = plannedTree(p, (this.visible ??= visibleBoxes(this.layout)), this.treePlan);
+  private planAnimatedTree(p: PropPlacement, entry: Cullable, tint: number, plan: LevelTreePlan): { id: string; scale: number; flip: boolean } {
+    const choice = plannedTree(p, (this.visible ??= visibleBoxes(this.layout)), plan);
     const art = ANIMATED_TREES[choice.id];
-    if (!art) return;
+    if (!art) return choice;
     const phase = (((spotHash(p.x, p.y) >>> 7) % 1000) / 1000) * treeCycle(art);
     const tree: AnimatedTree = { entry, art, x: p.x, y: p.y, scale: choice.scale, flip: choice.flip, tint, sprite: null, phase, frame: -1, started: null };
     this.animatedTrees.push(tree);
     // Si su dibujo ya está (otro intento del nivel), va directo: todavía no se dibujó nada.
     if (this.scene.textures.exists(art.key)) this.swapInAnimatedTree(tree);
+    return choice;
+  }
+
+  /** Qué parte de una caja (0 a 1) tapan los árboles y los faroles. */
+  coverOf(box: Box): number {
+    return Math.min(1, coveredByTrees(this.drawnTrees, box) + coveredByBoxes(this.lampBoxes, box));
+  }
+
+  /** ¿Este tramo de vereda tiene un fondo por capas en lugar de las casas del juego? */
+  hasBackdrop(x0: number, x1: number): boolean {
+    return this.backdropSpans.some((s) => x1 > s.x0 && x0 < s.x1);
+  }
+
+  /** Cuántas casas esperan su dibujo (para pruebas). */
+  get pendingHouses(): number {
+    return this.houses?.pending ?? 0;
   }
 
   /** Pone a bajar (en segundo plano) los dibujos de los árboles animados del nivel. Devuelve cuántos faltaban. */
@@ -545,14 +625,32 @@ export class WorldView {
     t.frame = 0;
   }
 
+  /** El cielo, las nubes y la ciudad provisionales, en pixel art. */
+  private createPixelSky(env: EnvironmentDef): void {
+    const scene = this.scene;
+    const skyKey = env.sky === 'night' ? TEX.skyNight : env.sky === 'dusk' ? TEX.skyDusk : env.sky === 'overcast' ? TEX.skyOvercast : TEX.sky;
+    scene.add.image(0, 0, scene.textures.exists(skyKey) ? skyKey : TEX.sky).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.sky);
+    this.clouds = scene.add.tileSprite(0, 4, GAME_WIDTH, 64, TEX.clouds).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.clouds);
+    this.clouds.setAlpha(env.cloudAlpha);
+    if (env.sky === 'night') this.clouds.setTint(0x50557a);
+    else if (env.sky === 'overcast') this.clouds.setTint(0xb8bec8);
+    const skylineKey = env.nightFacades && scene.textures.exists(TEX.skylineNight) ? TEX.skylineNight : TEX.skyline;
+    this.skyline = scene.add
+      .tileSprite(0, LAYOUT.facadeBaseY + 6 - 128, GAME_WIDTH, 128, skylineKey)
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.skyline);
+    if (env.sky === 'dusk') this.skyline.setTint(0xe8d2c8);
+  }
+
   update(dt: number, scrollX: number, threatX: number, threatY: number): void {
     this.clock += dt;
-    this.cloudDrift += dt * 4;
-    this.clouds.tilePositionX = Math.round(scrollX * 0.08 + this.cloudDrift);
-    this.skyline.tilePositionX = Math.round(scrollX * 0.3);
-    const sx = Math.round(scrollX);
-    for (const layer of this.groundLayers) layer.tilePositionX = sx;
+    this.claySky?.update(dt, scrollX);
+    if (this.clouds) this.clouds.tilePositionX = scrollX * 0.08 + this.clock * 4;
+    if (this.skyline) this.skyline.tilePositionX = scrollX * 0.3;
+    for (const layer of this.groundLayers) layer.tilePositionX = scrollX;
     this.backdrop?.update(dt, scrollX);
+    this.houses?.update(scrollX);
     if (this.fgPending && this.scene.textures.exists(URBAN_KEYS.frente)) {
       this.createForegroundTrees(this.fgPending);
       this.fgPending = null;
@@ -587,7 +685,8 @@ export class WorldView {
     }
     for (const n of this.npcs) {
       n.update(dt);
-      n.setVisible(n.posX > left - 60 && n.posX < right + 60);
+      // Los perros del paseador van bastante más adelante que él.
+      n.setVisible(n.posX > left - 120 && n.posX < right + 120);
     }
 
     // Faroles: los que titilan lo hacen despacio y sin apagarse del todo (nada de destellos).

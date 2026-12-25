@@ -12,10 +12,11 @@
 // contorno oscuro de los personajes del juego), apoya los pies en la última
 // fila del cuadro y arma tres versiones (zapatillas limpias, una sucia, dos sucias).
 //
-// Salida: public/assets/characters/<look>-0.png .. -2.png con su atlas .json
-// (nombres de cuadro del juego: idle0, walk0, jumpUp...), o <look>-0@4.png,
-// <look>-0@6.png... si la configuración pide varios detalles ("renderScales").
-// Se cargan desde src/assets/manifest.ts con las claves char-<look>-0..2.
+// Salida: public/assets/characters/<look>-0.webp .. -2.webp con su atlas .json
+// (nombres de cuadro del juego: idle0, walk0, jumpUp...), o <look>-0@4.webp,
+// <look>-0@6.webp... si la configuración pide varios detalles ("renderScales").
+// El juego baja las del personaje elegido: ver src/data/playerArt.ts.
+// Hace falta Python con Pillow para escribir los .webp.
 // Los dibujos pueden venir en una hoja ("source") o en varias ("sheets": una
 // por animación, cada una con su escala, porque cada hoja suele venir dibujada
 // a un tamaño distinto).
@@ -42,6 +43,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
+import { escribirWebp } from '../plastilina/webp.mjs';
 import { dilate, erode } from '../vehiculos/imagen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -64,9 +66,9 @@ const cfg = JSON.parse(fs.readFileSync(path.resolve(ROOT, configPath), 'utf8'));
  * bordes suaves del dibujo).
  */
 /**
- * renderScales: [4, 6] genera dos juegos de hojas (`<look>-0@4.png`,
- * `<look>-0@6.png`...) y el juego descarga el que necesita su pantalla (ver
- * src/assets/manifest.ts). Con un solo renderScale, los nombres no llevan @.
+ * renderScales: [4, 6] genera dos juegos de hojas (`<look>-0@4.webp`,
+ * `<look>-0@6.webp`...) y el juego descarga el que necesita su pantalla (ver
+ * src/data/playerArt.ts). Con un solo renderScale, los nombres no llevan @.
  */
 const SCALES = cfg.renderScales ?? [cfg.renderScale ?? 1];
 const SUFFIXED = Array.isArray(cfg.renderScales);
@@ -90,12 +92,16 @@ const load = (file) => {
   return { w: png.width, h: png.height, data: new Uint8ClampedArray(png.data) };
 };
 const blank = (w, h) => ({ w, h, data: new Uint8ClampedArray(w * h * 4) });
+/** Una imagen de control. */
 const save = (img, file) => {
   const png = new PNG({ width: img.w, height: img.h });
   png.data = Buffer.from(img.data);
   fs.mkdirSync(path.dirname(path.resolve(ROOT, file)), { recursive: true });
   fs.writeFileSync(path.resolve(ROOT, file), PNG.sync.write(png));
 };
+/** Un dibujo del juego: se escriben todos juntos al final. El pixel art va sin pérdida. */
+const art = [];
+const saveArt = (img, name, quality) => art.push({ img, out: path.resolve(ROOT, `public/assets/characters/${name}.webp`), quality: SMOOTH ? quality : null });
 const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 
 /**
@@ -546,6 +552,23 @@ function dirty(frame, level, c) {
   return out;
 }
 
+/**
+ * Qué parte del dibujo cambió al embarrarlo (queda en "meta.mud" del atlas). El
+ * barro va en las zapatillas o en las ruedas: si cambia mucho más que eso, se
+ * embarró otra cosa (una remera rayada, la raya de un pantalón). La silueta no cambia.
+ */
+function embarrado(limpia, sucia, file) {
+  const [a, b] = [limpia.data, sucia.data];
+  let total = 0;
+  let cambio = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    if (a[i + 3] !== b[i + 3]) throw new Error(`${file}: el barro cambió la silueta`);
+    if (a[i + 3] > 128) total++;
+    if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24) cambio++;
+  }
+  return Math.round((cambio / total) * 1e4) / 1e4;
+}
+
 // ------------------------------------- zapatillas sucias, ubicadas por color
 
 const toHsv = (r, g, b) => {
@@ -884,8 +907,8 @@ function makePortrait(pcfg) {
   const ch = y1 - y0 + 1 + pad;
   const crop = blank(cw, ch);
   for (let y = y0; y <= y1; y++) crop.data.set(out.data.subarray((y * r.w + x0) * 4, (y * r.w + x1 + 1) * 4), ((y - y0 + pad) * cw + pad) * 4);
-  save(crop, `public/assets/characters/${cfg.look}-portrait.png`);
-  console.log(`Retrato: public/assets/characters/${cfg.look}-portrait.png (${cw}×${ch})`);
+  saveArt(crop, `${cfg.look}-portrait`, 92);
+  console.log(`Retrato: public/assets/characters/${cfg.look}-portrait.webp (${cw}×${ch})`);
   if (DEBUG) {
     // Sobre fondo oscuro y claro, ampliado al doble, para revisar los bordes.
     const z = 2;
@@ -1029,12 +1052,13 @@ for (const rs of SCALES) {
   });
 
   const suffix = SUFFIXED ? `@${RS}` : '';
+  let limpia = null;
   for (let level = 0; level < 3; level++) {
     const sheetRows = Math.ceil(frames.length / COLUMNS);
     const sheet = blank(COLUMNS * FRAME, sheetRows * FRAME);
     const file = `${cfg.look}-${level}${suffix}`;
     // displayScale: el juego muestra los cuadros a esta escala (1/RS: 0,5 si están dibujados al doble).
-    const atlas = { frames: {}, meta: { app: 'esquiva-soretes convert-sheet', image: `${file}.png`, size: { w: sheet.w, h: sheet.h }, scale: '1', displayScale: 1 / RS, smooth: SMOOTH } };
+    const atlas = { frames: {}, meta: { app: 'esquiva-soretes convert-sheet', image: `${file}.webp`, size: { w: sheet.w, h: sheet.h }, scale: '1', displayScale: 1 / RS, smooth: SMOOTH } };
     // Ciclos con "distance": unidades que avanza el personaje en una vuelta (el juego ajusta la velocidad de la animación).
     // "seconds": cuánto dura una vuelta a la velocidad normal (para quien no da pasos: el monopatín).
     // "sequence": el orden en que se muestran los cuadros, si no es de corrido (se pueden repetir).
@@ -1067,7 +1091,9 @@ for (const rs of SCALES) {
         sourceSize: { w: FRAME, h: FRAME },
       };
     });
-    save(sheet, `public/assets/characters/${file}.png`);
+    if (level === 0) limpia = sheet;
+    else atlas.meta.mud = embarrado(limpia, sheet, file);
+    saveArt(sheet, file, 90);
     fs.writeFileSync(path.resolve(ROOT, `public/assets/characters/${file}.json`), JSON.stringify(atlas, null, 1));
     if (DEBUG && cfg.shoes && level === 0 && rs === SCALES[SCALES.length - 1]) {
       // Imagen de control: qué tomó por zapatilla en cada cuadro (verde, la de adelante; celeste, la otra; violeta, de más).
@@ -1112,5 +1138,6 @@ for (const rs of SCALES) {
       save(big, `art/debug/${cfg.look}-${level}-x4.png`);
     }
   }
-  console.log(`Listo: public/assets/characters/${cfg.look}-0..2${suffix}.png (${frames.length} cuadros de ${FRAME}×${FRAME})`);
+  console.log(`Listo: public/assets/characters/${cfg.look}-0..2${suffix}.webp (${frames.length} cuadros de ${FRAME}×${FRAME})`);
 }
+escribirWebp(art);

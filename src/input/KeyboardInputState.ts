@@ -13,6 +13,7 @@ export class KeyboardInputState {
   private jumpPressed = false;
   private pausePressed = false;
   private specialPressed = false;
+  private itemPressed = false;
   private restartPressed = false;
 
   constructor(private readonly bindings: KeyBindings = KEY_BINDINGS) {}
@@ -25,6 +26,7 @@ export class KeyboardInputState {
     if (this.bindings.jump.includes(code)) this.jumpPressed = true;
     if (this.bindings.pause.includes(code)) this.pausePressed = true;
     if (this.bindings.special.includes(code)) this.specialPressed = true;
+    if (this.bindings.item.includes(code)) this.itemPressed = true;
     if (this.bindings.restart.includes(code)) this.restartPressed = true;
   }
 
@@ -55,6 +57,12 @@ export class KeyboardInputState {
     return v;
   }
 
+  consumeItemPress(): boolean {
+    const v = this.itemPressed;
+    this.itemPressed = false;
+    return v;
+  }
+
   consumeRestartPress(): boolean {
     const v = this.restartPressed;
     this.restartPressed = false;
@@ -77,6 +85,7 @@ export class KeyboardInputState {
     this.jumpPressed = false;
     this.pausePressed = false;
     this.specialPressed = false;
+    this.itemPressed = false;
     this.restartPressed = false;
   }
 }

@@ -104,6 +104,14 @@ export function projectBarrios(barrios: GeoBarrio[], cityHeight: number, margin:
   };
 }
 
+/**
+ * El mapa del juego sin acercar: alto de la ciudad y márgenes, en unidades. Son anchos para que la
+ * provincia y el río llenen la pantalla aun con la ciudad entera a la vista. De acá salen también las
+ * piezas de plastilina (scripts/mapa): si algo de esto cambia, hay que volver a correr npm run mapa.
+ */
+export const CITY_FRAME = { height: 228, margin: 190, marginY: 44 } as const;
+export const projectCity = (barrios: GeoBarrio[]): ProjectedMap => projectBarrios(barrios, CITY_FRAME.height, CITY_FRAME.margin, CITY_FRAME.marginY);
+
 /** Escala un mapa ya proyectado (para los distintos niveles de zoom). */
 export function scaleProjected(map: ProjectedMap, factor: number): ProjectedMap {
   return {

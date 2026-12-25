@@ -27,7 +27,8 @@ import {
  * izquierda, así `scrollX` sigue siendo el borde izquierdo de la pantalla.
  * Con ese origen, los límites automáticos de Phaser (`setBounds`) y
  * `worldView` no coinciden con lo visible: el juego limita la cámara a mano
- * (CameraController) y no usa `worldView`.
+ * (CameraController) y no usa `worldView`. Lo que se mueve va a píxeles
+ * enteros del lienzo, no a unidades (ver `roundToCanvasPixels`).
  *
  * - Topes: 2880×1620 con placa de video aparte, 1920×1080 con placa integrada
  *   (Intel) y 1440×810 en celulares. Más grande, el navegador agranda el lienzo.
@@ -88,10 +89,53 @@ export function onRenderScaleChange(fn: Listener): () => void {
 
 let installed = false;
 
-/** Aplica el zoom a todas las cámaras de todas las escenas (se llama una vez, antes de crear el juego). */
+/** Lleva una posición del juego al píxel más cercano del lienzo. */
+export function snapToPixel(v: number): number {
+  return Math.round(v * current) / current;
+}
+
+/**
+ * Con `roundPixels`, Phaser lleva la cámara y las imágenes a unidades ENTERAS
+ * del juego. Eso servía para el pixel art, pero cada unidad son varios píxeles
+ * de la pantalla: todo se movía de a saltitos de 4 (y el pibe temblaba). Acá
+ * se redondea a píxeles del lienzo: queda igual de nítido y se mueve parejo.
+ */
+function roundToCanvasPixels(): void {
+  type Camera = Phaser.Cameras.Scene2D.Camera & { renderRoundPixels: boolean; preRender: () => void };
+  type Drawer = { batchSprite: (...args: unknown[]) => void };
+  const camera = Phaser.Cameras.Scene2D.Camera.prototype as unknown as Camera;
+  const preRender = camera.preRender;
+  camera.preRender = function (this: Camera) {
+    const round = this.roundPixels;
+    this.roundPixels = false;
+    preRender.call(this);
+    this.roundPixels = round;
+    // Como Phaser: el redondeo final, el de los píxeles, sólo si cada unidad son píxeles enteros.
+    this.renderRoundPixels = round && Number.isInteger(this.zoomX) && Number.isInteger(this.zoomY);
+  };
+  /** Dibuja cada imagen donde está, sin llevarla antes a una unidad entera (`at`: en qué argumento viene la cámara). */
+  const exact = (drawer: Drawer, at: number) => {
+    const batchSprite = drawer.batchSprite;
+    drawer.batchSprite = function (this: unknown, ...args: unknown[]) {
+      const cam = args[at] as Camera;
+      const round = cam.roundPixels;
+      cam.roundPixels = false;
+      batchSprite.apply(this, args);
+      cam.roundPixels = round;
+    };
+  };
+  exact(Phaser.Renderer.WebGL.Pipelines.MultiPipeline.prototype as unknown as Drawer, 1);
+  exact(Phaser.Renderer.Canvas.CanvasRenderer.prototype as unknown as Drawer, 2);
+}
+
+/**
+ * Prepara las cámaras de todas las escenas: su zoom y el redondeo a píxeles
+ * (se llama una vez, antes de crear el juego).
+ */
 export function installRenderScale(): void {
   if (installed) return;
   installed = true;
+  roundToCanvasPixels();
   type Add = (...args: unknown[]) => Phaser.Cameras.Scene2D.Camera;
   const proto = Phaser.Cameras.Scene2D.CameraManager.prototype as unknown as { add: Add };
   const add = proto.add;

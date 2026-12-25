@@ -32,7 +32,11 @@ export interface CharacterStats {
 
 export type CharacterUnlock =
   | { kind: 'starter' }
-  | { kind: 'achievement'; counter: AchievementId; target: number }
+  /**
+   * Con su desafío o al juntar `coins` monedas en total, lo que pase primero.
+   * Cuenta todo lo juntado, no el saldo: gastar en la tienda no lo vuelve a trabar.
+   */
+  | { kind: 'achievement'; counter: AchievementId; target: number; coins: number }
   /** Personaje futuro: se muestra, se registra su desafío, pero todavía no se puede elegir. */
   | { kind: 'future'; counter: AchievementId; target: number };
 
@@ -175,7 +179,7 @@ export const CHARACTERS: CharacterDef[] = [
     ability: 'broom',
     passive: { name: 'MANOS RÁPIDAS', description: 'JUNTA BASURA DESDE EL DOBLE DE DISTANCIA.' },
     drawback: 'SE QUEDA QUIETO UN INSTANTE MIENTRAS BARRE.',
-    unlock: { kind: 'achievement', counter: 'trashDeposited', target: 20 },
+    unlock: { kind: 'achievement', counter: 'trashDeposited', target: 20, coins: 300 },
     npcAltLook: 'portero-alt',
     celebrate: 'default',
     animations: { special: 'ESCOBAZO', disgust: 'REVISA LA SUELA DE SUS ZAPATOS (PENDIENTE)' },
@@ -190,7 +194,7 @@ export const CHARACTERS: CharacterDef[] = [
     ability: 'hose',
     passive: { name: 'A PRUEBA DE AGUA', description: 'LOS CHORROS DE LAS VECINAS QUE RIEGAN NO LA MOJAN.' },
     drawback: 'ES LA MÁS LENTA, SALTA MENOS Y SUS CHARCOS TAMBIÉN LA HACEN RESBALAR.',
-    unlock: { kind: 'achievement', counter: 'waterJetsDodged', target: 15 },
+    unlock: { kind: 'achievement', counter: 'waterJetsDodged', target: 15, coins: 500 },
     celebrate: 'default',
     animations: { special: 'MANGUERAZO', disgust: 'INTENTA LIMPIARSE LAS ZAPATILLAS CON AGUA (PENDIENTE)' },
   },
@@ -204,7 +208,7 @@ export const CHARACTERS: CharacterDef[] = [
     ability: 'sniff',
     passive: { name: 'NARICES AMIGAS', description: 'SUS PERROS AVISAN CUANDO HAY UN SORETE ESCONDIDO CERCA.' },
     drawback: 'A VECES SE LE ENREDAN LAS CORREAS Y VA MÁS LENTO.',
-    unlock: { kind: 'achievement', counter: 'animalMissions', target: 10 },
+    unlock: { kind: 'achievement', counter: 'animalMissions', target: 10, coins: 700 },
     celebrate: 'default',
     animations: { special: 'LOS PERROS OLFATEAN', walk: 'CUANDO SE ENREDAN, INTENTA DESENREDAR LAS CORREAS (PENDIENTE)' },
     dogs: 2,
@@ -219,7 +223,7 @@ export const CHARACTERS: CharacterDef[] = [
     ability: 'whistle',
     passive: { name: 'OJO DE AGENTE', description: 'LOS AUTOS LE TOCAN BOCINA DESDE MÁS LEJOS.' },
     drawback: 'CON EL UNIFORME SALTA UN POCO MENOS.',
-    unlock: { kind: 'achievement', counter: 'safeCrossings', target: 25 },
+    unlock: { kind: 'achievement', counter: 'safeCrossings', target: 25, coins: 900 },
     celebrate: 'default',
     animations: { special: 'SILBATAZO CON EL BRAZO EN ALTO' },
   },

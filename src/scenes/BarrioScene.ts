@@ -11,12 +11,16 @@ import { recordsRepo } from '../core/recordsRepository';
 import { saveStore } from '../core/save';
 import { getBarrio, type BarrioDef } from '../data/campaign';
 import { getEnvironment } from '../data/environments';
+import { HOUSE_HEIGHT, HOUSES, houseSetFor } from '../data/houses';
 import { addIcon, addPanelImage } from '../graphics/textures/uiTextures';
 import { ICON_FRAMES, TEX } from '../graphics/keys';
+import { fitToTexture } from '../graphics/renderScale';
 import { isTouchPrimary } from '../input/device';
 import { Button } from '../ui/Button';
 import { addText } from '../ui/text';
-import { THEMES } from '../world/themes';
+import { GROUND_PERIOD } from '../world/ground/groundMath';
+import { addHouse, queueHouses } from '../world/houses/houseArt';
+import { CITY_PERIOD, CITY_TOP } from '../world/sky/skyMath';
 import { uniqueKeyEvents } from '../input/keyEvents';
 
 const CARD_W = 140;
@@ -25,6 +29,8 @@ const CARD_Y = 172;
 /** El renglón del progreso: entre la postal y la flecha que marca la tarjeta elegida. */
 const INFO_Y = 97;
 const BUTTONS_Y = 240;
+/** Cuánto se achica la cuadra de la postal (así la vereda y la ciudad se repiten cada un número entero de unidades). */
+const MINI = 27 / 64;
 
 interface Card {
   container: Phaser.GameObjects.Container;
@@ -70,6 +76,10 @@ export class BarrioScene extends Phaser.Scene {
     this.toast = undefined;
   }
 
+  preload(): void {
+    queueHouses(this, houseSetFor(this.barrio.theme).postcard, false);
+  }
+
   create(): void {
     const cx = GAME_WIDTH / 2;
     const save = saveStore.get();
@@ -113,26 +123,52 @@ export class BarrioScene extends Phaser.Scene {
     this.cameras.main.fadeIn(220, 18, 12, 24);
   }
 
-  /** Ilustración provisional: una postal armada con las fachadas del barrio. */
+  /** La postal: una cuadra del barrio en miniatura, de día. */
   private drawPostcard(): void {
-    const theme = THEMES[this.barrio.theme] ?? THEMES['san-telmo'];
     const w = 300;
     const h = 62;
-    const rt = this.add.renderTexture(GAME_WIDTH / 2, 58, w, h);
-    rt.fill(0x8fd0f2);
-    rt.draw(TEX.skyline, -40, h - 100);
-    let x = -18;
-    const ids = [theme.cornerStartId, ...theme.facadeIds.slice(0, 3)];
-    for (const id of ids) {
-      const tex = this.textures.get(TEX.facade(id));
-      const img = tex.getSourceImage() as HTMLCanvasElement;
-      rt.draw(TEX.facade(id), x, h + 18 - img.height);
-      x += img.width;
-    }
-    for (let sx = 0; sx < w; sx += 64) rt.draw(TEX.sidewalk, sx, h - 12);
-    const frame = addPanelImage(this, GAME_WIDTH / 2, 58, w + 10, h + 10);
-    frame.setDepth(-1);
-    void LAYOUT;
+    const left = GAME_WIDTH / 2 - w / 2;
+    const top = 58 - h / 2;
+    addPanelImage(this, GAME_WIDTH / 2, 58, w + 10, h + 10).setDepth(-1);
+    this.add.rectangle(GAME_WIDTH / 2, 58, w, h, 0x8fd0f2);
+    /**
+     * Un dibujo en (x, y) de la postal, achicado y recortado a su ventana. Va en
+     * unidades enteras: la cámara las redondea, y quedaría una rayita entre dos.
+     * Devuelve dónde termina.
+     */
+    const put = (img: Phaser.GameObjects.Image, atX: number, atY: number, k = MINI): number => {
+      const x = Math.round(atX);
+      const y = Math.round(atY);
+      img.setOrigin(0).setPosition(left + x, top + y).setScale(img.scaleX * k, img.scaleY * k);
+      // El recorte va en píxeles del dibujo.
+      const cut = (at: number, size: number, max: number, s: number): [number, number] => {
+        const from = Math.max(0, -at);
+        return [from / s, Math.max(0, Math.min(size, max - at) - from) / s];
+      };
+      const [cx, cw] = cut(x, img.displayWidth, w, img.scaleX);
+      const [cy, ch] = cut(y, img.displayHeight, h, img.scaleY);
+      img.setCrop(cx, cy, cw, ch);
+      return x + img.displayWidth;
+    };
+    const art = (key: string, frame?: string) => fitToTexture(this.add.image(0, 0, key, frame));
+    /** Repite un dibujo de punta a punta. */
+    const row = (key: string, y: number, period: number, from = 0) => {
+      for (let x = from; x < w; x += period * MINI) put(art(key), x, y);
+    };
+    /** Donde las casas apoyan en la vereda. */
+    const base = h - 9;
+    if ([TEX.claySky('day'), TEX.clayCity, TEX.claySkyThings].every((k) => this.textures.exists(k))) {
+      put(art(TEX.claySky('day')), -70, -8, 1);
+      put(art(TEX.claySkyThings, 'nube-3'), 206, 1, 0.7);
+      row(TEX.clayCity, base - (LAYOUT.facadeBaseY - CITY_TOP) * MINI, CITY_PERIOD, -40);
+    } else put(art(TEX.skyline), -40, h - 100, 1);
+    // La vereda empieza apenas por debajo de las casas.
+    if (this.textures.exists(TEX.claySidewalk)) row(TEX.claySidewalk, base - 1, GROUND_PERIOD);
+    else row(TEX.sidewalk, base - 1, 64);
+    const ids = houseSetFor(this.barrio.theme).postcard;
+    // Cada casa se monta 1 unidad sobre la anterior. Van centradas: las de las puntas quedan cortadas por el marco.
+    let x = (w + ids.length - 1 - ids.reduce((sum, id) => sum + HOUSES[id].w, 0) * MINI) / 2;
+    for (const id of ids) x = put(addHouse(this, id, false, 0, 0), x, base - HOUSE_HEIGHT * MINI) - 1;
   }
 
   private buildCard(i: number): void {
@@ -163,9 +199,10 @@ export class BarrioScene extends Phaser.Scene {
       card.timeText = addText(this, -36, top + 78, '', { outline: false });
       parts.push(card.timeText);
     } else {
-      // El velo va debajo del nombre; si el nombre ocupa dos renglones, el candado se achica para no pisarlo.
+      // El velo empieza debajo del nombre; si el nombre ocupa dos renglones, el candado se achica para no pisarlo.
       const twoLines = name.height > 14;
-      parts.push(this.add.rectangle(0, top + 65, CARD_W - 8, 46, 0x120c18, 0.5));
+      const veil = twoLines ? 48 : 42;
+      parts.push(this.add.rectangle(0, top + veil, CARD_W - 8, 88 - veil, 0x120c18, 0.5).setOrigin(0.5, 0));
       parts.push(addIcon(this, 0, top + (twoLines ? 56 : 54), ICON_FRAMES.lock, twoLines ? 1.5 : 2));
       parts.push(addText(this, 0, top + 67, TEXTS2.barrio.locked, { color: UI_COLORS.cream, origin: [0.5, 0], align: 'center', maxWidth: CARD_W - 20 }));
     }

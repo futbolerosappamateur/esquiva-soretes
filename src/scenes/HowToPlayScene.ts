@@ -4,9 +4,12 @@ import { UI_COLORS } from '../config/palette';
 import { TEXTS } from '../config/texts';
 import { OBSTACLE_TYPES, type ObstacleTypeId } from '../entities/obstacles/ObstacleTypes';
 import { ANIM } from '../graphics/animations';
-import { FX_FRAMES, TEX } from '../graphics/keys';
-import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
+import { clayPoopFor, URBAN_KEYS } from '../data/urban';
+import { TEX } from '../graphics/keys';
+import { standUp } from '../graphics/people';
+import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
+import { addShadow } from '../graphics/shadow';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
 import { addDim, addPanel } from '../ui/Panel';
@@ -76,18 +79,17 @@ export class HowToPlayScene extends Phaser.Scene {
     this.subtitle.setText(TEXTS.howTo.pageControls);
     this.keep(addText(this, cx, 60, TEXTS.howTo.goal, { color: UI_COLORS.cream, origin: [0.5, 0] }));
     TEXTS.howTo.keyboard.forEach(([key, action], i) => {
-      const y = 74 + i * 11;
+      const y = 73 + i * 10;
       this.keep(addText(this, 58, y, key, { color: UI_COLORS.yellow }));
       this.keep(addText(this, 124, y, action, { color: UI_COLORS.white }));
     });
     this.keep(addText(this, cx, 166, TEXTS.howTo.ghosting, { color: UI_COLORS.orange, origin: [0.5, 0], align: 'center', maxWidth: 380 }));
-    this.keep(addText(this, cx, 184, TEXTS.howTo.touch, { color: UI_COLORS.celeste, origin: [0.5, 0], align: 'center', maxWidth: 380 }));
-    this.keep(addText(this, cx, 208, 'TIP: EL MOVIMIENTO VERTICAL ES PROFUNDIDAD, NO UN SALTO.', { outline: false, color: UI_COLORS.gray, origin: [0.5, 0] }));
+    this.keep(addText(this, cx, 181, TEXTS.howTo.touch, { color: UI_COLORS.celeste, origin: [0.5, 0], align: 'center', maxWidth: 380 }));
+    this.keep(addText(this, cx, 210, 'TIP: EL MOVIMIENTO VERTICAL ES PROFUNDIDAD, NO UN SALTO.', { outline: false, color: UI_COLORS.gray, origin: [0.5, 0] }));
 
-    const shadow = this.keep(this.add.image(390, 150, TEX.fx, FX_FRAMES.shadow).setAlpha(0.3));
-    const runner = this.keep(fitToTexture(this.add.sprite(390, 150, TEX.player(0), 'run0').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY)));
+    this.keep(addShadow(this, 390, 150).setDepth(0));
+    const runner = this.keep(standUp(this.add.sprite(390, 150, TEX.player(0), 'run0'), PLAYER_FEET));
     runner.play(ANIM.player(0, 'run'));
-    void shadow;
   }
 
   private renderObstacles(): void {
@@ -95,10 +97,12 @@ export class HowToPlayScene extends Phaser.Scene {
     this.subtitle.setText(TEXTS.howTo.pageObstacles);
     TEXTS.howTo.obstacles.forEach(([name, desc], i) => {
       const y = 60 + i * 25;
-      const def = OBSTACLE_TYPES[ICONS[i]];
-      const v = def.variants[0];
-      this.keep(this.add.image(78, y + 10, v.texture, v.frame).setOrigin(0.5, 0.5));
-      if (ICONS[i] === 'camo') this.keep(this.add.image(78, y + 13, TEX.leafCover).setOrigin(0.5, 0.5));
+      // El mismo dibujo que en la vereda: el de plastilina, si está cargado (el gigante, achicado para que entre en su renglón).
+      const clay = this.textures.exists(URBAN_KEYS.urbanos) ? clayPoopFor(ICONS[i], 0, 0, 0) : null;
+      const v = OBSTACLE_TYPES[ICONS[i]].variants[0];
+      if (clay) this.keep(this.add.image(78, y + 10, URBAN_KEYS.urbanos, clay.frame).setScale(Math.min(1 / clay.ppu, 23 / clay.h)));
+      else this.keep(fitToTexture(this.add.image(78, y + 10, v.texture, v.frame)));
+      if (ICONS[i] === 'camo') this.keep(fitToTexture(this.add.image(78, y + 13, TEX.leafCover)).setOrigin(0.5, 0.5));
       this.keep(addText(this, 104, y, name, { color: UI_COLORS.yellow }));
       this.keep(addText(this, 104, y + 10, desc, { color: UI_COLORS.white }));
     });

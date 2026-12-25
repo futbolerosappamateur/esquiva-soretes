@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
-import { DEPTH } from '../config/constants';
-import { ANIM } from '../graphics/animations';
-import { FX_FRAMES, TEX } from '../graphics/keys';
+import { NPC_ANIM, TEX } from '../graphics/keys';
+import { paceWalk, personMeta, standUp } from '../graphics/people';
+import { addShadow } from '../graphics/shadow';
 import { NPC_FRAME } from '../graphics/textures/npcTextures';
 import { SpeechBubble } from '../ui/speechBubble';
 import { Pedestrian, type CrowdBlocker, type CrowdPlayer } from '../world/crowd';
+import { crowdLooks } from '../world/crowdLooks';
 import type { CrowdPlacement, NpcKind } from '../world/LevelLayout';
 
 export interface CrowdEvents {
@@ -13,8 +14,10 @@ export interface CrowdEvents {
 }
 
 const COMPLAINTS = ['¡EPA, NENE!', '¡MIRÁ POR DÓNDE ANDÁS!', '¡QUÉ APURO!', '¡ESTOS PIBES!', '¡PERMISO, EH!'];
-const TEXTURES: Record<NpcKind, string> = { walker: TEX.npcWalker, lady: TEX.npcLady, tourist: TEX.npcTourist };
-const ANIMS: Record<NpcKind, string> = { walker: ANIM.walker, lady: ANIM.lady, tourist: ANIM.tourist };
+/** Altura (u) del globito sobre los pies: los de plastilina son más altos que los pixelados. */
+const BUBBLE = { clay: 59, pixel: 46 };
+/** Cuánto dura la cara de enojo después de un choque (s). */
+const ANGRY_TIME = 1.4;
 /** Distancia (px) a la cámara desde la que la gente esquiva con cuidado; más lejos sólo camina. */
 const ACTIVE_MARGIN = 220;
 
@@ -24,6 +27,10 @@ interface Person {
   shadow: Phaser.GameObjects.Image;
   bubble?: SpeechBubble;
   walking: boolean;
+  anim: string;
+  /** Es de plastilina: tiene cuadros para esperar y para quejarse. */
+  clay: boolean;
+  angry: number;
 }
 
 /**
@@ -44,18 +51,21 @@ export class CrowdSystem {
     private readonly events: CrowdEvents,
   ) {
     this.blockers = [...blockers].sort((a, b) => a.x - b.x);
-    for (const p of placements) {
+    const looks = crowdLooks(placements);
+    placements.forEach((p, i) => {
       const logic = new Pedestrian(p);
-      const shadow = scene.add.image(p.x, p.y, TEX.fx, FX_FRAMES.shadow).setAlpha(0.3).setDepth(DEPTH.shadow);
-      const sprite = scene.add
-        .sprite(p.x, p.y, TEXTURES[p.kind], 'walk0')
-        .setOrigin(0.5, (NPC_FRAME.groundY + 1) / NPC_FRAME.h)
+      const shadow = addShadow(scene, p.x, p.y);
+      // Si no llegó el dibujo de plastilina, queda el pixelado de siempre (hay uno por tipo).
+      const look = scene.textures.exists(TEX.npc(looks[i])) ? looks[i] : p.kind;
+      const sprite = standUp(scene.add.sprite(p.x, p.y, TEX.npc(look), 'walk0'), { x: 0.5, y: (NPC_FRAME.groundY + 1) / NPC_FRAME.h })
         .setDepth(p.y)
         .setFlipX(p.dir < 0);
-      sprite.play({ key: ANIMS[p.kind], startFrame: Math.floor(p.x) % 2 });
+      const anim = NPC_ANIM.walk(look);
+      sprite.play({ key: anim, startFrame: Math.floor(p.x) % 2 });
+      paceWalk(sprite, p.speed);
       if (tint !== 0xffffff) sprite.setTint(tint);
-      this.people.push({ logic, sprite, shadow, walking: true });
-    }
+      this.people.push({ logic, sprite, shadow, walking: true, anim, clay: personMeta(sprite.texture) !== null, angry: 0 });
+    });
   }
 
   get count(): number {
@@ -80,25 +90,28 @@ export class CrowdSystem {
         const step = l.update(dt, this.nearby(person), player, vulnerable);
         if (step.bumped) {
           this.events.onBump(l.x, l.y, l.placement.kind);
+          person.angry = ANGRY_TIME;
           this.say(person, COMPLAINTS[Math.floor(l.x + l.y) % COMPLAINTS.length]);
         }
       } else {
         // Lejos de la cámara nadie la ve: camina derecho (sin buscar qué esquivar).
         l.update(dt, [], null, false);
       }
+      const wasAngry = person.angry > 0;
+      person.angry = Math.max(0, person.angry - dt);
       const onScreen = l.x > left - 40 && l.x < right + 40;
       person.sprite.setVisible(onScreen);
       person.shadow.setVisible(onScreen);
       if (!onScreen) continue;
-      const x = Math.round(l.x);
-      const y = Math.round(l.y);
-      person.sprite.setPosition(x, y).setDepth(l.y).setFlipX(l.dir < 0);
-      person.shadow.setPosition(x, y);
-      person.bubble?.setPosition(x, y - 46);
-      if (l.walking !== person.walking) {
+      person.sprite.setPosition(l.x, l.y).setDepth(l.y).setFlipX(l.dir < 0);
+      person.shadow.setPosition(l.x, l.y);
+      person.bubble?.setPosition(l.x, l.y - (person.clay ? BUBBLE.clay : BUBBLE.pixel));
+      if (l.walking !== person.walking || (!l.walking && wasAngry && person.angry <= 0)) {
         person.walking = l.walking;
-        if (l.walking) person.sprite.play({ key: ANIMS[l.placement.kind], startFrame: 1 });
-        else person.sprite.stop().setFrame('walk0');
+        if (l.walking) {
+          person.sprite.play({ key: person.anim, startFrame: 1 });
+          paceWalk(person.sprite, l.placement.speed);
+        } else person.sprite.stop().setFrame(!person.clay ? 'walk0' : person.angry > 0 ? 'queja' : 'quieto');
       }
     }
   }
@@ -125,7 +138,7 @@ export class CrowdSystem {
 
   private say(person: Person, text: string): void {
     person.bubble?.destroy();
-    person.bubble = new SpeechBubble(this.scene, person.logic.x, person.logic.y - 46, text, 1800);
+    person.bubble = new SpeechBubble(this.scene, person.logic.x, person.logic.y - (person.clay ? BUBBLE.clay : BUBBLE.pixel), text, 1800);
   }
 
   destroy(): void {

@@ -8,8 +8,10 @@ import { saveStore } from '../core/save';
 import { getBarrio } from '../data/campaign';
 import { ANIM } from '../graphics/animations';
 import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
-import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
+import { heightOf, standUp } from '../graphics/people';
 import { fitToTexture } from '../graphics/renderScale';
+import { PLAYER_FEET } from '../graphics/textures/playerTextures';
+import { addShadow } from '../graphics/shadow';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
 import { addText } from '../ui/text';
@@ -40,13 +42,16 @@ export class BarrioCompleteScene extends Phaser.Scene {
     this.tweens.add({ targets: title, scale: { from: 0.8, to: 2 }, duration: 500, ease: 'Back.easeOut' });
     addText(this, cx, 34, barrio?.name ?? '', { scale: 3, color: UI_COLORS.white, origin: [0.5, 0] });
 
-    const badge = addIcon(this, cx, 112, ICON_FRAMES.badge, 4);
+    // La de plastilina viene dibujada al doble: en grande se ve nítida.
+    const clayBadge = this.textures.exists(TEX.clayIcons) && this.textures.get(TEX.clayIcons).has(ICON_FRAMES.badgeBig);
+    const badge = clayBadge ? addIcon(this, cx, 112, ICON_FRAMES.badgeBig, 2) : addIcon(this, cx, 112, ICON_FRAMES.badge, 4);
     this.tweens.add({ targets: badge, angle: { from: -8, to: 8 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    // El personaje festeja.
-    const hero = fitToTexture(this.add.sprite(cx - 96, 178, TEX.player(0), 'win0').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY), 2);
+    // El personaje festeja, al doble (un adulto un poco menos: con los brazos en alto llegaría al título).
+    const tall = heightOf(this.textures.get(TEX.player(0)), 'win0') ?? 0;
+    const hero = standUp(this.add.sprite(cx - 96, 178, TEX.player(0), 'win0'), PLAYER_FEET, Math.min(2, 100 / Math.max(50, tall)));
     hero.play(ANIM.player(0, 'win'));
-    this.add.image(cx - 96, 178, TEX.fx, FX_FRAMES.shadow).setScale(2).setAlpha(0.3).setDepth(-1);
+    addShadow(this, cx - 96, 178, 2).setDepth(-1);
 
     if (barrio) {
       const { stars, max } = barrioStars(saveStore.get(), barrio);
@@ -59,7 +64,7 @@ export class BarrioCompleteScene extends Phaser.Scene {
 
     // Papel picado.
     for (let i = 0; i < 40; i++) {
-      const c = this.add.image(Math.random() * GAME_WIDTH, -10 - Math.random() * 120, TEX.fx, FX_FRAMES.confetti).setTint([0xffd23f, 0xff5a4e, 0x6fe07a, 0x8fd6ff, 0xd96f8f][i % 5]);
+      const c = fitToTexture(this.add.image(Math.random() * GAME_WIDTH, -10 - Math.random() * 120, TEX.fx, FX_FRAMES.confetti)).setTint([0xffd23f, 0xff5a4e, 0x6fe07a, 0x8fd6ff, 0xd96f8f][i % 5]);
       this.tweens.add({ targets: c, y: GAME_HEIGHT + 10, x: c.x + (Math.random() * 40 - 20), angle: 360, duration: 2200 + Math.random() * 1800, delay: Math.random() * 1200, repeat: -1 });
     }
 

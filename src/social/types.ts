@@ -1,4 +1,5 @@
 import type { AchievementCounts } from '../data/achievements';
+import type { ItemId, ItemStock } from '../data/shop';
 import type { GameMode } from '../core/leaderboard';
 
 /**
@@ -43,7 +44,10 @@ export interface ProfileState {
   stats: OnlineStats;
   levels: Record<string, { completed: boolean; stars: number; bestScore: number; plays: number; source: 'game' | 'import' }>;
   achievements: AchievementCounts;
-  characters: { id: string; source: 'starter' | 'challenge' | 'import' }[];
+  /** 'challenge' = por su desafío; 'coins' = por el total de monedas juntadas. */
+  characters: { id: string; source: 'starter' | 'challenge' | 'coins' | 'import' }[];
+  /** Objetos de la tienda que tiene (un servidor sin la tienda no lo manda). */
+  items?: Record<string, number>;
   badges: { id: string; earnedAt: string }[];
   missionRewards: string[];
 }
@@ -80,6 +84,8 @@ export interface RunReport {
   startBlock: number;
   blocksCompleted: number;
   shoesLeft: number;
+  /** Objetos de la tienda que hicieron efecto en este intento (las partidas en cola de versiones anteriores no lo traen). */
+  itemsUsed?: ItemId[];
   breakdown: { distance: number; dodge: number; bonus: number; penalty: number; crossing: number; speed: number };
   /** Totales de la partida (para validar contra el nivel). */
   counts: { dodged: number; bestStreak: number; closeCalls: number; crossings: number; carHits: number; missions: number };
@@ -185,6 +191,9 @@ export interface ProfileCard {
 export interface ImportPayload {
   levels: Record<string, { completed: boolean; stars: number; bestScore: number; plays: number }>;
   coins: number;
+  /** Total juntado desde el principio (el que destraba personajes). */
+  coinsEarned: number;
+  items: ItemStock;
   achievements: AchievementCounts;
   missionRewards: string[];
   records: { id: string; levelId: string; mode: GameMode; characterId: string; timeMs: number | null; score: number; date: string; assisted: boolean }[];

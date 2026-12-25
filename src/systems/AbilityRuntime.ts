@@ -2,11 +2,11 @@ import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import type { SfxName } from '../audio/sfx';
 import { SFX } from '../audio/sfx';
-import { PASSIVE_TUNING } from '../config/balance';
+import { ITEM_TUNING, PASSIVE_TUNING } from '../config/balance';
 import { DEPTH, LAYOUT } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import type { Ability, AbilityFx, AbilityHost, AbilityWorld, ActivationResult } from '../abilities/Ability';
-import { combineMods, createAbility } from '../abilities/abilities';
+import { combineMods, createAbility, SPINACH_MODS, strongestMods } from '../abilities/abilities';
 import { PassiveController } from '../abilities/passives';
 import { ABILITIES, abilityDuration } from '../data/abilities';
 import type { CharacterDef } from '../data/characters';
@@ -15,6 +15,9 @@ import type { ObstacleManager } from '../entities/obstacles/ObstacleManager';
 import type { Player } from '../entities/Player';
 import type { BlockedFn, MotorBounds } from '../entities/PlayerMotor';
 import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
+import { spotOf } from '../graphics/people';
+import { fitToTexture } from '../graphics/renderScale';
+import { addIcon } from '../graphics/textures/uiTextures';
 import type { InputController } from '../input/InputController';
 import type { CrossingSystem } from '../world/crossing/CrossingSystem';
 import type { WorldView } from '../world/WorldView';
@@ -69,6 +72,9 @@ export class AbilityRuntime implements AbilityHost {
   private readonly puddles: Puddle[] = [];
   private clock = 0;
   private lines: { color: number; timer: number } | null = null;
+  /** Segundos que le quedan a la lata de espinaca, y sus rayitas verdes. */
+  private boostLeft = 0;
+  private readonly boostLines = { color: 0x7be36b, timer: 0 };
   private water: { dir: 1 | -1; timer: number } | null = null;
   private readonly temp: Phaser.GameObjects.GameObject[] = [];
 
@@ -123,6 +129,17 @@ export class AbilityRuntime implements AbilityHost {
     return res;
   }
 
+  /** Abre la lata de espinaca: turbo por unos segundos, con cualquier personaje y sin tocar la recarga de su poder. */
+  startBoost(): void {
+    this.boostLeft = ITEM_TUNING.espinaca.duration;
+    this.d.player.showSpecial(0.35);
+  }
+
+  /** Cuánto queda del turbo de la espinaca (1 = recién abierta, 0 = nada). */
+  get boost(): number {
+    return this.boostLeft / ITEM_TUNING.espinaca.duration;
+  }
+
   /** Salto pedido en el aire: lo usa el salto doble. */
   handleAirJump(): boolean {
     return this.ability?.onAirJump(this) ?? false;
@@ -153,7 +170,10 @@ export class AbilityRuntime implements AbilityHost {
       this.d.say('¡SE ENREDARON LAS CORREAS!', UI_COLORS.orange);
       audio.play('tangle');
     }
-    m.mods = combineMods(this.ability?.mods() ?? {}, this.passive.mods());
+    // La espinaca corre sólo con el control del personaje: un tropezón no la gasta.
+    if (this.boostLeft > 0 && this.canAct) this.boostLeft = Math.max(0, this.boostLeft - dt);
+    const power = this.ability?.mods() ?? {};
+    m.mods = combineMods(this.boostLeft > 0 ? strongestMods(power, SPINACH_MODS) : power, this.passive.mods());
     this.d.mission.blocked = this.blocksPickups;
 
     // Pasiva del paseador: los perros "huelen" los soretes escondidos cercanos.
@@ -180,6 +200,7 @@ export class AbilityRuntime implements AbilityHost {
     this.ability?.reset(null);
     this.passive.reset();
     this.motor.mods = combineMods();
+    this.boostLeft = 0;
     this.lines = null;
     this.water = null;
     this.markers.forEach((m) => m.img.destroy());
@@ -228,7 +249,7 @@ export class AbilityRuntime implements AbilityHost {
       },
       addPuddle: (x, y) => {
         const py = Phaser.Math.Clamp(y, LAYOUT.walkMinY + 2, LAYOUT.walkMaxY - 2);
-        const img = this.d.scene.add.image(x, py, TEX.icons, ICON_FRAMES.puddle).setDepth(DEPTH.groundDecal + 2).setAlpha(0.85);
+        const img = addIcon(this.d.scene, x, py, ICON_FRAMES.puddle).setDepth(DEPTH.groundDecal + 2).setAlpha(0.85);
         this.puddles.push({ x, y: py, img, until: this.clock + 9 });
       },
       crossingAhead: () => {
@@ -246,12 +267,12 @@ export class AbilityRuntime implements AbilityHost {
       prev.until = Math.max(prev.until, this.clock + seconds);
       return;
     }
-    const img = this.d.scene.add.image(o.x, o.y - 20, TEX.icons, ICON_FRAMES.paw).setDepth(DEPTH.floatingText - 2);
+    const img = addIcon(this.d.scene, o.x, o.y - 20, ICON_FRAMES.paw).setDepth(DEPTH.floatingText - 2);
     this.markers.set(o, { img, until: this.clock + seconds });
   }
 
   private updateMarkers(): void {
-    const bob = Math.round(Math.sin(this.clock * 6) * 2);
+    const bob = Math.sin(this.clock * 6) * 2;
     for (const [o, m] of this.markers) {
       if (m.until <= this.clock || o.state !== 'active') {
         m.img.destroy();
@@ -321,9 +342,10 @@ export class AbilityRuntime implements AbilityHost {
         this.water = on ? { dir, timer: 0 } : null;
       },
       whistle: () => {
-        this.d.effects.popup(player.x, player.y - 56, '¡PRRRIIIP!', UI_COLORS.white);
+        this.d.effects.popup(player.x, player.over(12), '¡PRRRIIIP!', UI_COLORS.white);
+        const mouth = spotOf(player.sprite, 'mouth') ?? { x: player.x + 6, y: player.y - 34 };
         for (let k = 0; k < 3; k++) {
-          const ring = scene.add.circle(player.x + 6, player.y - 34, 6).setStrokeStyle(1, 0xffffff, 0.8).setDepth(DEPTH.effects);
+          const ring = scene.add.circle(mouth.x, mouth.y, 6).setStrokeStyle(1, 0xffffff, 0.8).setDepth(DEPTH.effects);
           scene.tweens.add({ targets: ring, scale: 4, alpha: 0, delay: k * 120, duration: 420, onComplete: () => ring.destroy() });
         }
       },
@@ -334,14 +356,15 @@ export class AbilityRuntime implements AbilityHost {
   }
 
   private updateLines(dt: number): void {
-    if (!this.lines) return;
-    this.lines.timer -= dt;
-    if (this.lines.timer > 0) return;
-    this.lines.timer = 0.045;
+    const lines = this.lines ?? (this.boostLeft > 0 && this.canAct ? this.boostLines : null);
+    if (!lines) return;
+    lines.timer -= dt;
+    if (lines.timer > 0) return;
+    lines.timer = 0.045;
     const p = this.d.player;
     const back = -p.facing;
-    const y = p.y - p.z - 6 - Math.random() * 26;
-    const line = this.d.scene.add.rectangle(p.x + back * (6 + Math.random() * 8), y, 10 + Math.random() * 8, 1, this.lines.color, 0.9).setDepth(p.y - 0.2);
+    const y = p.y - p.z - 6 - Math.random() * (p.tall - 18);
+    const line = this.d.scene.add.rectangle(p.x + back * (6 + Math.random() * 8), y, 10 + Math.random() * 8, 1, lines.color, 0.9).setDepth(p.y - 0.2);
     this.d.scene.tweens.add({ targets: line, x: line.x + back * 26, alpha: 0, duration: 220, onComplete: () => line.destroy() });
   }
 
@@ -352,8 +375,9 @@ export class AbilityRuntime implements AbilityHost {
     this.water.timer = 0.03;
     const p = this.d.player;
     const dir = this.water.dir;
-    const drop = this.d.scene.add
-      .image(p.x + dir * 12, p.y - p.z - 22, TEX.fx, FX_FRAMES.drop)
+    // Sale de la punta de la manguera, siempre para el lado al que apuntó (aunque se dé vuelta).
+    const nozzle = spotOf(p.sprite, 'nozzle') ?? { x: p.x + 12, y: p.y - p.z - 22 };
+    const drop = fitToTexture(this.d.scene.add.image(p.x + dir * Math.abs(nozzle.x - p.x), nozzle.y, TEX.fx, FX_FRAMES.drop))
       .setTint(0x8fd6ff)
       .setDepth(p.y + 1);
     this.d.scene.tweens.add({

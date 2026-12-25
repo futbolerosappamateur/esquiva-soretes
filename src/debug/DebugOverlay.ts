@@ -21,9 +21,15 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?transito=prueba    sólo dos autos, uno por carril (para revisar alturas, tamaño y perspectiva); ?transito=no, sin autos
  *   ?evento=mach5       fuerza un acontecimiento especial (mach5, delorean, kombi o jurassic) y lo repite
  *   (estos dos últimos, sólo en desarrollo o con ?debug)
+ *   ?objetos=todos      en un nivel, da los objetos de la tienda sin comprarlos (o =espinaca,botas); la partida no
+ *                       cuenta para los récords (en desarrollo o con ?debug)
  *   ?prueba=arboles     todos los árboles animados, junto a los quietos de siempre (en desarrollo o con ?debug)
  *   ?arbol=todos        en un nivel, todos los dibujos con brisa; ?arbol=naranjo-gato (o el id de otro) hace que todos
  *                       los eventos del nivel sean ese; ?arbol=no, todos quietos (en desarrollo o con ?debug)
+ *   ?avisos=casa-toby   en un nivel, todas las carteleras con ese aviso (no se cuentan las vistas); ?avisos=no, sin
+ *                       carteleras (en desarrollo o con ?debug)
+ *   ?casas=pixel        en un nivel, las casas provisionales de antes (y sin carteleras), para comparar (en desarrollo
+ *                       o con ?debug)
  *   ?prueba=musica      el tema del juego en todos los géneros, para escucharlos uno por uno (en desarrollo o con ?debug)
  *   ?musica=tango       en un nivel, suena ese género en vez del de su barrio; ?musica=villa-crespo, la música de
  *                       ese otro barrio (en desarrollo o con ?debug)
@@ -53,8 +59,14 @@ export interface DebugFlags {
   event: string | null;
   /** Animales: una especie, una variante, 'perseguidor', 'todos' o 'no' (?animal=). */
   animal: string | null;
+  /** Objetos de la tienda para probar sin comprarlos: 'todos' o una lista (?objetos=espinaca,botas). */
+  items: string | null;
   /** Árboles animados: 'todos', el id de uno o 'no' (?arbol=). */
   tree: string | null;
+  /** Avisos de las carteleras: el id de uno para que salga en todas, o 'no' (?avisos=). */
+  ads: string | null;
+  /** 'pixel': las casas provisionales de antes, para comparar (?casas=). */
+  houses: string | null;
   /** Música del nivel en vez de la de su barrio: un género (?musica=tango) u otro barrio (?musica=villa-crespo). */
   music: string | null;
 }
@@ -81,12 +93,18 @@ function readFlags(): DebugFlags {
     traffic: params.get('transito'),
     event: params.get('evento'),
     animal: params.get('animal'),
+    items: params.get('objetos'),
     tree: params.get('arbol'),
+    ads: params.get('avisos'),
+    houses: params.get('casas'),
     music: params.get('musica'),
   };
 }
 
 export const debugFlags = readFlags();
+
+/** ?casas=pixel: se piden las casas provisionales (en desarrollo o con ?debug). */
+export const pixelHouses = (): boolean => debugFlags.houses === 'pixel' && (import.meta.env.DEV || debugFlags.enabled);
 
 export class DebugOverlay {
   private readonly g: Phaser.GameObjects.Graphics;

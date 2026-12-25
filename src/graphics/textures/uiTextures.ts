@@ -145,7 +145,7 @@ const BUTTON_COLORS: Record<ButtonState, { fill: string; light: string; dark: st
 };
 
 /** Lienzo con detalle: se dibuja en unidades del juego y queda a ASSET_SCALE píxeles por unidad. */
-function hiResTexture(
+export function hiResTexture(
   textures: Phaser.Textures.TextureManager,
   key: string,
   w: number,
@@ -865,6 +865,119 @@ const trophyIcon: IconPainter = (ctx) => {
   ctx.stroke();
 };
 
+// Los objetos de la tienda: se ven sólo si no se cargó su versión de plastilina (npm run objetos).
+
+/** Broche de la ropa: dos maderitas y el resorte. */
+const brocheIcon: IconPainter = (ctx) => {
+  const leg = (dir: 1 | -1) => {
+    ctx.beginPath();
+    ctx.moveTo(7 + dir * 0.35, 6.4);
+    ctx.lineTo(7 + dir * 1.1, 1.2);
+    ctx.lineTo(7 + dir * 4, 1.5);
+    ctx.lineTo(7 + dir * 3.6, 8.2);
+    ctx.lineTo(7 + dir * 2.7, 14.6);
+    ctx.lineTo(7 + dir * 0.4, 14.6);
+    ctx.closePath();
+    inkAndFill(ctx, vgrad(ctx, 1.2, 14.6, ['#f6cf8e', '#e2ab5c', '#c4873c']), 1.4);
+  };
+  leg(-1);
+  leg(1);
+  ctx.lineCap = 'round';
+  const spring = (width: number, color: string) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(3.1, 7.7);
+    ctx.lineTo(10.9, 7.7);
+    ctx.stroke();
+  };
+  spring(3.4, OUT);
+  spring(1.9, '#c4c8d2');
+  ctx.strokeStyle = '#fff1cf';
+  ctx.lineWidth = 0.7;
+  ctx.beginPath();
+  ctx.moveTo(4.5, 2.7);
+  ctx.lineTo(4.7, 5.2);
+  ctx.moveTo(9.7, 2.7);
+  ctx.lineTo(9.5, 5.2);
+  ctx.stroke();
+};
+
+/** Lata de espinaca: metal, etiqueta verde y una hoja. */
+const espinacaIcon: IconPainter = (ctx) => {
+  roundRect(ctx, 1.4, 1.6, 11.2, 13, 2);
+  inkAndFill(ctx, vgrad(ctx, 1.6, 14.6, ['#eef1f6', '#c4c8d2', '#9298a6']), 1.5);
+  ctx.beginPath();
+  ctx.rect(1.4, 4.6, 11.2, 7.4);
+  ctx.fillStyle = vgrad(ctx, 4.6, 12, ['#4fae49', '#2f8a3c']);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.globalAlpha = 0.35;
+  ctx.fillRect(2.6, 2.4, 1.3, 11.4);
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.moveTo(4.6, 11);
+  ctx.quadraticCurveTo(3.6, 6, 9.9, 5.6);
+  ctx.quadraticCurveTo(10.4, 10.8, 4.6, 11);
+  ctx.closePath();
+  ctx.fillStyle = '#d5f58c';
+  ctx.fill();
+  ctx.strokeStyle = '#2f6b35';
+  ctx.lineWidth = 0.7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(4.4, 11.3);
+  ctx.lineTo(8.8, 6.8);
+  ctx.stroke();
+};
+
+/** Botas de lluvia amarillas: la de atrás asoma. */
+const botasIcon: IconPainter = (ctx) => {
+  const boot = (dx: number, stops: string[]) => {
+    ctx.beginPath();
+    ctx.moveTo(dx + 1, 1.3);
+    ctx.lineTo(dx + 6, 1.3);
+    ctx.lineTo(dx + 6, 7.2);
+    ctx.quadraticCurveTo(dx + 10.4, 7.6, dx + 10.6, 11.2);
+    ctx.lineTo(dx + 10.6, 13);
+    ctx.lineTo(dx + 1, 13);
+    ctx.closePath();
+    inkAndFill(ctx, vgrad(ctx, 1.3, 13, stops), 1.5);
+    ctx.fillStyle = '#8a5a14';
+    ctx.fillRect(dx + 1, 11.6, 9.6, 1.4);
+  };
+  boot(4.2, ['#e0a51e', '#c98a1b']);
+  boot(0.4, ['#ffe066', '#ffd23f', '#f0a020']);
+  ctx.fillStyle = '#fff6c4';
+  ctx.fillRect(2.5, 3.4, 1, 5);
+  ctx.fillStyle = '#e8433a';
+  ctx.fillRect(1.4, 1.3, 5, 1.5);
+};
+
+/** Alfajor de maicena, visto un poco de arriba: dos tapitas, mucho dulce de leche y el coco pegado. */
+const alfajorIcon: IconPainter = (ctx) => {
+  const cx = 8;
+  const disc = (y0: number, y1: number, rx: number, ry: number, stops: string[]) => {
+    ctx.beginPath();
+    ctx.moveTo(cx - rx, y0);
+    ctx.lineTo(cx - rx, y1);
+    ctx.ellipse(cx, y1, rx, ry, 0, Math.PI, 0, true);
+    ctx.lineTo(cx + rx, y0);
+    ctx.ellipse(cx, y0, rx, ry, 0, 0, -Math.PI, true);
+    ctx.closePath();
+    inkAndFill(ctx, vgrad(ctx, y0 - ry, y1 + ry, stops), 1.4);
+  };
+  disc(9.8, 11.6, 6.5, 2.2, ['#f3d79a', '#e9c884', '#d3a95e']);
+  disc(6.8, 9.7, 6.9, 2.3, ['#c9772b', '#b8662a', '#8f4a1b']);
+  ctx.fillStyle = '#ffffff';
+  for (const [x, y] of [[1.7, 8], [2.9, 10.1], [4.6, 9.4], [5.7, 11.3], [7.6, 10.1], [9.4, 11.2], [10.9, 9.6], [12.6, 10.3], [13.6, 8.1]]) ctx.fillRect(x, y, 1, 0.7);
+  disc(3.9, 5.9, 6.5, 2.2, ['#fff3d6', '#f3d79a', '#dcb56c']);
+  ctx.beginPath();
+  ctx.ellipse(cx, 3.9, 5.7, 1.6, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff8e6';
+  ctx.fill();
+};
+
 /** Íconos con versión suave: nombre del cuadro → tamaño (el mismo que el pixelado) y dibujo. */
 const HD_ICONS: { name: string; w: number; h: number; paint: IconPainter }[] = [
   { name: ICON_FRAMES.coin, w: 9, h: 9, paint: coinIcon },
@@ -881,6 +994,10 @@ const HD_ICONS: { name: string; w: number; h: number; paint: IconPainter }[] = [
   { name: ICON_FRAMES.leaf, w: 10, h: 10, paint: leafIcon },
   { name: ICON_FRAMES.clock, w: 11, h: 11, paint: clockIcon },
   { name: ICON_FRAMES.trophy, w: 12, h: 12, paint: trophyIcon },
+  { name: ICON_FRAMES.itemBroche, w: 14, h: 16, paint: brocheIcon },
+  { name: ICON_FRAMES.itemEspinaca, w: 14, h: 16, paint: espinacaIcon },
+  { name: ICON_FRAMES.itemBotas, w: 16, h: 14, paint: botasIcon },
+  { name: ICON_FRAMES.itemAlfajor, w: 16, h: 15, paint: alfajorIcon },
 ];
 
 function drawHdIcons(textures: Phaser.Textures.TextureManager): void {
@@ -910,13 +1027,16 @@ function drawHdIcons(textures: Phaser.Textures.TextureManager): void {
   );
 }
 
+/** En qué hoja está un ícono: la de plastilina, la dibujada con detalle o la pixelada. */
+export function iconTexture(textures: Phaser.Textures.TextureManager, frame: string): string {
+  return [TEX.clayIcons, TEX.clayControls, TEX.iconsHd, TEX.icons].find((key) => textures.exists(key) && textures.get(key).has(frame)) ?? TEX.ui;
+}
+
 /**
- * Ícono de interfaz en (x, y), a `scale` veces su tamaño: el dibujado con
- * detalle si existe, si no el pixelado. Para animar su escala, partir de
- * `img.scaleX` (ya incluye el ajuste al detalle de la textura).
+ * Ícono de interfaz en (x, y), a `scale` veces su tamaño, con el mejor dibujo
+ * que haya. Para animar su escala, partir de `img.scaleX` (ya incluye el
+ * ajuste al detalle de la textura).
  */
 export function addIcon(scene: Phaser.Scene, x: number, y: number, frame: string, scale = 1): Phaser.GameObjects.Image {
-  const hd = scene.textures.exists(TEX.iconsHd) && scene.textures.get(TEX.iconsHd).has(frame);
-  if (hd) return fitToTexture(scene.add.image(x, y, TEX.iconsHd, frame), scale);
-  return scene.add.image(x, y, TEX.icons, frame).setScale(scale);
+  return fitToTexture(scene.add.image(x, y, iconTexture(scene.textures, frame), frame), scale);
 }

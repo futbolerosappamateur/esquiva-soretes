@@ -1,4 +1,4 @@
-import { ABILITY_TUNING } from '../config/balance';
+import { ABILITY_TUNING, ITEM_TUNING } from '../config/balance';
 import { UI_COLORS } from '../config/palette';
 import { abilityCooldown, abilityDuration, type AbilityId } from '../data/abilities';
 import type { MotorMods } from '../entities/PlayerMotor';
@@ -243,6 +243,29 @@ export function createAbility(id: AbilityId | null): Ability | null {
     default:
       return null;
   }
+}
+
+/** El turbo de la lata de espinaca (lo mismo con cualquier personaje). */
+export const SPINACH_MODS: Partial<MotorMods> = {
+  speed: ITEM_TUNING.espinaca.speed,
+  accel: ITEM_TUNING.espinaca.accel,
+  depth: ITEM_TUNING.espinaca.depth,
+};
+
+/**
+ * Un poder y un turbo de la tienda a la vez: de lo que mejora vale lo más
+ * fuerte, no se multiplica (así nadie pasa la velocidad que el ranking da por
+ * posible); lo que frena, frena igual.
+ */
+export function strongestMods(a: Partial<MotorMods>, b: Partial<MotorMods>): MotorMods {
+  const pick = (x = 1, y = 1) => (x >= 1 && y >= 1 ? Math.max(x, y) : x * y);
+  return {
+    speed: pick(a.speed, b.speed),
+    accel: pick(a.accel, b.accel),
+    decel: pick(a.decel, b.decel),
+    depth: pick(a.depth, b.depth),
+    frozen: a.frozen === true || b.frozen === true,
+  };
 }
 
 /** Combina los modificadores de varias fuentes (multiplican; "quieto" gana). */

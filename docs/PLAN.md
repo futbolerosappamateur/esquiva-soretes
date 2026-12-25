@@ -59,9 +59,53 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      esquive, los soretes y la gente.
    - Cambiaron todos los niveles: los récords locales anteriores ya no se pueden comparar y
      hay una migración nueva de reglas para el servidor.
-4. **Puntos y tienda:** destrabar por puntos, objetos que ayudan y su validación en el servidor.
-5. **Publicidad en el juego:** carteleras que traen los avisos del servidor, con avisos de la
-   casa hasta que haya anunciantes, y un conteo de cuántas veces se vio cada uno.
+4. ✅ **Puntos y tienda** (24 de diciembre de 2026):
+   - **Los personajes se destraban por monedas o con su desafío,** lo que pase primero. Cuenta el
+     total juntado desde el principio: gastar no los vuelve a trabar. Los totales: el Portero
+     300, la Vieja de la Manguera 500, el Paseador de Perros 700 y el Policía 900. Para
+     compararlos: hacer la campaña entera una vez, con tres estrellas en cada nivel, deja unas 870
+     monedas.
+   - **La tienda del barrio** se abre desde el mapa y desde la selección de personaje (tecla T o su
+     botón). Vende los cuatro objetos, con monedas del juego y nunca con dinero real:
+
+     | Objeto | Precio | Qué hace |
+     | --- | --- | --- |
+     | Broche de ropa | 30 | Si pisás un sorete, el tropezón dura 0,4 segundos en vez de 1,15. Queda puesto hasta el final. |
+     | Lata de espinaca | 40 | Turbo de 5 segundos, cuando se quiera: con la tecla Q o su botón. |
+     | Botas de lluvia | 50 | El primer sorete que se pisa no ensucia, no frena y no corta la racha. |
+     | Alfajor | 60 | Se sale con una cuarta zapatilla, que es la primera que se pierde. |
+
+     Repetir un nivel ya completo da unas 50 monedas: alcanza para un objeto por partida.
+   - **Uno de cada uno por partida, y se gastan recién cuando hacen efecto:** lo que no hizo falta
+     vuelve a casa. En la tienda se elige cuáles llevar y cuáles guardar para un nivel difícil.
+   - **Las partidas con objetos cuentan para el ranking.** El turbo no pasa la velocidad que el
+     servidor da por posible (si además hay un poder, vale el más fuerte de los dos, no se suman).
+     Con el alfajor gastado, el nivel no cuenta como "perfecto".
+   - **Con una cuenta, la compra la hace el servidor,** y cada partida informa qué objetos usó. Si
+     usó uno que el perfil no tiene, la partida queda en revisión y fuera del ranking (ver "La
+     tienda" en [ONLINE.md](ONLINE.md)).
+   - No cambian los niveles: los récords siguen valiendo. Hay dos migraciones nuevas para el
+     servidor.
+   - **Para probar:** `?objetos=todos` (o `=espinaca,botas`) los da sin comprarlos, en desarrollo o
+     con `?debug`.
+   - Los objetos y la moneda (con una huellita de perro) son de plastilina, por programa
+     (`npm run objetos`).
+   - **Falta:** jugar un rato y ajustar los precios y los totales si se hacen cortos o largos
+     (`src/data/shop.ts` y `src/data/characters.ts`).
+5. ✅ **Publicidad en el juego** (24 de diciembre de 2026): carteleras que traen los avisos del
+   servidor, con avisos de la casa hasta que haya anunciantes, y un conteo de cuántas veces se vio
+   cada uno. Cómo cargar uno, las medidas y las reglas: [PUBLICIDAD.md](PUBLICIDAD.md).
+   - Unas 10 por nivel en los tres barrios: apaisadas sobre los paredones lisos y de pie contra un
+     tramo de pared. No tapan puertas, ventanas, esquinas, vecinas ni la misión, y no cambian el
+     nivel. Las casas de cada cuadra se eligen dejándoles lugar donde no las tape un árbol.
+   - Seis avisos de la casa, de plastilina (`npm run carteleras`).
+   - Un aviso pago lleva la chapita "PUBLICIDAD", sale en las carteleras por nivel que se le
+     asignen y se puede limitar a un barrio y a unas fechas.
+   - **Para probar:** `?avisos=casa-toby` (uno solo en todas) y `?avisos=no`. El servidor de prueba
+     trae un aviso pago de mentira.
+   - **Falta:** un correo de contacto para anunciantes en la portada (la cartelera "TU AVISO ACÁ"
+     manda ahí), la revisión legal y sumar más lugares (la parte de atrás de los kioscos, los
+     colectivos, pantallas en el centro).
 6. **Online:** prueba cerrada en esquivasoretes.com.ar: el proyecto de Supabase, entrar con
    Google y Facebook, las páginas legales y la publicación automática.
 7. **Arte de plastilina:** que el motor cargue fondos en alta resolución (con la primera pieza
@@ -71,11 +115,75 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      atrás, fachadas y suelo en coordenadas del mundo, árboles ordenados por profundidad,
      escena de prueba (`?prueba=fondo`) y prueba en los niveles (`?fondo=aguaribay`, y
      `&escala=` para comparar escalas). Escala decidida: la realista (el pibe se ve como un
-     chico y casi no se ve el cielo). El paquete v02 trajo la vereda, el cordón y la calle
-     vistos desde arriba, con las medidas del juego: ya se usan, pero son un patrón de
-     prueba. Falta el suelo de plastilina con baldosas de 16 × 8 u, el dibujo más grande
-     (con la escala realista, el de este paquete se ve apenas borroso en 1920×1080) y más
-     tramos (ver "Fondos por capas" en `art/README.md`).
+     chico y casi no se ve el cielo). Falta el dibujo más grande (con la escala realista, el
+     de este paquete se ve apenas borroso en 1920×1080) y más tramos (ver "Fondos por capas"
+     en `art/README.md`).
+   - ✅ **Piso de plastilina** (24 de diciembre de 2026), en todos los barrios: lo modela un
+     programa (`npm run suelo`), sin generador de imágenes.
+     - Vereda con baldosas de 16 × 8 u, cordón, adoquines, los cruces y la última esquina.
+     - Lo que va encima: baldosa floja, tapas, remiendos, pozos, grietas, cazuelas, baldosas
+       levantadas por las raíces, hojas sueltas y en montón, y el **sorete pisado** con la suela
+       marcada. Las sombras de los personajes ahora son suaves.
+     - Las flores caídas son del color del árbol. Los niveles no cambiaron.
+     - Ver "El piso" en `art/README.md`.
+   - ✅ **Casas de plastilina** (25 de diciembre de 2026), también por programa
+     (`npm run fachadas`): 46 frentes a la escala realista, de día y de noche.
+     - Cada barrio tiene los suyos: casonas, balcones y negocios en San Telmo; edificios, hotel y
+       comercios en Monserrat; casas bajas con jardín, garages, ligustros y vecinos hinchas de
+       Vélez en Versalles. Las esquinas se van turnando.
+     - Se ven en los niveles, en el menú y en la postal de cada barrio. Reemplazan a las
+       pixeladas, que tenían puertas de la mitad del pibe.
+     - Una casa no se repite hasta que pasan otras once. Los niveles no cambiaron.
+     - **Para comparar con las de antes:** `?level=san-telmo-1&casas=pixel`.
+     - Ver "Las casas" en `art/README.md`.
+   - ✅ **Cielo y ciudad lejana de plastilina** (24 de diciembre de 2026), también por programa
+     (`npm run cielo`): los cuatro cielos, nubes que pasan, el sol al atardecer, la luna y
+     estrellas que titilan de noche, y la ciudad de fondo con ventanas prendidas. Ver "El cielo"
+     en `art/README.md`.
+   - ✅ **Objetos simples de plastilina** (24 de diciembre de 2026), también por programa
+     (`npm run objetos`): los de la tienda, la moneda, las zapatillas del marcador, la basura de
+     la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
+     colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
+   - ✅ **La gente del barrio y los perros de plastilina** (25 de diciembre de 2026), también por
+     programa (`npm run gente`): 15 vecinos y 4 perros, con esqueleto.
+     - Barren, saludan, riegan, caminan sin patinar y, si los chocás, se quejan con cara de enojo.
+       Toby y los perros de los paseadores mueven la cola cuando están quietos.
+     - Los adultos miden 1,7 m al lado del pibe, que mide 1,35.
+     - Los distraídos siempre llevan el celular en la mano: se los reconoce de lejos.
+     - La misma cara no se repite en una pantalla, ni en el centro con la vereda llena.
+     - Los árboles eligen un dibujo que deje ver al vecino de la misión y a la que riega.
+     - Ocupan el mismo lugar que antes: los niveles y los récords no cambiaron.
+     - Ver "La gente del barrio y los perros" en `art/README.md`.
+   - ✅ **Los personajes que faltaban, de plastilina** (25 de diciembre de 2026), también por
+     programa (`npm run personajes`).
+     - **La Corredora**, con la que ya están los cuatro del comienzo, y los cuatro que se destraban:
+       **el Portero, la Vieja de la Manguera, el Paseador y el Policía**. Del Vecino Desconfiado,
+       que todavía no se juega, el retrato.
+     - Tienen todas las poses del pibe: caminan, corren sin patinar, saltan, usan su poder, se
+       embarran las zapatillas, miran la suela, se marean y festejan.
+     - Los adultos miden 1,7 m también cuando se juegan. Ocupan el mismo lugar en la vereda: los
+       choques, los niveles y los récords no cambiaron.
+     - El juego baja sólo el personaje elegido, y las hojas del pibe y las nenas pasaron a pesar la
+       quinta parte: abrir el juego quedó mucho más liviano.
+     - **Para probar:** `?level=versalles-1&personaje=runner` (o `portero`, `vieja`, `paseador`,
+       `policia`), en desarrollo o con `?debug`.
+     - Ver "Personajes" en `art/README.md`.
+   - ✅ **Íconos, botones táctiles y efectos de plastilina** (25 de diciembre de 2026), también por
+     programa (`npm run objetos`): estrellas, candados, medallas, un ícono para cada poder, la
+     bandera de la llegada, la palanca y el botón de saltar, el «¡PLAF!», las moscas, el olor, el
+     polvo, el papel picado y los charcos.
+     - El agua de la vecina que riega cae en abanico y moja la misma franja que antes.
+     - En el menú caminan las mismas palomas de plastilina que en los niveles.
+     - Ver "Los objetos simples" en `art/README.md`.
+   - ✅ **Mapa de la ciudad de plastilina** (25 de diciembre de 2026), también por programa
+     (`npm run mapa`): era lo último que quedaba en pixel art.
+     - Cada barrio es una pieza con sus límites reales. Los bloqueados se ven apagados y el elegido
+       se levanta con un borde amarillo.
+     - Los colores van rotando en el orden de la campaña y dos barrios vecinos nunca llevan el
+       mismo (antes iban por comuna).
+     - En el zoom más alejado entra la ciudad entera; el pellizco y la rueda acercan de a poco.
+     - El barrio recién destrabado se ve con candado hasta que el camino llega y se abre.
+     - Ver "El mapa de la ciudad" en `art/README.md`.
    - ✅ **Tránsito y objetos de la vereda** (30 de noviembre de 2026):
      - **No hay más autos estacionados.** La calle tiene dos carriles con sentidos opuestos
        y autos de plastilina que circulan.
@@ -99,8 +207,6 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
        (`delorean`, `kombi` o `jurassic`) fuerza uno, en desarrollo o con `?debug`.
      - **Falta:**
        - las ruedas aparte en los dibujos;
-       - los autos de frente y de atrás para las calles que cruzan;
-       - el sorete pisado;
        - árboles con más resolución y de otoño e invierno.
        - Ver "Objetos de la vereda de plastilina" y "Vehículos" en `art/README.md`.
    - ✅ **Animales del barrio** (1 de diciembre de 2026):
@@ -150,9 +256,8 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
        la segunda mancha le caía en la remera.
      - **Para probar:** `?level=versalles-1&personaje=skater` (o `piba`), en desarrollo o con
        `?debug`.
-     - **Falta:** la Corredora (la cuarta del comienzo) y los personajes que se destraban; una
-       pose de pie y tranquila para la Nena del Barrio (hoy espera en guardia) y otra para su
-       doble salto. Ver "Personajes" en `art/README.md`.
+     - **Falta:** una pose de pie y tranquila para la Nena del Barrio (hoy espera en guardia) y otra
+       para su doble salto. Ver "Personajes" en `art/README.md`.
 8. ✅ **La música de cada barrio** (4 de diciembre de 2026): el tema del juego, la "Milonga del
    Sorete", suena en cada barrio en un género de la música argentina.
    - **13 géneros:** milonga (la original), tango, vals criollo, candombe, murga, chacarera,
@@ -179,6 +284,9 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      barrio elegido.
 9. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
    personajes iniciales.
+   - ✅ **El arte ya está** (25 de diciembre de 2026): los tres barrios que se juegan, los menús y
+     los personajes son enteros de plastilina.
+   - **Falta:** el modo online (punto 6) y la revisión legal.
 
 ## Decidido: el juego en la hora y la estación de la vida real
 
@@ -214,9 +322,8 @@ reales** de quien juega.
 - **Cuentas:** Supabase, Google Cloud (para entrar con Google), Meta (para entrar con Facebook),
   y el hosting con la delegación del dominio en NIC Argentina. Algunas aprobaciones, como la de
   la red de anuncios, tardan semanas y piden el sitio publicado.
-- **Arte:** las piezas del escenario por separado, la hoja de proporciones y la Corredora, la
-  que falta de los 4 personajes iniciales en plastilina (las dos nenas llegaron el 3 de
-  diciembre de 2026).
+- **Arte:** lo que no conviene modelar por programa: los árboles de otoño y de invierno, y las
+  animaciones que les faltan a los animales. Los 4 personajes iniciales ya están.
 - **Revisión legal** antes de lanzar con publicidad: juegan chicos, así que los avisos tienen que
   ser no personalizados, la ley de etiquetado frontal (27.642) prohíbe publicitarles alimentos
   con sellos, y hacen falta las condiciones y la política de privacidad.
@@ -242,7 +349,8 @@ refugios de colectivo, el costado de los colectivos que pasan en los cruces, piz
 vereda, pantallas LED en el centro, el cartel de los taxis, y bancos y cestos de plaza. Fuera de
 la partida: la pantalla de carga y la de resultados ("esta cuadra te la trajo…").
 
-## Ideas de objetos para canjear (a confirmar)
+## Los objetos de la tienda
 
-Lata de espinaca (turbo), alfajor (una zapatilla extra), broche para la nariz (el olor no marea)
-y botas de lluvia (pisás uno sin ensuciarte).
+La lata de espinaca, el alfajor, el broche para la nariz y las botas de lluvia ya están (paso 4).
+Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING`
+(`src/config/balance.ts`), lo que hace en `src/scenes/GameScene.ts` y `npm run online:rules`.
