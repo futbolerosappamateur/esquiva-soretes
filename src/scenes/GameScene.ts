@@ -59,6 +59,7 @@ import { levelHouses } from '../world/houses/levelHouses';
 import { buildLevel, speedTargets, starsFor, type BuiltLevel, type SpeedTargets, type StarThresholds } from '../world/levelBuilder';
 import { PROP_DEFS, type DecalPlacement, type LevelLayout } from '../world/LevelLayout';
 import { WorldView, type WorldViewOptions } from '../world/WorldView';
+import { dropCityArt } from '../world/map/cityArt';
 import { TRAFFIC_TUNING } from '../data/traffic';
 import { multiplyColor } from '../graphics/color';
 import { showSlowLoading } from '../ui/slowLoading';
@@ -340,6 +341,8 @@ export class GameScene extends Phaser.Scene {
     // Las palomas del nivel ya están al empezar (el resto de los animales se baja después).
     if (!this.animalsDisabled()) loadAnimalArt(this, ['paloma']);
     queueCharacter(this, this.run.characterId);
+    // El mapa de la ciudad ya no se ve: deja lugar en la placa de video.
+    dropCityArt(this.textures);
     showSlowLoading(this);
   }
 

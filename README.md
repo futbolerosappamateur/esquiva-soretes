@@ -241,10 +241,21 @@ para que la espera sea breve.
 
 `public/data/caba-barrios.geojson` es una versión simplificada (≈1.500 vértices, sin inventar
 límites) del dataset oficial **Barrios** de Buenos Aires Data. Se regenera con
-`node scripts/build-geo.mjs <barrios.geojson>`. En el juego se proyecta a 2D y se rasteriza sin
-antialias (pixel art nítido) en tres niveles de zoom. El río y la provincia de fondo son
-decorativos y aproximados. Si el archivo no se puede cargar, aparece un mapa provisional
-claramente marcado como tal.
+`node scripts/build-geo.mjs <barrios.geojson>`.
+
+- **Cada barrio es una pieza de plastilina** con esos límites, que `npm run mapa` modela casi
+  blanca y el juego tiñe: apagada si está bloqueado, de su color si se puede jugar. Los colores van
+  rotando en el orden de la campaña y dos barrios que se tocan nunca llevan el mismo
+  (`src/world/map/barrioColors.ts`).
+- **El elegido se levanta** con un borde amarillo. El que se acaba de destrabar aparece todavía con
+  candado: el camino avanza hasta él y se abre a la vista.
+- **Zoom continuo**, con la rueda, los botones, las teclas o el pellizco. En el más alejado entra la
+  ciudad entera.
+- **Es decorativo y aproximado** todo lo que no son los límites: las calles marcadas, el río, los
+  accesos y la provincia.
+- **Cuándo se baja:** mientras se mira el menú. Al empezar un nivel, se suelta de la memoria.
+- **Si falta un dibujo**, se ve el mapa pixelado (`PixelCity.ts`). Si faltan los límites, uno
+  provisional, claramente marcado como tal.
 
 ### Guardado
 
@@ -320,7 +331,7 @@ src/
     ground/               vereda, cordón y calle de plastilina
     houses/               casas de plastilina: cuál va en cada lugar y cuándo se baja su dibujo
     sky/                  cielo, nubes, luna y ciudad lejana de plastilina
-    map/                  GeoJSON, proyección, rasterizado y dibujo del mapa
+    map/                  mapa de la ciudad: límites, proyección, colores y dibujo (plastilina o pixelado)
   scenes/                 Boot, Menú, Mapa, Barrio, Personaje, Tienda, Juego, HUD, Pausa, Resultados...
   social/                 modo online: sesión, cola de partidas, reglas de apodos, avatares
     rules/                reglas del juego que se exportan al servidor
@@ -339,7 +350,8 @@ tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, gu
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
                           online-rules.mjs (reglas del servidor), online-sandbox/ (servidor de prueba),
-                          fachadas/, suelo/, cielo/, objetos/, carteleras/ y gente/ (modelan con plastilina/)
+                          fachadas/, suelo/, cielo/, objetos/, mapa/, carteleras/ y gente/ (modelan con
+                          plastilina/)
                           y los conversores de arte (sprites/, urbanos/, animales/...)
 ```
 
@@ -386,10 +398,11 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 - **Ya son definitivos, de plastilina:** los ocho personajes que se juegan, la gente del barrio con
   sus perros, los autos, los animales, los árboles, faroles, tachos y soretes, el logo, el piso, las
   casas, el cielo y la ciudad lejana, las esquinas con sus autos y semáforos, los objetos de la
-  tienda, los íconos, los botones táctiles y los efectos («¡PLAF!», moscas, olor, polvo, agua).
-- **Sigue provisional**, en pixel art generado por código (original, sin recursos de terceros): el
-  mapa de la ciudad. Si un dibujo de plastilina no llega a bajar, en su lugar se ve el pixelado. El
-  arte que se podría sumar, con su pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
+  tienda, los íconos, los botones táctiles, los efectos («¡PLAF!», moscas, olor, polvo, agua) y el
+  mapa de la ciudad.
+- **El pixel art de antes** (generado por código, original, sin recursos de terceros) quedó de
+  respaldo: sólo se ve si un dibujo de plastilina no llega a bajar.
+- El arte que se podría sumar, con su pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
 - Efectos de sonido y música **sintetizados** con Web Audio API.
 - Monserrat y Versalles tienen un recorrido provisional.
 - Si a un personaje le falta una animación, se usa la de reposo sin errores.

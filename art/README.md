@@ -19,10 +19,11 @@ están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
 los árboles, los objetos de la vereda, el piso, las casas, el cielo con la
 ciudad lejana, los objetos de la tienda, los cruces con sus autos y semáforos,
 la gente del barrio con sus perros, los demás personajes que se juegan, los
-íconos, los botones táctiles y los efectos (desde el piso en adelante no salen
-de un dibujo: los modela un programa, ver "Las casas", "El piso", "El cielo",
-"Los objetos simples", "La gente del barrio y los perros" y "Personajes").
-Sigue provisional, en pixel art, el mapa de la ciudad.
+íconos, los botones táctiles, los efectos y el mapa de la ciudad (desde el piso
+en adelante no salen de un dibujo: los modela un programa, ver "Las casas", "El
+piso", "El cielo", "Los objetos simples", "El mapa de la ciudad", "La gente del
+barrio y los perros" y "Personajes"). Con eso ya no queda nada en pixel art: lo
+de antes sólo aparece si un dibujo no llega a bajar.
 
 **En el juego los fondos van de frente**, no en perspectiva como en esas dos
 imágenes: las fachadas se ven derechas y la vereda, como en el juego de ahora.
@@ -231,6 +232,28 @@ Las carteleras y los avisos de la casa salen igual, con `npm run carteleras`
 - `npm run objetos -- cruces` hace un solo atlas y `-- --rapido`, todos con menos detalle.
 - **Nada de marcas ni de diseños conocidos** en etiquetas, tapas de revistas y carteles.
 - `tests/objects.test.ts` revisa que esté cada cuadro que usa el juego, de su tamaño.
+
+### El mapa de la ciudad
+
+`npm run mapa` (`scripts/mapa/`) modela el mapa a partir de los límites reales de los 48
+barrios (`public/data/caba-barrios.geojson`). Tarda algo más de un minuto y deja todo en
+`public/assets/mapa/`, a ×4 y a ×6.
+
+| Archivo | Qué tiene |
+| --- | --- |
+| `barrios-1` a `barrios-5` | Una pieza por barrio, casi blanca, con las calles marcadas con un palito. El juego las tiñe. Van con el doble de detalle, porque el mapa se ve agrandado |
+| `base` | Lo que queda abajo: el río con sus olas, el Riachuelo, la General Paz y los accesos, y la provincia con arbolitos y casas |
+| `cosas` | El velerito y la lancha de paseo |
+
+- **Los colores no están en el dibujo:** son los ocho de `CLAY_COLORS`, en
+  `src/world/map/barrioColors.ts`. Ninguno es celeste como el río ni verde como el pasto.
+- **Son reales sólo los límites de los barrios.** La dirección de las calles sale de la forma
+  de cada barrio, y el río, los accesos y la provincia están ubicados a ojo.
+- **Para ajustar algo:** la canaleta entre barrios y sus puntas redondeadas están en `PIECE`; las
+  calles, en `STREETS`; la costa, en `LAND`. `npm run mapa -- base` hace una sola pieza y
+  `-- --rapido`, todo con menos detalle.
+- **Si cambia el tamaño del mapa** (`CITY_FRAME`, en `src/world/map/geo.ts`) hay que volver a
+  generarlo: `tests/cityMap.test.ts` revisa que cada pieza caiga en su lugar.
 
 ### La gente del barrio y los perros
 

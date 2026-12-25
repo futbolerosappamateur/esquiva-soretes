@@ -21,6 +21,7 @@
     "suelo": "node scripts/suelo/generar-suelo.mjs",
     "cielo": "node scripts/cielo/generar-cielo.mjs",
     "objetos": "node scripts/objetos/generar-objetos.mjs",
+    "mapa": "node scripts/mapa/generar-mapa.mjs",
     "carteleras": "node scripts/carteleras/generar-carteleras.mjs",
     "fachadas": "node scripts/fachadas/generar-fachadas.mjs",
     "gente": "node scripts/gente/generar-gente.mjs",

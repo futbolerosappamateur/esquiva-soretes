@@ -33,12 +33,15 @@ import { queueHouses } from '../world/houses/houseArt';
 import { housesNear, type PlacedHouse } from '../world/houses/housePlan';
 import { menuStreet } from '../world/houses/levelHouses';
 import type { LevelLayout } from '../world/LevelLayout';
+import { prefetchCityArt } from '../world/map/cityArt';
 import { WorldView } from '../world/WorldView';
 
 const UI_DEPTH = DEPTH.overlay;
 const WALK_SPEED = 30;
 const WALKER_SCREEN_X = 104;
 const WALKER_Y = 199;
+/** Cuándo empieza a bajar el mapa, para no competir con lo que muestra el menú (ms). */
+const MAP_PREFETCH_DELAY = 500;
 
 /** Menú principal con una vereda de San Telmo animada de fondo. */
 export class MenuScene extends Phaser.Scene {
@@ -87,6 +90,8 @@ export class MenuScene extends Phaser.Scene {
     if (stride && walk) this.walker.anims.timeScale = (WALK_SPEED * walk.frames.length) / (stride * walk.frameRate);
 
     this.buildUi();
+    // Lo próximo que se abre es el mapa: se va trayendo mientras tanto.
+    this.time.delayedCall(MAP_PREFETCH_DELAY, prefetchCityArt);
     audio.playMusic('menu');
     this.cameras.main.fadeIn(350, 18, 12, 24);
   }

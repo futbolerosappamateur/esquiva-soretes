@@ -175,6 +175,15 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - El agua de la vecina que riega cae en abanico y moja la misma franja que antes.
      - En el menú caminan las mismas palomas de plastilina que en los niveles.
      - Ver "Los objetos simples" en `art/README.md`.
+   - ✅ **Mapa de la ciudad de plastilina** (25 de diciembre de 2026), también por programa
+     (`npm run mapa`): era lo último que quedaba en pixel art.
+     - Cada barrio es una pieza con sus límites reales. Los bloqueados se ven apagados y el elegido
+       se levanta con un borde amarillo.
+     - Los colores van rotando en el orden de la campaña y dos barrios vecinos nunca llevan el
+       mismo (antes iban por comuna).
+     - En el zoom más alejado entra la ciudad entera; el pellizco y la rueda acercan de a poco.
+     - El barrio recién destrabado se ve con candado hasta que el camino llega y se abre.
+     - Ver "El mapa de la ciudad" en `art/README.md`.
    - ✅ **Tránsito y objetos de la vereda** (30 de noviembre de 2026):
      - **No hay más autos estacionados.** La calle tiene dos carriles con sentidos opuestos
        y autos de plastilina que circulan.
@@ -275,6 +284,9 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      barrio elegido.
 9. **Lanzamiento público:** cuando el primer barrio esté entero en plastilina con los 4
    personajes iniciales.
+   - ✅ **El arte ya está** (25 de diciembre de 2026): los tres barrios que se juegan, los menús y
+     los personajes son enteros de plastilina.
+   - **Falta:** el modo online (punto 6) y la revisión legal.
 
 ## Decidido: el juego en la hora y la estación de la vida real
 

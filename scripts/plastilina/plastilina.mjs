@@ -136,6 +136,9 @@ const L = (() => {
   const n = Math.hypot(...v);
   return v.map((c) => c / n);
 })();
+/** Un color tal como se tiene que ver ya iluminado (una pared lisa, de frente, sale apenas más clara). */
+const LIT = [1.227, 1.198, 1.144];
+export const seen = (s) => hex(s).map((c, i) => Math.pow(Math.pow(c, 2.2) / LIT[i], 1 / 2.2));
 /** Hacia dónde brilla: a mitad de camino entre la luz y la cámara. */
 const HALF = (() => {
   const v = [L[0], L[1] + 0.5, L[2] + 0.86];

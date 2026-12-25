@@ -11,16 +11,12 @@
 //
 // Hace falta Python con Pillow para escribir los .webp (como en npm run logo).
 import { clayOf, generar } from '../plastilina/exportar.mjs';
-import { clamp, fbm, hash, hex, insideBox, knead, lerp, mixColor, noise, range, roundEdge, smooth, thumb } from '../plastilina/plastilina.mjs';
+import { clamp, fbm, hash, hex, insideBox, knead, lerp, mixColor, noise, range, roundEdge, seen, smooth, thumb } from '../plastilina/plastilina.mjs';
 
 /** Sólo se ve hasta donde empieza la vereda (y = 128). */
 const SKY = { w: 480, h: 132 };
 /** La ciudad va de y = 22 a 114: más abajo la tapan siempre las casas (src/world/sky/skyMath.ts). */
 const CITY = { w: 512, h: 92, lap: 2 };
-
-/** Un color tal como se tiene que ver ya iluminado (una pared lisa, de frente, sale apenas más clara). */
-const LIT = [1.227, 1.198, 1.144];
-const seen = (s) => hex(s).map((c, i) => Math.pow(Math.pow(c, 2.2) / LIT[i], 1 / 2.2));
 
 // ================================================================== los cielos
 

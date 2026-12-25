@@ -22,8 +22,14 @@ import { ICON_FRAMES, TEX } from '../graphics/keys';
 import { isTouchPrimary } from '../input/device';
 import { Button } from '../ui/Button';
 import { addText } from '../ui/text';
-import { parseBarriosGeoJson, projectBarrios, provisionalMap, rasterizeMap, scaleProjected, type MapRaster, type ProjectedMap } from '../world/map/geo';
-import { MapRenderer, type BarrioVisual } from '../world/map/MapRenderer';
+import { showSlowLoading } from '../ui/slowLoading';
+import { pickColors, touchingBarrios, type BarrioVisual } from '../world/map/barrioColors';
+import { cityArtReady, queueCityArt } from '../world/map/cityArt';
+import { CityPath, type Stretch } from '../world/map/CityPath';
+import type { CityView } from '../world/map/cityView';
+import { ClayCity } from '../world/map/ClayCity';
+import { parseBarriosGeoJson, projectCity, provisionalMap, rasterizeMap, scaleProjected, type MapRaster, type ProjectedMap } from '../world/map/geo';
+import { PixelCity } from '../world/map/PixelCity';
 import { uniqueKeyEvents } from '../input/keyEvents';
 import { CHARACTERS, isPlayable } from '../data/characters';
 import { addIcon } from '../graphics/textures/uiTextures';
@@ -31,41 +37,52 @@ import { formatThousands } from '../core/math';
 import { openShop } from './ShopScene';
 
 const GEO_KEY = 'caba-barrios';
-const ZOOMS = [1, 2, 3] as const;
-/** Alto de la ciudad (px) en el zoom más alejado: entra entera en la pantalla. */
-const CITY_HEIGHT = 228;
+/** Cuántas veces se agranda el mapa. En el más alejado, la ciudad entra entera en la pantalla. */
+const ZOOMS = [0.82, 2, 3] as const;
+const MIN_ZOOM = ZOOMS[0];
+const MAX_ZOOM = ZOOMS[ZOOMS.length - 1];
+/** Lo más chicos que se ven los íconos y la cabecita (veces su tamaño), con el mapa lejos. */
+const MIN_ICON = 0.6;
+/** Puntos por unidad de la grilla que dice qué barrio hay en cada lugar. */
+const GRID = 2;
 const TOP_BAR = 20;
 const PANEL_H = 58;
 const VIEW_CY = TOP_BAR + (GAME_HEIGHT - TOP_BAR - PANEL_H) / 2;
 
-interface ZoomLevel {
-  map: ProjectedMap;
-  raster: MapRaster;
-  renderer: MapRenderer;
-  key: string;
+interface Point {
+  x: number;
+  y: number;
 }
 
-/** Datos del mapa calculados una sola vez por sesión (proyección y rasterizado de cada zoom). */
-let cachedBase: ProjectedMap | null = null;
+/** El mapa y su grilla, calculados una sola vez por sesión. */
+let cached: { map: ProjectedMap; raster: MapRaster } | null = null;
 
 /**
  * Mapa general de Buenos Aires: progresión por barrios al estilo de los
  * mapas de los arcades clásicos, con los límites reales de los 48 barrios.
  */
 export class WorldMapScene extends Phaser.Scene {
-  private levels: (ZoomLevel | null)[] = [null, null, null];
-  private zoomIndex = 1;
-  private center = { x: 0, y: 0 };
+  private map!: ProjectedMap;
+  private raster!: MapRaster;
+  /** El dibujo: de plastilina o, si no llegó, pixelado. */
+  private city!: CityView;
+  private zoom: number = ZOOMS[1];
+  /** El zoom al que está yendo. */
+  private zoomGoal: number = ZOOMS[1];
+  /** El punto del mapa que está en el medio de la pantalla (unidades del mapa sin acercar). */
+  private center: Point = { x: 0, y: 0 };
   /** Índice de cada barrio de la campaña dentro de los datos del mapa. */
   private geoIndex: number[] = [];
   private selected = 0;
-  private mapImage!: Phaser.GameObjects.Image;
-  private selection?: Phaser.GameObjects.Image;
-  private paths!: Phaser.GameObjects.Graphics;
+  private path!: CityPath;
   private markers: Phaser.GameObjects.Image[] = [];
-  private token!: Phaser.GameObjects.Image;
+  /** La cabecita del personaje, parada en el barrio elegido. */
+  private token!: Phaser.GameObjects.Container;
   private tokenBarrio = 0;
+  /** Dónde está parada, en unidades del mapa. */
+  private tokenAt: Point = { x: 0, y: 0 };
   private tokenTween?: Phaser.Tweens.Tween;
+  private zoomTween?: Phaser.Tweens.Tween;
   private panelTitle!: Phaser.GameObjects.BitmapText;
   private panelLine!: Phaser.GameObjects.BitmapText;
   private panelNote!: Phaser.GameObjects.BitmapText;
@@ -74,10 +91,13 @@ export class WorldMapScene extends Phaser.Scene {
   private coinText!: Phaser.GameObjects.BitmapText;
   private tooltip!: Phaser.GameObjects.BitmapText;
   private drag: { id: number; x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
-  private pinch: { dist: number } | null = null;
+  /** Pellizco: a qué distancia empezaron los dedos, con qué zoom, y dónde estaba el medio. */
+  private pinch: { dist: number; zoom: number; mid: Point } | null = null;
   private animating = false;
   private pathProgress = new Map<number, number>();
   private focusId: string | null = null;
+  /** El barrio recién destrabado, que todavía se muestra con candado: se abre delante del jugador. */
+  private opening = -1;
   private provisional = false;
 
   constructor() {
@@ -87,25 +107,31 @@ export class WorldMapScene extends Phaser.Scene {
   init(data: { focus?: string }): void {
     this.focusId = data?.focus ?? null;
     // Los objetos de la visita anterior ya fueron destruidos al cerrar la escena.
-    this.selection = undefined;
     this.tokenTween = undefined;
-    this.levels = [null, null, null];
+    this.zoomTween = undefined;
     this.markers = [];
     this.panelStars = [];
     this.drag = null;
     this.pinch = null;
     this.animating = false;
     this.pathProgress = new Map();
+    // (El primero de la campaña viene abierto desde siempre.)
+    const pending = pendingUnlocks(saveStore.get());
+    this.opening = BARRIOS.findIndex((b, i) => i > 0 && pending.includes(b.id));
   }
 
   preload(): void {
     if (!this.cache.json.exists(GEO_KEY)) this.load.json(GEO_KEY, 'data/caba-barrios.geojson');
     // Si no se puede cargar, se usa el mapa provisional (claramente marcado).
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => undefined);
+    queueCityArt(this);
+    showSlowLoading(this);
   }
 
   create(): void {
     this.cameras.main.setBackgroundColor('#3a6fc4');
+    // Si no, Phaser lleva cada pieza a una unidad entera del mapa, que con el zoom son varios píxeles.
+    this.cameras.main.setRoundPixels(false);
     if (debugFlags.unlockAll) {
       saveStore.update((s) => {
         BARRIOS.filter((b) => b.levels.length > 0).forEach((b) => (ensureBarrio(s, b.id).unlocked = true));
@@ -113,18 +139,20 @@ export class WorldMapScene extends Phaser.Scene {
         for (const c of CHARACTERS) if (isPlayable(c) && !s.unlocks.characters.includes(c.id)) s.unlocks.characters.push(c.id);
       });
     }
-    this.buildBaseMap();
-    this.zoomIndex = isTouchPrimary() ? 2 : 1;
+    this.readMap();
+    this.zoom = isTouchPrimary() ? ZOOMS[2] : ZOOMS[1];
 
     const save = saveStore.get();
     const current = BARRIOS.findIndex((b) => b.id === (this.focusId ?? save.currentBarrio));
     this.selected = Math.max(0, current);
     this.tokenBarrio = this.selected;
+    this.tokenAt = this.labelPoint(this.selected);
 
-    this.mapImage = this.add.image(0, 0, this.level().key).setOrigin(0, 0);
-    this.paths = this.add.graphics();
-    this.token = fitToTexture(this.add.image(0, 0, TEX.playerHead).setOrigin(0.5, 1));
-    this.tweens.add({ targets: this.token, scaleY: this.token.scaleY * 0.9, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.city = this.buildCity();
+    this.path = new CityPath(this);
+    const head = fitToTexture(this.add.image(0, 0, TEX.playerHead).setOrigin(0.5, 1));
+    this.tweens.add({ targets: head, scaleY: head.scaleY * 0.9, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.token = this.add.container(0, 0, [head]).setDepth(6);
     this.tooltip = addText(this, 0, 0, '', { color: UI_COLORS.white, origin: [0.5, 1] }).setDepth(30).setVisible(false);
 
     this.buildUi();
@@ -137,53 +165,48 @@ export class WorldMapScene extends Phaser.Scene {
     this.cameras.main.fadeIn(280, 18, 12, 24);
 
     // Animación de los barrios recién desbloqueados.
-    const pending = pendingUnlocks(saveStore.get());
-    if (pending.length > 0) this.time.delayedCall(500, () => this.playUnlock(pending[0]));
+    if (this.opening >= 0) this.time.delayedCall(500, () => this.playUnlock(this.opening));
   }
 
   // -------------------------------------------------------------------------
   // Datos y dibujo
   // -------------------------------------------------------------------------
 
-  private buildBaseMap(): void {
-    if (!cachedBase) {
+  private readMap(): void {
+    if (!cached) {
+      let map: ProjectedMap;
       try {
-        const json = this.cache.json.get(GEO_KEY) as unknown;
-        // Márgenes anchos: la provincia y el río llenan la pantalla aun con el mapa alejado.
-        cachedBase = projectBarrios(parseBarriosGeoJson(json), CITY_HEIGHT, 150, 44);
+        map = projectCity(parseBarriosGeoJson(this.cache.json.get(GEO_KEY) as unknown));
       } catch {
-        cachedBase = provisionalMap(BARRIOS.map((b) => b.name), 30);
+        map = provisionalMap(BARRIOS.map((b) => b.name), 30);
       }
+      cached = { map, raster: rasterizeMap(scaleProjected(map, GRID)) };
     }
-    this.provisional = cachedBase.provisional;
-    const keys = cachedBase.barrios.map((b) => b.key);
+    ({ map: this.map, raster: this.raster } = cached);
+    this.provisional = this.map.provisional;
+    const keys = this.map.barrios.map((b) => b.key);
     this.geoIndex = BARRIOS.map((b) => {
       const i = keys.indexOf(normalizeName(this.provisional ? b.name : b.geoName));
       return i >= 0 ? i : 0;
     });
   }
 
-  private level(index = this.zoomIndex): ZoomLevel {
-    let lv = this.levels[index];
-    if (!lv) {
-      const map = scaleProjected(cachedBase!, ZOOMS[index]);
-      const raster = rasterizeMap(map);
-      const key = `${TEX.mapBase}-z${index}`;
-      const renderer = new MapRenderer(this.textures, key, map, raster);
-      lv = { map, raster, renderer, key };
-      this.levels[index] = lv;
-      this.composeLevel(lv);
-    }
-    return lv;
+  private buildCity(): CityView {
+    if (this.provisional || !cityArtReady(this.textures)) return new PixelCity(this, this.map, ZOOMS);
+    const centers = this.map.barrios.map((_, i) => this.middleOf(i));
+    return new ClayCity(this, this.map, centers, pickColors(this.geoIndex, touchingBarrios(this.raster)));
   }
 
   private visuals(unlocking?: { index: number; t: number }): BarrioVisual[] {
     const save = saveStore.get();
-    const out: BarrioVisual[] = cachedBase!.barrios.map(() => ({ status: 'locked' }));
+    const out: BarrioVisual[] = this.map.barrios.map(() => ({ status: 'locked' }));
     let nextShown = false;
     BARRIOS.forEach((b, i) => {
       const gi = this.geoIndex[i];
-      if (isBarrioCompleted(save, b.id)) out[gi] = { status: 'completed' };
+      if (i === this.opening) {
+        out[gi] = { status: 'next' };
+        nextShown = true;
+      } else if (isBarrioCompleted(save, b.id)) out[gi] = { status: 'completed' };
       else if (isBarrioUnlocked(save, b.id)) out[gi] = { status: 'available' };
       else if (!nextShown) {
         out[gi] = { status: 'next' };
@@ -194,29 +217,25 @@ export class WorldMapScene extends Phaser.Scene {
     return out;
   }
 
-  private composeLevel(lv: ZoomLevel, unlocking?: { index: number; t: number }): void {
-    lv.renderer.compose(this.visuals(unlocking));
-    if (!this.provisional) {
-      const z = ZOOMS[this.levels.indexOf(lv)];
-      lv.renderer.decorate([
-        { text: 'RÍO DE LA PLATA', x: lv.map.width - 70 * z, y: Math.round(lv.map.height * 0.35), color: '#cfe3ff' },
-        { text: 'PROVINCIA DE BUENOS AIRES', x: Math.round(80 * z), y: Math.round(lv.map.height * 0.62), color: '#c9d6b8' },
-      ]);
-    }
-  }
-
-  private composeAll(unlocking?: { index: number; t: number }): void {
-    this.levels.forEach((lv) => lv && this.composeLevel(lv, unlocking));
+  private composeAll(): void {
+    this.city.paint(this.visuals());
     this.refreshMarkers();
+    this.drawPath();
   }
 
-  /** Punto (coordenadas del zoom actual) de un barrio de la campaña. */
-  private labelPoint(i: number, lv = this.level()): { x: number; y: number } {
-    return lv.raster.labels[this.geoIndex[i]];
+  /** El punto más adentro de un barrio (índice en los datos del mapa), en unidades del mapa. */
+  private middleOf(index: number): Point {
+    const { x, y } = this.raster.labels[index];
+    return { x: (x + 0.5) / GRID, y: (y + 0.5) / GRID };
   }
 
-  private screenOf(p: { x: number; y: number }): { x: number; y: number } {
-    return { x: this.mapImage.x + p.x, y: this.mapImage.y + p.y };
+  /** Lo mismo, para un barrio de la campaña. */
+  private labelPoint(i: number): Point {
+    return this.middleOf(this.geoIndex[i]);
+  }
+
+  private screenOf(p: Point): Point {
+    return { x: GAME_WIDTH / 2 + (p.x - this.center.x) * this.zoom, y: VIEW_CY + (p.y - this.center.y) * this.zoom };
   }
 
   private refreshMarkers(): void {
@@ -224,14 +243,13 @@ export class WorldMapScene extends Phaser.Scene {
     this.markers = [];
     const save = saveStore.get();
     BARRIOS.forEach((b, i) => {
-      const lp = this.labelPoint(i);
       let frame: string | null = null;
-      if (isBarrioCompleted(save, b.id)) frame = ICON_FRAMES.badge;
+      if (i === this.opening) frame = ICON_FRAMES.lock;
+      else if (isBarrioCompleted(save, b.id)) frame = ICON_FRAMES.badge;
       else if (!isBarrioUnlocked(save, b.id) && (i === 0 || isBarrioUnlocked(save, BARRIOS[i - 1].id))) frame = ICON_FRAMES.lock;
       if (!frame) return;
       const m = addIcon(this, 0, 0, frame).setDepth(5);
-      m.setData('barrio', i);
-      m.setData('lp', lp);
+      m.setData({ barrio: i, scale: m.scaleX });
       this.markers.push(m);
     });
     this.layoutWorldObjects();
@@ -242,36 +260,37 @@ export class WorldMapScene extends Phaser.Scene {
   // -------------------------------------------------------------------------
 
   private clampCenter(): void {
-    const lv = this.level();
-    const viewW = GAME_WIDTH;
-    const viewH = GAME_HEIGHT - TOP_BAR - PANEL_H;
-    const halfW = viewW / 2;
-    const halfH = viewH / 2;
+    const halfW = GAME_WIDTH / 2 / this.zoom;
+    const halfH = (GAME_HEIGHT - TOP_BAR - PANEL_H) / 2 / this.zoom;
+    const { width, height } = this.map;
     // Si el mapa entra entero, queda centrado; si no, no se puede alejar demasiado del borde.
-    this.center.x = lv.map.width <= viewW ? lv.map.width / 2 : Phaser.Math.Clamp(this.center.x, halfW, lv.map.width - halfW);
-    this.center.y = lv.map.height <= viewH ? lv.map.height / 2 : Phaser.Math.Clamp(this.center.y, halfH, lv.map.height - halfH);
+    this.center.x = width <= halfW * 2 ? width / 2 : Phaser.Math.Clamp(this.center.x, halfW, width - halfW);
+    this.center.y = height <= halfH * 2 ? height / 2 : Phaser.Math.Clamp(this.center.y, halfH, height - halfH);
   }
 
   private applyView(): void {
     this.clampCenter();
-    this.mapImage.setTexture(this.level().key);
-    this.mapImage.setPosition(Math.round(GAME_WIDTH / 2 - this.center.x), Math.round(VIEW_CY - this.center.y));
+    const at = { ...this.screenOf({ x: 0, y: 0 }), zoom: this.zoom };
+    this.city.place(at);
+    this.path.place(at);
     this.layoutWorldObjects();
   }
 
   private layoutWorldObjects(): void {
-    if (!this.mapImage) return;
+    // Con la ciudad entera a la vista, los íconos y la cabecita se achican: si no, tapan los barrios.
+    const size = Phaser.Math.Clamp(this.zoom / ZOOMS[1], MIN_ICON, 1);
     for (const m of this.markers) {
       const i = m.getData('barrio') as number;
       const s = this.screenOf(this.labelPoint(i));
-      m.setPosition(Math.round(s.x), Math.round(s.y));
+      m.setPosition(Math.round(s.x), Math.round(s.y)).setScale((m.getData('scale') as number) * size);
     }
-    if (!this.animating) {
-      const t = this.screenOf(this.labelPoint(this.tokenBarrio));
-      this.token.setPosition(Math.round(t.x), Math.round(t.y - 2));
-    }
-    this.drawPaths();
-    this.updateSelectionOutline();
+    this.token.setScale(size);
+    this.placeToken();
+  }
+
+  private placeToken(): void {
+    const { x, y } = this.screenOf(this.tokenAt);
+    this.token.setPosition(x, y - 2);
   }
 
   private centerOn(i: number, smooth: boolean): void {
@@ -291,65 +310,44 @@ export class WorldMapScene extends Phaser.Scene {
     });
   }
 
-  private setZoom(index: number, anchor?: { x: number; y: number }): void {
-    const next = Phaser.Math.Clamp(index, 0, ZOOMS.length - 1);
-    if (next === this.zoomIndex) return;
-    const ratio = ZOOMS[next] / ZOOMS[this.zoomIndex];
-    // Mantiene fijo en pantalla el punto bajo el puntero (o el centro).
-    const ax = anchor ? anchor.x - this.mapImage.x : this.center.x;
-    const ay = anchor ? anchor.y - this.mapImage.y : this.center.y;
-    const offX = this.center.x - ax;
-    const offY = this.center.y - ay;
-    this.zoomIndex = next;
-    this.level();
-    this.center = { x: ax * ratio + offX, y: ay * ratio + offY };
+  /** Un paso más cerca (1) o más lejos (-1), dejando quieto el punto de la pantalla que se toca (o el medio). */
+  private stepZoom(dir: 1 | -1, anchor: Point = { x: GAME_WIDTH / 2, y: VIEW_CY }): void {
+    const from = this.zoomTween?.isPlaying() ? this.zoomGoal : this.zoom;
+    const next = dir > 0 ? ZOOMS.find((z) => z > from + 0.05) : [...ZOOMS].reverse().find((z) => z < from - 0.05);
+    if (next === undefined) return;
     audio.play('click');
+    this.zoomGoal = next;
+    this.zoomTween?.stop();
+    const state = { zoom: this.zoom };
+    this.zoomTween = this.tweens.add({
+      targets: state,
+      zoom: next,
+      duration: 220,
+      ease: 'Sine.easeInOut',
+      onUpdate: () => this.zoomTo(state.zoom, anchor),
+      onComplete: () => this.zoomTo(next, anchor),
+    });
+  }
+
+  private zoomTo(zoom: number, anchor: Point): void {
+    const next = Phaser.Math.Clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+    const k = 1 / this.zoom - 1 / next;
+    this.center.x += (anchor.x - GAME_WIDTH / 2) * k;
+    this.center.y += (anchor.y - VIEW_CY) * k;
+    this.zoom = next;
     this.applyView();
   }
 
-  private drawPaths(): void {
-    const g = this.paths;
-    g.clear();
+  /** El camino, hasta el último barrio destrabado y, apenas marcado, el tramo que sigue. */
+  private drawPath(): void {
     const save = saveStore.get();
+    const stretches: Stretch[] = [];
     for (let i = 0; i < BARRIOS.length - 1; i++) {
-      const a = this.screenOf(this.labelPoint(i));
-      const b = this.screenOf(this.labelPoint(i + 1));
-      const unlocked = isBarrioUnlocked(save, BARRIOS[i + 1].id);
-      const progress = this.pathProgress.get(i + 1) ?? (unlocked ? 1 : 0);
-      const dist = Math.hypot(b.x - a.x, b.y - a.y);
-      const steps = Math.max(1, Math.floor(dist / 5));
-      for (let k = 0; k <= steps; k++) {
-        const t = k / steps;
-        const lit = progress > 0 && t <= progress;
-        if (!lit && i > 1 && !isBarrioUnlocked(save, BARRIOS[i].id)) continue; // sólo se insinúa el próximo tramo
-        const x = Math.round(a.x + (b.x - a.x) * t);
-        const y = Math.round(a.y + (b.y - a.y) * t);
-        if (lit) {
-          g.fillStyle(0x21142b, 1).fillRect(x - 1, y - 1, 3, 3);
-          g.fillStyle(0xffd23f, 1).fillRect(x, y, 1, 1);
-        } else if (k % 2 === 0) {
-          g.fillStyle(0x21142b, 0.55).fillRect(x, y, 1, 1);
-        }
-      }
+      if (i > 1 && !isBarrioUnlocked(save, BARRIOS[i].id)) break;
+      const open = isBarrioUnlocked(save, BARRIOS[i + 1].id) && i + 1 !== this.opening;
+      stretches.push({ from: this.labelPoint(i), to: this.labelPoint(i + 1), lit: this.pathProgress.get(i + 1) ?? (open ? 1 : 0) });
     }
-  }
-
-  private updateSelectionOutline(): void {
-    const lv = this.level();
-    const key = `map-sel-${this.zoomIndex}-${this.geoIndex[this.selected]}`;
-    if (!this.textures.exists(key)) {
-      const out = lv.renderer.outlineCanvas(this.geoIndex[this.selected], '#ffd23f');
-      if (!out) return;
-      const tex = this.textures.addCanvas(key, out.canvas);
-      if (!tex) return;
-      tex.customData = { x: out.x, y: out.y };
-    }
-    const pos = this.textures.get(key).customData as { x: number; y: number };
-    if (!this.selection) {
-      this.selection = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(2);
-      this.tweens.add({ targets: this.selection, alpha: 0.45, duration: 420, yoyo: true, repeat: -1 });
-    } else this.selection.setTexture(key);
-    this.selection.setPosition(this.mapImage.x + pos.x, this.mapImage.y + pos.y);
+    this.path.draw(stretches);
   }
 
   // -------------------------------------------------------------------------
@@ -373,8 +371,8 @@ export class WorldMapScene extends Phaser.Scene {
     new Button(this, GAME_WIDTH - 146, 10, isTouchPrimary() ? TEXTS2.shop.openTouch : TEXTS2.shop.open, { width: 84, height: 16, onClick: () => this.toShop(), depth });
     const plus = addIcon(this, GAME_WIDTH - 12, 10, ICON_FRAMES.plus).setDepth(depth).setInteractive({ useHandCursor: true });
     const minus = addIcon(this, GAME_WIDTH - 32, 10, ICON_FRAMES.minus).setDepth(depth).setInteractive({ useHandCursor: true });
-    plus.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setZoom(this.zoomIndex + 1));
-    minus.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setZoom(this.zoomIndex - 1));
+    plus.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.stepZoom(1));
+    minus.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.stepZoom(-1));
 
     const py = GAME_HEIGHT - PANEL_H;
     this.panelTitle = addText(this, 10, py + 6, '', { scale: 2, color: UI_COLORS.yellow, depth });
@@ -384,7 +382,6 @@ export class WorldMapScene extends Phaser.Scene {
     this.enterButton = new Button(this, GAME_WIDTH - 62, py + 20, TEXTS2.map.enter, { width: 100, height: 20, onClick: () => this.enterSelected(), depth });
     const hint = isTouchPrimary() ? TEXTS2.map.hintTouch : TEXTS2.map.hintKeys;
     addText(this, GAME_WIDTH - 4, GAME_HEIGHT - PANEL_H - 2, this.provisional ? TEXTS2.map.fallback : TEXTS2.map.attribution, {
-      outline: false,
       color: this.provisional ? UI_COLORS.orange : 0xdfe8ff,
       origin: [1, 1],
       depth,
@@ -422,15 +419,14 @@ export class WorldMapScene extends Phaser.Scene {
     this.enterButton.setEnabled(canEnter);
     this.enterButton.container.setVisible(canEnter);
     if (unlocked && b.levels.length > 0) this.moveToken(this.selected);
-    this.updateSelectionOutline();
+    this.city.select(this.geoIndex[this.selected]);
   }
 
   private moveToken(i: number): void {
     if (i === this.tokenBarrio) return;
     this.tokenBarrio = i;
-    const t = this.screenOf(this.labelPoint(i));
     this.tokenTween?.stop();
-    this.tokenTween = this.tweens.add({ targets: this.token, x: Math.round(t.x), y: Math.round(t.y - 2), duration: 240, ease: 'Quad.easeOut' });
+    this.tokenTween = this.tweens.add({ targets: this.tokenAt, ...this.labelPoint(i), duration: 240, ease: 'Quad.easeOut', onUpdate: () => this.placeToken() });
   }
 
   private enterSelected(): void {
@@ -466,13 +462,18 @@ export class WorldMapScene extends Phaser.Scene {
 
   /** Barrio de la campaña bajo un punto de la pantalla (o -1). */
   private barrioAt(sx: number, sy: number): number {
-    const lv = this.level();
-    const x = Math.floor(sx - this.mapImage.x);
-    const y = Math.floor(sy - this.mapImage.y);
-    if (x < 0 || y < 0 || x >= lv.raster.width || y >= lv.raster.height) return -1;
-    const id = lv.raster.ids[y * lv.raster.width + x];
+    const { width, height, ids } = this.raster;
+    const x = Math.floor((this.center.x + (sx - GAME_WIDTH / 2) / this.zoom) * GRID);
+    const y = Math.floor((this.center.y + (sy - VIEW_CY) / this.zoom) * GRID);
+    if (x < 0 || y < 0 || x >= width || y >= height) return -1;
+    const id = ids[y * width + x];
     if (id === 0) return -1;
     return this.geoIndex.indexOf(id - 1);
+  }
+
+  /** Dos dedos en la pantalla: a qué distancia están y dónde queda el medio. */
+  private fingers(a: Point, b: Point): { dist: number; zoom: number; mid: Point } {
+    return { dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), zoom: this.zoom, mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
   }
 
   private setupInput(): void {
@@ -484,8 +485,8 @@ export class WorldMapScene extends Phaser.Scene {
       if (this.isOverUi(p.x, p.y)) return;
       const active = downPointers();
       if (active.length >= 2) {
-        const [a, b] = active;
-        this.pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) };
+        this.pinch = this.fingers(active[0], active[1]);
+        this.zoomTween?.stop();
         this.drag = null;
         return;
       }
@@ -496,15 +497,13 @@ export class WorldMapScene extends Phaser.Scene {
       if (this.pinch) {
         const active = downPointers();
         if (active.length >= 2) {
-          const [a, b] = active;
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d / this.pinch.dist > 1.35) {
-            this.setZoom(this.zoomIndex + 1, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-            this.pinch.dist = d;
-          } else if (d / this.pinch.dist < 0.74) {
-            this.setZoom(this.zoomIndex - 1, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-            this.pinch.dist = d;
-          }
+          // El mapa sigue a los dedos: se acerca cuando se separan y se corre con el medio.
+          const now = this.fingers(active[0], active[1]);
+          const { dist, zoom, mid } = this.pinch;
+          this.center.x -= (now.mid.x - mid.x) / this.zoom;
+          this.center.y -= (now.mid.y - mid.y) / this.zoom;
+          this.pinch.mid = now.mid;
+          this.zoomTo((zoom * now.dist) / dist, now.mid);
         }
         return;
       }
@@ -513,8 +512,8 @@ export class WorldMapScene extends Phaser.Scene {
         const dy = p.y - this.drag.y;
         if (!this.drag.moved && Math.hypot(dx, dy) > 5) this.drag.moved = true;
         if (this.drag.moved) {
-          this.center.x = this.drag.cx - dx;
-          this.center.y = this.drag.cy - dy;
+          this.center.x = this.drag.cx - dx / this.zoom;
+          this.center.y = this.drag.cy - dy / this.zoom;
           this.applyView();
         }
         return;
@@ -543,7 +542,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.POINTER_WHEEL, (raw: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
       const p = L(raw);
       if (this.isOverUi(p.x, p.y)) return;
-      this.setZoom(this.zoomIndex + (dy < 0 ? 1 : -1), { x: p.x, y: p.y });
+      this.stepZoom(dy < 0 ? 1 : -1, p);
     });
 
     const kb = this.input.keyboard;
@@ -574,12 +573,12 @@ export class WorldMapScene extends Phaser.Scene {
         case 'Equal':
         case 'NumpadAdd':
         case 'KeyE':
-          this.setZoom(this.zoomIndex + 1);
+          this.stepZoom(1);
           break;
         case 'Minus':
         case 'NumpadSubtract':
         case 'KeyQ':
-          this.setZoom(this.zoomIndex - 1);
+          this.stepZoom(-1);
           break;
         case 'KeyT':
           this.toShop();
@@ -596,12 +595,12 @@ export class WorldMapScene extends Phaser.Scene {
 
   /** Navegación espacial: el barrio más cercano en la dirección pedida. */
   private moveSelection(dx: number, dy: number): void {
-    const from = this.labelPoint(this.selected, this.level(0));
+    const from = this.labelPoint(this.selected);
     let best = -1;
     let bestScore = Infinity;
     BARRIOS.forEach((_, i) => {
       if (i === this.selected) return;
-      const p = this.labelPoint(i, this.level(0));
+      const p = this.labelPoint(i);
       const vx = p.x - from.x;
       const vy = p.y - from.y;
       const along = vx * dx + vy * dy;
@@ -624,62 +623,67 @@ export class WorldMapScene extends Phaser.Scene {
   // Desbloqueo animado
   // -------------------------------------------------------------------------
 
-  private playUnlock(barrioId: string): void {
-    const i = BARRIOS.findIndex((b) => b.id === barrioId);
-    if (i <= 0) {
-      saveStore.update((s) => markUnlockSeen(s, barrioId));
-      return;
-    }
+  /** Se destraba un barrio: el camino avanza desde el anterior, el mapa lo sigue y, al llegar, salta el candado. */
+  private playUnlock(i: number): void {
     this.animating = true;
     this.select(i - 1, false);
     this.centerOn(i - 1, true);
     this.pathProgress.set(i, 0);
-    const state = { t: 0, fill: 0 };
-    this.tweens.add({
-      targets: state,
-      t: 1,
+    const from = this.labelPoint(i - 1);
+    const to = this.labelPoint(i);
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
       delay: 450,
-      duration: 900,
-      onUpdate: () => {
-        this.pathProgress.set(i, state.t);
-        this.drawPaths();
+      duration: Phaser.Math.Clamp(700 + 4 * Math.hypot(to.x - from.x, to.y - from.y), 900, 1700),
+      onUpdate: (tween) => {
+        const t = tween.getValue() ?? 1;
+        const eased = Phaser.Math.Easing.Sine.InOut(t);
+        this.pathProgress.set(i, eased);
+        this.drawPath();
+        this.center = { x: Phaser.Math.Linear(from.x, to.x, eased), y: Phaser.Math.Linear(from.y, to.y, eased) };
+        this.applyView();
       },
+      onComplete: () => this.openBarrio(i),
+    });
+  }
+
+  private openBarrio(i: number): void {
+    audio.play('unlock');
+    this.pathProgress.delete(i);
+    this.opening = -1;
+    this.select(i, false);
+    const lock = this.markers.find((m) => m.getData('barrio') === i);
+    if (lock) {
+      this.markers.splice(this.markers.indexOf(lock), 1);
+      this.tweens.add({ targets: lock, scale: lock.scaleX * 1.8, y: lock.y - 12, angle: 24, alpha: 0, duration: 420, ease: 'Quad.easeOut', onComplete: () => lock.destroy() });
+    }
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: 720,
+      onUpdate: (tween) => this.city.paint(this.visuals({ index: i, t: tween.getValue() ?? 1 })),
       onComplete: () => {
-        audio.play('unlock');
-        this.centerOn(i, true);
-        let step = 0;
-        this.time.addEvent({
-          delay: 90,
-          repeat: 7,
-          callback: () => {
-            step++;
-            this.composeAll(step < 8 ? { index: i, t: step / 8 } : undefined);
-          },
-        });
-        const lp = this.screenOf(this.labelPoint(i));
-        const banner = addText(this, GAME_WIDTH / 2, TOP_BAR + 14, `${TEXTS2.map.unlocked}\n${BARRIOS[i].name}`, {
-          scale: 1,
-          color: UI_COLORS.yellow,
-          origin: [0.5, 0],
-          align: 'center',
-          depth: 25,
-        });
-        this.tweens.add({ targets: banner, scale: { from: 0.5, to: 1 }, duration: 300, ease: 'Back.easeOut' });
-        this.tweens.add({ targets: banner, alpha: 0, delay: 2600, duration: 400, onComplete: () => banner.destroy() });
-        for (let k = 0; k < 10; k++) {
-          const sp = addIcon(this, lp.x, lp.y, ICON_FRAMES.starSmall).setDepth(8);
-          const a = (k / 10) * Math.PI * 2;
-          this.tweens.add({ targets: sp, x: lp.x + Math.cos(a) * 24, y: lp.y + Math.sin(a) * 18, alpha: 0, duration: 700, onComplete: () => sp.destroy() });
-        }
-        this.time.delayedCall(800, () => {
-          saveStore.update((s) => markUnlockSeen(s, barrioId));
-          this.pathProgress.delete(i);
-          this.animating = false;
-          this.select(i, false);
-          this.composeAll();
-        });
+        saveStore.update((s) => markUnlockSeen(s, BARRIOS[i].id));
+        this.animating = false;
+        this.composeAll();
       },
     });
+    const { x, y } = this.screenOf(this.labelPoint(i));
+    for (let k = 0; k < 10; k++) {
+      const star = addIcon(this, x, y, ICON_FRAMES.starSmall).setDepth(8);
+      const a = (k / 10) * Math.PI * 2;
+      this.tweens.add({ targets: star, x: x + Math.cos(a) * 34, y: y + Math.sin(a) * 26, angle: 120, alpha: { from: 1, to: 0 }, duration: 800, ease: 'Cubic.easeOut', onComplete: () => star.destroy() });
+    }
+    const banner = addText(this, GAME_WIDTH / 2, TOP_BAR + 14, `${TEXTS2.map.unlocked}\n${BARRIOS[i].name}`, {
+      scale: 1,
+      color: UI_COLORS.yellow,
+      origin: [0.5, 0],
+      align: 'center',
+      depth: 25,
+    });
+    this.tweens.add({ targets: banner, scale: { from: 0.5, to: 1 }, duration: 300, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: banner, alpha: 0, delay: 2600, duration: 400, onComplete: () => banner.destroy() });
   }
 
   /** Para pruebas automatizadas. */

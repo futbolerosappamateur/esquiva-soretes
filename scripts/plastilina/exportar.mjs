@@ -83,7 +83,8 @@ export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft
     const pad = 2;
     const cells = Object.entries(rendered).map(([name, clay]) => {
       const img = clay.pixels(scale);
-      return { name, img, box: drawn(img) };
+      // Una pieza de un dibujo más grande (un barrio del mapa) dice dónde va: clay.at = { x, y, w, h }.
+      return { name, img, box: drawn(img), at: clay.at ?? { x: 0, y: 0, w: clay.w, h: clay.h } };
     });
     const area = cells.reduce((sum, { box }) => sum + (box[2] + pad * 2) * (box[3] + pad * 2), 0);
     const sheetW = Math.max(Math.ceil(Math.sqrt(area * 1.08)), ...cells.map(({ box }) => box[2] + pad * 2));
@@ -92,16 +93,16 @@ export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft
     for (const cell of [...cells].sort((a, b) => b.box[3] - a.box[3])) {
       const [, , w, h] = cell.box;
       if (x + w + pad * 2 > sheetW) [x, y, rowH] = [0, y + rowH, 0];
-      cell.at = [x + pad, y + pad];
+      cell.spot = [x + pad, y + pad];
       x += w + pad * 2;
       rowH = Math.max(rowH, h + pad * 2);
     }
     const sheet = { w: sheetW, h: y + rowH, data: Buffer.alloc(sheetW * (y + rowH) * 4) };
     const { origin } = extra[key] ?? {};
     const frames = {};
-    for (const { name, img, box: [bx, by, w, h], at: [ox, oy] } of cells) {
+    for (const { name, img, box: [bx, by, w, h], spot: [ox, oy], at } of cells) {
       for (let j = 0; j < h; j++) img.data.copy(sheet.data, ((oy + j) * sheetW + ox) * 4, ((by + j) * img.w + bx) * 4, ((by + j) * img.w + bx + w) * 4);
-      frames[name] = { frame: { x: ox, y: oy, w, h }, rotated: false, trimmed: true, spriteSourceSize: { x: bx, y: by, w, h }, sourceSize: { w: img.w, h: img.h }, ...(origin ? { pivot: origin } : {}) };
+      frames[name] = { frame: { x: ox, y: oy, w, h }, rotated: false, trimmed: true, spriteSourceSize: { x: at.x * scale + bx, y: at.y * scale + by, w, h }, sourceSize: { w: at.w * scale, h: at.h * scale }, ...(origin ? { pivot: origin } : {}) };
     }
     save(`${file}@${version}`, sheet, 90);
     const meta = { image: `${file}@${version}.webp`, format: 'RGBA8888', size: { w: sheet.w, h: sheet.h }, scale: '1', displayScale: 1 / scale, smooth: true, ...extra[key] };
