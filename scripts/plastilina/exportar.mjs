@@ -28,8 +28,9 @@ export const clayOf = (w, h, { zoom = 1, ...opts } = {}) => new Clay(w, h, { sam
  *   soft     piezas sin detalle fino (un cielo): van en una sola versión, a esos píxeles por unidad
  *   zoom     atlas que el juego muestra agrandados: cuántas veces más detalle llevan
  *   grow     atlas que van más grandes de lo que se modelaron: cuántas veces
+ *   meta     datos de cada atlas para el juego (van en "meta" de su .json)
  */
-export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft = {}, zoom = {}, grow = {} }) {
+export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft = {}, zoom = {}, grow = {}, meta: extra = {} }) {
   const python = ['python', 'python3', 'py'].find((cmd) => spawnSync(cmd, ['-c', 'import PIL'], { stdio: 'ignore' }).status === 0);
   if (!python) throw new Error('Hace falta Python con Pillow para escribir los .webp (pip install pillow).');
   const names = [...Object.keys(pieces), ...Object.keys(atlases)];
@@ -95,7 +96,7 @@ export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft
     const sheet = { w: sheetW, h: y + rowH + pad, data: Buffer.alloc(sheetW * (y + rowH + pad) * 4) };
     for (const [img, ox, oy] of placed) for (let j = 0; j < img.h; j++) img.data.copy(sheet.data, ((oy + j) * sheetW + ox) * 4, j * img.w * 4, (j + 1) * img.w * 4);
     save(`${file}@${version}`, sheet, 90);
-    const meta = { image: `${file}@${version}.webp`, format: 'RGBA8888', size: { w: sheet.w, h: sheet.h }, scale: '1', displayScale: (grow[file] ?? 1) / scale, smooth: true };
+    const meta = { image: `${file}@${version}.webp`, format: 'RGBA8888', size: { w: sheet.w, h: sheet.h }, scale: '1', displayScale: (grow[file] ?? 1) / scale, smooth: true, ...extra[file] };
     fs.writeFileSync(path.join(OUT, `${file}@${version}.json`), JSON.stringify({ frames, meta }));
   };
 

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { PLAYER_TUNING } from '../config/balance';
-import { COIN_SPIN, DOG_KINDS, TEX } from './keys';
+import { COIN_SPIN, DOG_KINDS, NPC_ANIM, TEX } from './keys';
 import { WAVING_NPC_LOOKS } from './textures/npcActorTextures';
 
 /** Claves de animación. */
@@ -8,17 +8,17 @@ export const ANIM = {
   player: (dirt: number, name: PlayerAnim) => `player-${dirt}-${name}`,
   pigeonPeck: 'pigeon-peck',
   pigeonFly: 'pigeon-fly',
-  walker: 'npc-walker-walk',
-  lady: 'npc-lady-walk',
-  tourist: 'npc-tourist-walk',
-  dog: (n: number) => `npc-dog-${n}-walk`,
+  walker: NPC_ANIM.walk('walker'),
+  lady: NPC_ANIM.walk('lady'),
+  tourist: NPC_ANIM.walk('tourist'),
+  dog: NPC_ANIM.dog,
   stink: 'fx-stink',
   fly: 'fx-fly',
   mascot: 'mascot-idle',
   coin: COIN_SPIN.key,
-  npcSweep: (look: string) => `npc-${look}-sweep`,
-  npcWave: (look: string) => `npc-${look}-wave`,
-  npcWater: (look: string) => `npc-${look}-water`,
+  npcSweep: NPC_ANIM.sweep,
+  npcWave: NPC_ANIM.wave,
+  npcWater: NPC_ANIM.water,
   preview: (characterId: string) => `preview-${characterId}`,
 } as const;
 

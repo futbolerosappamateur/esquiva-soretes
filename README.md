@@ -333,11 +333,12 @@ docs/PUBLICAR.md          cómo se arma y se sube el sitio (portada pública + d
 sitio/                    la portada de esquivasoretes.com.ar (npm run sitio arma todo en dist-sitio/)
 tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, guardado, mapa, poderes,
                           cronómetro y récords, perfiles y logros, tienda, vecinas y perro perdido,
-                          rasgos de barrio, gente caminando, música de los barrios, casas y carteleras)
+                          rasgos de barrio, gente caminando y su dibujo, música de los barrios, casas y
+                          carteleras)
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
                           online-rules.mjs (reglas del servidor), online-sandbox/ (servidor de prueba),
-                          fachadas/, suelo/, cielo/, objetos/ y carteleras/ (modelan con plastilina/)
+                          fachadas/, suelo/, cielo/, objetos/, carteleras/ y gente/ (modelan con plastilina/)
                           y los conversores de arte (sprites/, urbanos/, animales/...)
 ```
 
@@ -381,11 +382,11 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 ## Elementos provisionales
 
 - **Ya son definitivos, de plastilina:** El Pibe de la Gorra, La Nena del Barrio y La Nena del
-  Monopatín, los autos, los animales, los árboles, faroles, tachos y soretes, el logo, el piso, las
-  casas, el cielo y la ciudad lejana, las esquinas con sus autos y semáforos y los objetos de la
-  tienda.
+  Monopatín, la gente del barrio con sus perros, los autos, los animales, los árboles, faroles,
+  tachos y soretes, el logo, el piso, las casas, el cielo y la ciudad lejana, las esquinas con sus
+  autos y semáforos y los objetos de la tienda.
 - **Siguen provisionales**, en pixel art generado por código (original, sin recursos de terceros): los
-  demás personajes, la gente del barrio y varios íconos. Cada pieza que falta, con su pedido:
+  demás personajes y varios íconos. Cada pieza que falta, con su pedido:
   [art/PEDIDOS.md](art/PEDIDOS.md).
 - Efectos de sonido y música **sintetizados** con Web Audio API.
 - Monserrat y Versalles tienen un recorrido provisional.

@@ -22,6 +22,7 @@
  * `char-<look>-portrait`: la ilustración grande para la selección de personaje.
  */
 import type { SkyKind } from '../data/environments';
+import { PEOPLE_ATLASES } from '../data/people';
 import { COIN_SPIN, TEX } from '../graphics/keys';
 import { detectArtScale } from '../graphics/renderScaleDetect';
 
@@ -159,6 +160,15 @@ const billboardArt = (): AssetEntry[] => {
   return [atlas(TEX.adFrames, 'marcos'), atlas(TEX.ads('2x1'), 'avisos-2x1'), atlas(TEX.ads('2x3'), 'avisos-2x3')];
 };
 
+/**
+ * La gente del barrio y los perros que pasean, de plastilina (scripts/gente → npm run gente).
+ * Sus animaciones reemplazan a las provisionales; el apoyo de los pies viene en cada .json.
+ */
+const peopleArt = (): AssetEntry[] => {
+  const scale = detectArtScale([4, 6]);
+  return PEOPLE_ATLASES.map(({ key, file, anims }) => ({ kind: 'atlas', key, url: `assets/gente/${file}@${scale}.webp`, atlasUrl: `assets/gente/${file}@${scale}.json`, smooth: true, anims }));
+};
+
 export const ASSET_MANIFEST: AssetEntry[] = [
   // Logo de la portada, de plastilina y por capas (art/source/marca/logo-principal.png →
   // npm run logo): la placa, el sorete, sus chispas y la luz del farol, que anima ui/clayLogo.ts.
@@ -183,6 +193,7 @@ export const ASSET_MANIFEST: AssetEntry[] = [
   ...skyArt(),
   ...objectArt(),
   ...billboardArt(),
+  ...peopleArt(),
   // Ejemplos (descomentar cuando existan los archivos):
   // { kind: 'atlas', key: 'char-pibe-0', url: 'assets/characters/pibe-0.png', atlasUrl: 'assets/characters/pibe-0.json', origin: { x: 0.5, y: 47 / 48 } },
   // { kind: 'image', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },

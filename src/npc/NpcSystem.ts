@@ -3,7 +3,8 @@ import { DEPTH } from '../config/constants';
 import { npcLookFor } from '../data/characters';
 import { NPC_DEFS } from '../data/npcs';
 import { ANIM } from '../graphics/animations';
-import { FX_FRAMES, TEX } from '../graphics/keys';
+import { FX_FRAMES, NPC_ANIM, TEX } from '../graphics/keys';
+import { personMeta, standUp } from '../graphics/people';
 import { addShadow } from '../graphics/shadow';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
 import { SpeechBubble } from '../ui/speechBubble';
@@ -23,6 +24,8 @@ class NpcView {
   private readonly shadow: Phaser.GameObjects.Image;
   private bubble?: SpeechBubble;
   private current = '';
+  /** Altura de la cabeza (u): los de plastilina son más altos que los pixelados. */
+  private readonly tall: number;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -30,15 +33,18 @@ class NpcView {
     private readonly look: string,
   ) {
     this.shadow = addShadow(scene, actor.x, actor.y);
-    this.sprite = scene.add.sprite(actor.x, actor.y, TEX.npc(look), 'idle').setOrigin(PLAYER_FRAME.originX, PLAYER_FRAME.originY);
+    this.sprite = standUp(scene.add.sprite(actor.x, actor.y, TEX.npc(look), 'idle'), { x: PLAYER_FRAME.originX, y: PLAYER_FRAME.originY });
+    this.tall = personMeta(this.sprite.texture) ? 60 : 52;
   }
 
   sync(): void {
     const a = this.actor;
     this.sprite.setPosition(Math.round(a.x), Math.round(a.y)).setDepth(a.y + 0.4).setFlipX(a.dir < 0);
     this.shadow.setPosition(Math.round(a.x), Math.round(a.y));
-    const key = a.anim === 'sweep' ? ANIM.npcSweep(this.look) : a.anim === 'wave' ? ANIM.npcWave(this.look) : '';
-    if (key && key !== this.current && this.scene.anims.exists(key)) {
+    const wanted = a.anim === 'sweep' ? ANIM.npcSweep(this.look) : a.anim === 'wave' ? ANIM.npcWave(this.look) : NPC_ANIM.idle(this.look);
+    // Los pixelados no respiran: quietos son un solo cuadro.
+    const key = this.scene.anims.exists(wanted) ? wanted : '';
+    if (key && key !== this.current) {
       this.current = key;
       this.sprite.play(key);
     } else if (!key && this.current !== 'idle') {
@@ -46,16 +52,16 @@ class NpcView {
       this.sprite.stop();
       this.sprite.setFrame('idle');
     }
-    this.bubble?.setPosition(Math.round(a.x), Math.round(a.y - 52));
+    this.bubble?.setPosition(Math.round(a.x), Math.round(a.y - this.tall));
   }
 
   say(text: string): void {
     this.bubble?.destroy();
-    this.bubble = new SpeechBubble(this.scene, this.actor.x, this.actor.y - 52, text);
+    this.bubble = new SpeechBubble(this.scene, this.actor.x, this.actor.y - this.tall, text);
   }
 
   emote(): void {
-    const ex = this.scene.add.image(this.actor.x + 6, this.actor.y - 50, TEX.fx, FX_FRAMES.exclaim).setDepth(DEPTH.floatingText);
+    const ex = this.scene.add.image(this.actor.x + 6, this.actor.y - this.tall + 2, TEX.fx, FX_FRAMES.exclaim).setDepth(DEPTH.floatingText);
     this.scene.tweens.add({ targets: ex, y: ex.y - 8, alpha: 0, duration: 700, onComplete: () => ex.destroy() });
   }
 

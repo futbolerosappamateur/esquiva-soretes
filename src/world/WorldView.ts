@@ -7,6 +7,7 @@ import { ANIMATED_TREES, TREE_TUNING, treeArtUrl, treeCycle, treeFrameAt, type A
 import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, fallenTints, FOREGROUND_TREES, spotHash, URBAN_ART, URBAN_KEYS } from '../data/urban';
 import { RNG } from '../core/rng';
 import { chooseClayTree, coveredByBoxes, coveredByTrees, lampAt, lampBoxes, planLevelTrees, plannedTree, visibleBoxes, type Box, type DrawnTree, type LevelTreePlan } from './clayTrees';
+import { sidewalkLooks } from './crowdLooks';
 import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
@@ -278,7 +279,8 @@ export class WorldView {
     this.fgPending = (env.foliage !== 'bare' && opts.barrioId && FOREGROUND_TREES.barrios[opts.barrioId]) || null;
 
     if (opts.pigeons !== false) for (const p of layout.pigeons) this.pigeons.push(new Pigeon(scene, p.x, p.y));
-    for (const n of layout.npcs) this.npcs.push(new Npc(scene, n));
+    const looks = sidewalkLooks(layout.npcs);
+    layout.npcs.forEach((n, i) => this.npcs.push(new Npc(scene, n, looks[i])));
     if (env.actorTint !== 0xffffff) {
       this.pigeons.forEach((p) => p.setTint(env.actorTint));
       this.npcs.forEach((n) => n.setTint(multiplyColor(env.actorTint, 0xc8ccdc)));
@@ -684,7 +686,8 @@ export class WorldView {
     }
     for (const n of this.npcs) {
       n.update(dt);
-      n.setVisible(n.posX > left - 60 && n.posX < right + 60);
+      // Los perros del paseador van bastante más adelante que él.
+      n.setVisible(n.posX > left - 120 && n.posX < right + 120);
     }
 
     // Faroles: los que titilan lo hacen despacio y sin apagarse del todo (nada de destellos).

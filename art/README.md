@@ -17,11 +17,12 @@ textura y marcas de dedos, luz cálida de atardecer y colores porteños
 están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
 `piba-plastilina-*.png` y `skater-plastilina-*.png`), los autos, los animales,
 los árboles, los objetos de la vereda, el piso, las casas, el cielo con la
-ciudad lejana, los objetos de la tienda y los cruces con sus autos y semáforos
-(desde el piso en adelante no salen de un dibujo: los modela un programa, ver
-"Las casas", "El piso", "El cielo" y "Los objetos simples"). Siguen
-provisionales, en pixel art, la gente del barrio y los demás personajes; y
-dibujados por código, los demás íconos (el candado, la copa, el reloj).
+ciudad lejana, los objetos de la tienda, los cruces con sus autos y semáforos
+y la gente del barrio con sus perros (desde el piso en adelante no salen de un
+dibujo: los modela un programa, ver "Las casas", "El piso", "El cielo", "Los
+objetos simples" y "La gente del barrio y los perros"). Siguen provisionales,
+en pixel art, los demás personajes; y dibujados por código, los demás íconos
+(el candado, la copa, el reloj).
 
 **En el juego los fondos van de frente**, no en perspectiva como en esas dos
 imágenes: las fachadas se ven derechas y la vereda, como en el juego de ahora.
@@ -113,7 +114,7 @@ por detrás.
 | --- | --- | --- | --- |
 | Árbol (copa de ~46 × 50 u y tronco de ~16 × 82 u) | ~46 × 132 u | 185 × 530 | 280 × 800 |
 | Farol | 16 × 82 u | 64 × 328 | 96 × 492 |
-| Vecino, paseador, perro (con animación) | 26 × 40 u | 105 × 160 | 160 × 240 |
+| Vecino adulto (1,7 m) | ~52 u de alto | 208 | 312 |
 | Sorete común / gigante | ~16 × 10 u / ~30 × 24 u | 64 × 40 / 120 × 96 | 96 × 60 / 180 × 144 |
 
 - Árboles, faroles, bolardos y carteles se apoyan en la línea de **209 u**,
@@ -228,6 +229,44 @@ Las carteleras y los avisos de la casa salen igual, con `npm run carteleras`
 - **Nada de marcas ni de diseños conocidos** en etiquetas, tapas de revistas y carteles.
 - `tests/objects.test.ts` revisa que esté cada cuadro que usa el juego, de su tamaño.
 
+### La gente del barrio y los perros
+
+`npm run gente` (`scripts/gente/`) modela a los vecinos y a los perros que pasean. Son
+muñecos de bulto, con esqueleto: la cadera, la espalda, los codos y las rodillas se doblan y
+la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en un atlas en
+`public/assets/gente/`, a ×4 y a ×6. Entero tarda varios minutos; uno solo, menos de uno.
+
+| Archivo de `scripts/gente/` | Qué tiene |
+| --- | --- |
+| `vecinos.mjs` | Las 15 personas: medidas, ropa, lo que llevan y sus poses |
+| `muneco.mjs` | El esqueleto, la caminata y las prendas |
+| `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
+| `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
+| `perros.mjs` | Los cuatro perros: medidas, colores y trote |
+
+| Quiénes | Dónde aparecen |
+| --- | --- |
+| `portero` y `portero-alt` | Barren la vereda y piden ayuda en sus misiones |
+| `senora` | Riega la vereda, con ruleros y pantuflas |
+| `duena` | La dueña de Toby |
+| `walker` | El paseador, que va por atrás con sus tres perros |
+| `vecina`, `lady`, `abuelo`, `tourist`, `mate`, `mozo`, `musico` | Caminan por la vereda; los del centro son los que hay que esquivar |
+| `celular`, `oficinista`, `selfie` | Los distraídos: van con el celular en la mano y no se corren |
+| `perro-chico`, `perro-mediano`, `perro-grande` | Los perros de los paseadores |
+| `perro-salchicha` | Toby |
+
+- **Quién es cada uno en un nivel** lo decide `src/world/crowdLooks.ts`: los va turnando de
+  izquierda a derecha para que la misma cara no se repita en una pantalla.
+- **Los pies no patinan:** cada `.json` dice cuánto avanza la persona en una vuelta de
+  caminar y el juego ajusta el ritmo a su velocidad (`src/graphics/people.ts`).
+- **Para cambiar o sumar a alguien:** se agrega a `GENTE`, en `vecinos.mjs`, y a la lista de
+  `src/data/people.ts`. `npm run gente -- mozo abuelo` hace sólo ésos y `-- --rapido`, una
+  pasada de prueba con menos detalle.
+- **Es sólo dibujo:** son más altos que los pixelados (un adulto mide 1,7 m; el pibe, 1,35),
+  pero ocupan el mismo lugar en la vereda y los choques son iguales.
+- Todos son inventados: nadie se parece a una persona real ni a un personaje conocido.
+- `tests/people.test.ts` revisa que estén todos los cuadros y cómo se reparten las caras.
+
 **Filtro suave.** El juego nació en pixel art y por defecto muestra las
 texturas sin suavizar. Los atlas de plastilina (personajes, objetos de la
 vereda, árboles animados, animales y vehículos) llevan `"smooth": true` en su
@@ -340,8 +379,9 @@ piso, casi a la rodilla del pibe. Al agrandarlos también se agranda su
   - rata: **asomarse** desde un escondite;
   - lagartija: **trepando de lomo** (hoy se gira la de la pared) y
     **entrando en una grieta**;
-  - los **perros de los paseadores** y el perro perdido (Toby) siguen siendo los
-    provisionales.
+  - los **perros de los paseadores** y el perro perdido (Toby) ya son de
+    plastilina, pero los hace un programa (ver "La gente del barrio y los
+    perros").
 
 ### Vehículos
 

@@ -125,10 +125,13 @@ Adjuntá: `urbanos/graficos-1.png` y una lámina de los árboles animados (`arbo
 
 ---
 
-## 3. La gente del barrio y los que se destraban
+## 3. Los que se destraban
 
-Hoy son de pixel art. Cuatro de ellos son también personajes que se destraban: conviene
-diseñarlos una sola vez y usar el mismo dibujo para los dos.
+✅ **La gente del barrio ya no hace falta** (25 de diciembre de 2026): los vecinos, los peatones del
+centro, Toby y los perros de los paseadores los hace un programa. Ver "La gente del barrio y los
+perros" en [README.md](README.md).
+
+Los personajes que se destraban todavía son de pixel art.
 
 Adjuntá: `pibe-plastilina-caminar.png` y `piba-plastilina-caminar.png` (estilo y escala: un
 adulto mide 1,7 m, el pibe 1,35 m).
@@ -139,18 +142,13 @@ adulto mide 1,7 m, el pibe 1,35 m).
 
 Y después, con el diseño elegido, la lámina de caminar (8 poses) y la de su acción:
 
-| Quién | Qué hace en el barrio | Su poder si se destraba |
+| Quién | Su acción | Su poder |
 | --- | --- | --- |
-| **Roberto, el portero** | Barre la vereda (6 poses) y saluda (4) | La escoba |
-| **Doña Marta, la vieja de la manguera** | Riega la vereda (6 poses; el chorro aparte) | La manguera |
-| **El paseador de perros** | Camina con tres perros de la correa (8 poses, los perros aparte) | Los perros olfatean |
+| **Roberto, el portero** | Barre (6 poses) | La escoba |
+| **Doña Marta, la vieja de la manguera** | Riega (6 poses; el chorro aparte) | La manguera |
+| **El paseador de perros** | Camina con sus perros de la correa (8 poses, los perros aparte) | Los perros olfatean |
 | **El agente de la esquina** | Toca el silbato y para el tránsito (6 poses) | El silbatazo |
 | **Don Tito, el vecino desconfiado** | Mira de reojo desde la puerta (4 poses) | Todavía sin definir |
-| La señora que saluda, la dueña con su perro, el barrendero | Caminar y su acción (4 a 6 poses) | — |
-| Peatones del centro (oficinista, turista, señora con changuito, pibe con el celular) | Caminar (8 poses) | — |
-
-Los perros de los paseadores y **Toby**, el perro perdido de la misión, van como los animales
-(abajo).
 
 ---
 
@@ -172,12 +170,14 @@ Adjuntá la lámina del mismo animal (`animales/`): tiene que ser **el mismo** a
   gorrión saltando.
 - **Rata:** asomándose desde un escondite. **Lagartija:** trepando de lomo y metiéndose en una
   grieta.
-- **Toby** (el perro perdido) y los **perros de los paseadores**: caminar, correr y sentarse.
 
 ---
 
 ## Lo que puedo hacer yo, sin generador
 
+- ✅ **La gente del barrio y los perros** (25 de diciembre de 2026): 15 vecinos que barren, riegan,
+  saludan y caminan, los perros de los paseadores y Toby. Ver "La gente del barrio y los perros" en
+  [README.md](README.md).
 - ✅ **Las casas** (25 de diciembre de 2026): 46 frentes de San Telmo, el centro y Versalles, con sus
   negocios, paredones y esquinas, de día y de noche. Ver "Las casas" en [README.md](README.md).
 - ✅ **Los objetos de la tienda, la moneda, las zapatillas del marcador, los semáforos, la parada,

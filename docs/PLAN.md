@@ -144,6 +144,16 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      (`npm run objetos`): los de la tienda, la moneda, las zapatillas del marcador, la basura de
      la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
      colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
+   - ✅ **La gente del barrio y los perros de plastilina** (25 de diciembre de 2026), también por
+     programa (`npm run gente`): 15 vecinos y 4 perros, con esqueleto.
+     - Barren, saludan, riegan, caminan sin patinar y, si los chocás, se quejan con cara de enojo.
+       Toby y los perros de los paseadores mueven la cola cuando están quietos.
+     - Los adultos miden 1,7 m al lado del pibe, que mide 1,35.
+     - Los distraídos siempre llevan el celular en la mano: se los reconoce de lejos.
+     - La misma cara no se repite en una pantalla, ni en el centro con la vereda llena.
+     - Los árboles eligen un dibujo que deje ver al vecino de la misión y a la que riega.
+     - Ocupan el mismo lugar que antes: los niveles y los récords no cambiaron.
+     - Ver "La gente del barrio y los perros" en `art/README.md`.
    - ✅ **Tránsito y objetos de la vereda** (30 de noviembre de 2026):
      - **No hay más autos estacionados.** La calle tiene dos carriles con sentidos opuestos
        y autos de plastilina que circulan.

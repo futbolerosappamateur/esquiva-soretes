@@ -201,6 +201,18 @@ export const BROKEN_DECAL_FRAMES = ['hole', 'bigCrack', 'rubble', 'crack1', 'cra
 export type DogKind = 'small' | 'medium' | 'big' | 'sausage';
 export const DOG_KINDS: DogKind[] = ['small', 'medium', 'big', 'sausage'];
 
+/** Animaciones de la gente y de los perros del barrio (`look`, el nombre de su textura: npc-<look>). */
+export const NPC_ANIM = {
+  walk: (look: string) => `npc-${look}-walk`,
+  idle: (look: string) => `npc-${look}-idle`,
+  sweep: (look: string) => `npc-${look}-sweep`,
+  wave: (look: string) => `npc-${look}-wave`,
+  water: (look: string) => `npc-${look}-water`,
+  dog: (n: number) => `npc-dog-${n}-walk`,
+  /** Parado, moviendo la cola (sólo los de plastilina). */
+  dogWag: (n: number) => `npc-dog-${n}-wag`,
+} as const;
+
 /** El giro de la moneda: lo usan igual el dibujo provisional y el de plastilina, que lo reemplaza. */
 export const COIN_SPIN = { key: 'coin-spin', frames: ['c0', 'c1', 'c2', 'c3'], frameRate: 8 };
 

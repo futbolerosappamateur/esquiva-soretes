@@ -11,7 +11,9 @@ import type { LevelLayout, PropPlacement } from './LevelLayout';
  * tronco más ancho y la copa más baja podrían tapar un sorete, una moneda o la
  * basura de la misión que el nivel puso cerca. El lugar del árbol y su
  * colisión no cambian (el nivel es el mismo); lo que se elige es el dibujo:
- * entre los modelos y tres tamaños, el primero que no tape nada.
+ * entre los modelos, tres tamaños y para qué lado mira, el primero que no tape
+ * nada. También se cuida que se vean el vecino de la misión y las vecinas que
+ * riegan; si no se puede todo, manda lo que se pisa o se junta.
  *
  * Los árboles animados (data/trees) entran igual: cada nivel elige unos pocos
  * dibujos con brisa, que reemplazan a su gemelo quieto (o se suman, si no lo
@@ -36,6 +38,8 @@ export interface Box {
   x1: number;
   y0: number;
   y1: number;
+  /** Un vecino: conviene que se vea, pero manda lo que se puede pisar o juntar. */
+  person?: boolean;
 }
 
 export interface ClayTreeChoice {
@@ -43,14 +47,23 @@ export interface ClayTreeChoice {
   /** Multiplica el tamaño del dibujo (los más grandes tienen la copa más alta). */
   scale: number;
   flip: boolean;
-  /** Franjas del dibujo que tapan algo (0: nada). */
+  /** Franjas del dibujo que tapan algo (0: nada). Las que sólo tapan a un vecino suman muy poquito. */
   overlap: number;
 }
 
 /** Tamaños que se prueban, de menor a mayor. */
 export const TREE_SCALES = [1, 1.12, 1.25];
 
-/** Lo que el nivel pone en la vereda y se tiene que ver: soretes, baldosas flojas, monedas y la misión. */
+/** Lo que pesa tapar a un vecino al lado de tapar un sorete: sólo desempata. */
+const PERSON_WEIGHT = 1 / 1000;
+
+/** Los vecinos que importan para jugar: el de la misión (avisa qué hay que hacer) y las que riegan (se ve venir el chorro). */
+export function neighborBoxes(layout: LevelLayout): Box[] {
+  const spots = [...layout.waterLadies, ...(layout.mission ? [layout.mission.giver] : [])];
+  return spots.map(({ x, y }) => ({ x0: x - 8, x1: x + 9, y0: y - 53, y1: y + 1, person: true }));
+}
+
+/** Lo que el nivel pone en la vereda y se tiene que ver: soretes, baldosas flojas, monedas, la misión y sus vecinos. */
 export function visibleBoxes(layout: LevelLayout): Box[] {
   const boxes: Box[] = [];
   for (const o of layout.obstacles) {
@@ -60,7 +73,7 @@ export function visibleBoxes(layout: LevelLayout): Box[] {
   }
   for (const c of layout.coins) boxes.push({ x0: c.x - 5, x1: c.x + 5, y0: c.y - 14, y1: c.y + 1 });
   for (const it of layout.mission?.items ?? []) boxes.push({ x0: it.x - 7, x1: it.x + 7, y0: it.y - 12, y1: it.y + 2 });
-  return boxes;
+  return [...boxes, ...neighborBoxes(layout)];
 }
 
 /** Cuántas franjas opacas del árbol (dibujado en x, y) se cruzan con alguna caja. */
@@ -76,12 +89,12 @@ export function treeOverlap(art: TreeShape, scale: number, flip: boolean, x: num
     const b = flip ? art.foot.x - l : r - art.foot.x;
     const x0 = x + a * s;
     const x1 = x + b * s;
+    let hidden = 0;
     for (const box of boxes) {
-      if (box.y1 > y0 && box.y0 < y1 && box.x1 > x0 && box.x0 < x1) {
-        n++;
-        break;
-      }
+      if (box.y1 > y0 && box.y0 < y1 && box.x1 > x0 && box.x0 < x1) hidden = Math.max(hidden, box.person ? PERSON_WEIGHT : 1);
+      if (hidden === 1) break;
     }
+    n += hidden;
   }
   return n;
 }
@@ -167,27 +180,29 @@ function boxesNear(p: PropPlacement, boxes: readonly Box[]): Box[] {
 
 /**
  * El árbol para un lugar: primero el modelo que le toca por su posición (así
- * varían), y si tapa algo, los otros y los tamaños más grandes. Si ninguno
- * queda libre, el que menos tapa. `designs`: los dibujos entre los que se
+ * varían), y si tapa algo, los otros, los tamaños más grandes y, al final, dados
+ * vuelta. Si ninguno queda libre, el que menos tapa. `designs`: los dibujos entre los que se
  * elige (los quietos de siempre, o los del nivel con los de brisa).
  */
 export function chooseClayTree(p: PropPlacement, boxes: readonly Box[], designs: readonly string[] = CLAY_TREES): ClayTreeChoice {
   const h = spotHash(p.x, p.y);
   const first = (p.variant + h) % designs.length;
-  const flip = (h >>> 3) % 2 === 1;
+  const side = (h >>> 3) % 2 === 1;
   const near = boxesNear(p, boxes);
   let best: ClayTreeChoice | null = null;
-  for (const scale of TREE_SCALES) {
-    for (let k = 0; k < designs.length; k++) {
-      const id = designs[(first + k) % designs.length];
-      const art = treeShapeOf(id);
-      if (!art) continue;
-      const overlap = treeOverlap(art, scale, flip, p.x, p.y, near);
-      if (overlap === 0) return { id, scale, flip, overlap };
-      if (!best || overlap < best.overlap) best = { id, scale, flip, overlap };
+  for (const flip of [side, !side]) {
+    for (const scale of TREE_SCALES) {
+      for (let k = 0; k < designs.length; k++) {
+        const id = designs[(first + k) % designs.length];
+        const art = treeShapeOf(id);
+        if (!art) continue;
+        const overlap = treeOverlap(art, scale, flip, p.x, p.y, near);
+        if (overlap === 0) return { id, scale, flip, overlap };
+        if (!best || overlap < best.overlap) best = { id, scale, flip, overlap };
+      }
     }
   }
-  return best ?? { id: designs[first], scale: 1, flip, overlap: 0 };
+  return best ?? { id: designs[first], scale: 1, flip: side, overlap: 0 };
 }
 
 /**
