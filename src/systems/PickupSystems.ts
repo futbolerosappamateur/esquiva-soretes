@@ -6,6 +6,7 @@ import { ICON_FRAMES, NPC_ANIM, TEX } from '../graphics/keys';
 import { paceWalk, personMeta, standUp } from '../graphics/people';
 import { fitToTexture } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
+import { addIcon } from '../graphics/textures/uiTextures';
 import type { CoinPlacement, MissionPlacement } from '../world/LevelLayout';
 
 interface PlayerPos {
@@ -123,11 +124,10 @@ export class MissionSystem {
       }
       sprite.setVisible(!alreadyDone);
       this.items.push({ x: it.x, y: it.y, sprite, taken: alreadyDone });
-      const arrow = scene.add.image(it.x, it.y - 14, TEX.icons, ICON_FRAMES.arrowDown).setDepth(DEPTH.floatingText - 1).setVisible(false);
+      const arrow = addIcon(scene, it.x, it.y - 14, ICON_FRAMES.arrowDown).setDepth(DEPTH.floatingText - 1).setVisible(false);
       this.itemArrows.push(arrow);
     }
-    this.targetArrow = scene.add
-      .image(placement.target.x, placement.target.y - 34, TEX.icons, ICON_FRAMES.arrowDown)
+    this.targetArrow = addIcon(scene, placement.target.x, placement.target.y - 34, ICON_FRAMES.arrowDown)
       .setDepth(DEPTH.floatingText - 1)
       .setVisible(false);
   }

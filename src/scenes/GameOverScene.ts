@@ -6,6 +6,7 @@ import { formatThousands } from '../core/math';
 import { createRun, runFromCheckpoint } from '../core/RunState';
 import { ANIM } from '../graphics/animations';
 import { TEX } from '../graphics/keys';
+import { fitToTexture } from '../graphics/renderScale';
 import { Button } from '../ui/Button';
 import { ButtonMenu, type MenuItem } from '../ui/ButtonMenu';
 import { addDim, addPanel } from '../ui/Panel';
@@ -36,7 +37,7 @@ export class GameOverScene extends Phaser.Scene {
     this.tweens.add({ targets: title, y: 12, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // Moscas revoloteando alrededor del título.
     for (let i = 0; i < 3; i++) {
-      const fly = this.add.sprite(cx - 60 + i * 60, 24, TEX.fly, 'fly0').play(ANIM.fly);
+      const fly = fitToTexture(this.add.sprite(cx - 60 + i * 60, 24, TEX.fly, 'fly0')).play(ANIM.fly);
       this.tweens.add({ targets: fly, x: `+=${20 + i * 6}`, duration: 500 + i * 130, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.tweens.add({ targets: fly, y: `+=${8 + i * 2}`, duration: 340 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }

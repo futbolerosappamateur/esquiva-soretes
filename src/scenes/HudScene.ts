@@ -109,7 +109,7 @@ export class HudScene extends Phaser.Scene {
 
     // Poder especial: ícono con el anillo de recarga y la tecla E (en el celular, el botón táctil).
     this.abilityRing = this.add.graphics();
-    this.abilityIcon = this.add.image(0, 0, TEX.icons, ICON_FRAMES.abDash);
+    this.abilityIcon = addIcon(this, 0, 0, ICON_FRAMES.abDash);
     const keyHint = addText(this, 14, -4, 'E', { color: UI_COLORS.yellow });
     const abBg = this.add.graphics();
     abBg.fillStyle(0x120c18, 0.55).fillCircle(0, 0, 13);
@@ -122,7 +122,7 @@ export class HudScene extends Phaser.Scene {
     this.placeSneakers(false);
 
     this.progressBar = this.add.graphics();
-    this.add.image(BAR.x + BAR.w + 9, BAR.y - 3, TEX.ui, UI_FRAMES.flag);
+    addIcon(this, BAR.x + BAR.w + 9, BAR.y - 3, UI_FRAMES.flag);
     this.head = fitToTexture(this.add.image(BAR.x, BAR.y - 7, TEX.playerHead));
 
     // Semáforo peatonal grande (sólo en los cruces).
@@ -135,7 +135,7 @@ export class HudScene extends Phaser.Scene {
     // Misión de la basura.
     const misBg = this.add.graphics();
     misBg.fillStyle(0x120c18, 0.5).fillRoundedRect(0, 0, 92, 15, 4);
-    this.missionIcon = this.add.image(9, 7, TEX.icons, ICON_FRAMES.trash);
+    this.missionIcon = addIcon(this, 9, 7, ICON_FRAMES.trash);
     this.missionText = addText(this, 18, 4, '', { color: UI_COLORS.celeste });
     this.missionBox = this.add.container(2, 46, [misBg, this.missionIcon, this.missionText]).setVisible(false);
 

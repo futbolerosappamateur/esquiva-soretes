@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ASSET_MANIFEST } from '../src/assets/manifest';
 import { ITEMS } from '../src/data/shop';
 import { CROSS_MARGIN, VEHICLE_TYPES } from '../src/data/vehicles';
-import { CLAY_PROPS, COIN_SPIN, ICON_FRAMES, UI_FRAMES } from '../src/graphics/keys';
+import { ABILITIES } from '../src/data/abilities';
+import { CLAY_PROPS, COIN_SPIN, FLY_BUZZ, FX_FRAMES, ICON_FRAMES, STINK_WAVE, UI_FRAMES } from '../src/graphics/keys';
 
 interface Atlas {
   frames: Record<string, { frame: { w: number; h: number } }>;
@@ -29,24 +30,46 @@ function sizes(name: string): Record<string, [number, number]> {
 describe('Objetos de plastilina', () => {
   it('están todos los archivos que carga el juego, en los dos detalles', () => {
     const used = ASSET_MANIFEST.filter((e) => e.url.startsWith('assets/objetos/'));
-    expect(used.length).toBe(7);
-    for (const e of used) {
+    const wanted = used.flatMap((e) => {
       const file = e.url.replace('assets/objetos/', '');
-      for (const scale of [4, 6]) for (const ext of ['webp', 'json']) expect(FILES).toContain(file.replace(/@\d\.webp/, `@${scale}.${ext}`));
-    }
+      return [4, 6].flatMap((scale) => (e.kind === 'atlas' ? ['webp', 'json'] : ['webp']).map((ext) => file.replace(/@\d\.webp/, `@${scale}.${ext}`)));
+    });
+    expect([...FILES].sort()).toEqual(wanted.sort());
   });
 
-  it('cada objeto de la tienda y cada zapatilla tiene su dibujo', () => {
+  it('están todos los íconos: los de los menús, los objetos de la tienda, los poderes y las zapatillas', () => {
     const icons = sizes('iconos');
+    for (const frame of [...Object.values(ICON_FRAMES), UI_FRAMES.sneakerClean, UI_FRAMES.sneakerDirty, UI_FRAMES.flag]) expect(icons[frame], frame).toBeDefined();
     for (const item of ITEMS) expect(icons[item.icon], item.icon).toBeDefined();
-    for (const frame of [ICON_FRAMES.coin, ICON_FRAMES.sneakerFlat, UI_FRAMES.sneakerClean, UI_FRAMES.sneakerDirty]) expect(icons[frame], frame).toBeDefined();
+    // Los de los poderes entran en el círculo del marcador (radio 13) y en el botón táctil.
+    for (const a of Object.values(ABILITIES)) expect(Math.max(...icons[a.icon]), a.icon).toBeLessThanOrEqual(14);
+    // La medalla grande es la misma, al doble.
+    expect(icons[ICON_FRAMES.badgeBig]).toEqual(icons[ICON_FRAMES.badge].map((v) => v * 2));
     // Las zapatillas del marcador van cada 22 unidades: no se pueden pisar.
     for (const frame of [ICON_FRAMES.sneakerFlat, UI_FRAMES.sneakerClean, UI_FRAMES.sneakerDirty]) expect(icons[frame][0]).toBeLessThanOrEqual(22);
   });
 
-  it('la moneda gira con todos sus cuadros, del mismo tamaño', () => {
-    const coin = sizes('monedas');
-    for (const frame of COIN_SPIN.frames) expect(coin[frame], frame).toEqual(coin.c0);
+  it('están los botones de la pantalla táctil, y el de saltar no cambia de tamaño al apretarlo', () => {
+    const touch = sizes('controles');
+    for (const frame of [UI_FRAMES.joyBase, UI_FRAMES.joyKnob, UI_FRAMES.jump, UI_FRAMES.pause, UI_FRAMES.fullscreen]) expect(touch[frame], frame).toBeDefined();
+    expect(touch[UI_FRAMES.jumpDown]).toEqual(touch[UI_FRAMES.jump]);
+    expect(touch[UI_FRAMES.joyKnob][0]).toBeLessThan(touch[UI_FRAMES.joyBase][0] / 2);
+  });
+
+  it('están todos los efectos', () => {
+    const fx = sizes('efectos');
+    expect(Object.keys(fx).sort()).toEqual(Object.values(FX_FRAMES).sort());
+    // Lo que salpica es chiquito.
+    for (const frame of [FX_FRAMES.drop, FX_FRAMES.chunk, FX_FRAMES.confetti]) expect(Math.max(...fx[frame]), frame).toBeLessThanOrEqual(3);
+  });
+
+  it('la moneda, el olor y las moscas se mueven con todos sus cuadros, del mismo tamaño', () => {
+    for (const [file, anim] of [['monedas', COIN_SPIN], ['olor', STINK_WAVE], ['moscas', FLY_BUZZ]] as const) {
+      const all = sizes(file);
+      for (const frame of anim.frames) expect(all[frame], `${file}/${frame}`).toEqual(all[anim.frames[0]]);
+      // Sin las animaciones en el manifiesto, el nivel no arranca al reemplazar el dibujo provisional.
+      expect(ASSET_MANIFEST.find((e) => e.url.includes(`/${file}@`))?.anims).toEqual([anim]);
+    }
   });
 
   it('los cruces tienen todos los semáforos y todos los vehículos, del tamaño de su huella', () => {

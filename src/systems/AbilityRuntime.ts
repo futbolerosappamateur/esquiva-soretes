@@ -16,6 +16,8 @@ import type { Player } from '../entities/Player';
 import type { BlockedFn, MotorBounds } from '../entities/PlayerMotor';
 import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
 import { spotOf } from '../graphics/people';
+import { fitToTexture } from '../graphics/renderScale';
+import { addIcon } from '../graphics/textures/uiTextures';
 import type { InputController } from '../input/InputController';
 import type { CrossingSystem } from '../world/crossing/CrossingSystem';
 import type { WorldView } from '../world/WorldView';
@@ -247,7 +249,7 @@ export class AbilityRuntime implements AbilityHost {
       },
       addPuddle: (x, y) => {
         const py = Phaser.Math.Clamp(y, LAYOUT.walkMinY + 2, LAYOUT.walkMaxY - 2);
-        const img = this.d.scene.add.image(x, py, TEX.icons, ICON_FRAMES.puddle).setDepth(DEPTH.groundDecal + 2).setAlpha(0.85);
+        const img = addIcon(this.d.scene, x, py, ICON_FRAMES.puddle).setDepth(DEPTH.groundDecal + 2).setAlpha(0.85);
         this.puddles.push({ x, y: py, img, until: this.clock + 9 });
       },
       crossingAhead: () => {
@@ -265,7 +267,7 @@ export class AbilityRuntime implements AbilityHost {
       prev.until = Math.max(prev.until, this.clock + seconds);
       return;
     }
-    const img = this.d.scene.add.image(o.x, o.y - 20, TEX.icons, ICON_FRAMES.paw).setDepth(DEPTH.floatingText - 2);
+    const img = addIcon(this.d.scene, o.x, o.y - 20, ICON_FRAMES.paw).setDepth(DEPTH.floatingText - 2);
     this.markers.set(o, { img, until: this.clock + seconds });
   }
 
@@ -375,8 +377,7 @@ export class AbilityRuntime implements AbilityHost {
     const dir = this.water.dir;
     // Sale de la punta de la manguera, siempre para el lado al que apuntó (aunque se dé vuelta).
     const nozzle = spotOf(p.sprite, 'nozzle') ?? { x: p.x + 12, y: p.y - p.z - 22 };
-    const drop = this.d.scene.add
-      .image(p.x + dir * Math.abs(nozzle.x - p.x), nozzle.y, TEX.fx, FX_FRAMES.drop)
+    const drop = fitToTexture(this.d.scene.add.image(p.x + dir * Math.abs(nozzle.x - p.x), nozzle.y, TEX.fx, FX_FRAMES.drop))
       .setTint(0x8fd6ff)
       .setDepth(p.y + 1);
     this.d.scene.tweens.add({

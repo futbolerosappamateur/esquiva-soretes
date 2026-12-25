@@ -74,6 +74,8 @@ export const TEX = {
   iconsHd: 'icons-hd',
   /** Íconos y zapatillas del marcador de plastilina (scripts/objetos), con los mismos nombres de cuadro. */
   clayIcons: 'iconos-plastilina',
+  /** Botones de la pantalla táctil de plastilina, con los nombres de UI_FRAMES. */
+  clayControls: 'controles-plastilina',
 
   // --- v0.2 ---------------------------------------------------------------
   /** Calzada transversal de los cruces (con senda peatonal). */
@@ -112,6 +114,8 @@ export const ICON_FRAMES = {
   lock: 'lock',
   check: 'check',
   badge: 'badge',
+  /** La medalla al doble, para mostrarla en grande (sólo de plastilina). */
+  badgeBig: 'badge-big',
   trash: 'trash',
   arrowDown: 'arrow-down',
   sneakerFlat: 'sneaker-flat',
@@ -215,6 +219,9 @@ export const NPC_ANIM = {
 
 /** El giro de la moneda: lo usan igual el dibujo provisional y el de plastilina, que lo reemplaza. */
 export const COIN_SPIN = { key: 'coin-spin', frames: ['c0', 'c1', 'c2', 'c3'], frameRate: 8 };
+/** El olor que ondula y el aleteo de las moscas, igual que la moneda: con el dibujo que haya. */
+export const STINK_WAVE = { key: 'fx-stink', frames: ['stink0', 'stink1', 'stink2'], frameRate: 8 };
+export const FLY_BUZZ = { key: 'fx-fly', frames: ['fly0', 'fly1'], frameRate: 20 };
 
 /** Los dibujos de TEX.clayProps (scripts/objetos/generar-objetos.mjs, atlas "calle"). */
 export const CLAY_PROPS = {

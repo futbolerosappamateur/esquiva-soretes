@@ -168,6 +168,13 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - **Para probar:** `?level=versalles-1&personaje=runner` (o `portero`, `vieja`, `paseador`,
        `policia`), en desarrollo o con `?debug`.
      - Ver "Personajes" en `art/README.md`.
+   - ✅ **Íconos, botones táctiles y efectos de plastilina** (25 de diciembre de 2026), también por
+     programa (`npm run objetos`): estrellas, candados, medallas, un ícono para cada poder, la
+     bandera de la llegada, la palanca y el botón de saltar, el «¡PLAF!», las moscas, el olor, el
+     polvo, el papel picado y los charcos.
+     - El agua de la vecina que riega cae en abanico y moja la misma franja que antes.
+     - En el menú caminan las mismas palomas de plastilina que en los niveles.
+     - Ver "Los objetos simples" en `art/README.md`.
    - ✅ **Tránsito y objetos de la vereda** (30 de noviembre de 2026):
      - **No hay más autos estacionados.** La calle tiene dos carriles con sentidos opuestos
        y autos de plastilina que circulan.

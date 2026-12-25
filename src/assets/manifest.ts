@@ -23,7 +23,7 @@
 import type { SkyKind } from '../data/environments';
 import { PEOPLE_ATLASES } from '../data/people';
 import { PORTRAIT_LOOKS, portraitKey } from '../data/playerArt';
-import { COIN_SPIN, TEX } from '../graphics/keys';
+import { COIN_SPIN, FLY_BUZZ, STINK_WAVE, TEX } from '../graphics/keys';
 import { detectArtScale } from '../graphics/renderScaleDetect';
 
 export interface Origin {
@@ -113,8 +113,9 @@ const skyArt = (): AssetEntry[] => {
 
 /**
  * Objetos simples de plastilina (scripts/objetos/generar-objetos.mjs → npm run
- * objetos): los íconos de la tienda, las zapatillas del marcador, las monedas,
- * la basura de la misión, los semáforos y lo que falta de la vereda.
+ * objetos): los íconos, los botones de la pantalla táctil, los efectos (polvo,
+ * olor, moscas, «¡PLAF!»), las monedas, la basura de la misión, los semáforos y
+ * lo que falta de la vereda.
  * La escala de cada atlas viene en su .json.
  */
 const objectArt = (): AssetEntry[] => {
@@ -122,6 +123,11 @@ const objectArt = (): AssetEntry[] => {
   const atlas = (key: string, name: string): AssetEntry => ({ kind: 'atlas', key, url: `assets/objetos/${name}@${scale}.webp`, atlasUrl: `assets/objetos/${name}@${scale}.json`, smooth: true });
   return [
     atlas(TEX.clayIcons, 'iconos'),
+    atlas(TEX.clayControls, 'controles'),
+    atlas(TEX.fx, 'efectos'),
+    { ...atlas(TEX.stink, 'olor'), anims: [STINK_WAVE] },
+    { ...atlas(TEX.fly, 'moscas'), anims: [FLY_BUZZ] },
+    { kind: 'image', key: TEX.plaf, url: `assets/objetos/plaf@${scale}.webp`, smooth: true, displayScale: 1 / scale },
     { ...atlas(TEX.coin, 'monedas'), anims: [COIN_SPIN] },
     atlas(TEX.litter, 'basura'),
     atlas(TEX.clayProps, 'calle'),

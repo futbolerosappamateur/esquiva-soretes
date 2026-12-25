@@ -17,12 +17,12 @@ textura y marcas de dedos, luz cálida de atardecer y colores porteños
 están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
 `piba-plastilina-*.png` y `skater-plastilina-*.png`), los autos, los animales,
 los árboles, los objetos de la vereda, el piso, las casas, el cielo con la
-ciudad lejana, los objetos de la tienda, los cruces con sus autos y semáforos
-y la gente del barrio con sus perros (desde el piso en adelante no salen de un
-dibujo: los modela un programa, ver "Las casas", "El piso", "El cielo", "Los
-objetos simples" y "La gente del barrio y los perros"). Siguen provisionales,
-en pixel art, los demás personajes; y dibujados por código, los demás íconos
-(el candado, la copa, el reloj).
+ciudad lejana, los objetos de la tienda, los cruces con sus autos y semáforos,
+la gente del barrio con sus perros, los demás personajes que se juegan, los
+íconos, los botones táctiles y los efectos (desde el piso en adelante no salen
+de un dibujo: los modela un programa, ver "Las casas", "El piso", "El cielo",
+"Los objetos simples", "La gente del barrio y los perros" y "Personajes").
+Sigue provisional, en pixel art, el mapa de la ciudad.
 
 **En el juego los fondos van de frente**, no en perspectiva como en esas dos
 imágenes: las fachadas se ven derechas y la vereda, como en el juego de ahora.
@@ -212,7 +212,10 @@ arman con formas simples. Tarda unos segundos y deja un atlas por grupo en
 
 | Atlas | Qué tiene |
 | --- | --- |
-| `iconos` | Los cuatro objetos de la tienda, la moneda con la huellita y las zapatillas del marcador (limpia, sucia y aplastada). Con el doble de detalle, porque en la tienda se ven agrandados |
+| `iconos` | Los objetos de la tienda, la moneda con la huellita, las zapatillas del marcador, las estrellas, el candado, las medallas, los poderes y el resto de los íconos (`iconos.mjs`). Con el doble de detalle, porque algunos se ven agrandados |
+| `controles` | Los botones de la pantalla táctil: la palanca, saltar, pausa y pantalla completa |
+| `efectos`, `plaf` | Polvo, gotas, chispas, papel picado, hojitas, el globo de «!» y el «¡PLAF!» (`efectos.mjs`) |
+| `olor`, `moscas` | Los hilitos de olor y las moscas, con su movimiento |
 | `monedas` | La moneda de la vereda, girando |
 | `basura` | El papel, la lata y la botella de la misión |
 | `calle` | Las bolsas de consorcio, la parada, el kiosco de diarios y el cartel de esquina: el poste y la chapa vacía en once anchos (el nombre de la calle lo escribe el juego) |

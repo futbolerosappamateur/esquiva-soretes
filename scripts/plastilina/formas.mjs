@@ -31,6 +31,34 @@ export const stick = (ax, ay, bx, by, r) =>
     },
     [Math.min(ax, bx) - r, Math.min(ay, by) - r, Math.max(ax, bx) + r, Math.max(ay, by) + r],
   );
+/**
+ * Figura de lados rectos, con las puntas redondeadas: los puntos [x, y] son su esqueleto y `r`,
+ * cuánto engorda alrededor (con r = 1, un triángulo queda 1 u más grande y con las puntas romas).
+ */
+export const poly = (pts, r = 0) => {
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return within(
+    (x, y) => {
+      let near = Infinity;
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const [ax, ay] = pts[j];
+        const [bx, by] = pts[i];
+        const t = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1));
+        near = Math.min(near, Math.hypot(x - lerp(ax, bx, t), y - lerp(ay, by, t)));
+        if (by > y !== ay > y && x < ((ax - bx) * (y - by)) / (ay - by) + bx) inside = !inside;
+      }
+      return r + (inside ? near : -near);
+    },
+    [Math.min(...xs) - r, Math.min(...ys) - r, Math.max(...xs) + r, Math.max(...ys) + r],
+  );
+};
+/** La misma forma, `r` más grande (o más chica, si es negativo): para ponerle un borde atrás. */
+export const grown = (d, r) => {
+  const g = (x, y) => d(x, y) + r;
+  return d.in ? within(g, [d.in[0] - r, d.in[1] - r, d.in[2] + r, d.in[3] + r], d.far) : g;
+};
 /** Varias formas pegadas: la unión se alisa con el dedo (`k`, cuánto). */
 export const join = (k, ...shapes) => {
   const d = (x, y) => {

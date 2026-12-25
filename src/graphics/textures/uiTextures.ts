@@ -1029,7 +1029,7 @@ function drawHdIcons(textures: Phaser.Textures.TextureManager): void {
 
 /** En qué hoja está un ícono: la de plastilina, la dibujada con detalle o la pixelada. */
 export function iconTexture(textures: Phaser.Textures.TextureManager, frame: string): string {
-  return [TEX.clayIcons, TEX.iconsHd, TEX.icons].find((key) => textures.exists(key) && textures.get(key).has(frame)) ?? TEX.ui;
+  return [TEX.clayIcons, TEX.clayControls, TEX.iconsHd, TEX.icons].find((key) => textures.exists(key) && textures.get(key).has(frame)) ?? TEX.ui;
 }
 
 /**

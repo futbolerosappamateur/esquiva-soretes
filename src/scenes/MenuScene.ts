@@ -16,11 +16,13 @@ import { standUp } from '../graphics/people';
 import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
+import { addIcon } from '../graphics/textures/uiTextures';
 import { profileSession } from '../core/profileSession';
 import { online } from '../social/onlineSession';
 import { onlineStatusLabel } from '../social/onlineStatusLabel';
 import { openAccountPanel } from '../social/ui/accountPanel';
 import { isPanelOpen } from '../social/ui/overlay';
+import { loadAnimalArt } from '../systems/AnimalSystem';
 import { EffectsSystem } from '../systems/EffectsSystem';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
@@ -59,6 +61,7 @@ export class MenuScene extends Phaser.Scene {
     ({ layout: this.layout, houses: this.houses, skyColor: this.skyColor } = menuStreet());
     queueHouses(this, housesNear(this.houses, 0), false);
     queueCharacter(this, saveStore.get().selectedCharacter);
+    loadAnimalArt(this, ['paloma']);
     showSlowLoading(this);
   }
 
@@ -163,8 +166,7 @@ export class MenuScene extends Phaser.Scene {
     addText(this, GAME_WIDTH - 4, GAME_HEIGHT - 4, TEXTS2.menu.version, { outline: false, color: UI_COLORS.gray, origin: [1, 1], scrollFactor: 0, depth: UI_DEPTH });
 
     if (touch && this.scale.fullscreen.available) {
-      const fs = this.add
-        .image(GAME_WIDTH - 14, 14, TEX.ui, UI_FRAMES.fullscreen)
+      const fs = addIcon(this, GAME_WIDTH - 14, 14, UI_FRAMES.fullscreen)
         .setScrollFactor(0)
         .setDepth(UI_DEPTH)
         .setInteractive({ useHandCursor: true });

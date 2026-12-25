@@ -211,7 +211,8 @@ la escala, desde la esquina (`src/graphics/renderScale.ts`).
   mismas medidas que tenía la fuente pixelada (`src/graphics/BitmapFontBuilder.ts`). La fuente
   pixelada (`fontData.ts`) se sigue usando para los carteles dibujados en el mundo.
 - **Paneles, botones, logo y mascota** se dibujan con formas suaves y con el detalle de la pantalla
-  completa (`uiTextures.ts`); el resto de los gráficos provisionales sigue en pixel art, nítido.
+  completa (`uiTextures.ts`); los gráficos provisionales, en pixel art, sólo aparecen si un dibujo no
+  llega a bajar.
 
 ### Perspectiva 2.5D
 
@@ -384,11 +385,11 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 
 - **Ya son definitivos, de plastilina:** los ocho personajes que se juegan, la gente del barrio con
   sus perros, los autos, los animales, los árboles, faroles, tachos y soretes, el logo, el piso, las
-  casas, el cielo y la ciudad lejana, las esquinas con sus autos y semáforos y los objetos de la
-  tienda.
-- **Siguen provisionales**, en pixel art generado por código (original, sin recursos de terceros): las
-  moscas, el olor y varios íconos. Si un dibujo de plastilina no llega a bajar, en su lugar se ve el
-  pixelado. Cada pieza que falta, con su pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
+  casas, el cielo y la ciudad lejana, las esquinas con sus autos y semáforos, los objetos de la
+  tienda, los íconos, los botones táctiles y los efectos («¡PLAF!», moscas, olor, polvo, agua).
+- **Sigue provisional**, en pixel art generado por código (original, sin recursos de terceros): el
+  mapa de la ciudad. Si un dibujo de plastilina no llega a bajar, en su lugar se ve el pixelado. El
+  arte que se podría sumar, con su pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
 - Efectos de sonido y música **sintetizados** con Web Audio API.
 - Monserrat y Versalles tienen un recorrido provisional.
 - Si a un personaje le falta una animación, se usa la de reposo sin errores.

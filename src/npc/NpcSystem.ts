@@ -5,6 +5,7 @@ import { NPC_DEFS } from '../data/npcs';
 import { ANIM } from '../graphics/animations';
 import { FX_FRAMES, NPC_ANIM, TEX } from '../graphics/keys';
 import { personMeta, standUp } from '../graphics/people';
+import { fitToTexture } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
 import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { SpeechBubble } from '../ui/speechBubble';
@@ -61,7 +62,7 @@ class NpcView {
   }
 
   emote(): void {
-    const ex = this.scene.add.image(this.actor.x + 6, this.actor.y - this.tall + 2, TEX.fx, FX_FRAMES.exclaim).setDepth(DEPTH.floatingText);
+    const ex = fitToTexture(this.scene.add.image(this.actor.x + 6, this.actor.y - this.tall + 2, TEX.fx, FX_FRAMES.exclaim)).setDepth(DEPTH.floatingText);
     this.scene.tweens.add({ targets: ex, y: ex.y - 8, alpha: 0, duration: 700, onComplete: () => ex.destroy() });
   }
 

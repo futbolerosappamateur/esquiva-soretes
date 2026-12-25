@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/constants';
-import { logicalPoint } from '../graphics/renderScale';
-import { ICON_FRAMES, TEX, UI_FRAMES } from '../graphics/keys';
+import { fitToTexture, logicalPoint } from '../graphics/renderScale';
+import { ICON_FRAMES, UI_FRAMES } from '../graphics/keys';
 import { addIcon } from '../graphics/textures/uiTextures';
 import { clamp } from '../core/math';
 import { touchState } from './TouchState';
@@ -14,6 +14,7 @@ const JUMP_POS = { x: GAME_WIDTH - 40, y: GAME_HEIGHT - 38 };
 /** Botón del poder especial: arriba del de salto (no se superpone con el joystick ni con el salto). */
 export const SPECIAL_POS = { x: GAME_WIDTH - 46, y: GAME_HEIGHT - 92 };
 const SPECIAL_RADIUS = 20;
+const SPECIAL_SCALE = 1.5;
 /** Botón del objeto que se usa a pedido (la lata de espinaca): a la izquierda del salto y del poder, sin pisarlos. */
 export const ITEM_POS = { x: GAME_WIDTH - 96, y: GAME_HEIGHT - 62 };
 const ITEM_RADIUS = 18;
@@ -43,14 +44,14 @@ export class TouchControls {
   private shown = false;
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.base = scene.add.image(JOY_HOME.x, JOY_HOME.y, TEX.ui, UI_FRAMES.joyBase).setDepth(50).setAlpha(0.6);
-    this.knob = scene.add.image(JOY_HOME.x, JOY_HOME.y, TEX.ui, UI_FRAMES.joyKnob).setDepth(51).setAlpha(0.8);
-    this.jumpButton = scene.add.image(JUMP_POS.x, JUMP_POS.y, TEX.ui, UI_FRAMES.jump).setDepth(50).setAlpha(0.9);
-    this.pauseButton = scene.add.image(PAUSE_BUTTON_POS.x, PAUSE_BUTTON_POS.y, TEX.ui, UI_FRAMES.pause).setDepth(50);
+    this.base = addIcon(scene, JOY_HOME.x, JOY_HOME.y, UI_FRAMES.joyBase).setDepth(50).setAlpha(0.6);
+    this.knob = addIcon(scene, JOY_HOME.x, JOY_HOME.y, UI_FRAMES.joyKnob).setDepth(51).setAlpha(0.8);
+    this.jumpButton = addIcon(scene, JUMP_POS.x, JUMP_POS.y, UI_FRAMES.jump).setDepth(50).setAlpha(0.9);
+    this.pauseButton = addIcon(scene, PAUSE_BUTTON_POS.x, PAUSE_BUTTON_POS.y, UI_FRAMES.pause).setDepth(50);
     this.specialBg = scene.add.graphics().setDepth(50);
     this.specialBg.fillStyle(0x120c18, 0.55).fillCircle(SPECIAL_POS.x, SPECIAL_POS.y, 16);
     this.specialRing = scene.add.graphics().setDepth(51);
-    this.specialIcon = scene.add.image(SPECIAL_POS.x, SPECIAL_POS.y, TEX.icons, 'ab-dash').setDepth(52).setScale(1.5);
+    this.specialIcon = addIcon(scene, SPECIAL_POS.x, SPECIAL_POS.y, ICON_FRAMES.abDash, SPECIAL_SCALE).setDepth(52);
     this.itemBg = scene.add.graphics().setDepth(50);
     this.itemBg.fillStyle(0x120c18, 0.55).fillCircle(ITEM_POS.x, ITEM_POS.y, 14);
     this.itemRing = scene.add.graphics().setDepth(51);
@@ -108,8 +109,8 @@ export class TouchControls {
     const sy = pt.y - SPECIAL_POS.y;
     if (this.hasSpecial && sx * sx + sy * sy < (SPECIAL_RADIUS + 4) * (SPECIAL_RADIUS + 4)) {
       touchState.queueSpecial();
-      this.specialIcon.setScale(1.2);
-      this.scene.time.delayedCall(120, () => this.specialIcon.setScale(1.5));
+      fitToTexture(this.specialIcon, SPECIAL_SCALE * 0.8);
+      this.scene.time.delayedCall(120, () => fitToTexture(this.specialIcon, SPECIAL_SCALE));
       return;
     }
     const ix = pt.x - ITEM_POS.x;

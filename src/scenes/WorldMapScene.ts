@@ -364,15 +364,15 @@ export class WorldMapScene extends Phaser.Scene {
     bar.fillStyle(0x120c18, 0.95).fillRect(0, GAME_HEIGHT - PANEL_H, GAME_WIDTH, PANEL_H);
     bar.fillStyle(0xffd23f, 1).fillRect(0, GAME_HEIGHT - PANEL_H, GAME_WIDTH, 1);
 
-    const back = this.add.image(12, 10, TEX.icons, ICON_FRAMES.back).setDepth(depth).setInteractive({ useHandCursor: true });
+    const back = addIcon(this, 12, 10, ICON_FRAMES.back).setDepth(depth).setInteractive({ useHandCursor: true });
     back.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.toMenu());
     addText(this, 24, 6, TEXTS2.map.back, { color: UI_COLORS.cream, depth });
     addText(this, GAME_WIDTH / 2, 6, `${CITY_NAME}`, { color: UI_COLORS.yellow, origin: [0.5, 0], depth });
     addIcon(this, GAME_WIDTH - 92, 10, ICON_FRAMES.coin).setDepth(depth);
     this.coinText = addText(this, GAME_WIDTH - 84, 6, formatThousands(saveStore.get().wallet.coins), { color: UI_COLORS.yellow, depth });
     new Button(this, GAME_WIDTH - 146, 10, isTouchPrimary() ? TEXTS2.shop.openTouch : TEXTS2.shop.open, { width: 84, height: 16, onClick: () => this.toShop(), depth });
-    const plus = this.add.image(GAME_WIDTH - 12, 10, TEX.icons, ICON_FRAMES.plus).setDepth(depth).setInteractive({ useHandCursor: true });
-    const minus = this.add.image(GAME_WIDTH - 32, 10, TEX.icons, ICON_FRAMES.minus).setDepth(depth).setInteractive({ useHandCursor: true });
+    const plus = addIcon(this, GAME_WIDTH - 12, 10, ICON_FRAMES.plus).setDepth(depth).setInteractive({ useHandCursor: true });
+    const minus = addIcon(this, GAME_WIDTH - 32, 10, ICON_FRAMES.minus).setDepth(depth).setInteractive({ useHandCursor: true });
     plus.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setZoom(this.zoomIndex + 1));
     minus.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setZoom(this.zoomIndex - 1));
 

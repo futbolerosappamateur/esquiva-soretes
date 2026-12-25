@@ -1,7 +1,8 @@
 // Modela en plastilina los objetos simples del juego (no salen de ningún dibujo: es todo por cuentas).
 //
 //   npm run objetos              → public/assets/objetos/*.webp (cada atlas en su proceso)
-//   npm run objetos -- iconos    → sólo ese atlas (iconos, monedas, basura, calle, semaforos, cruces, peatonal)
+//   npm run objetos -- iconos    → sólo ese atlas (iconos, monedas, basura, calle, semaforos, cruces,
+//                                  peatonal, controles, efectos, olor, moscas, plaf)
 //   npm run objetos -- --rapido  → una pasada rápida, sólo en ×4 y con los bordes sin suavizar (para probar)
 //
 // Los nombres de cuadro son los que usa el juego (src/graphics/keys.ts): cada pieza reemplaza a
@@ -11,6 +12,8 @@
 import { generar } from '../plastilina/exportar.mjs';
 import { ball, both, box, cut, join, model, stick } from '../plastilina/formas.mjs';
 import { letters } from '../plastilina/letras.mjs';
+import * as fx from './efectos.mjs';
+import * as ico from './iconos.mjs';
 import { alfajor, barrel, botas, broche, coin, espinaca, zapatilla, zapatillaChata } from './piezas.mjs';
 import { clamp, hash, hex, mixColor, noise, range, roundEdge, smooth } from '../plastilina/plastilina.mjs';
 
@@ -318,7 +321,7 @@ function colectivo(facing) {
 // ================================================================== salida
 
 const atlases = {
-  /** Objetos de la tienda, moneda y zapatillas (ICON_FRAMES y UI_FRAMES). */
+  /** Los íconos: objetos de la tienda, moneda, zapatillas, menús y poderes (ICON_FRAMES y UI_FRAMES). */
   iconos: {
     'item-broche': () => solo(broche(), ICON),
     'item-espinaca': () => solo(espinaca(), ICON),
@@ -328,6 +331,28 @@ const atlases = {
     'sneaker-clean': () => solo(zapatilla('limpia'), ICON),
     'sneaker-dirty': () => solo(zapatilla('sucia'), ICON),
     'sneaker-flat': () => solo(zapatillaChata(), ICON),
+    star: () => solo(ico.estrella(13), ICON),
+    'star-empty': () => solo(ico.estrella(13, false), ICON),
+    'star-small': () => solo(ico.estrella(9), ICON),
+    'star-small-empty': () => solo(ico.estrella(9, false), ICON),
+    lock: () => solo(ico.candado(), ICON),
+    check: () => solo(ico.tilde(), ICON),
+    badge: () => solo(ico.medalla(), ICON),
+    'badge-big': () => solo(ico.grande(ico.medalla(), 2), ICON),
+    trash: () => solo(ico.tacho(), ICON),
+    'arrow-down': () => solo(ico.flecha(), ICON),
+    sun: () => solo(ico.sol(), ICON),
+    moon: () => solo(ico.luna(), ICON),
+    leaf: () => solo(ico.hoja(), ICON),
+    plus: () => solo(ico.boton('mas'), ICON),
+    minus: () => solo(ico.boton('menos'), ICON),
+    back: () => solo(ico.boton('volver'), ICON),
+    flag: () => solo(ico.bandera(), ICON),
+    paw: () => solo(ico.huella(), ICON),
+    puddle: () => solo(ico.charco(), ICON),
+    clock: () => solo(ico.reloj(), ICON),
+    trophy: () => solo(ico.trofeo(), ICON),
+    ...Object.fromEntries(Object.keys(ico.PODERES).map((name) => [name, () => solo(ico.poder(name), ICON)])),
   },
   /** La moneda de la vereda, girando. */
   monedas: {
@@ -370,6 +395,29 @@ const atlases = {
   ),
   /** El semáforo peatonal del marcador, al doble de tamaño. */
   peatonal: { 'ped-stop': () => peatonal('stop', 2), 'ped-walk': () => peatonal('walk', 2), 'ped-off': () => peatonal('off', 2) },
+  /** Los botones de la pantalla táctil (UI_FRAMES). */
+  controles: {
+    'joy-base': fx.palancaBase,
+    'joy-knob': fx.palanca,
+    jump: () => fx.saltar(),
+    'jump-down': () => fx.saltar(true),
+    pause: fx.pausa,
+    fullscreen: fx.pantallaCompleta,
+  },
+  /** Lo que salpica y vuela (FX_FRAMES). */
+  efectos: {
+    dust: () => fx.polvo(6),
+    'dust-small': () => fx.polvo(4),
+    drop: fx.gota,
+    chunk: fx.pedacito,
+    spark: fx.chispa,
+    confetti: fx.papelito,
+    exclaim: fx.exclamacion,
+    leaf: fx.hojita,
+  },
+  olor: { stink0: () => fx.olor(0), stink1: () => fx.olor(1), stink2: () => fx.olor(2) },
+  moscas: { fly0: () => fx.mosca(0), fly1: () => fx.mosca(1) },
 };
+const pieces = { plaf: fx.plaf };
 
-await generar({ script: import.meta.url, carpeta: 'objetos', atlases, zoom: { iconos: 2, basura: 2 }, grow: { peatonal: 2 } });
+await generar({ script: import.meta.url, carpeta: 'objetos', pieces, atlases, zoom: { iconos: 2, basura: 2 }, grow: { peatonal: 2 } });

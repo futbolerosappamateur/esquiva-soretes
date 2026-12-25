@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { PLAYER_TUNING } from '../config/balance';
-import { COIN_SPIN, DOG_KINDS, NPC_ANIM, TEX } from './keys';
+import { COIN_SPIN, DOG_KINDS, FLY_BUZZ, NPC_ANIM, STINK_WAVE, TEX } from './keys';
 import { WAVING_NPC_LOOKS } from './textures/npcActorTextures';
 
 /** Claves de animación. */
@@ -12,8 +12,8 @@ export const ANIM = {
   lady: NPC_ANIM.walk('lady'),
   tourist: NPC_ANIM.walk('tourist'),
   dog: NPC_ANIM.dog,
-  stink: 'fx-stink',
-  fly: 'fx-fly',
+  stink: STINK_WAVE.key,
+  fly: FLY_BUZZ.key,
   mascot: 'mascot-idle',
   coin: COIN_SPIN.key,
   npcSweep: NPC_ANIM.sweep,
@@ -118,8 +118,8 @@ export function createAnimations(anims: Phaser.Animations.AnimationManager): voi
   make(ANIM.lady, TEX.npcLady, ['walk0', 'walk1'], 3);
   make(ANIM.tourist, TEX.npcTourist, ['walk0', 'walk1'], 4);
   DOG_KINDS.forEach((_, i) => make(ANIM.dog(i), TEX.npcDog(i), ['walk0', 'walk1'], 7));
-  make(ANIM.stink, TEX.stink, ['stink0', 'stink1', 'stink2'], 8);
-  make(ANIM.fly, TEX.fly, ['fly0', 'fly1'], 20);
+  make(ANIM.stink, TEX.stink, STINK_WAVE.frames, STINK_WAVE.frameRate);
+  make(ANIM.fly, TEX.fly, FLY_BUZZ.frames, FLY_BUZZ.frameRate);
   make(ANIM.mascot, TEX.mascot, ['idle', 'idle', 'idle', 'idle', 'idle', 'idle', 'blink', 'idle', 'idle', 'idle'], 6);
   make(ANIM.coin, TEX.coin, COIN_SPIN.frames, COIN_SPIN.frameRate);
   for (const look of ['portero', 'portero-alt']) make(ANIM.npcSweep(look), TEX.npc(look), ['sweep0', 'sweep1', 'sweep2', 'sweep1'], 5);

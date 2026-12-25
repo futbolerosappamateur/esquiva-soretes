@@ -69,7 +69,7 @@ export class Obstacle {
       this.cover = fitToTexture(scene.add.image(this.x, this.y + 1, TEX.leafCover)).setOrigin(0.5, 0.75).setDepth(this.y + 0.3);
     }
     if (this.def.id === 'giant') {
-      this.stinkSprite = scene.add.sprite(this.x + 2, this.y - 20, TEX.stink, 'stink0').setOrigin(0.5, 1).setDepth(this.y + 0.2).setAlpha(0.8);
+      this.stinkSprite = fitToTexture(scene.add.sprite(this.x + 2, this.y - 20, TEX.stink, 'stink0')).setOrigin(0.5, 1).setDepth(this.y + 0.2).setAlpha(0.8);
       this.stinkSprite.play(ANIM.stink);
       this.swarm = effects.flies(() => ({ x: this.x, y: this.y - 16, depth: this.y, visible: this.visible }), 2, 11);
     }
