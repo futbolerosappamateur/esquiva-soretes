@@ -4,12 +4,14 @@ import { AD_BATCH, AD_LOG_DAYS, AdLog, buenosAiresDay, type AdLogStorage } from 
 import { RNG } from '../src/core/rng';
 import { AD_TUNING, BILLBOARDS, fitsPanel, HOUSE_ADS, type Ad, type AdFormat, type BillboardKind } from '../src/data/ads';
 import { BARRIOS } from '../src/data/campaign';
-import { FACADE_SPECS, VERSALLES_SPECS } from '../src/graphics/facadeSpecs';
+import { HOUSES } from '../src/data/houses';
 import { AdsService, readServerAds } from '../src/social/adsService';
 import { planBillboards } from '../src/world/ads/adPlan';
 import { assignAds } from '../src/world/ads/adRotation';
 import { AdViewMeter } from '../src/world/ads/adViews';
-import { coveredByTrees, plannedTree, planLevelTrees, visibleBoxes } from '../src/world/clayTrees';
+import { streetCover } from '../src/world/clayTrees';
+import { freeWalls } from '../src/world/houses/housePlan';
+import { levelHouses } from '../src/world/houses/levelHouses';
 import { buildLevel } from '../src/world/levelBuilder';
 
 interface Atlas {
@@ -52,26 +54,22 @@ describe('carteleras: los dibujos', () => {
 });
 
 describe('carteleras: dónde van', () => {
-  const ground = new Map([...FACADE_SPECS, ...VERSALLES_SPECS].map((f) => [f.id, f]));
-
   it(
-    'en todos los niveles hay unas cuantas, separadas, sin tapar puertas, esquinas, vecinas ni la misión, y el nivel no cambia',
+    'en todos los niveles hay unas cuantas, separadas, sin tapar puertas, ventanas, esquinas, vecinas ni la misión, y el nivel no cambia',
     () => {
       for (const ref of PLAYABLE) {
         const built = buildLevel(ref);
         const { layout, seed } = built;
         const name = `${ref.barrioId}-${ref.levelIndex + 1}`;
         const before = JSON.stringify(layout);
-        const boxes = visibleBoxes(layout);
-        const trees = layout.props.filter((p) => p.kind === 'tree');
-        const plan = planLevelTrees(seed, trees, boxes, { x0: layout.startX, x1: layout.length });
-        const drawn = trees.map((p) => ({ ...plannedTree(p, boxes, plan), x: p.x, y: p.y }));
-        const cover = (box: Parameters<typeof coveredByTrees>[1]) => coveredByTrees(drawn, box);
-        const spots = planBillboards(layout, { seed, cover });
-        expect(planBillboards(layout, { seed, cover }), name).toEqual(spots);
+        const houses = levelHouses(built);
+        const cover = streetCover(layout, seed);
+        const spots = planBillboards(layout, houses, { seed, cover });
+        expect(planBillboards(layout, houses, { seed, cover }), name).toEqual(spots);
         expect(JSON.stringify(layout), name).toBe(before);
 
-        expect(spots.length, name).toBeGreaterThanOrEqual(layout.blocks.length);
+        // Las casas se eligen dejándoles lugar: casi siempre entran las dos de cada cuadra.
+        expect(spots.length, name).toBeGreaterThanOrEqual(layout.blocks.length * AD_TUNING.perBlock - 1);
         for (const b of layout.blocks) expect(spots.filter((s) => s.x >= b.startX && s.x < b.endX).length, name).toBeLessThanOrEqual(AD_TUNING.perBlock);
         spots.forEach((s, i) => {
           const at = `${name} ${s.kind} en ${Math.round(s.x)}`;
@@ -83,14 +81,16 @@ describe('carteleras: dónde van', () => {
           for (const c of layout.crossings) expect(s.x + w / 2 < c.x0 || s.x - w / 2 > c.x1, at).toBe(true);
           for (const l of layout.waterLadies) expect(Math.abs(l.x - s.x), at).toBeGreaterThan(w / 2 + 40);
           if (layout.mission) expect(Math.abs(layout.mission.giver.x - s.x), at).toBeGreaterThan(w / 2 + 40);
-          const behind = layout.facades.filter((f) => f.x < s.x + w / 2 && f.x + f.width > s.x - w / 2).map((f) => ground.get(f.id)!);
+          const behind = houses.filter((h) => h.x < s.x + w / 2 && h.x + h.width > s.x - w / 2);
           if (s.kind === 'cartelera') {
             // Entera sobre un paredón liso.
-            expect(behind.map((f) => [f.ground, !!f.mural]), at).toEqual([['wall', false]]);
+            expect(behind.map((h) => HOUSES[h.id].panel !== undefined), at).toEqual([true]);
           } else {
-            // Entre dos casas: la puerta de un negocio está en la punta derecha.
-            expect(behind.length, at).toBe(2);
-            expect(behind[0].ground, at).not.toBe('shop');
+            // Contra una pared lisa: el papel no tapa puertas ni ventanas.
+            const wall = freeWalls(houses).find(([a, b]) => a < s.x && b > s.x)!;
+            expect(wall, at).toBeDefined();
+            expect(s.panel.x0, at).toBeGreaterThanOrEqual(wall[0]);
+            expect(s.panel.x1, at).toBeLessThanOrEqual(wall[1]);
           }
         });
       }
@@ -99,9 +99,9 @@ describe('carteleras: dónde van', () => {
   );
 
   it('no van donde hay un fondo por capas', () => {
-    const { layout, seed } = buildLevel({ barrioId: 'versalles', levelIndex: 0 });
-    const half = layout.length / 2;
-    const spots = planBillboards(layout, { seed, blocked: (_, x1) => x1 > half });
+    const built = buildLevel({ barrioId: 'versalles', levelIndex: 0 });
+    const half = built.layout.length / 2;
+    const spots = planBillboards(built.layout, levelHouses(built), { seed: built.seed, blocked: (_, x1) => x1 > half });
     expect(spots.length).toBeGreaterThan(0);
     expect(spots.every((s) => s.x < half)).toBe(true);
   });

@@ -1,6 +1,6 @@
 import { RNG } from '../core/rng';
 import { ANIMATED_TREES, EVENT_TREES, TREE_TUNING, WIND_TREES } from '../data/trees';
-import { CLAY_TREES, spotHash, URBAN_ART } from '../data/urban';
+import { CLAY_LAMPS, CLAY_TREES, spotHash, URBAN_ART, type UrbanArt } from '../data/urban';
 import { OBSTACLE_TYPES, variantOf } from '../entities/obstacles/ObstacleTypes';
 import type { LevelLayout, PropPlacement } from './LevelLayout';
 
@@ -119,6 +119,45 @@ export function coveredByBoxes(boxes: readonly Box[], box: Box): number {
   let area = 0;
   for (const b of boxes) area += Math.max(0, Math.min(b.x1, box.x1) - Math.max(b.x0, box.x0)) * Math.max(0, Math.min(b.y1, box.y1) - Math.max(b.y0, box.y0));
   return Math.min(1, area / ((box.x1 - box.x0) * (box.y1 - box.y0)));
+}
+
+/** El farol que va en un lugar, hacia qué lado mira y dónde queda la luz (null: sin dibujo). */
+export function lampAt(p: { x: number; y: number }): { art: UrbanArt; flip: boolean; headX: number; headY: number } | null {
+  const h = spotHash(p.x, p.y);
+  const art = URBAN_ART[CLAY_LAMPS[h % CLAY_LAMPS.length]];
+  if (!art?.head) return null;
+  const flip = (h >>> 3) % 2 === 1;
+  return { art, flip, headX: p.x + ((art.head.x - art.foot.x) / art.ppu) * (flip ? -1 : 1), headY: p.y + (art.head.y - art.foot.y) / art.ppu };
+}
+
+/** Lo que tapa ese farol: el poste y la luz. */
+export function lampBoxes(p: { x: number; y: number }): Box[] {
+  const lamp = lampAt(p);
+  if (!lamp) return [];
+  const { art, headX, headY } = lamp;
+  return [
+    { x0: p.x - 2.5, x1: p.x + 2.5, y0: headY + 9, y1: p.y },
+    { x0: Math.min(p.x, headX) - 8, x1: Math.max(p.x, headX) + 8, y0: p.y - art.foot.y / art.ppu, y1: headY + 9 },
+  ];
+}
+
+/**
+ * Qué parte de una caja (0 a 1) tapan los árboles y los faroles de un nivel.
+ * Son los que dibuja WorldView, pero sin dibujar nada: sirve para armar la
+ * fila de casas antes de que empiece el nivel.
+ */
+export function streetCover(layout: LevelLayout, seed: number): (box: Box) => number {
+  const spots = layout.props.filter((p) => p.kind === 'tree');
+  const boxes = visibleBoxes(layout);
+  const plan = planLevelTrees(seed, spots, boxes, { x0: layout.startX, x1: layout.length });
+  const trees = spots.map((p): DrawnTree => ({ ...plannedTree(p, boxes, plan), x: p.x, y: p.y }));
+  const lamps = layout.props.filter((p) => p.kind === 'lamp').map((p) => ({ x: p.x, boxes: lampBoxes(p) }));
+  const near = (x: number, box: Box) => x > box.x0 - 130 && x < box.x1 + 130;
+  return (box) =>
+    Math.min(
+      1,
+      coveredByTrees(trees.filter((t) => near(t.x, box)), box) + coveredByBoxes(lamps.filter((l) => near(l.x, box)).flatMap((l) => l.boxes), box),
+    );
 }
 
 /** Sólo importan las cajas cerca (las copas miden hasta ~110 unidades de ancho a cada lado). */

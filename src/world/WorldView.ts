@@ -6,7 +6,7 @@ import type { SfxName } from '../audio/sfx';
 import { ANIMATED_TREES, TREE_TUNING, treeArtUrl, treeCycle, treeFrameAt, type AnimatedTreeArt } from '../data/trees';
 import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, fallenTints, FOREGROUND_TREES, spotHash, URBAN_ART, URBAN_KEYS } from '../data/urban';
 import { RNG } from '../core/rng';
-import { chooseClayTree, coveredByBoxes, coveredByTrees, planLevelTrees, plannedTree, visibleBoxes, type Box, type DrawnTree, type LevelTreePlan } from './clayTrees';
+import { chooseClayTree, coveredByBoxes, coveredByTrees, lampAt, lampBoxes, planLevelTrees, plannedTree, visibleBoxes, type Box, type DrawnTree, type LevelTreePlan } from './clayTrees';
 import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
@@ -17,6 +17,8 @@ import { canopySwayAngle, swayAmplitudeFor, type BackdropSegment } from './backd
 import { BackdropView, type BackdropTree } from './backdrop/BackdropView';
 import { decalX, sidewalkSpans } from './ground/groundMath';
 import { addClayGround, addCornerStreet } from './ground/groundView';
+import type { PlacedHouse } from './houses/housePlan';
+import { HouseRow } from './houses/HouseRow';
 import { addClaySky, type ClaySky } from './sky/skyView';
 import { CROSS_STREET_WIDTH, PETAL_TINTS } from './LevelGenerator';
 import { PROP_DEFS, type DecalPlacement, type LevelLayout, type PropPlacement } from './LevelLayout';
@@ -96,6 +98,8 @@ interface FallingLeaf {
 
 export interface WorldViewOptions {
   env?: EnvironmentDef;
+  /** Las casas de plastilina, ya ubicadas (world/houses). Sin esto, las provisionales del nivel. */
+  houses?: readonly PlacedHouse[] | null;
   /**
    * Fondo por capas para algunas cuadras (ver world/backdrop/): reemplaza el
    * dibujo de las fachadas entre las esquinas, el de la vereda y la calle, y
@@ -155,6 +159,7 @@ export class WorldView {
   private readonly drawnTrees: DrawnTree[] = [];
   /** Los faroles de plastilina: el poste y la luz de cada uno (también para saber qué tapan). */
   private readonly lampBoxes: Box[] = [];
+  private readonly houses?: HouseRow;
   /** Tramos con fondo por capas: ahí no se dibujan las casas del juego. */
   private readonly backdropSpans: { x0: number; x1: number }[];
   /** Los árboles de plastilina y de qué color son las flores que caen a su pie (null: hojas secas). */
@@ -192,9 +197,17 @@ export class WorldView {
     const bd = opts.backdrop;
     const segments = bd?.segments ?? [];
     this.backdropSpans = segments.map((s) => ({ x0: s.facadeX0, x1: s.facadeX1 }));
-    for (const f of layout.facades) {
-      // Las casas de las cuadras con fondo por capas no se dibujan (las esquinas, sí).
-      if (segments.some((s) => f.x >= s.facadeX0 - 0.5 && f.x < s.facadeX1)) continue;
+    // Las casas de las cuadras con fondo por capas no se dibujan (las esquinas, sí).
+    const hidden = (f: { x: number; width: number }) => segments.some((s) => f.x + f.width / 2 > s.facadeX0 && f.x + f.width / 2 < s.facadeX1);
+    if (opts.houses) {
+      this.houses = new HouseRow(scene, opts.houses.filter((h) => !hidden(h)), {
+        night: env.nightFacades,
+        tint: worldTint,
+        track: (img, x0, x1) => this.track(img, x0, x1),
+      });
+    }
+    for (const f of opts.houses ? [] : layout.facades) {
+      if (hidden(f)) continue;
       const nightKey = TEX.facadeNight(f.id);
       const useNight = env.nightFacades && scene.textures.exists(nightKey);
       const img = scene.add.image(f.x, LAYOUT.facadeBaseY, useNight ? nightKey : TEX.facade(f.id)).setOrigin(0, 1).setDepth(DEPTH.facades);
@@ -364,12 +377,10 @@ export class WorldView {
       this.drawnTrees.push({ id: drawn.id, scale: drawn.scale, flip: drawn.flip, x: p.x, y: p.y });
       this.fallen.push({ x: p.x, y: p.y, tints: fallenTints(drawn.id) });
     }
-    if (p.kind === 'lamp' && art.head) {
-      const headX = p.x + ((art.head.x - art.foot.x) / art.ppu) * (flip ? -1 : 1);
-      const headY = p.y + (art.head.y - art.foot.y) / art.ppu;
-      this.lampSpots.push({ x: p.x, y: p.y, headX, headY });
-      const top = p.y - art.foot.y / art.ppu;
-      this.lampBoxes.push({ x0: p.x - 2.5, x1: p.x + 2.5, y0: headY + 9, y1: p.y }, { x0: Math.min(p.x, headX) - 8, x1: Math.max(p.x, headX) + 8, y0: top, y1: headY + 9 });
+    const lamp = p.kind === 'lamp' ? lampAt(p) : null;
+    if (lamp) {
+      this.lampSpots.push({ x: p.x, y: p.y, headX: lamp.headX, headY: lamp.headY });
+      this.lampBoxes.push(...lampBoxes(p));
     }
     return true;
   }
@@ -529,6 +540,11 @@ export class WorldView {
     return this.backdropSpans.some((s) => x1 > s.x0 && x0 < s.x1);
   }
 
+  /** Cuántas casas esperan su dibujo (para pruebas). */
+  get pendingHouses(): number {
+    return this.houses?.pending ?? 0;
+  }
+
   /** Pone a bajar (en segundo plano) los dibujos de los árboles animados del nivel. Devuelve cuántos faltaban. */
   queueAnimatedTreeArt(): number {
     let n = 0;
@@ -633,6 +649,7 @@ export class WorldView {
     const sx = Math.round(scrollX);
     for (const layer of this.groundLayers) layer.tilePositionX = sx;
     this.backdrop?.update(dt, scrollX);
+    this.houses?.update(scrollX);
     if (this.fgPending && this.scene.textures.exists(URBAN_KEYS.frente)) {
       this.createForegroundTrees(this.fgPending);
       this.fgPending = null;

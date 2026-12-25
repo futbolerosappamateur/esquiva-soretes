@@ -5,6 +5,7 @@ import { UI_COLORS } from '../config/palette';
 import { TEXTS, TEXTS2 } from '../config/texts';
 import { formatThousands } from '../core/math';
 import { records } from '../core/records';
+import { pixelHouses } from '../debug/DebugOverlay';
 import { saveStore } from '../core/save';
 import { applyPlayerCharacter } from '../graphics/characterTextures';
 import { ObstacleManager } from '../entities/obstacles/ObstacleManager';
@@ -24,9 +25,10 @@ import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
 import { addClayLogo } from '../ui/clayLogo';
 import { addText } from '../ui/text';
-import { generateMenuLayout } from '../world/LevelGenerator';
+import { queueHouses } from '../world/houses/houseArt';
+import { housesNear, type PlacedHouse } from '../world/houses/housePlan';
+import { menuStreet } from '../world/houses/levelHouses';
 import type { LevelLayout } from '../world/LevelLayout';
-import { THEMES } from '../world/themes';
 import { WorldView } from '../world/WorldView';
 
 const UI_DEPTH = DEPTH.overlay;
@@ -37,6 +39,8 @@ const WALKER_Y = 199;
 /** Menú principal con una vereda de San Telmo animada de fondo. */
 export class MenuScene extends Phaser.Scene {
   private layout!: LevelLayout;
+  private houses!: PlacedHouse[];
+  private skyColor = 0;
   private world!: WorldView;
   private obstacles!: ObstacleManager;
   private effects!: EffectsSystem;
@@ -49,16 +53,19 @@ export class MenuScene extends Phaser.Scene {
     super(SCENES.MENU);
   }
 
+  preload(): void {
+    ({ layout: this.layout, houses: this.houses, skyColor: this.skyColor } = menuStreet());
+    queueHouses(this, housesNear(this.houses, 0), false);
+  }
+
   create(): void {
     this.scroll = 0;
-    const theme = THEMES['san-telmo'];
-    this.layout = generateMenuLayout(theme, 20241116);
     applyPlayerCharacter(this, saveStore.get().selectedCharacter);
     // Carril libre para el paseante del menú.
     this.layout.obstacles = this.layout.obstacles.filter((o) => o.y < WALKER_Y - 16);
-    this.cameras.main.setBackgroundColor(theme.skyColor);
+    this.cameras.main.setBackgroundColor(this.skyColor);
 
-    this.world = new WorldView(this, this.layout);
+    this.world = new WorldView(this, this.layout, { houses: pixelHouses() ? null : this.houses });
     this.effects = new EffectsSystem(this);
     this.obstacles = new ObstacleManager(this, this.layout.obstacles, this.effects);
     this.world.onPigeonScared = () => audio.play('flap');
@@ -119,7 +126,9 @@ export class MenuScene extends Phaser.Scene {
     const recordsBtn = make(first + 80, TEXTS2.menu.records, () => this.openOverlay(SCENES.RECORDS));
     this.menu = new ButtonMenu(this, [{ button: play }, { button: profile }, { button: howTo }, { button: options }, { button: recordsBtn }], { depth: UI_DEPTH });
 
-    addText(this, 6, 6, `${TEXTS2.profiles.playingAs}: ${saveStore.activeProfile().nickname}`, { color: UI_COLORS.celeste, scrollFactor: 0, depth: UI_DEPTH });
+    // Quién juega, con un fondo suave: por atrás pasan los carteles de los negocios.
+    const backing = this.add.graphics().setScrollFactor(0).setDepth(UI_DEPTH);
+    const player = addText(this, 6, 6, `${TEXTS2.profiles.playingAs}: ${saveStore.activeProfile().nickname}`, { color: UI_COLORS.celeste, scrollFactor: 0, depth: UI_DEPTH });
     // Estado online (modo local, invitado, conectado...). Tocándolo se abre la cuenta.
     const status = addText(this, 6, 16, '', { outline: false, scrollFactor: 0, depth: UI_DEPTH });
     // Área táctil más grande que el texto (para tocarlo con el dedo).
@@ -129,6 +138,7 @@ export class MenuScene extends Phaser.Scene {
       const label = onlineStatusLabel();
       status.setText(label.text).setTint(label.color);
       hit.setTo(-6, -6, status.width + 12, status.height + 10);
+      backing.clear().fillStyle(0x120c18, 0.6).fillRoundedRect(2, 2, Math.max(player.width, status.width) + 9, 27, 4);
     };
     refreshStatus();
     const off = online.on(refreshStatus);

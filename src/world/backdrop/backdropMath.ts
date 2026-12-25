@@ -264,19 +264,20 @@ export function blocksWithStreets(layout: LevelLayout, streets: readonly string[
  * Tramos de fondo de las cuadras elegidas. Las esquinas (provisionales) siguen
  * siendo las de siempre: el fondo va entre la esquina de partida y la de
  * llegada, y el suelo cubre toda la vereda de la cuadra (hasta el cruce).
+ * `houses`: las casas que se dibujan (sin esto, las provisionales).
  */
-export function backdropSegmentsFor(layout: LevelLayout, blocks: readonly number[]): BackdropSegment[] {
+export function backdropSegmentsFor(layout: LevelLayout, blocks: readonly number[], houses: readonly { x: number; width: number }[] = layout.facades): BackdropSegment[] {
   const out: BackdropSegment[] = [];
-  const minFacadeX = layout.facades.reduce((m, f) => Math.min(m, f.x), Infinity);
+  const minFacadeX = houses.reduce((m, f) => Math.min(m, f.x), Infinity);
   for (const i of blocks) {
     const seg = layout.blocks[i];
     if (!seg) continue;
     const startX = i === 0 ? Math.min(seg.startX, minFacadeX) : seg.startX;
     const cornerX = i < layout.crossings.length ? layout.crossings[i].x0 : layout.crossStreetX;
-    const startCorner = layout.facades.find((f) => Math.abs(f.x - startX) < 0.5);
+    const startCorner = houses.find((f) => Math.abs(f.x - startX) < 0.5);
     // La esquina de llegada es la última fachada de la cuadra que termina justo en la esquina.
-    let endCorner: LevelLayout['facades'][number] | undefined;
-    for (const f of layout.facades) if (f.x > startX && Math.abs(f.x + f.width - cornerX) < 0.5) endCorner = f;
+    let endCorner: (typeof houses)[number] | undefined;
+    for (const f of houses) if (f.x > startX && Math.abs(f.x + f.width - cornerX) < 0.5) endCorner = f;
     const facadeX0 = startCorner ? startCorner.x + startCorner.width : startX + 128;
     const facadeX1 = endCorner ? endCorner.x : cornerX - 128;
     if (facadeX1 > facadeX0) out.push({ blockIndex: i, facadeX0, facadeX1, groundX0: startX, groundX1: cornerX });

@@ -95,8 +95,9 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
 5. ✅ **Publicidad en el juego** (24 de diciembre de 2026): carteleras que traen los avisos del
    servidor, con avisos de la casa hasta que haya anunciantes, y un conteo de cuántas veces se vio
    cada uno. Cómo cargar uno, las medidas y las reglas: [PUBLICIDAD.md](PUBLICIDAD.md).
-   - Unas 10 por nivel: apaisadas sobre los paredones lisos de San Telmo y de pie entre dos casas
-     en los tres barrios. No tapan puertas, esquinas, vecinas ni la misión, y no cambian el nivel.
+   - Unas 10 por nivel en los tres barrios: apaisadas sobre los paredones lisos y de pie contra un
+     tramo de pared. No tapan puertas, ventanas, esquinas, vecinas ni la misión, y no cambian el
+     nivel. Las casas de cada cuadra se eligen dejándoles lugar donde no las tape un árbol.
    - Seis avisos de la casa, de plastilina (`npm run carteleras`).
    - Un aviso pago lleva la chapita "PUBLICIDAD", sale en las carteleras por nivel que se le
      asignen y se puede limitar a un barrio y a unas fechas.
@@ -125,6 +126,16 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
        marcada. Las sombras de los personajes ahora son suaves.
      - Las flores caídas son del color del árbol. Los niveles no cambiaron.
      - Ver "El piso" en `art/README.md`.
+   - ✅ **Casas de plastilina** (25 de diciembre de 2026), también por programa
+     (`npm run fachadas`): 46 frentes a la escala realista, de día y de noche.
+     - Cada barrio tiene los suyos: casonas, balcones y negocios en San Telmo; edificios, hotel y
+       comercios en Monserrat; casas bajas con jardín, garages, ligustros y vecinos hinchas de
+       Vélez en Versalles. Las esquinas se van turnando.
+     - Se ven en los niveles, en el menú y en la postal de cada barrio. Reemplazan a las
+       pixeladas, que tenían puertas de la mitad del pibe.
+     - Una casa no se repite hasta que pasan otras once. Los niveles no cambiaron.
+     - **Para comparar con las de antes:** `?level=san-telmo-1&casas=pixel`.
+     - Ver "Las casas" en `art/README.md`.
    - ✅ **Cielo y ciudad lejana de plastilina** (24 de diciembre de 2026), también por programa
      (`npm run cielo`): los cuatro cielos, nubes que pasan, el sol al atardecer, la luna y
      estrellas que titilan de noche, y la ciudad de fondo con ventanas prendidas. Ver "El cielo"

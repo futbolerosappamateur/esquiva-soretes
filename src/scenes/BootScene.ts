@@ -6,11 +6,14 @@ import { UI_COLORS } from '../config/palette';
 import { createRun } from '../core/RunState';
 import { BARRIOS } from '../data/campaign';
 import { CHARACTERS } from '../data/characters';
-import { debugFlags } from '../debug/DebugOverlay';
+import { debugFlags, pixelHouses } from '../debug/DebugOverlay';
 import { createAnimations } from '../graphics/animations';
 import { loadGameFont, registerFonts } from '../graphics/BitmapFontBuilder';
 import { TEXTURE_STEPS } from '../graphics/textures';
 import { addText } from '../ui/text';
+import { queueHouses } from '../world/houses/houseArt';
+import { housesNear } from '../world/houses/housePlan';
+import { menuStreet } from '../world/houses/levelHouses';
 import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
 
 /**
@@ -19,6 +22,7 @@ import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
  * pasos para poder mostrar el progreso.
  */
 export class BootScene extends Phaser.Scene {
+  private readonly steps = TEXTURE_STEPS.filter((s) => !s.pixelHouses || pixelHouses());
   private step = 0;
   private bar!: Phaser.GameObjects.Graphics;
   private label!: Phaser.GameObjects.BitmapText;
@@ -31,6 +35,8 @@ export class BootScene extends Phaser.Scene {
     queueManifest(this.load);
     // Los árboles, faroles y soretes de plastilina ya se ven en la vereda del menú (si no, ahí quedaban los pixelados hasta jugar un nivel).
     queueUrbanAtlas(this, 'urbanos');
+    // Las primeras casas del menú (las demás se bajan a medida que pasan).
+    if (!debugFlags.level) queueHouses(this, housesNear(menuStreet().houses, 0), false);
     // Mientras bajan los dibujos, el porcentaje en la pantalla de carga de la página.
     this.load.on(Phaser.Loader.Events.PROGRESS, (fraction: number) => setLoadingProgress(fraction));
     // Un archivo faltante no rompe nada: queda el gráfico provisional.
@@ -59,7 +65,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private showProgress(): void {
-    const total = TEXTURE_STEPS.length;
+    const total = this.steps.length;
     const w = 200;
     const x = Math.round(GAME_WIDTH / 2 - w / 2);
     const y = Math.round(GAME_HEIGHT / 2 + 4);
@@ -67,13 +73,13 @@ export class BootScene extends Phaser.Scene {
     this.bar.fillStyle(0x120c18, 1).fillRect(x - 2, y - 2, w + 4, 10);
     this.bar.fillStyle(0x4a3657, 1).fillRect(x, y, w, 6);
     this.bar.fillStyle(0xffd23f, 1).fillRect(x, y, Math.round((w * this.step) / total), 6);
-    const next = TEXTURE_STEPS[this.step];
+    const next = this.steps[this.step];
     this.label.setText(next ? `${next.label.toUpperCase()}...` : '¡LISTO!');
   }
 
   private runStep(): void {
-    if (this.step < TEXTURE_STEPS.length) {
-      TEXTURE_STEPS[this.step].run(this.textures);
+    if (this.step < this.steps.length) {
+      this.steps[this.step].run(this.textures);
       this.step++;
       this.showProgress();
       this.time.delayedCall(16, () => this.runStep());

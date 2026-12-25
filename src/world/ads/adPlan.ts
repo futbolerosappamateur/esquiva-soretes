@@ -1,8 +1,8 @@
 import { LAYOUT } from '../../config/constants';
 import { RNG } from '../../core/rng';
 import { AD_TUNING, BILLBOARDS, type BillboardKind } from '../../data/ads';
-import { FACADE_SPECS, VERSALLES_SPECS, type FacadeSpec } from '../../graphics/facadeSpecs';
 import type { Box } from '../clayTrees';
+import { standSpots, type PlacedHouse } from '../houses/housePlan';
 import type { LevelLayout } from '../LevelLayout';
 
 /**
@@ -10,8 +10,8 @@ import type { LevelLayout } from '../LevelLayout';
  *
  * Se eligen después de armado el nivel y con su propio sorteo: no cambian
  * nada de lo que ya hay ni chocan con nadie. Las apaisadas van sobre los
- * paredones lisos (los pintados se respetan) y las de pie, en la unión de dos
- * casas, sin tapar la puerta de un negocio, una vecina ni la misión.
+ * paredones lisos (los pintados se respetan) y las de pie, contra un tramo de
+ * pared, sin tapar una puerta, una ventana, una vecina ni la misión.
  */
 export interface BillboardSpot {
   kind: BillboardKind;
@@ -32,8 +32,6 @@ export interface BillboardOptions {
   blocked?: (x0: number, x1: number) => boolean;
 }
 
-const SPECS = new Map<string, FacadeSpec>([...FACADE_SPECS, ...VERSALLES_SPECS].map((f) => [f.id, f]));
-
 export function billboardAt(kind: BillboardKind, x: number): Omit<BillboardSpot, 'cover'> {
   const { w, h, panel, base } = BILLBOARDS[kind];
   const x0 = x - w / 2 + panel.x;
@@ -42,41 +40,50 @@ export function billboardAt(kind: BillboardKind, x: number): Omit<BillboardSpot,
 }
 
 /** Todos los lugares posibles, de izquierda a derecha. */
-export function billboardCandidates(layout: LevelLayout): Omit<BillboardSpot, 'cover'>[] {
-  const out: Omit<BillboardSpot, 'cover'>[] = [];
-  const row = layout.facades.filter((f) => SPECS.has(f.id)).sort((a, b) => a.x - b.x);
-  // Los edificios de las esquinas se dibujan encima de la última casa de la cuadra: ahí no van.
-  const corners = layout.facades.filter((f) => !SPECS.has(f.id));
-  row.forEach((f, i) => {
-    const spec = SPECS.get(f.id)!;
-    if (spec.ground === 'wall' && !spec.mural) out.push(billboardAt('cartelera', f.x + f.width / 2));
-    const next = row[i + 1];
-    const right = next && SPECS.get(next.id);
-    if (!right || Math.abs(f.x + f.width - next.x) > 1) return;
-    // Los negocios tienen la puerta en la punta derecha; los paredones son para las apaisadas o el mural.
-    if (spec.ground === 'shop' || spec.ground === 'wall' || right.ground === 'wall') return;
-    out.push(billboardAt('afichera', next.x));
-  });
-  return out.filter((s) => {
-    const half = BILLBOARDS[s.kind].w / 2;
-    return corners.every((c) => c.x >= s.x + half || c.x + c.width <= s.x - half);
-  });
+export function billboardCandidates(houses: readonly PlacedHouse[]): Omit<BillboardSpot, 'cover'>[] {
+  const wide = houses.flatMap((h) => (h.panel === null ? [] : [billboardAt('cartelera', h.panel)]));
+  return [...wide, ...standSpots(houses).map((x) => billboardAt('afichera', x))].sort((a, b) => a.x - b.x);
 }
 
-export function planBillboards(layout: LevelLayout, { seed, cover = () => 0, blocked = () => false }: BillboardOptions): BillboardSpot[] {
+/** ¿Se puede poner ahí? Lejos del comienzo, de las esquinas, de las vecinas y de la misión. */
+function placeable(layout: LevelLayout, blocked: (x0: number, x1: number) => boolean): (s: { kind: BillboardKind; x: number }) => boolean {
   const t = AD_TUNING;
-  const rng = new RNG((seed ^ 0xca27e1) >>> 0);
   const people = [
     ...layout.waterLadies.map((l) => l.x),
     ...(layout.mission ? [layout.mission.giver.x, ...(layout.mission.target.y < LAYOUT.walkMinY + 20 ? [layout.mission.target.x] : [])] : []),
   ];
-  const free = billboardCandidates(layout).filter((s) => {
+  return (s) => {
     const half = BILLBOARDS[s.kind].w / 2;
     if (s.x - half < layout.startX + t.clearStart || s.x + half > layout.length - t.clearCorner) return false;
     if (layout.crossings.some((c) => s.x + half > c.x0 - t.clearCorner && s.x - half < c.x1 + t.clearCorner)) return false;
     if (people.some((x) => Math.abs(x - s.x) < half + t.clearPeople)) return false;
     return !blocked(s.x - half, s.x + half);
-  });
+  };
+}
+
+/**
+ * Cuántas carteleras bien a la vista y separadas entran en una fila de casas,
+ * y medio punto más si alguna es apaisada. Con eso se elige cómo armar cada cuadra.
+ */
+export function billboardRoom(layout: LevelLayout, cover: (box: Box) => number): (houses: readonly PlacedHouse[]) => number {
+  const fits = placeable(layout, () => false);
+  return (houses) => {
+    const clear = billboardCandidates(houses).filter((s) => fits(s) && cover(s.panel) <= AD_TUNING.clearCover);
+    let n = clear.some((s) => s.kind === 'cartelera') ? 0.5 : 0;
+    let last = -Infinity;
+    for (const s of clear) {
+      if (s.x - last < AD_TUNING.minGap) continue;
+      last = s.x;
+      n++;
+    }
+    return n;
+  };
+}
+
+export function planBillboards(layout: LevelLayout, houses: readonly PlacedHouse[], { seed, cover = () => 0, blocked = () => false }: BillboardOptions): BillboardSpot[] {
+  const t = AD_TUNING;
+  const rng = new RNG((seed ^ 0xca27e1) >>> 0);
+  const free = billboardCandidates(houses).filter(placeable(layout, blocked));
   const spots: BillboardSpot[] = [];
   const fits = (x: number) => spots.every((s) => Math.abs(s.x - x) >= t.minGap);
   for (const block of layout.blocks) {

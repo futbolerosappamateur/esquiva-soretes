@@ -2,6 +2,7 @@
 // y se convierte en una forma como las de formas.mjs (a qué distancia está el borde).
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { within } from './formas.mjs';
 
 const FONT = fileURLToPath(new URL('../../src/assets/fonts/geologica-semibold.ttf', import.meta.url));
 /** Alto de las mayúsculas y margen en la máscara (px). */
@@ -106,5 +107,9 @@ export function letters(text, cap, cx, y) {
   const s = cap / CAP;
   const x0 = cx - (f.w * s) / 2;
   const y0 = y - (PAD + CAP / 2) * s;
-  return (px, py) => readField(f, (px - x0) / s, (py - y0) / s) * s;
+  const x1 = x0 + (f.w - 1) * s;
+  const y1 = y0 + (f.h - 1) * s;
+  // Fuera de la máscara sigue alejándose: si no, una letra chica le hace sombra a todo.
+  const far = (px, py) => Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(y0 - py, 0, py - y1));
+  return within((px, py) => readField(f, (px - x0) / s, (py - y0) / s) * s - far(px, py), [x0, y0, x1, y1]);
 }

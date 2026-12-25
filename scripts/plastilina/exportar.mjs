@@ -3,6 +3,7 @@
 //
 // Hace falta Python con Pillow para escribir los .webp (como en npm run logo).
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +23,7 @@ export const clayOf = (w, h, { zoom = 1, ...opts } = {}) => new Clay(w, h, { sam
 
 /**
  * Genera las piezas pedidas en la línea de comandos (o todas) en public/assets/<carpeta>.
- *   pieces   imágenes sueltas: nombre → función que devuelve el dibujo (Clay)
+ *   pieces   imágenes sueltas: nombre → función que devuelve el dibujo (Clay) o sus versiones ({ sufijo: Clay })
  *   atlases  dibujos que van juntos: nombre → { cuadro → función }
  *   soft     piezas sin detalle fino (un cielo): van en una sola versión, a esos píxeles por unidad
  *   zoom     atlas que el juego muestra agrandados: cuántas veces más detalle llevan
@@ -38,9 +39,16 @@ export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft
   if (wanted.length !== 1) {
     // Cada pieza en su proceso: tarda lo que la más lenta.
     const flags = process.argv.slice(2).filter((a) => a.startsWith('-'));
-    const run = (n) => new Promise((done) => spawn(process.execPath, [fileURLToPath(script), n, ...flags], { stdio: 'inherit' }).on('exit', done));
-    const codes = await Promise.all((wanted.length ? wanted : names).map(run));
-    process.exit(codes.some((c) => c !== 0) ? 1 : 0);
+    const env = { ...process.env, PLASTILINA_PIEZA: '1' };
+    const run = (n) => new Promise((done) => spawn(process.execPath, [fileURLToPath(script), n, ...flags], { stdio: 'inherit', env }).on('exit', done));
+    // De a pocos, para no ocupar toda la computadora.
+    const queue = wanted.length ? wanted : names;
+    let failed = false;
+    const worker = async () => {
+      for (let n = queue.shift(); n; n = queue.shift()) if ((await run(n)) !== 0) failed = true;
+    };
+    await Promise.all(Array.from({ length: Math.max(2, os.availableParallelism() - 2) }, worker));
+    process.exit(failed ? 1 : 0);
   }
 
   const OUT = path.join(ROOT, 'public', 'assets', carpeta);
@@ -94,8 +102,11 @@ export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft
   const [name] = wanted;
   if (soft[name]) save(name, pieces[name]().pixels(soft[name]), 92);
   else if (pieces[name]) {
-    const clay = pieces[name]();
-    for (const scale of SCALES) save(`${name}@${scale}`, clay.pixels(scale), 84);
+    // Una pieza puede tener varias versiones (de día y de noche): sufijo → dibujo.
+    const made = pieces[name]();
+    for (const [suffix, clay] of Object.entries(made instanceof Clay ? { '': made } : made)) {
+      for (const scale of SCALES) save(`${name}${suffix}@${scale}`, clay.pixels(scale), 84);
+    }
   } else {
     const rendered = Object.fromEntries(Object.entries(atlases[name]).map(([frame, draw]) => [frame, draw()]));
     for (const scale of SCALES) atlas(name, rendered, scale);

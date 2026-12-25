@@ -17,6 +17,8 @@ import { footprintsOverlap, type Footprint } from '../systems/Collision';
 import { addText } from '../ui/text';
 import { addClayGround, addCornerStreet } from '../world/ground/groundView';
 import { CROSS_STREET_WIDTH } from '../world/LevelGenerator';
+import { HOUSES } from '../data/houses';
+import { addHouse, queueHouses } from '../world/houses/houseArt';
 import { backdropLoaded, prepareBackdrop, queueBackdrop } from '../world/backdrop/backdropAssets';
 import {
   artPixelsPerUnit,
@@ -38,6 +40,8 @@ const ZOOMS = [1, 0.5, 0.3] as const;
 const TRAMOS_A = 4;
 const TRAMOS_B = 2;
 const START = { x: 70, y: 182 };
+/** Las esquinas de plastilina que cierran la primera cuadra y abren la segunda. */
+const CORNERS = { end: 'esquina-bazar', start: 'esquina-despensa' } as const;
 
 const PARALLAX_PRESETS: { name: string; factors: ParallaxFactors | null }[] = [
   { name: 'DEL PAQUETE', factors: null },
@@ -140,6 +144,7 @@ export class BackdropTestScene extends Phaser.Scene {
   preload(): void {
     this.def = getBackdrop(debugFlags.backdrop) ?? BACKDROPS[DEFAULT_BACKDROP];
     queueBackdrop(this, this.def);
+    queueHouses(this, Object.values(CORNERS), false);
   }
 
   create(): void {
@@ -191,10 +196,9 @@ export class BackdropTestScene extends Phaser.Scene {
     // Las esquinas y la calle transversal en unidades enteras, como en los niveles: el borde de
     // una imagen de pixel art y el de un tramo con decimales pueden dejar una rayita de 1 píxel.
     const endA = Math.round(TRAMOS_A * tramo);
-    const cornerW = this.textures.get(TEX.facade('esquina-final')).getSourceImage().width;
-    const crossX = endA + cornerW;
+    const crossX = endA + HOUSES[CORNERS.end].w;
     const startB = crossX + CROSS_STREET_WIDTH;
-    const facadesB = startB + cornerW;
+    const facadesB = startB + HOUSES[CORNERS.start].w;
     const endB = facadesB + Math.round(TRAMOS_B * tramo);
     this.worldWidth = endB;
     this.segments = [
@@ -214,14 +218,14 @@ export class BackdropTestScene extends Phaser.Scene {
     });
     for (const layer of this.hiddenLayers) this.view.setLayerVisible(layer, false);
 
-    // Fin de cuadra como en los niveles: esquina (provisional), calle transversal y la esquina de enfrente.
+    // Fin de cuadra como en los niveles: esquina, calle transversal y la esquina de enfrente.
     const add = <T extends Phaser.GameObjects.GameObject>(o: T) => {
       this.streetObjects.push(o);
       return o;
     };
-    add(this.add.image(endA, LAYOUT.facadeBaseY, TEX.facade('esquina-final')).setOrigin(0, 1).setDepth(DEPTH.facades));
+    add(addHouse(this, CORNERS.end, false, endA, LAYOUT.facadeBaseY).setDepth(DEPTH.facades));
     add(addCornerStreet(this, TEX.crossStreet, crossX, LAYOUT.facadeBaseY - 28));
-    add(this.add.image(startB, LAYOUT.facadeBaseY, TEX.facade('esquina-inicio')).setOrigin(0, 1).setDepth(DEPTH.facades));
+    add(addHouse(this, CORNERS.start, false, startB, LAYOUT.facadeBaseY).setDepth(DEPTH.facades));
     // Debajo de la calle transversal, el piso de siempre (en los niveles cubre toda la pantalla).
     const corner = { anchor: 0, x0: crossX - 16, x1: startB + 16 };
     const clay = addClayGround(this, [corner], corner);
@@ -236,9 +240,9 @@ export class BackdropTestScene extends Phaser.Scene {
       floor(LAYOUT.streetTop, GAME_HEIGHT - LAYOUT.streetTop, TEX.street);
     }
     this.corners = [
-      { x: endA, label: 'ESQUINA PROVISIONAL' },
+      { x: endA, label: 'ESQUINA' },
       { x: crossX, label: 'CALLE TRANSVERSAL' },
-      { x: startB, label: 'ESQUINA PROVISIONAL' },
+      { x: startB, label: 'ESQUINA' },
     ];
 
     // Referencias de escala y profundidad: soretes y un farol (los de siempre; en la calle no hay autos estacionados).
@@ -350,7 +354,7 @@ export class BackdropTestScene extends Phaser.Scene {
     const p = this.player;
     if (!p || !this.view) return;
     const spots = [...this.view.tramoStarts.filter((x) => x > 1), ...this.corners.map((c) => c.x)].sort((a, b) => a - b);
-    const next = dir > 0 ? spots.find((x) => x > p.x + 30) : [...spots].reverse().find((x) => x < p.x - 30);
+    const next = dir > 0 ? spots.find((x) => x > p.x + 45) : [...spots].reverse().find((x) => x < p.x - 30);
     if (next === undefined) return;
     p.placeAt(next - 40, p.y);
     const scroll = next - this.viewWidth / 2;

@@ -95,29 +95,17 @@ Adjuntá: `pibe-plastilina-caminar.png`.
 
 ### 2.1 Fachadas
 
-Una casa por imagen, de frente y derecha. Las del pasaje Aguaribay y de Madero; si tenés fotos
-de la cuadra, adjuntalas: sirven para que cada casa se parezca a una de verdad.
+✅ **Ya no hacen falta** (25 de diciembre de 2026): las hace un programa, en los tres barrios y
+con sus esquinas, de día y de noche. Ver "Las casas" en [README.md](README.md).
 
-Adjuntá: `estetica-fondo.png` (el material y la luz) y, si tenés, la foto de la casa.
-
-> Una casa baja de Versalles (Buenos Aires) vista exactamente de frente, como una pieza de
-> maqueta de plastilina: [describí la casa o adjuntá la foto: por ejemplo, frente de ladrillo a
-> la vista con rejas negras, jardincito con un ligustro y portón de garage]. La pared de abajo
-> recta, apoyada sobre una línea horizontal, sin vereda. La puerta de entrada bien visible y de
-> tamaño real (2,2 m de alto; la uso para medir). El cielo transparente. La imagen de al menos
-> 2400 px de ancho.
-
-Hacen falta unas **ocho distintas**: casa de ladrillo con rejas, chalet con techo de tejas, PH
-con pasillo largo, casa con garage, almacén o kiosco, verdulería, el paredón con el mural de
-Vélez (sin escudo) y una casa de dos plantas. Las **esquinas** del pasaje (fin de cada cuadra)
-van aparte: la calle que cruza vista desde arriba, con la senda peatonal.
+Las de Versalles son inventadas. Si querés que alguna se parezca a una casa de verdad del pasaje
+Aguaribay o de Madero, dejá la foto en `Pendientes/casas/` y se modela a partir de ahí.
 
 ### 2.2 Objetos de la vereda
 
 > Cada objeto en una imagen aparte, de frente y de cuerpo entero, cortado justo donde toca el
 > piso: [el objeto].
 
-- El **cartel de la parada de colectivo** (poste con el cartel y el número de la línea).
 - El **refugio de colectivo** con su cartelera vacía (2:3): el marco y, adentro, un rectángulo liso
   de un solo color. Las carteleras de paredón y las de pie ya están.
 - El **kiosco de diarios** con su cartelera atrás, también vacía (2:1).
@@ -190,6 +178,8 @@ Adjuntá la lámina del mismo animal (`animales/`): tiene que ser **el mismo** a
 
 ## Lo que puedo hacer yo, sin generador
 
+- ✅ **Las casas** (25 de diciembre de 2026): 46 frentes de San Telmo, el centro y Versalles, con sus
+  negocios, paredones y esquinas, de día y de noche. Ver "Las casas" en [README.md](README.md).
 - ✅ **Los objetos de la tienda, la moneda, las zapatillas del marcador, los semáforos, la parada,
   las bolsas, el kiosco, los carteles de esquina y los autos de las calles que cruzan** (24 de
   diciembre de 2026). Ver "Los objetos simples" en [README.md](README.md).

@@ -106,7 +106,8 @@ salen de ahí.
 | Archivo | Qué hace |
 | --- | --- |
 | `src/data/ads.ts` | Medidas de las carteleras, avisos de la casa y ajustes (`AD_TUNING`) |
-| `src/world/ads/adPlan.ts` | Dónde van: paredones lisos y uniones de casas, lejos de esquinas, vecinas y misión. No cambia el nivel |
+| `src/world/ads/adPlan.ts` | Dónde van: paredones y tramos de pared lisa, donde no los tapa un árbol, lejos de esquinas, vecinas y misión. No cambia el nivel |
+| `src/world/houses/housePlan.ts` | Qué casa va en cada lugar: arma cada cuadra dejando pared lisa para las carteleras |
 | `src/world/ads/adRotation.ts` | Qué aviso va en cada una |
 | `src/world/ads/adViews.ts` | Cuándo se cuenta una vista |
 | `src/world/ads/AdSystem.ts` | El dibujo en la escena |

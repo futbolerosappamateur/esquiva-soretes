@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ASSET_MANIFEST } from '../src/assets/manifest';
 import { GAME_WIDTH, LAYOUT } from '../src/config/constants';
-import { FACADE_SPECS, VERSALLES_SPECS } from '../src/graphics/facadeSpecs';
-import { facadeHeight } from '../src/graphics/textures/facadeTextures';
+import { HOUSES } from '../src/data/houses';
 import { CITY_LAP, CITY_PERIOD, CITY_TOP, CLOUD_LAYERS, CLOUD_MARGIN, CLOUD_SPAN, CLOUDS, cityX, cloudX, MOON, starAlpha, starSpots } from '../src/world/sky/skyMath';
 
 interface Atlas {
@@ -69,7 +68,7 @@ describe('Cielo de plastilina', () => {
   });
 
   it('las casas más bajas tapan el pie de la ciudad', () => {
-    const lowest = Math.min(...[...FACADE_SPECS, ...VERSALLES_SPECS].map(facadeHeight));
+    const lowest = Math.min(...Object.values(HOUSES).map((h) => h.top));
     expect(CITY_TOP + CITY_H).toBeGreaterThan(LAYOUT.facadeBaseY - lowest + 20);
   });
 

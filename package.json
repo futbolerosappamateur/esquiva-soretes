@@ -22,6 +22,7 @@
     "cielo": "node scripts/cielo/generar-cielo.mjs",
     "objetos": "node scripts/objetos/generar-objetos.mjs",
     "carteleras": "node scripts/carteleras/generar-carteleras.mjs",
+    "fachadas": "node scripts/fachadas/generar-fachadas.mjs",
     "vehiculos": "node scripts/vehiculos/convert-vehiculos.mjs",
     "urbanos": "node scripts/urbanos/convert-urbanos.mjs",
     "animales": "node scripts/animales/convert-animales.mjs",

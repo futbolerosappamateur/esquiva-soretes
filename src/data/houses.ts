@@ -1,0 +1,82 @@
+import art from './houses.json';
+
+/**
+ * Las casas de plastilina del fondo. El dibujo y las medidas salen de
+ * scripts/fachadas (npm run fachadas), que escribe houses.json; acá se decide
+ * qué casas tiene cada barrio.
+ */
+export interface HouseArt {
+  /** Ancho (unidades del juego). */
+  w: number;
+  /** Alto de la pared, sin lo que asoma por arriba (plantas, tanques, antenas). */
+  top: number;
+  /** Color de la pared: es lo que se ve hasta que llega el dibujo. */
+  wall: string;
+  /** Tramos de pared lisa, sin puertas, ventanas ni macetas: ahí entra una cartelera de pie. */
+  free: [number, number][];
+  /** Paredones: centro del lugar para una cartelera apaisada. */
+  panel?: number;
+}
+
+export const HOUSES = art as unknown as Record<string, HouseArt>;
+
+/** Alto de todos los dibujos: lo que se ve arriba de la vereda, más un margen por el temblor de la cámara. */
+export const HOUSE_HEIGHT = 132;
+
+/** Paredones, medianeras y cercos: nunca dos juntos. */
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro'];
+
+export interface HouseSet {
+  /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
+  start: readonly string[];
+  end: readonly string[];
+  homes: readonly string[];
+  shops: readonly string[];
+  /** Cuántos negocios hay por cada casa particular (1 = salen parejo). */
+  shopRatio: number;
+  /** Paredones pintados y cercos. */
+  walls: readonly string[];
+  /** El paredón para la cartelera apaisada: uno por cuadra. */
+  billboardWall: string;
+  /** Las casas de la postal en la pantalla del barrio. */
+  postcard: readonly string[];
+}
+
+/** Por estética del barrio (src/world/themes.ts). */
+export const HOUSE_SETS: Record<string, HouseSet> = {
+  // Casonas altas, balcones y muchos negocios.
+  'san-telmo': {
+    start: ['esquina-cafe', 'esquina-despensa'],
+    end: ['esquina-bodegon', 'esquina-teatro'],
+    homes: ['casona-rosa', 'casona-celeste', 'casa-ocre', 'casa-bordo', 'casa-terracota', 'pasaje', 'garage', 'casona-amarilla', 'hotel'],
+    shops: ['antiguedades', 'almacen', 'kiosco', 'verduleria', 'bar', 'pizzeria', 'libreria', 'farmacia', 'panaderia', 'cerrajeria'],
+    shopRatio: 1,
+    walls: ['paredon-pelota'],
+    billboardWall: 'paredon',
+    postcard: ['casona-rosa', 'bar', 'casona-celeste', 'antiguedades'],
+  },
+  // El centro: edificios, hoteles y negocios.
+  monserrat: {
+    start: ['esquina-confiteria', 'esquina-cafe'],
+    end: ['esquina-teatro', 'esquina-bodegon'],
+    homes: ['casona-amarilla', 'edificio-paris', 'edificio', 'hotel', 'casona-celeste', 'casa-ocre', 'casa-terracota', 'pasaje', 'garage'],
+    shops: ['farmacia', 'peluqueria', 'panaderia', 'jugueteria', 'cerrajeria', 'kiosco', 'libreria', 'pizzeria', 'bar'],
+    shopRatio: 1,
+    walls: [],
+    billboardWall: 'paredon',
+    postcard: ['edificio-paris', 'hotel', 'jugueteria', 'casona-amarilla'],
+  },
+  // Casas bajas con jardín, pocos negocios y vecinos hinchas de Vélez.
+  versalles: {
+    start: ['esquina-despensa', 'esquina-confiteria'],
+    end: ['esquina-bazar', 'esquina-bodegon'],
+    homes: ['chalet', 'casa-ladrillo', 'casa-blanca', 'casa-garage', 'casa-curva', 'ph', 'casa-fortinera', 'casa-verde', 'dos-plantas'],
+    shops: ['ferreteria', 'heladeria', 'gomeria', 'kiosco', 'panaderia', 'peluqueria'],
+    shopRatio: 0.45,
+    walls: ['paredon-fortinero', 'ligustro'],
+    billboardWall: 'paredon-ladrillo',
+    postcard: ['chalet', 'casa-fortinera', 'casa-verde', 'casa-curva'],
+  },
+};
+
+export const houseSetFor = (themeId: string): HouseSet => HOUSE_SETS[themeId] ?? HOUSE_SETS['san-telmo'];

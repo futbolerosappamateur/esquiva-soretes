@@ -28,7 +28,7 @@ import type { LevelRef } from '../data/campaign';
 import { getCharacter, isPlayable, type CharacterDef } from '../data/characters';
 import { missionFirstKey, type MissionDef } from '../data/missions';
 import { ITEM_IDS, type ItemId } from '../data/shop';
-import { DebugOverlay, debugFlags } from '../debug/DebugOverlay';
+import { DebugOverlay, debugFlags, pixelHouses } from '../debug/DebugOverlay';
 import { CompanionDogs } from '../entities/Companions';
 import type { Obstacle } from '../entities/obstacles/Obstacle';
 import { variantOf } from '../entities/obstacles/ObstacleTypes';
@@ -53,6 +53,9 @@ import { CrossingSystem, type CrossingHudInfo } from '../world/crossing/Crossing
 import type { Vehicle } from '../world/crossing/TrafficSim';
 import { backdropLoaded, prepareBackdrop, queueBackdrop } from '../world/backdrop/backdropAssets';
 import { backdropSegmentsFor, blocksWithStreets, presetScale, SCALE_PRESETS, type ScalePreset } from '../world/backdrop/backdropMath';
+import { queueHouses } from '../world/houses/houseArt';
+import { freeWalls, housesNear, type PlacedHouse } from '../world/houses/housePlan';
+import { levelHouses } from '../world/houses/levelHouses';
 import { buildLevel, speedTargets, starsFor, type BuiltLevel, type SpeedTargets, type StarThresholds } from '../world/levelBuilder';
 import { PROP_DEFS, type DecalPlacement, type LevelLayout } from '../world/LevelLayout';
 import { WorldView, type WorldViewOptions } from '../world/WorldView';
@@ -242,6 +245,8 @@ export class GameScene extends Phaser.Scene {
   private vehicleTint = 0xffffff;
   /** Animales del barrio (gatos, perros, palomas, gorriones, ratas y lagartijas). */
   private animals?: AnimalSystem;
+  /** Las casas del nivel (null: las provisionales, con ?casas=pixel). */
+  private houses: PlacedHouse[] | null = null;
   /** Carteleras con avisos, en las paredes y contra las casas. */
   private billboards?: AdSystem;
   private mode: Mode = 'playing';
@@ -311,8 +316,22 @@ export class GameScene extends Phaser.Scene {
     return ITEM_IDS.filter((id) => debugFlags.items === 'todos' || asked.includes(id));
   }
 
-  /** ?fondo=aguaribay: las imágenes del fondo por capas (pesan varios MB: sólo se bajan si se piden). */
+  /** El nivel se arma acá, antes de dibujar nada, para saber qué casas se ven al empezar. */
   preload(): void {
+    // Prototipo de luz según la hora (?hora=): de noche se juega con la ambientación de noche.
+    const night = parseHourParam(debugFlags.hour)?.night;
+    this.built = buildLevel(this.run.levelRef, {
+      seed: debugFlags.seed ?? this.run.seed,
+      environment: debugFlags.env ?? (night ? 'night' : null),
+      traitsFrom: debugFlags.traits,
+    });
+    this.layout = this.built.layout;
+    this.applyDebugStart();
+    this.houses = pixelHouses() ? null : levelHouses(this.built);
+    // Las demás casas se bajan mientras se juega, a medida que se acercan.
+    if (this.houses) queueHouses(this, housesNear(this.houses, this.run.checkpoint?.x ?? this.layout.startX), this.built.env.nightFacades);
+
+    // ?fondo=aguaribay: las imágenes del fondo por capas (pesan varios MB: sólo se bajan si se piden).
     const backdrop = getBackdrop(debugFlags.backdrop);
     if (backdrop) queueBackdrop(this, backdrop);
     // Árboles, faroles, tachos y soretes de plastilina (los autos se bajan después, sin frenar el nivel).
@@ -327,11 +346,11 @@ export class GameScene extends Phaser.Scene {
    */
   private setupBillboards(): void {
     const flag = import.meta.env.DEV || debugFlags.enabled ? debugFlags.ads : null;
-    if (flag === 'no' || !billboardsReady(this.textures)) return;
+    if (flag === 'no' || !this.houses || !billboardsReady(this.textures)) return;
     const barrioId = this.built.barrio.id;
     const only = flag === null ? [] : ads.inventory.filter((a) => a.id === flag);
     this.billboards = new AdSystem(this, {
-      spots: planBillboards(this.layout, {
+      spots: planBillboards(this.layout, this.houses, {
         seed: this.built.seed,
         cover: (box) => this.world.coverOf(box),
         blocked: (x0, x1) => this.world.hasBackdrop(x0, x1),
@@ -356,7 +375,7 @@ export class GameScene extends Phaser.Scene {
     const def = getBackdrop(debugFlags.backdrop);
     if (!def || !backdropLoaded(this.textures, def)) return undefined;
     prepareBackdrop(this.textures, def);
-    const segments = backdropSegmentsFor(this.layout, blocksWithStreets(this.layout, def.streets));
+    const segments = backdropSegmentsFor(this.layout, blocksWithStreets(this.layout, def.streets), this.houses ?? undefined);
     if (this.built.env.sky === 'day') this.cameras.main.setBackgroundColor(def.pack.layers.sky.topColor);
     // ?escala= cambia sólo el dibujo (para comparar las escalas en un nivel de verdad).
     const asked = debugFlags.backdropScale as ScalePreset | null;
@@ -365,19 +384,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    // Prototipo de luz según la hora (?hora=): de noche se juega con la ambientación de noche.
-    const daylight = parseHourParam(debugFlags.hour);
-    this.built = buildLevel(this.run.levelRef, {
-      seed: debugFlags.seed ?? this.run.seed,
-      environment: debugFlags.env ?? (daylight?.night ? 'night' : null),
-      traitsFrom: debugFlags.traits,
-    });
-    this.layout = this.built.layout;
     // La contrarreloj sólo existe en niveles ya completados en modo normal.
     if (this.run.mode === 'timeTrial' && !isTimeTrialUnlocked(saveStore.get(), this.built.level.id)) this.run.mode = 'normal';
     const env = this.built.env;
     const layout = this.layout;
-    this.applyDebugStart();
     const cp = this.run.checkpoint;
     this.blockIndex = cp ? Math.min(cp.blocksCompleted, layout.blocks.length - 1) : 0;
     this.startBlock = this.blockIndex;
@@ -391,6 +401,7 @@ export class GameScene extends Phaser.Scene {
     this.run.characterId = character.id;
     applyPlayerCharacter(this, character.id);
     this.cameras.main.setBackgroundColor(this.built.theme.skyColor);
+    const daylight = parseHourParam(debugFlags.hour);
     if (daylight) applyDaylight(this.cameras.main, daylight.light);
 
     // Las palomas de plastilina reemplazan a las provisorias (si su dibujo llegó).
@@ -399,6 +410,7 @@ export class GameScene extends Phaser.Scene {
     const treeFlag = import.meta.env.DEV || debugFlags.enabled ? debugFlags.tree : null;
     this.world = new WorldView(this, layout, {
       env,
+      houses: this.houses,
       backdrop: this.backdropOption(),
       barrioId: this.built.barrio.id,
       pigeons: !clayPigeons,
@@ -1084,10 +1096,9 @@ export class GameScene extends Phaser.Scene {
 
   /**
    * Los animales del barrio: su propio sorteo (el nivel no cambia), escondites
-   * en tachos, bolsas, hojas y árboles, paredes para las lagartijas (las
-   * fachadas, sin la parte de la puerta) y las calles que cruzan, donde no se
-   * meten. ?animal= fuerza una especie, una variante, "perseguidor" o "todos"
-   * (en desarrollo o con ?debug).
+   * en tachos, bolsas, hojas y árboles, paredes lisas para las lagartijas y
+   * las calles que cruzan, donde no se meten. ?animal= fuerza una especie, una
+   * variante, "perseguidor" o "todos" (en desarrollo o con ?debug).
    */
   private setupAnimals(clayPigeons: boolean, startX: number, startY: number): void {
     if (this.animalsDisabled()) return;
@@ -1100,11 +1111,13 @@ export class GameScene extends Phaser.Scene {
     }
     for (const d of layout.decals) if (d.texture === TEX.leafPile) hideouts.push({ x: d.x, y: d.y, kind: 'hojas' });
     for (const b of layout.blocks) for (let x = b.startX + 90; x < b.endX - 60; x += 170) hideouts.push({ x, y: LAYOUT.facadeBaseY + 3, kind: 'pared' });
-    const walls: WallSpan[] = [];
-    for (const f of layout.facades) {
-      walls.push({ x0: f.x + 6, x1: f.x + f.width * 0.36 });
-      walls.push({ x0: f.x + f.width * 0.64, x1: f.x + f.width - 6 });
-    }
+    // En las casas provisionales, a los costados de la puerta.
+    const walls: WallSpan[] = this.houses
+      ? freeWalls(this.houses).map(([x0, x1]) => ({ x0, x1 }))
+      : layout.facades.flatMap(({ x, width }) => [
+          { x0: x + 6, x1: x + width * 0.36 },
+          { x0: x + width * 0.64, x1: x + width - 6 },
+        ]);
     const gaps = layout.crossings.map((c) => ({ x0: c.roadX0, x1: c.roadX1 }));
     const avoid = [
       ...layout.obstacles.map((o) => {

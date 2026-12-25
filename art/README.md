@@ -16,12 +16,12 @@ textura y marcas de dedos, luz cálida de atardecer y colores porteños
 (adoquines, baldosas, faroles, toldos a rayas, paredes descascaradas). Ya
 están hechos así el pibe y las dos nenas (`source/pibe-plastilina-*.png`,
 `piba-plastilina-*.png` y `skater-plastilina-*.png`), los autos, los animales,
-los árboles, los objetos de la vereda, el piso, el cielo con la ciudad lejana,
-los objetos de la tienda y los cruces con sus autos y semáforos (desde el piso
-en adelante no salen de un dibujo: los modela un programa, ver "El piso", "El
-cielo" y "Los objetos simples"). Siguen provisionales, en pixel art, las
-fachadas, la gente del barrio y los demás personajes; y dibujados por
-código, los demás íconos (el candado, la copa, el reloj).
+los árboles, los objetos de la vereda, el piso, las casas, el cielo con la
+ciudad lejana, los objetos de la tienda y los cruces con sus autos y semáforos
+(desde el piso en adelante no salen de un dibujo: los modela un programa, ver
+"Las casas", "El piso", "El cielo" y "Los objetos simples"). Siguen
+provisionales, en pixel art, la gente del barrio y los demás personajes; y
+dibujados por código, los demás íconos (el candado, la copa, el reloj).
 
 **En el juego los fondos van de frente**, no en perspectiva como en esas dos
 imágenes: las fachadas se ven derechas y la vereda, como en el juego de ahora.
@@ -46,17 +46,49 @@ capas, de atrás para adelante (medidas en píxeles):
 | --- | --- | --- | --- | --- |
 | Cielo | Fijo, atrás de todo. Se ve arriba de las casas bajas y en las esquinas. Uno por ambiente: día, atardecer, noche y nublado. | 480 × 270 u | 1920 × 1080 | 2880 × 1620 |
 | Ciudad lejana | Siluetas de edificios, cúpulas y tanques. Se mueve más lento que la calle y se repite a lo ancho. | 480 × 128 u | 1920 × 512 | 2880 × 768 |
-| Fachadas | Una casa por imagen, de frente, con el cielo transparente y la base recta. | 92–128 u de ancho; se ven los 128 u de abajo | 368–512 de ancho; 512 de alto visibles | 552–768 de ancho; 768 visibles |
+| Casas | Una por imagen, de frente, con el cielo transparente y la base recta. | 124–244 u de ancho y 132 de alto; se ven los 128 u de abajo | 496–976 × 528 | 744–1464 × 792 |
 | Vereda | Baldosas vistas desde arriba, en ángulo (como ahora), de 16 × 8 u (la grilla de las baldosas flojas). Se repite a lo ancho. | 86 u de alto | 344 de alto | 516 de alto |
 | Cordón | El frente del cordón. Se repite a lo ancho. | 6 u | 24 | 36 |
 | Calle | Adoquines. Se repite a lo ancho; los autos van aparte. | 50 u | 200 | 300 |
 | Esquina (fin de cuadra) | La calle que cruza, con la senda peatonal, vista desde arriba. | 112 × 170 u | 448 × 680 | 672 × 1020 |
 | Cruce con semáforo | Ochavas, calzada y senda. Los semáforos y los autos que cruzan van aparte ("Los objetos simples"). | 140 × 214 u | 560 × 856 | 840 × 1284 |
 
-La vereda, el cordón, la calle, las dos esquinas, los cielos y la ciudad lejana
-**ya están** ("El piso" y "El cielo", más abajo): no hace falta pedirlos.
+**Ya están todas** ("Las casas", "El piso" y "El cielo", más abajo): no hace falta
+pedirlas.
 
-### Fachadas
+### Las casas
+
+Las 46 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+(`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
+de San Telmo, el centro y Versalles, negocios, paredones y esquinas, cada uno de
+día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
+
+| Archivo de `scripts/fachadas/` | Qué tiene |
+| --- | --- |
+| `casas.mjs` | Cada casa: la lista de sus partes, de adelante hacia atrás |
+| `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
+| `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
+| `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
+| `noche.mjs` | La noche: el tinte del juego, las luces de adentro y su resplandor en la pared |
+
+- **Para cambiar o sumar una:** `npm run fachadas -- casona-rosa kiosco` hace sólo ésas y
+  `-- --rapido`, una pasada de prueba con menos detalle.
+- **Qué casas van en cada barrio:** `HOUSE_SETS`, en `src/data/houses.ts`.
+- **Las medidas** (ancho, alto y tramos de pared lisa) las anota el generador en
+  `src/data/houses.json`. Con eso el juego llena cada cuadra de esquina a esquina, sin
+  huecos ni casas cortadas (`src/world/houses/housePlan.ts`), y sabe dónde entra una
+  cartelera y por dónde trepa una lagartija.
+- **Es sólo dibujo:** los niveles, las colisiones y los récords son los mismos.
+- **Se bajan de a poco:** al empezar, las que se ven; las demás, a medida que se acercan.
+  Hasta que llega su dibujo, cada casa es una pared lisa de su color.
+- **Nada de marcas ni de diseños conocidos:** los negocios son inventados y la V azul de
+  los hinchas de Vélez va sin escudo.
+- En el borde derecho no va nada importante: la casa siguiente se monta hasta 3,5 u.
+- **Para comparar con las de antes:** `?level=san-telmo-1&casas=pixel` (en desarrollo o con
+  `?debug`).
+- `tests/houses.test.ts` revisa los archivos, las medidas y cómo se llena cada cuadra.
+
+**La medida:**
 
 - Se ve la franja de abajo, de **128 u**: la base de las casas está en la línea
   de 128 u y lo que sobresale por arriba de la pantalla no se ve.
@@ -70,14 +102,6 @@ La vereda, el cordón, la calle, las dos esquinas, los cielos y la ciudad lejana
   las casas enteras, con el techo y el cielo, pero al lado de las puertas el
   pibe parecía de 1,83 m. La hoja de proporciones (abajo) sirve para
   chequearlo.
-- Las fachadas provisionales de pixel art todavía usan las proporciones viejas
-  (planta baja de 46 u y pisos de 32 u, con puertas de la mitad del pibe): no
-  sirven de modelo para el arte nuevo.
-- Hoy hay 14 casas (casa rosa, kiosco, verdulería, garage, antigüedades, casa
-  ocre, almacén, bar, casa terracota, pizzería, farmacia, paredón, casa celeste
-  y casa bordó) y 2 esquinas de 128 u: el café con cúpula del principio y del
-  final de cada cuadra. Las versiones de noche, con las ventanas prendidas, son
-  opcionales.
 
 ### Objetos sueltos
 
@@ -420,7 +444,7 @@ donde va y los árboles propios del tramo).
 - `&escala=realista` (o `intermedia`, o `encuadre`) cambia la escala del fondo
   en un nivel, para comparar (sólo cambia el dibujo).
 - `?level=versalles-1&fondo=aguaribay` juega el nivel con el fondo en las
-  cuadras del pasaje Aguaribay (las de Madero siguen con las fachadas de
+  cuadras del pasaje Aguaribay (las de Madero siguen con las casas de
   siempre). Sólo cambia el dibujo: soretes, colisiones, cruces y récords son
   los mismos. Los árboles del nivel usan el árbol del paquete en el mismo lugar
   y con la misma huella.

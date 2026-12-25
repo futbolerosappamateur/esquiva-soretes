@@ -183,6 +183,8 @@ y poné el teléfono en horizontal.
   sólo esos). En desarrollo o con `?debug`.
 - `?avisos=casa-toby` pone ese aviso en todas las carteleras y `?avisos=no` las saca. En desarrollo o
   con `?debug`.
+- `?casas=pixel` dibuja las casas provisionales de antes, sin carteleras, para comparar. En
+  desarrollo o con `?debug`.
 
 Los atajos que cambian el nivel, la posición o los objetos (`?seed`, `?env`, `?block`, `?objetos`)
 marcan la partida como asistida: no entra al ranking de velocidad.
@@ -315,6 +317,7 @@ src/
     ads/                  carteleras: dónde van, qué aviso toca, cuándo se cuenta una vista
     crossing/             semáforo, tránsito, lógica y vista de los cruces
     ground/               vereda, cordón y calle de plastilina
+    houses/               casas de plastilina: cuál va en cada lugar y cuándo se baja su dibujo
     sky/                  cielo, nubes, luna y ciudad lejana de plastilina
     map/                  GeoJSON, proyección, rasterizado y dibujo del mapa
   scenes/                 Boot, Menú, Mapa, Barrio, Personaje, Tienda, Juego, HUD, Pausa, Resultados...
@@ -330,12 +333,12 @@ docs/PUBLICAR.md          cómo se arma y se sube el sitio (portada pública + d
 sitio/                    la portada de esquivasoretes.com.ar (npm run sitio arma todo en dist-sitio/)
 tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, guardado, mapa, poderes,
                           cronómetro y récords, perfiles y logros, tienda, vecinas y perro perdido,
-                          rasgos de barrio, gente caminando, música de los barrios y carteleras)
+                          rasgos de barrio, gente caminando, música de los barrios, casas y carteleras)
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
                           online-rules.mjs (reglas del servidor), online-sandbox/ (servidor de prueba),
-                          suelo/, cielo/, objetos/ y carteleras/ (los modelan con plastilina/) y los
-                          conversores de arte (sprites/, urbanos/, animales/...)
+                          fachadas/, suelo/, cielo/, objetos/ y carteleras/ (modelan con plastilina/)
+                          y los conversores de arte (sprites/, urbanos/, animales/...)
 ```
 
 ## Cómo extenderlo
@@ -347,6 +350,9 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 - **Personalidad de un barrio:** sus `traits` en `src/data/campaign.ts` (gente caminando por la
   vereda, árboles, estado de la vereda, palomas y peatones del fondo; ver
   `src/data/barrioTraits.ts`). Con los valores por defecto los niveles no cambian.
+- **Casas de un barrio:** su lista en `HOUSE_SETS` (`src/data/houses.ts`): esquinas, casas, negocios y
+  paredones. Una casa nueva se modela en `scripts/fachadas/casas.mjs` (`npm run fachadas`). Es sólo
+  dibujo: los niveles no cambian.
 - **Ambientación:** `src/data/environments.ts`.
 - **Música de un barrio:** su renglón en `src/data/barrioMusic.ts` (género y, si se quiere, otro
   tono u otro tempo). **Un género nuevo:** una entrada en `STYLES` (`src/audio/styles.ts`), con
@@ -375,13 +381,14 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 ## Elementos provisionales
 
 - **Ya son definitivos, de plastilina:** El Pibe de la Gorra, La Nena del Barrio y La Nena del
-  Monopatín, los autos, los animales, los árboles, faroles, tachos y soretes, el logo, el piso, el
-  cielo y la ciudad lejana, las esquinas con sus autos y semáforos y los objetos de la tienda.
-- **Siguen provisionales**, en pixel art generado por código (original, sin recursos de terceros): las
-  fachadas, los demás personajes, la gente del barrio y varios íconos. Cada pieza que falta, con su
-  pedido: [art/PEDIDOS.md](art/PEDIDOS.md).
+  Monopatín, los autos, los animales, los árboles, faroles, tachos y soretes, el logo, el piso, las
+  casas, el cielo y la ciudad lejana, las esquinas con sus autos y semáforos y los objetos de la
+  tienda.
+- **Siguen provisionales**, en pixel art generado por código (original, sin recursos de terceros): los
+  demás personajes, la gente del barrio y varios íconos. Cada pieza que falta, con su pedido:
+  [art/PEDIDOS.md](art/PEDIDOS.md).
 - Efectos de sonido y música **sintetizados** con Web Audio API.
-- Monserrat usa las fachadas de San Telmo y un recorrido provisional.
+- Monserrat y Versalles tienen un recorrido provisional.
 - Los personajes nuevos usan el mismo esqueleto pixelado con otra ropa y un objeto (escoba,
   manguera, silbato, monopatín). Cada uno tiene una pose de poder provisional; si falta una
   animación, se usa la de reposo sin errores.
