@@ -272,7 +272,7 @@ export class AbilityRuntime implements AbilityHost {
   }
 
   private updateMarkers(): void {
-    const bob = Math.round(Math.sin(this.clock * 6) * 2);
+    const bob = Math.sin(this.clock * 6) * 2;
     for (const [o, m] of this.markers) {
       if (m.until <= this.clock || o.state !== 'active') {
         m.img.destroy();

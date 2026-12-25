@@ -157,7 +157,7 @@ export class MissionSystem {
   update(dt: number, player: PlayerPos): void {
     if (!this.placement || !this.def) return;
     this.clock += dt;
-    const bob = Math.round(Math.sin(this.clock * 5) * 2);
+    const bob = Math.sin(this.clock * 5) * 2;
     const animal = this.isAnimal;
     // El perro perdido se ve desde lejos (no hace falta que te ofrezcan la misión).
     const showItemArrows = this.status === 'active' || (animal && this.status === 'available');
@@ -208,8 +208,8 @@ export class MissionSystem {
     const dy = (ty - d.y) * follow;
     d.x += dx;
     d.y += dy;
-    d.sprite.setPosition(Math.round(d.x), Math.round(d.y)).setDepth(d.y).setVisible(true);
-    d.shadow?.setPosition(Math.round(d.x), Math.round(d.y)).setVisible(true);
+    d.sprite.setPosition(d.x, d.y).setDepth(d.y).setVisible(true);
+    d.shadow?.setPosition(d.x, d.y).setVisible(true);
     if (Math.abs(dx) > 0.05) d.sprite.setFlipX(dx < 0);
     const moving = Math.abs(dx) + Math.abs(dy) > 0.15;
     if (d.clay) {

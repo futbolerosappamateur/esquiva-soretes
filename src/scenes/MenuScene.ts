@@ -14,7 +14,7 @@ import { TEX, UI_FRAMES } from '../graphics/keys';
 import { isTouchPrimary } from '../input/device';
 import { standUp } from '../graphics/people';
 import { PLAYER_FEET } from '../graphics/textures/playerTextures';
-import { fitToTexture } from '../graphics/renderScale';
+import { fitToTexture, snapToPixel } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
 import { addIcon } from '../graphics/textures/uiTextures';
 import { profileSession } from '../core/profileSession';
@@ -212,12 +212,12 @@ export class MenuScene extends Phaser.Scene {
     const dt = Math.min(delta, 50) / 1000;
     this.scroll += WALK_SPEED * dt;
     if (this.scroll > this.layout.length - GAME_WIDTH * 2) this.scroll = 0;
-    const sx = Math.round(this.scroll);
+    const sx = snapToPixel(this.scroll);
     this.cameras.main.setScroll(sx, 0);
     const wx = sx + WALKER_SCREEN_X;
     this.walker.setX(wx);
     this.walkerShadow.setX(wx);
-    this.world.update(dt, this.scroll, wx, WALKER_Y);
+    this.world.update(dt, sx, wx, WALKER_Y);
     this.obstacles.cull(sx, sx + GAME_WIDTH);
     this.effects.update(dt);
   }

@@ -103,11 +103,9 @@ export class CrowdSystem {
       person.sprite.setVisible(onScreen);
       person.shadow.setVisible(onScreen);
       if (!onScreen) continue;
-      const x = Math.round(l.x);
-      const y = Math.round(l.y);
-      person.sprite.setPosition(x, y).setDepth(l.y).setFlipX(l.dir < 0);
-      person.shadow.setPosition(x, y);
-      person.bubble?.setPosition(x, y - (person.clay ? BUBBLE.clay : BUBBLE.pixel));
+      person.sprite.setPosition(l.x, l.y).setDepth(l.y).setFlipX(l.dir < 0);
+      person.shadow.setPosition(l.x, l.y);
+      person.bubble?.setPosition(l.x, l.y - (person.clay ? BUBBLE.clay : BUBBLE.pixel));
       if (l.walking !== person.walking || (!l.walking && wasAngry && person.angry <= 0)) {
         person.walking = l.walking;
         if (l.walking) {

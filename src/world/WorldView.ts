@@ -646,10 +646,9 @@ export class WorldView {
   update(dt: number, scrollX: number, threatX: number, threatY: number): void {
     this.clock += dt;
     this.claySky?.update(dt, scrollX);
-    if (this.clouds) this.clouds.tilePositionX = Math.round(scrollX * 0.08 + this.clock * 4);
-    if (this.skyline) this.skyline.tilePositionX = Math.round(scrollX * 0.3);
-    const sx = Math.round(scrollX);
-    for (const layer of this.groundLayers) layer.tilePositionX = sx;
+    if (this.clouds) this.clouds.tilePositionX = scrollX * 0.08 + this.clock * 4;
+    if (this.skyline) this.skyline.tilePositionX = scrollX * 0.3;
+    for (const layer of this.groundLayers) layer.tilePositionX = scrollX;
     this.backdrop?.update(dt, scrollX);
     this.houses?.update(scrollX);
     if (this.fgPending && this.scene.textures.exists(URBAN_KEYS.frente)) {

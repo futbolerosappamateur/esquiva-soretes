@@ -59,8 +59,8 @@ export class CompanionDogs {
       const ty = p.y + d.oy + (tangled ? Math.cos(this.clock * 9 + i * 2) * 4 : 0);
       d.x += (tx - d.x) * follow;
       d.y += (ty - d.y) * follow;
-      d.sprite.setPosition(Math.round(d.x), Math.round(d.y)).setDepth(d.y).setFlipX(dir < 0).setTint(tint);
-      d.shadow?.setPosition(Math.round(d.x), Math.round(d.y));
+      d.sprite.setPosition(d.x, d.y).setDepth(d.y).setFlipX(dir < 0).setTint(tint);
+      d.shadow?.setPosition(d.x, d.y);
       this.animate(d, speed);
       const collar = spotOf(d.sprite, 'collar') ?? { x: d.x + 3 * dir, y: d.y - 7 };
       const hand = spotOf(p.sprite, 'hand') ?? { x: p.x - 4 * dir, y: p.y - p.z - 20 };

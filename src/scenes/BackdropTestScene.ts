@@ -9,7 +9,7 @@ import { debugFlags } from '../debug/DebugOverlay';
 import { Player } from '../entities/Player';
 import { applyPlayerCharacter, queueCharacter } from '../graphics/characterTextures';
 import { POOP_FRAMES, TEX } from '../graphics/keys';
-import { onRenderScaleChange, renderScale } from '../graphics/renderScale';
+import { onRenderScaleChange, renderScale, snapToPixel } from '../graphics/renderScale';
 import { InputController } from '../input/InputController';
 import { uniqueKeyEvents } from '../input/keyEvents';
 import { CameraController } from '../systems/CameraController';
@@ -50,14 +50,12 @@ const PARALLAX_PRESETS: { name: string; factors: ParallaxFactors | null }[] = [
   { name: 'SIN PARALLAX', factors: { sky: 1, city: 1, rearTrees: 1 } },
 ];
 
-type CameraMode = 'juego' | 'suave' | 'libre';
-const CAMERA_MODES: readonly CameraMode[] = ['juego', 'suave', 'libre'];
+type CameraMode = 'juego' | 'libre';
 const CAMERA_LABELS: Record<CameraMode, string> = {
-  juego: 'JUEGO (SÓLO AVANZA, DE A 1 U)',
-  suave: 'SUAVE (SÓLO AVANZA, SIN REDONDEAR)',
+  juego: 'JUEGO (SÓLO AVANZA)',
   libre: 'LIBRE (SIGUE PARA LOS DOS LADOS)',
 };
-const CAMERA_SHORT: Record<CameraMode, string> = { juego: 'JUEGO', suave: 'SUAVE', libre: 'LIBRE' };
+const CAMERA_SHORT: Record<CameraMode, string> = { juego: 'JUEGO', libre: 'LIBRE' };
 
 const LAYER_LABELS: Record<BackdropLayerId, string> = {
   sky: 'CIELO',
@@ -298,10 +296,7 @@ export class BackdropTestScene extends Phaser.Scene {
 
   /** La cámara del juego (o la libre) desde un scroll dado. */
   private resetCamera(scroll: number): void {
-    this.cameraCtl = new CameraController(this.cameras.main, this.worldWidth, scroll, this.cameraMode === 'suave');
-    // Con roundPixels, Phaser lleva el scroll a unidades enteras en cada cuadro: las cámaras
-    // suave y libre lo apagan (la del juego queda como en los niveles).
-    this.cameras.main.roundPixels = this.cameraMode === 'juego';
+    this.cameraCtl = new CameraController(this.cameras.main, this.worldWidth, scroll);
     this.freeScroll = this.cameras.main.scrollX;
   }
 
@@ -322,7 +317,7 @@ export class BackdropTestScene extends Phaser.Scene {
       const anchor = this.zoom < 1 ? 0.5 : 0.36;
       const target = clamp(p.x - this.viewWidth * anchor, -this.viewWidth * 0.5, this.worldWidth - this.viewWidth * 0.5);
       this.freeScroll += (target - this.freeScroll) * Math.min(1, dt * 6);
-      this.cameras.main.setScroll(this.freeScroll, this.scrollY);
+      this.cameras.main.setScroll(snapToPixel(this.freeScroll), this.scrollY);
     } else {
       this.cameraCtl?.update(dt, p.x);
       this.freeScroll = this.cameras.main.scrollX;
@@ -403,7 +398,7 @@ export class BackdropTestScene extends Phaser.Scene {
         this.toast(`PARALLAX ${PARALLAX_PRESETS[this.parallaxIndex].name}`);
         break;
       case 'KeyC':
-        this.cameraMode = CAMERA_MODES[(CAMERA_MODES.indexOf(this.cameraMode) + 1) % CAMERA_MODES.length];
+        this.cameraMode = this.cameraMode === 'juego' ? 'libre' : 'juego';
         this.resetCamera(this.cameras.main.scrollX);
         this.toast(`CÁMARA ${CAMERA_LABELS[this.cameraMode]}`);
         break;
@@ -594,12 +589,6 @@ export class BackdropTestScene extends Phaser.Scene {
     this.controls.consumeSpecial();
     this.controls.consumeRestart();
     p.update(dt, this.controls, this.bounds(), this.isBlocked);
-    // El pibe se dibuja en unidades enteras, como la cámara del juego. Con las cámaras que no
-    // redondean, también se lo dibuja sin redondear: si no, temblaría contra la vereda.
-    if (this.cameraMode !== 'juego' || this.zoom < 1) {
-      p.sprite.setPosition(p.x, p.y - p.z);
-      p.shadow.setPosition(p.x, p.y);
-    }
     this.updateCamera(dt);
     this.view?.update(dt, this.cameras.main.scrollX, this.viewWidth);
     this.drawGuides();

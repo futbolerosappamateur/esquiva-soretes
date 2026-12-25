@@ -40,8 +40,8 @@ class NpcView {
 
   sync(): void {
     const a = this.actor;
-    this.sprite.setPosition(Math.round(a.x), Math.round(a.y)).setDepth(a.y + 0.4).setFlipX(a.dir < 0);
-    this.shadow.setPosition(Math.round(a.x), Math.round(a.y));
+    this.sprite.setPosition(a.x, a.y).setDepth(a.y + 0.4).setFlipX(a.dir < 0);
+    this.shadow.setPosition(a.x, a.y);
     const wanted = a.anim === 'sweep' ? ANIM.npcSweep(this.look) : a.anim === 'wave' ? ANIM.npcWave(this.look) : NPC_ANIM.idle(this.look);
     // Los pixelados no respiran: quietos son un solo cuadro.
     const key = this.scene.anims.exists(wanted) ? wanted : '';
@@ -53,7 +53,7 @@ class NpcView {
       this.sprite.stop();
       this.sprite.setFrame('idle');
     }
-    this.bubble?.setPosition(Math.round(a.x), Math.round(a.y - this.tall));
+    this.bubble?.setPosition(a.x, a.y - this.tall);
   }
 
   say(text: string): void {

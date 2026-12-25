@@ -130,8 +130,6 @@ export class WorldMapScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('#3a6fc4');
-    // Si no, Phaser lleva cada pieza a una unidad entera del mapa, que con el zoom son varios píxeles.
-    this.cameras.main.setRoundPixels(false);
     if (debugFlags.unlockAll) {
       saveStore.update((s) => {
         BARRIOS.filter((b) => b.levels.length > 0).forEach((b) => (ensureBarrio(s, b.id).unlocked = true));

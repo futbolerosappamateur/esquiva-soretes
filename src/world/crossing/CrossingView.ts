@@ -119,9 +119,7 @@ export class CrossingView {
       }
       const r = traffic.bodyRect(v);
       const x = traffic.geo.laneXs[v.lane];
-      // Los de plastilina avanzan parejo; los pixelados, de a una unidad.
-      const clay = sprite.texture.key === TEX.clayCross;
-      sprite.setPosition(Math.round(x), clay ? r.y1 : Math.round(r.y1));
+      sprite.setPosition(x, r.y1);
       sprite.setDepth(r.y1);
       // Recorte de la parte que todavía está "detrás" de los edificios del fondo (en píxeles del dibujo).
       const top = r.y1 - sprite.displayHeight * sprite.originY;

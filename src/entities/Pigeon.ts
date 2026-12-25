@@ -85,8 +85,7 @@ export class Pigeon {
         return scared;
       }
     }
-    if (this.clay) this.sprite.setPosition(this.x, this.y - this.z);
-    else this.sprite.setPosition(Math.round(this.x), Math.round(this.y - this.z));
+    this.sprite.setPosition(this.x, this.y - this.z);
     // La sombra queda en el piso y se borra a medida que sube.
     this.shadow?.setPosition(this.x, this.y).setAlpha(SHADOW_ALPHA * Math.max(0, 1 - this.z / 60));
     return scared;

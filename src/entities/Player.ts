@@ -180,10 +180,10 @@ export class Player {
 
   private syncSprite(): void {
     const m = this.motor;
-    this.sprite.setPosition(Math.round(m.x), Math.round(m.y - m.z));
+    this.sprite.setPosition(m.x, m.y - m.z);
     this.sprite.setDepth(m.y + 0.5);
     this.sprite.setFlipX(m.facing < 0);
-    this.shadow.setPosition(Math.round(m.x), Math.round(m.y));
+    this.shadow.setPosition(m.x, m.y);
     const s = 1 - Math.min(0.5, m.z / 60);
     fitToTexture(this.shadow, s);
     this.shadow.setAlpha(0.3 * (0.5 + 0.5 * s));

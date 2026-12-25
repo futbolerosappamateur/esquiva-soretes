@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH } from '../config/constants';
 import { clamp } from '../core/math';
+import { snapToPixel } from '../graphics/renderScale';
 
 /**
  * Cámara lateral que sigue el avance del jugador. Como en los beat 'em up,
@@ -13,33 +14,26 @@ export class CameraController {
   /** Posición del jugador en pantalla (fracción del ancho). */
   private readonly anchor = 0.36;
 
-  /**
-   * @param subpixel sin redondear el scroll a unidades enteras (más suave con
-   *   los fondos dibujados en alta resolución; el pixel art queda mejor
-   *   redondeado). Apaga el roundPixels de la cámara: con él, Phaser vuelve a
-   *   llevar el scroll a unidades enteras en cada cuadro.
-   */
   constructor(
     private readonly cam: Phaser.Cameras.Scene2D.Camera,
     private readonly worldWidth: number,
     startScroll = 0,
-    private readonly subpixel = false,
   ) {
-    if (subpixel) cam.roundPixels = false;
     this.scroll = clamp(startScroll, 0, Math.max(0, worldWidth - GAME_WIDTH));
     this.apply();
   }
 
+  /** Va a píxeles enteros: así lo que está quieto en la vereda se ve quieto y nítido. */
   private apply(): void {
-    this.cam.setScroll(this.subpixel ? this.scroll : Math.round(this.scroll), 0);
+    this.cam.setScroll(snapToPixel(this.scroll), 0);
   }
 
   get left(): number {
-    return Math.round(this.scroll);
+    return this.cam.scrollX;
   }
 
   get right(): number {
-    return Math.round(this.scroll) + GAME_WIDTH;
+    return this.left + GAME_WIDTH;
   }
 
   /** Salto inmediato (checkpoints y depuración). */

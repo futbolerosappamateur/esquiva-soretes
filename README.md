@@ -207,6 +207,9 @@ la escala, desde la esquina (`src/graphics/renderScale.ts`).
 - **Control de fluidez:** si durante la partida el juego va a menos de 50 cuadros por segundo, baja la
   resolución lo necesario (nunca por debajo de 960×540).
 - **Sin placa de video** (dibujo por software) se usa la resolución original, 480×270.
+- **El movimiento va de a un píxel de la pantalla,** no de a una unidad del juego (que en 1920×1080 son
+  cuatro). Phaser redondea a unidades enteras, algo que sólo servía para el pixel art:
+  `roundToCanvasPixels` (`src/graphics/renderScale.ts`) lo cambia para todas las escenas.
 - **Letras:** Geologica SemiBold (`src/assets/fonts/`), dibujada a la resolución actual con las
   mismas medidas que tenía la fuente pixelada (`src/graphics/BitmapFontBuilder.ts`). La fuente
   pixelada (`fontData.ts`) se sigue usando para los carteles dibujados en el mundo.

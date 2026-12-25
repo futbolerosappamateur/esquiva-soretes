@@ -48,7 +48,7 @@ export class FlySwarm {
       const sp = 3.1 + i * 0.8;
       const x = tg.x + Math.cos(this.t * sp + p) * this.radius + Math.sin(this.t * 7.3 + p) * 2;
       const y = tg.y + Math.sin(this.t * sp * 1.3 + p) * this.radius * 0.45 + Math.cos(this.t * 5.1 + p) * 1.5;
-      s.setPosition(Math.round(x), Math.round(y));
+      s.setPosition(x, y);
       s.setDepth(tg.depth + (Math.sin(this.t * sp + p) > 0 ? 1 : -1));
       s.setVisible(tg.visible !== false);
     });

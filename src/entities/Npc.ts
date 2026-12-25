@@ -77,20 +77,19 @@ export class Npc {
     this.x += this.dir * this.speed * dt;
     if (this.x < this.placement.minX && this.dir < 0) this.turn(1);
     else if (this.x > this.placement.maxX && this.dir > 0) this.turn(-1);
-    const rx = Math.round(this.x);
-    this.sprite.x = rx;
-    this.shadow?.setX(rx);
+    this.sprite.x = this.x;
+    this.shadow?.setX(this.x);
     if (this.dogs.length > 0 && this.leash) {
       this.leash.clear();
       if (!this.visible) return;
       const hand = spotOf(this.sprite, 'hand') ?? {
-        x: rx + (WALKER_HAND.x - NPC_FRAME.w / 2) * this.dir,
+        x: this.x + (WALKER_HAND.x - NPC_FRAME.w / 2) * this.dir,
         y: this.sprite.y - (NPC_FRAME.groundY + 1 - WALKER_HAND.y),
       };
       this.dogs.forEach((dog, i) => {
         const { sprite } = dog;
         const offset = dog.ahead + Math.sin(this.x * 0.15 + i) * 1.5;
-        sprite.x = Math.round(rx + offset * this.dir);
+        sprite.x = this.x + offset * this.dir;
         dog.shadow?.setX(sprite.x);
         const collar = spotOf(sprite, 'collar') ?? { x: sprite.x + 3 * this.dir, y: sprite.y - sprite.height + 3 };
         drawLeash(this.leash!, hand, collar, this.clay ? LEASH_COLORS[dog.kind] : 0x3a2a20, this.clay ? 0.8 : 1, this.clay ? 2.5 : 0);
