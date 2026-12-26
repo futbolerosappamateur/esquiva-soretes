@@ -366,6 +366,22 @@ monedas ni puntaje, y no toca la partida guardada.
 - **Falta decidir**, después de probarla: si va, cada cuántos niveles, si es obligatoria, qué
   premio da y qué otros niveles especiales sumar. Tampoco tiene ruido de motor todavía.
 
+## Nivel especial de prueba: el limpiavidrios (26 de diciembre de 2026)
+
+El segundo nivel especial, idea del dueño del juego: `?prueba=limpiavidrios` (en desarrollo o con
+`&debug`), también fuera de la campaña.
+
+- Se bajan 44 pisos en una silleta, cada vez más rápido (unos 55 s): te hamacás, frenás, soltás la
+  soga y pateás la pared para pasar por delante de lo que sobresale poco.
+- El secador limpia solo al pasar por una ventana sucia, y se ve quién vive adentro.
+- Aires, ropa tendida, cornisas, balcones, postigos, alfombras, macetas y palomas. Lo que viene de
+  afuera de la pantalla se avisa con un cartel, y el postigo tiembla antes de abrirse.
+- La soga tiene cuatro hebras: cada golpe corta una y los rollos la reparan. Estrellas: llegar, el
+  75 % de los vidrios limpios y un golpe a lo sumo.
+- Mecánica en `src/limpiavidrios`, escena en `src/scenes/LimpiavidriosScene.ts` y arte en
+  `scripts/limpiavidrios` (`npm run limpiavidrios`). Lo común con la moto (presentación, pausa,
+  táctil y resultado) está en `src/scenes/EspecialScene.ts`: el próximo especial arranca de ahí.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué

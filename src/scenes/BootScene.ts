@@ -117,6 +117,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'musica' && testing) return [SCENES.MUSIC_TEST];
     // ?prueba=moto: la entrega contra reloj, para probar si es divertida (en desarrollo o con ?debug).
     if (debugFlags.test === 'moto' && testing) return [SCENES.MOTO];
+    // ?prueba=limpiavidrios: bajar un edificio con sogas, limpiando los vidrios (ídem).
+    if (debugFlags.test === 'limpiavidrios' && testing) return [SCENES.LIMPIAVIDRIOS];
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
     for (const barrio of debugFlags.level ? BARRIOS : []) {
       const levelIndex = barrio.levels.findIndex((l) => l.id === debugFlags.level);

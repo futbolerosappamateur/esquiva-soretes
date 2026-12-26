@@ -11,21 +11,18 @@ import { COIN_SPIN, FX_FRAMES, NPC_ANIM, TEX } from '../graphics/keys';
 import { displayScaleOf, fitToTexture } from '../graphics/renderScale';
 import { detectArtScale } from '../graphics/renderScaleDetect';
 import { addShadow } from '../graphics/shadow';
-import { isTouchPrimary } from '../input/device';
-import { InputController } from '../input/InputController';
-import { TouchControls } from '../input/TouchControls';
 import { cruiseAt } from '../moto/motoCourse';
 import { MOTO_LEVEL, motoLevel, type MotoLevel } from '../moto/motoLevel';
 import { MotoRun, type LiveHazard, type MotoEvent } from '../moto/MotoRun';
 import { MOTO } from '../moto/motoTuning';
 import { loadAnimalArt } from '../systems/AnimalSystem';
-import { addPanel } from '../ui/Panel';
 import { addText } from '../ui/text';
 import { groundPieces } from '../world/ground/groundMath';
 import { HouseRow } from '../world/houses/HouseRow';
 import { addClaySky, type ClaySky } from '../world/sky/skyView';
 import { loadVehicleArt } from '../world/traffic/TrafficSystem';
 import { VehicleView } from '../world/traffic/VehicleView';
+import { EspecialScene, HUD } from './EspecialScene';
 
 const ART = { rider: 'moto-repartidor', things: 'moto-cosas', road: 'moto-avenida' } as const;
 /** La cámara baja: se ve menos casa y mucha más calle. */
@@ -39,25 +36,17 @@ const RIDER = 0.86;
 const WHEELS = [{ x: -19, y: 9 }, { x: 21, y: 9 }];
 const CROSS_CARS = ['car-red-front', 'taxi-front', 'car-blue-front', 'bus-front', 'car-green-front'];
 const POOPS = ['sorete-rulo', 'sorete-trio', 'sorete-monton', 'sorete-bollo'];
-const HUD = { scrollFactor: 0, depth: DEPTH.overlay };
 
 const T = {
   title: 'ENTREGA ESPECIAL',
   how: 'LLEVÁ LAS PIZZAS ANTES DE QUE SE ENFRÍEN',
   keys: 'ARRIBA Y ABAJO: CAMBIÁS DE CARRIL · ESPACIO: SALTÁS\nDERECHA: ACELERÁS · IZQUIERDA: FRENÁS',
   touch: 'IZQUIERDA DE LA PANTALLA: MANEJÁS · DERECHA: SALTÁS',
-  go: '¡DALE!',
   won: '¡LLEGÓ CALENTITA!',
   lost: 'SE ENFRIÓ EL PEDIDO',
-  againTouch: 'TOCÁ LA PANTALLA: OTRA VUELTA',
-  again: 'ENTER O TOCÁ LA PANTALLA: OTRA VUELTA · ESC: MENÚ',
-  paused: 'PAUSA',
-  resumeTouch: 'TOCÁ LA PANTALLA: SEGUIR',
-  resume: 'P O TOCÁ LA PANTALLA: SEGUIR · ESC: MENÚ',
 };
 const OUCH = ['¡LA PUCHA!', '¡AY, MI PIZZA!', '¡UH, QUÉ GOLPE!', '¡ME COMÍ EL PISO!'];
 const NEAR = ['¡FINITO!', '¡PERMISO!', '¡POR UN PELITO!'];
-const STEP = 1 / 120;
 
 interface Cull {
   obj: Phaser.GameObjects.Image;
@@ -77,10 +66,9 @@ interface HazardView {
  * entrega contra reloj por Palermo. La mecánica está en src/moto; acá sólo se
  * dibuja y suena. No toca la campaña, las monedas ni los puntajes.
  */
-export class MotoScene extends Phaser.Scene {
+export class MotoScene extends EspecialScene {
   private level!: MotoLevel;
   private run!: MotoRun;
-  private controls!: InputController;
   private sky: ClaySky | null = null;
   private houses!: HouseRow;
   private culls: Cull[] = [];
@@ -92,10 +80,6 @@ export class MotoScene extends Phaser.Scene {
   private shadow!: Phaser.GameObjects.Image;
   private pilot!: Phaser.GameObjects.Image;
   private bikeTurn = 0;
-  private state: 'intro' | 'ride' | 'paused' | 'end' = 'intro';
-  private clock = 0;
-  private rest = 0;
-  private jumpAsked = false;
   private camX = 0;
   private dust = 0;
   private heatBar!: Phaser.GameObjects.Graphics;
@@ -104,7 +88,6 @@ export class MotoScene extends Phaser.Scene {
   private coins!: Phaser.GameObjects.BitmapText;
   private speedText!: Phaser.GameObjects.BitmapText;
   private signs: Phaser.GameObjects.Image[] = [];
-  private pauseBox: Phaser.GameObjects.GameObject[] = [];
   private client!: Phaser.GameObjects.Sprite;
 
   constructor() {
@@ -126,32 +109,18 @@ export class MotoScene extends Phaser.Scene {
   create(): void {
     this.textures.get(ART.road).customData = { meta: { displayScale: 1 / detectArtScale([4, 6]), smooth: true } };
     for (const key of Object.values(ART)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
-    Object.assign(this, { culls: [], views: [], road: [], spokes: [], signs: [], pauseBox: [], state: 'intro', clock: 0, rest: 0, jumpAsked: false, camX: -MOTO.screenX, bikeTurn: 0 });
+    Object.assign(this, { culls: [], views: [], road: [], spokes: [], signs: [], camX: -MOTO.screenX, bikeTurn: 0 });
     this.level = motoLevel();
     this.run = new MotoRun(this.level.course);
-    this.controls = new InputController(this);
-    // Los controles táctiles se pensaron para una escena que no se mueve: acá van pegados a la pantalla.
-    const before = this.children.length;
-    const touch = new TouchControls(this);
-    for (const o of this.children.list.slice(before) as (Phaser.GameObjects.Image | Phaser.GameObjects.Graphics)[]) o.setScrollFactor(0).setDepth(DEPTH.overlay + o.depth / 100);
-    touch.setShown(isTouchPrimary());
+    this.startSpecial();
     this.cameras.main.setBackgroundColor('#8fd0f2');
 
     this.createStreet();
     this.createHazards();
     this.createMoto();
     this.createHud();
-    this.createIntro();
-    this.input.on('pointerdown', () => this.confirm());
-    this.input.keyboard?.on('keydown-ENTER', () => this.confirm());
-    this.input.keyboard?.on('keydown-ESC', () => this.state !== 'ride' && this.scene.start(SCENES.MENU));
+    this.showIntro(T);
     audio.playMusic(barrioMusicKey(MOTO_LEVEL.barrioId));
-    const away = () => this.pause();
-    this.game.events.on(Phaser.Core.Events.BLUR, away);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.game.events.off(Phaser.Core.Events.BLUR, away);
-      audio.setDucked(false);
-    });
     this.draw(0);
   }
 
@@ -332,84 +301,10 @@ export class MotoScene extends Phaser.Scene {
     this.signs = [0, 1, 2, 3].map(() => this.thing('aviso-cuidado', 0, 0).setScrollFactor(0).setDepth(DEPTH.overlay - 2).setVisible(false));
   }
 
-  private createIntro(): void {
-    const y = 104;
-    const box = [
-      addPanel(this, GAME_WIDTH / 2, y, 372, 104, DEPTH.overlay + 2).setScrollFactor(0),
-      addText(this, GAME_WIDTH / 2, y - 34, T.title, { ...HUD, depth: DEPTH.overlay + 3, scale: 2, origin: 0.5, color: 0xffd23f }),
-      addText(this, GAME_WIDTH / 2, y - 11, T.how, { ...HUD, depth: DEPTH.overlay + 3, origin: 0.5 }),
-      addText(this, GAME_WIDTH / 2, y + 17, isTouchPrimary() ? T.touch : T.keys, { ...HUD, depth: DEPTH.overlay + 3, origin: 0.5, align: 'center', maxWidth: 336, color: 0xb9a6cc }),
-    ];
-    const count = (n: number) => {
-      if (n === 0) {
-        box.forEach((o) => o.destroy());
-        this.shout(T.go, 0x6fe07a, 3);
-        audio.play('start');
-        this.controls.reset();
-        this.state = 'ride';
-        return;
-      }
-      if (n <= 3) {
-        const t = addText(this, GAME_WIDTH / 2, 190, String(n), { ...HUD, scale: 3, origin: 0.5, color: 0xffffff });
-        this.tweens.add({ targets: t, alpha: 0, y: 180, duration: 600, onComplete: () => t.destroy() });
-        audio.play('click');
-      }
-      this.time.delayedCall(650, () => count(n - 1));
-    };
-    count(6);
-  }
-
-  private shout(text: string, color = 0xffffff, scale = 2): void {
-    const t = addText(this, GAME_WIDTH / 2, 76, text, { ...HUD, scale, origin: 0.5, color });
-    this.tweens.add({ targets: t, y: 60, alpha: 0, delay: 550, duration: 450, onComplete: () => t.destroy() });
-  }
-
-  private pause(): void {
-    if (this.state !== 'ride') return;
-    this.state = 'paused';
-    audio.play('pause');
-    audio.setDucked(true);
-    this.tweens.pauseAll();
-    this.pauseBox = [
-      addPanel(this, GAME_WIDTH / 2, 130, 330, 70, DEPTH.overlay + 2).setScrollFactor(0),
-      addText(this, GAME_WIDTH / 2, 118, T.paused, { ...HUD, depth: DEPTH.overlay + 3, scale: 2, origin: 0.5, color: 0xffd23f }),
-      addText(this, GAME_WIDTH / 2, 144, isTouchPrimary() ? T.resumeTouch : T.resume, { ...HUD, depth: DEPTH.overlay + 3, origin: 0.5 }),
-    ];
-  }
-
-  /** ENTER o tocar: seguir después de la pausa, u otra vuelta al terminar. */
-  private confirm(): void {
-    if (this.state === 'paused') {
-      this.pauseBox.forEach((o) => o.destroy());
-      this.tweens.resumeAll();
-      audio.setDucked(false);
-      this.controls.reset();
-      this.state = 'ride';
-    } else if (this.state === 'end' && this.clock > 1.6) this.scene.restart();
-  }
-
   // ---------------------------------------------------------------- jugar
 
-  update(_time: number, deltaMs: number): void {
-    const dt = Math.min(0.05, deltaMs / 1000);
-    this.controls.update(dt);
-    const pause = this.controls.consumePause();
-    if (this.state === 'paused') {
-      if (pause) this.confirm();
-      return;
-    }
-    if (pause && this.state === 'ride') return this.pause();
-    this.clock += dt;
-    if (this.state === 'ride') {
-      this.jumpAsked ||= this.controls.consumeJump();
-      this.rest += dt;
-      while (this.rest >= STEP && this.state === 'ride') {
-        this.rest -= STEP;
-        for (const e of this.run.step(STEP, { x: this.controls.moveX, y: this.controls.moveY, jump: this.jumpAsked })) this.react(e);
-        this.jumpAsked = false;
-      }
-    }
-    this.draw(dt);
+  protected advance(dt: number, jump: boolean): void {
+    for (const e of this.run.step(dt, { x: this.controls.moveX, y: this.controls.moveY, jump })) this.react(e);
   }
 
   private react(e: MotoEvent): void {
@@ -498,8 +393,7 @@ export class MotoScene extends Phaser.Scene {
   }
 
   private finish(won: boolean): void {
-    this.state = 'end';
-    this.clock = 0;
+    this.end();
     this.signs.forEach((s) => s.setVisible(false));
     const { run } = this;
     if (won) {
@@ -518,29 +412,19 @@ export class MotoScene extends Phaser.Scene {
         }
       });
     } else audio.play('gameOver');
-    this.time.delayedCall(won ? 1500 : 500, () => this.showResult(won));
+    this.time.delayedCall(won ? 1500 : 500, () => this.result(won));
   }
 
-  private showResult(won: boolean): void {
+  protected starImage(x: number, y: number): Phaser.GameObjects.Image {
+    return this.thing('estrella', x, y);
+  }
+
+  private result(won: boolean): void {
     const { run } = this;
-    const [cx, cy] = [GAME_WIDTH / 2, 196];
-    const top = { ...HUD, depth: DEPTH.overlay + 3, origin: 0.5 as const };
-    addPanel(this, cx, cy, 360, 118, DEPTH.overlay + 2).setScrollFactor(0);
-    addText(this, cx, cy - 40, won ? T.won : T.lost, { ...top, scale: 2, color: won ? 0x6fe07a : 0x8fd8ff });
-    for (let i = 0; i < 3; i++) {
-      const star = this.thing('estrella', cx - 34 + i * 34, cy - 12).setScrollFactor(0).setDepth(DEPTH.overlay + 3);
-      const size = star.scale * 2.2;
-      const has = i < run.stars;
-      star.setScale(size);
-      if (!has) star.setTintFill(0x4a3657);
-      else {
-        star.setScale(0);
-        this.tweens.add({ targets: star, scale: size, delay: 250 * i, duration: 300, ease: 'Back.out', onStart: () => audio.play('star', i) });
-      }
-    }
-    const left = Math.round(run.progress * 100);
-    addText(this, cx, cy + 16, won ? `TIEMPO ${run.time.toFixed(1)} s · LE SOBRARON ${run.heat.toFixed(1)} s · GOLPES ${run.falls} · MONEDAS ${run.coins}` : `HICISTE EL ${left} % DEL CAMINO · GOLPES ${run.falls} · MONEDAS ${run.coins}`, top);
-    addText(this, cx, cy + 38, isTouchPrimary() ? T.againTouch : T.again, { ...top, color: 0xb9a6cc });
+    const detail = won
+      ? `TIEMPO ${run.time.toFixed(1)} s · LE SOBRARON ${run.heat.toFixed(1)} s · GOLPES ${run.falls} · MONEDAS ${run.coins}`
+      : `HICISTE EL ${Math.round(run.progress * 100)} % DEL CAMINO · GOLPES ${run.falls} · MONEDAS ${run.coins}`;
+    this.showResult({ title: won ? T.won : T.lost, color: won ? 0x6fe07a : 0x8fd8ff, stars: run.stars, detail, y: 196 });
   }
 
   // ---------------------------------------------------------------- dibujar
@@ -550,7 +434,7 @@ export class MotoScene extends Phaser.Scene {
     this.tweens.add({ targets: p, x: x + vx, y: y - 8, alpha: 0, scale: p.scale * 1.6, duration: 380, onComplete: () => p.destroy() });
   }
 
-  private draw(dt: number): void {
+  protected draw(dt: number): void {
     const { run } = this;
     // Más rápido, la moto se va un poco para adelante en la pantalla.
     const lead = MOTO.screenX + (this.state === 'end' && run.phase === 'won' ? 90 : 26 * (run.speed / cruiseAt(1) - 0.7));

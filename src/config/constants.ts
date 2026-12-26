@@ -35,6 +35,8 @@ export const SCENES = {
   MUSIC_TEST: 'MusicTest',
   /** Prueba del nivel de la moto (?prueba=moto). */
   MOTO: 'Moto',
+  /** Prueba del nivel del limpiavidrios (?prueba=limpiavidrios). */
+  LIMPIAVIDRIOS: 'Limpiavidrios',
 } as const;
 
 /**
