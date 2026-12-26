@@ -39,7 +39,8 @@ local**, como siempre, y el menú lo dice claramente.
   GLOBAL** (o la tecla **G**).
 - **Niveles especiales:** cada uno guarda su progreso en la cuenta, paga monedas
   y tiene su ranking global, que se ve en su ficha (pantalla del barrio →
-  especial → **VER: GLOBAL**).
+  especial → **VER: GLOBAL**). Las vueltas salen en el historial, junto con las
+  partidas comunes, y lo mejor de cada uno en los récords personales.
 - Récords personales verificados y no verificados (importados).
 - Bloquear perfiles y reportar apodos inapropiados (desde la ficha de un
   jugador en el ranking global). Privacidad del perfil: público, sólo amigos o
@@ -88,6 +89,7 @@ Archivos principales:
 | `supabase/migrations/…_social_core.sql` | Tablas, RLS, permisos y funciones del servidor. |
 | `supabase/migrations/…_shop.sql` | La tienda: objetos, compras y personajes por monedas. |
 | `supabase/migrations/…_especiales.sql` | Los niveles especiales: progreso, vueltas y ranking. |
+| `supabase/migrations/…_historial_especiales.sql` | Las vueltas de los especiales, en el historial. |
 | `supabase/migrations/…_game_rules.sql` | Reglas del juego para validar (generadas desde el código). |
 | `src/social/onlineSession.ts` | Sesión, sincronización, cola de envíos, rankings. |
 | `src/social/backend.ts` | Única pieza que conoce a Supabase (carga diferida). |

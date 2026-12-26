@@ -390,6 +390,36 @@
   white-space: nowrap;
 }
 
+.es-table + .es-table {
+  margin-top: 14px;
+}
+
+.es-stars {
+  color: #ffd23f;
+  white-space: nowrap;
+}
+
+/* En un celular parado, las seis columnas entran más apretadas. */
+@media (max-width: 480px) {
+  .es-table {
+    font-size: 10px;
+  }
+
+  .es-table th {
+    font-size: 9px;
+  }
+
+  .es-table th,
+  .es-table td {
+    padding: 4px 2px;
+  }
+
+  .es-table .es-tag {
+    font-size: 8px;
+    padding: 1px 3px;
+  }
+}
+
 /* Perfil público */
 .es-public {
   display: flex;

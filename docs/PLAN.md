@@ -515,7 +515,7 @@ mano. Falta que la vea andando.
   (`ESPECIAL_TUNING`); puntaje y récord propios, con ranking entre los perfiles del dispositivo.
 - Online (26 de diciembre): ranking global de cada especial y monedas para los perfiles con cuenta,
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
-  Supabase hay que aplicar también las migraciones `…_especiales.sql` y la última de reglas.
+  Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
   `?prueba=llamada-bote` y `?prueba=llamada-picado`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

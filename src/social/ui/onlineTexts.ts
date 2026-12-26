@@ -128,6 +128,11 @@ export const OT = {
     lost: 'PERDIDA',
   },
   timeTrial: 'CONTRARRELOJ',
+  especiales: 'NIVELES ESPECIALES',
+  especialTag: 'ESPECIAL',
+  colStars: 'ESTRELLAS',
+  colPlays: 'VUELTAS',
+  starsOf: (n: number) => `${n} DE 3 ESTRELLAS`,
 
   publicTitle: 'PERFIL',
   limited: 'ESTE PERFIL ES PRIVADO: SÓLO SE VEN SU APODO Y SU AVATAR.',

@@ -205,11 +205,8 @@ export interface PublicProfile {
   characters: string[] | null;
 }
 
-export interface HistoryEntry {
+interface HistoryBase {
   runId: string;
-  levelId: string;
-  mode: GameMode;
-  characterId: string;
   completed: boolean;
   timeMs: number | null;
   score: number;
@@ -220,6 +217,22 @@ export interface HistoryEntry {
   source: 'game' | 'import';
   playedAt: string;
 }
+
+export interface LevelHistoryEntry extends HistoryBase {
+  levelId: string;
+  mode: GameMode;
+  characterId: string;
+}
+
+/** Una vuelta de un nivel especial. */
+export interface EspecialHistoryEntry extends HistoryBase {
+  especialId: string;
+  stars: number;
+  coins: number;
+}
+
+/** Lo jugado, mezclado por fecha: partidas comunes y vueltas de los especiales. */
+export type HistoryEntry = LevelHistoryEntry | EspecialHistoryEntry;
 
 export interface PersonalRecord {
   levelId: string;
