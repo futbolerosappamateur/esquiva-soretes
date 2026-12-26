@@ -124,6 +124,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'limpiavidrios' && testing) return [SCENES.LIMPIAVIDRIOS];
     // ?prueba=paseaperros: juntar a la jauría que se soltó en la plaza (ídem).
     if (debugFlags.test === 'paseaperros' && testing) return [SCENES.PASEAPERROS];
+    // ?prueba=carrera: la carrera de autos de Villa Lugano (ídem).
+    if (debugFlags.test === 'carrera' && testing) return [SCENES.CARRERA];
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
     for (const barrio of debugFlags.level ? BARRIOS : []) {
       const levelIndex = barrio.levels.findIndex((l) => l.id === debugFlags.level);

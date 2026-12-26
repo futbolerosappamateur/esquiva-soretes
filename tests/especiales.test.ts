@@ -19,6 +19,7 @@ describe('los niveles especiales', () => {
     expect(new Set(ESPECIALES.map((e) => e.barrioId)).size).toBe(ESPECIALES.length);
     for (const e of ESPECIALES) expect(getBarrio(e.barrioId)?.levels.length, e.id).toBeGreaterThan(0);
     expect(especialOf('san-telmo')?.id).toBe('paseaperros');
+    expect(especialOf('villa-lugano')?.id).toBe('carrera');
     expect(especialOf('palermo')?.id).toBe('moto');
     expect(especialOf('monserrat')?.id).toBe('limpiavidrios');
     expect(especialOf('versalles')).toBeNull();
