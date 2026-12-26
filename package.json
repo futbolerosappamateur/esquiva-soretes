@@ -40,6 +40,7 @@
     "comparsa": "node scripts/comparsa/generar-comparsa.mjs",
     "caminito": "node scripts/caminito/generar-caminito.mjs",
     "bochas": "node scripts/bochas/generar-bochas.mjs",
+    "dragon": "node scripts/dragon/generar-dragon.mjs",
     "reina": "node scripts/reina/generar-reina.mjs",
     "carrera": "node scripts/carrera/generar-carrera.mjs",
     "moto": "node scripts/moto/generar-moto.mjs",

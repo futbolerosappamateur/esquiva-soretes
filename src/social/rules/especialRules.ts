@@ -13,6 +13,7 @@ import { COMPARSA, SONG_SECS } from '../../comparsa/comparsaTuning';
 import { CAMINITO, MAX_COINS, NEED } from '../../caminito/caminitoTuning';
 import { BOCHAS, MAX_HANDS } from '../../bochas/bochasTuning';
 import { BARRILETE } from '../../barrilete/barrileteTuning';
+import { DRAGON, MAX_LIGHTS } from '../../dragon/dragonTuning';
 import { REINA } from '../../reina/reinaTuning';
 
 /**
@@ -147,6 +148,15 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: MAX_HANDS * BOCHAS.coins.perHand,
     minTimeMs: BOCHAS_MIN_MS,
+  }),
+  dragon: () => ({
+    // Llegar con el dragón entero y todas las lucecitas. El paso lo marca el desfile.
+    basePoints: DRAGON.points.arrive + DRAGON.carriers.max * DRAGON.points.carrier + MAX_LIGHTS * DRAGON.lights.points,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: DRAGON.coins,
+    // Todo el camino a la velocidad del final, y adelantándose lo que deja la pantalla.
+    minTimeMs: Math.floor(((DRAGON.length - DRAGON.head.maxX) / DRAGON.speed[1]) * 1000),
   }),
   reina: () => ({
     basePoints: 800 + REINA.hp * 100,

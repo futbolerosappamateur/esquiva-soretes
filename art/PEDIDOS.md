@@ -184,3 +184,10 @@ Adjuntá la lámina del mismo animal (`animales/`): tiene que ser **el mismo** a
   [README.md](README.md).
 - ✅ **Las carteleras y seis avisos de la casa** (24 de diciembre de 2026). Ver
   [docs/PUBLICIDAD.md](../docs/PUBLICIDAD.md).
+
+## Opcional: el dragón de Belgrano
+
+El dragón de `?prueba=dragon` es provisorio, hecho por programa. Para reemplazarlo hacen falta, de perfil mirando a
+la derecha, en plastilina y con fondo liso: la cabeza con la boca cerrada, la misma cabeza con la boca abierta, un
+aro del cuerpo (se repite) y la cola. Van en la carpeta `Pendientes/dragon`; en el juego entran en el atlas `bicho`
+(`scripts/dragon`).
