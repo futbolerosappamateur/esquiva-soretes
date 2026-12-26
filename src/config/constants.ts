@@ -47,6 +47,8 @@ export const SCENES = {
   PICADO: 'Picado',
   /** Prueba de la pelea final (?prueba=reina). */
   REINA: 'Reina',
+  /** Prueba del nivel de trepar (?prueba=gato). */
+  GATO: 'Gato',
   /** Alguien llama para pedir un nivel especial. */
   LLAMADA: 'Llamada',
 } as const;

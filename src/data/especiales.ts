@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * trae, además del suyo, la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -74,6 +74,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'carrera',
     caller: 'EL TALLER EL PISTÓN',
     call: '¡HOLA! SE NOS ENFERMÓ EL PILOTO Y LA CARRERA LARGA EN CINCO MINUTOS. ¿TE SUBÍS AL AUTO?',
+  },
+  {
+    id: 'gato',
+    barrioId: 'san-telmo',
+    scene: SCENES.GATO,
+    name: 'EL GATO DE LA AZOTEA',
+    art: 'gato',
+    caller: 'LA VECINA DEL CONVENTILLO',
+    call: '¡MI GATO MICHIFUZ SE SUBIÓ A LA AZOTEA Y NO SABE BAJAR! SE VIENE LA TORMENTA. ¿TE TREPÁS POR LOS BALCONES?',
   },
   {
     id: 'reina',

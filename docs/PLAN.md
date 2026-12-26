@@ -477,6 +477,20 @@ El séptimo especial: `?prueba=reina` (en desarrollo o con `&debug`) o, con la l
   barrios, conviene mudarla al último (la prueba de `tests/especiales.test.ts` lo recuerda).
 - Mecánica en `src/reina`, escena en `src/scenes/ReinaScene.ts` y arte en `scripts/reina` (`npm run reina`).
 
+## Nivel especial: el gato de la azotea (26 de diciembre de 2026)
+
+El octavo especial, el segundo de San Telmo: `?prueba=gato` (en desarrollo o con `&debug`) o, con la
+llamada, `?prueba=llamada-gato`. Falta que lo vea el dueño del juego.
+
+- Trepar por los balcones de un conventillo hasta la azotea, donde está Michifuz, en 90 s: antes de
+  que se largue la tormenta. Cada partida arma un edificio distinto, siempre posible.
+- Los apoyos se atraviesan desde abajo y se pisan desde arriba. La ropa tendida rebota, el andamio va
+  y viene, y la cornisa floja se cae a los 0,8 s (y vuelve). Más arriba hay más de los difíciles.
+- Las macetas avisan con un signo antes de caer: atontan un momento. Caerse no lastima, sólo se pierde
+  altura. Se perdona saltar apenas tarde o apenas temprano.
+- Estrellas: rescatarlo, con 55 s de resto, y con un macetazo como mucho.
+- Mecánica en `src/gato`, escena en `src/scenes/GatoScene.ts` y arte en `scripts/gato` (`npm run gato`).
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -522,7 +536,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final, y en San Telmo, el gato de la azotea. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -534,5 +548,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` y `?prueba=llamada-reina`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina` y `?prueba=llamada-gato`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

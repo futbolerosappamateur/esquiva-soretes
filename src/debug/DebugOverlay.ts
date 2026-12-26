@@ -27,6 +27,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=limpiavidrios  bajar un edificio con sogas, limpiando los vidrios (en desarrollo o con ?debug)
  *   ?prueba=bote       cruzar gente en bote por el Riachuelo (en desarrollo o con ?debug)
  *   ?prueba=picado     el picado en el pasaje Aguaribay (en desarrollo o con ?debug)
+ *   ?prueba=gato       el rescate del gato de la azotea (en desarrollo o con ?debug)
  *   ?prueba=reina      la pelea final contra la Paloma Reina (en desarrollo o con ?debug)
  *   ?prueba=carrera    la carrera de autos de Villa Lugano (en desarrollo o con ?debug)
  *   ?prueba=paseaperros juntar a los perros que se soltaron en la plaza (en desarrollo o con ?debug)

@@ -35,6 +35,7 @@
     "paseaperros": "node scripts/paseaperros/generar-paseaperros.mjs",
     "bote": "node scripts/bote/generar-bote.mjs",
     "picado": "node scripts/picado/generar-picado.mjs",
+    "gato": "node scripts/gato/generar-gato.mjs",
     "reina": "node scripts/reina/generar-reina.mjs",
     "carrera": "node scripts/carrera/generar-carrera.mjs",
     "moto": "node scripts/moto/generar-moto.mjs",
