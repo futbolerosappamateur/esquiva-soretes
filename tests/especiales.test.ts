@@ -25,7 +25,7 @@ describe('los niveles especiales', () => {
     expect(especialesOf('san-telmo').map((e) => e.id)).toEqual(['paseaperros', 'gato']);
     expect(especialesOf('la-boca').map((e) => e.id)).toEqual(['bote']);
     expect(especialesOf('villa-lugano').map((e) => e.id)).toEqual(['carrera', 'reina']);
-    expect(especialesOf('palermo').map((e) => e.id)).toEqual(['moto']);
+    expect(especialesOf('palermo').map((e) => e.id)).toEqual(['moto', 'barrilete']);
     expect(especialesOf('monserrat').map((e) => e.id)).toEqual(['limpiavidrios']);
     expect(especialesOf('versalles').map((e) => e.id)).toEqual(['picado']);
   });

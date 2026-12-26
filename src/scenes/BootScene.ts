@@ -130,6 +130,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'picado' && testing) return [SCENES.PICADO];
     // ?prueba=gato: a trepar por los balcones, a buscar al gato (ídem).
     if (debugFlags.test === 'gato' && testing) return [SCENES.GATO];
+    // ?prueba=barrilete: a volar por los Bosques de Palermo (ídem).
+    if (debugFlags.test === 'barrilete' && testing) return [SCENES.BARRILETE];
     // ?prueba=reina: la pelea final, contra la Paloma Reina (ídem).
     if (debugFlags.test === 'reina' && testing) return [SCENES.REINA];
     // ?prueba=carrera: la carrera de autos de Villa Lugano (ídem).

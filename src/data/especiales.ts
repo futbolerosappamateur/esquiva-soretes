@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * trae, además del suyo, la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -83,6 +83,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'gato',
     caller: 'LA VECINA DEL CONVENTILLO',
     call: '¡MI GATO MICHIFUZ SE SUBIÓ A LA AZOTEA Y NO SABE BAJAR! SE VIENE LA TORMENTA. ¿TE TREPÁS POR LOS BALCONES?',
+  },
+  {
+    id: 'barrilete',
+    barrioId: 'palermo',
+    scene: SCENES.BARRILETE,
+    name: 'EL BARRILETE',
+    art: 'barrilete',
+    caller: 'EL CLUB DE BARRILETES DE LOS BOSQUES',
+    call: '¡HOLA! HOY ES LA GRAN BARRILETEADA DEL PLANETARIO Y NOS FALTA EL MÁS LINDO. ¿NOS LO TRAÉS VOLANDO?',
   },
   {
     id: 'reina',

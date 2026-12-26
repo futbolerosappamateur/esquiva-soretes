@@ -43,7 +43,8 @@ export class TouchControls {
   private enabled = true;
   private shown = false;
 
-  constructor(private readonly scene: Phaser.Scene) {
+  /** `stick` en false: no se muestra el joystick (los niveles que se juegan con un solo botón). */
+  constructor(private readonly scene: Phaser.Scene, private readonly stick = true) {
     this.base = addIcon(scene, JOY_HOME.x, JOY_HOME.y, UI_FRAMES.joyBase).setDepth(50).setAlpha(0.6);
     this.knob = addIcon(scene, JOY_HOME.x, JOY_HOME.y, UI_FRAMES.joyKnob).setDepth(51).setAlpha(0.8);
     this.jumpButton = addIcon(scene, JUMP_POS.x, JUMP_POS.y, UI_FRAMES.jump).setDepth(50).setAlpha(0.9);
@@ -70,7 +71,8 @@ export class TouchControls {
 
   setShown(shown: boolean): void {
     this.shown = shown;
-    [this.base, this.knob, this.jumpButton, this.pauseButton].forEach((o) => o.setVisible(shown));
+    [this.jumpButton, this.pauseButton].forEach((o) => o.setVisible(shown));
+    [this.base, this.knob].forEach((o) => o.setVisible(shown && this.stick));
     [this.specialBg, this.specialRing, this.specialIcon].forEach((o) => o.setVisible(shown && this.hasSpecial));
     [this.itemBg, this.itemRing, this.itemIcon].forEach((o) => o.setVisible(shown && this.hasItem));
     if (!shown) this.release();
