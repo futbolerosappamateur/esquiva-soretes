@@ -69,7 +69,7 @@ const quieto = (over = {}) => ({ ...PARADO, ...over });
 const respira = (t, over = {}) => quieto({ hip: { yaw: 0.5, y: -0.12 * t }, head: { yaw: 0.86, y: -0.16 * t }, chest: { yaw: 0.06, lean: 0.02 + 0.015 * t }, ...over });
 
 /** Vuelta entera de caminar en `n` cuadros: { walk0: pose, ... }. */
-const vuelta = (n, make, extra = {}) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`walk${i}`, { pose: make(i / n), ...extra, t: i / n }]));
+export const vuelta = (n, make, extra = {}) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`walk${i}`, { pose: make(i / n), ...extra, t: i / n }]));
 
 /**
  * Barrer: el palo pasa de atrás hacia adelante. `t` va de 0 (la escoba atrás) a 1 (adelante).
@@ -256,7 +256,8 @@ export const CELULAR = {
   wears: (S) => [mochila(S, { color: '#4a7d8c' }), auriculares(S.head, '#d8463a')],
 };
 
-const rayas = (a, b, step = 2.2) => {
+/** Rayas a lo ancho. */
+export const rayas = (a, b, step = 2.2) => {
   const [p, q] = [rgb(a), rgb(b)];
   return (x, y) => mixColor(p, q, smooth(-0.25, 0.25, Math.sin((y / step) * Math.PI * 2)));
 };
@@ -414,7 +415,7 @@ export const OFICINISTA = {
 // Los cuadros de cada uno
 // ---------------------------------------------------------------------------
 
-const CAMINA = 8;
+export const CAMINA = 8;
 const mirando = { gaze: [0.2, -0.75], mouth: 'recta', lids: 0.42 };
 
 /** Quejarse: brazo libre abierto y cara de pocos amigos. */
@@ -550,12 +551,13 @@ export const GENTE = {
 };
 
 // Los que caminan entre la gente también se paran (esperando para pasar) y se quejan de un choque.
-for (const g of Object.values(GENTE)) {
-  if (!g.parado) continue;
+export function conParado(g) {
+  if (!g.parado) return;
   g.frames.quieto = { pose: quieto(g.parado) };
   const p = quieto(g.parado);
   g.frames.queja = { pose: { ...p, head: { yaw: 0.98, lean: -0.05 }, face: queja, arms: [p.arms[0], g.parado.grips?.[1] ? p.arms[1] : { hand: [8.2, 13.6, -8], pole: [0, -1, -0.9] }] } };
 }
+Object.values(GENTE).forEach(conParado);
 
 function portero(look) {
   const face = { mouth: look.mustache ? 'recta' : 'sonrisa' };

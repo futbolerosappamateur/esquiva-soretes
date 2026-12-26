@@ -88,7 +88,7 @@ export class HudScene extends Phaser.Scene {
     // Fondos semitransparentes: la HUD se lee sobre cualquier fachada.
     const backing = this.add.graphics();
     backing.fillStyle(0x120c18, 0.45).fillRoundedRect(2, 1, 92, 42, 4);
-    backing.fillStyle(0x120c18, 0.45).fillRoundedRect(GAME_WIDTH / 2 - 78, 1, 156, 33, 4);
+    backing.fillStyle(0x120c18, 0.45).fillRoundedRect(GAME_WIDTH / 2 - 83, 1, 166, 33, 4);
     this.sneakerBacking = this.add.graphics();
 
     addText(this, 8, 2, TEXTS.hud.score, { color: UI_COLORS.yellow });

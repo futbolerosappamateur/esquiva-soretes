@@ -65,4 +65,19 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x8fd0f2,
   },
+  // Sus casas de chapa están en data/houses.ts; las fachadas provisorias son las de San Telmo.
+  'la-boca': {
+    id: 'la-boca',
+    name: 'LA BOCA',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 2 },
+      { variant: 1, weight: 3 },
+      { variant: 2, weight: 2 },
+    ],
+    skyColor: 0x8fd0f2,
+  },
 };

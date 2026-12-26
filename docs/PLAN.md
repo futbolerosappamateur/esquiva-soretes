@@ -45,6 +45,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      respiro y su último termina más arriba que el del barrio anterior, sin llegar nunca al
      máximo, así queda lugar para los barrios que se sumen. San Telmo va de 0 a 0,70,
      Monserrat de 0,35 a 0,78 y Versalles de 0,39 a 0,84 (antes los tres llegaban a 0,92–0,98).
+     La Boca, desde el 25 de diciembre, de 0,42 a 0,89.
      Un nivel puede fijar su propia dificultad en `src/data/campaign.ts`.
    - **Sube parejo dentro de cada nivel.** El generador lleva la cuenta de las "decisiones"
      (cada vez que hay que elegir por dónde pasar) y del esquive (cuánto hay que moverse en
@@ -127,10 +128,11 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - Las flores caídas son del color del árbol. Los niveles no cambiaron.
      - Ver "El piso" en `art/README.md`.
    - ✅ **Casas de plastilina** (25 de diciembre de 2026), también por programa
-     (`npm run fachadas`): 46 frentes a la escala realista, de día y de noche.
+     (`npm run fachadas`): 66 frentes a la escala realista, de día y de noche.
      - Cada barrio tiene los suyos: casonas, balcones y negocios en San Telmo; edificios, hotel y
        comercios en Monserrat; casas bajas con jardín, garages, ligustros y vecinos hinchas de
-       Vélez en Versalles. Las esquinas se van turnando.
+       Vélez en Versalles; conventillos de chapa, cantinas, tango y puerto en La Boca. Las
+       esquinas se van turnando.
      - Se ven en los niveles, en el menú y en la postal de cada barrio. Reemplazan a las
        pixeladas, que tenían puertas de la mitad del pibe.
      - Una casa no se repite hasta que pasan otras once. Los niveles no cambiaron.
@@ -145,7 +147,8 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
      colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
    - ✅ **La gente del barrio y los perros de plastilina** (25 de diciembre de 2026), también por
-     programa (`npm run gente`): 15 vecinos y 4 perros, con esqueleto.
+     programa (`npm run gente`): 21 vecinos y 4 perros, con esqueleto. Seis sólo andan
+     por La Boca: hincha, pintor, tanguera, tanguero, pescador y turista con mapa.
      - Barren, saludan, riegan, caminan sin patinar y, si los chocás, se quejan con cara de enojo.
        Toby y los perros de los paseadores mueven la cola cuando están quietos.
      - Los adultos miden 1,7 m al lado del pibe, que mide 1,35.
@@ -319,6 +322,18 @@ reales** de quien juega.
 - **Para que den ganas de jugar:** logros por completar un nivel en las 4 estaciones o de día y
   de noche.
 
+## La Boca (25 de diciembre de 2026)
+
+- **Va cuarta en la campaña**, después de Versalles, para que se llegue jugando: los barrios que
+  la separaban todavía no tienen niveles.
+- **Tres recorridos con sus esquinas de verdad** (sacadas de OpenStreetMap): Del Valle Iberlucea
+  de Magallanes a Pinzón, de día; Necochea de Pinzón a Pedro de Mendoza, de noche; y Olavarría de
+  Del Valle Iberlucea a Ministro Brin, en otoño.
+- **Sus vecinos se bajan recién al entrar al barrio** (grupo `people-la-boca` del manifiesto): el
+  menú no pesa más.
+- **Al publicarla** hay que aplicar la migración nueva de reglas (`…_game_rules.sql`): sin ella,
+  el servidor no acepta los puntajes de sus niveles.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -342,7 +357,7 @@ Se pueden probar en cualquier nivel con `?rasgos=<barrio>` (por ejemplo,
 | San Telmo | Los de siempre | — | Jugable |
 | Monserrat (el centro) | Mucha gente, el doble de palomas, menos árboles | Gente caminando que esquiva soretes; si la chocás, perdés puntos y te frenás | Jugable |
 | Versalles | Casas bajas, muchos árboles, nadie apurado, muchos paseadores de perros y vecinas; hinchas de Vélez | Perros (muchos soretes) y vecinas regando | Jugable (faltan las esquinas) |
-| La Boca | Turistas, vereda gastada, pocos árboles | Más adelante: turistas que se frenan a sacar fotos | Sin niveles |
+| La Boca | Conventillos de chapa, turistas, vereda gastada, pocos árboles | Gente y vereda rota. Más adelante: turistas que se frenan a sacar fotos | Jugable, con sus esquinas de verdad: Del Valle Iberlucea, Necochea y Olavarría |
 | Palermo | Muchos paseadores con perros | Más adelante: la jauría deja soretes frescos | Sin niveles |
 | Lugano | Sin árboles, la vereda toda rota | Muchas baldosas flojas | Sin niveles |
 

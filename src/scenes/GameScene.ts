@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { applyArt, queueArt } from '../assets/AssetLoader';
+import { localPeople } from '../assets/manifest';
 import { audio } from '../audio/AudioManager';
 import { barrioMusicKey, styleMusicKey, type MusicKey } from '../audio/catalog';
 import { isStyleId } from '../audio/styles';
@@ -338,7 +339,7 @@ export class GameScene extends Phaser.Scene {
     const backdrop = getBackdrop(debugFlags.backdrop);
     if (backdrop) queueBackdrop(this, backdrop);
     // La gente, los cruces, las monedas, las carteleras... (el menú ya los fue trayendo).
-    queueArt(this, 'people', 'level');
+    queueArt(this, 'people', 'level', ...localPeople(this.built.barrio.id));
     // Árboles, faroles, tachos y soretes de plastilina (los autos se bajan después, sin frenar el nivel).
     queueUrbanAtlas(this, 'urbanos');
     // Las palomas del nivel ya están al empezar (el resto de los animales se baja después).
@@ -393,7 +394,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    applyArt(this, 'people', 'level');
+    applyArt(this, 'people', 'level', ...localPeople(this.built.barrio.id));
     // La contrarreloj sólo existe en niveles ya completados en modo normal.
     if (this.run.mode === 'timeTrial' && !isTimeTrialUnlocked(saveStore.get(), this.built.level.id)) this.run.mode = 'normal';
     const env = this.built.env;
@@ -469,7 +470,7 @@ export class GameScene extends Phaser.Scene {
       ...layout.obstacles.map((o) => ({ x: o.x, y: o.y, fp: variantOf(o.type, o.variant).footprint })),
       ...this.solids.map((s) => ({ x: s.x, y: s.y, fp: s.fp })),
     ];
-    this.crowd = new CrowdSystem(this, layout.crowd, crowdBlockers, env.actorTint, {
+    this.crowd = new CrowdSystem(this, layout.crowd, crowdBlockers, env.actorTint, this.built.barrio.id, {
       onBump: () => this.onCrowdBump(),
     });
     // Primer nivel de un barrio con mucha gente: un aviso apenas se empieza a caminar y otro

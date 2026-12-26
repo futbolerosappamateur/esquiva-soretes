@@ -146,6 +146,7 @@ export class WorldView {
   /** Los árboles de primer plano se arman cuando llega su dibujo (se baja después de empezar). */
   private fgPending: [number, number] | null = null;
   private readonly layout: LevelLayout;
+  private readonly barrioId?: string;
   /** Lo que los árboles de plastilina no pueden tapar (soretes, monedas, la misión). */
   private visible?: Box[];
   private readonly leaves: FallingLeaf[] = [];
@@ -179,6 +180,7 @@ export class WorldView {
   ) {
     const env = (this.env = opts.env ?? ENVIRONMENTS.day);
     this.layout = layout;
+    this.barrioId = opts.barrioId;
     const worldTint = env.worldTint;
     this.claySky = addClaySky(scene, env);
     if (!this.claySky) this.createPixelSky(env);
@@ -296,7 +298,7 @@ export class WorldView {
   /** Salen a pasear los que caminan por detrás de la vereda. */
   addWalkers(): void {
     if (this.npcs.length > 0) return;
-    const looks = sidewalkLooks(this.layout.npcs);
+    const looks = sidewalkLooks(this.layout.npcs, this.barrioId);
     this.layout.npcs.forEach((n, i) => this.npcs.push(new Npc(this.scene, n, looks[i])));
     const { actorTint } = this.env;
     if (actorTint !== 0xffffff) this.npcs.forEach((n) => n.setTint(multiplyColor(actorTint, 0xc8ccdc)));

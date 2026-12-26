@@ -371,6 +371,24 @@ export const HATS = {
       ball(F, [0.4, 5, 0], 0.62, { color: darker(color, 0.2) }),
     ];
   },
+  /** Boina de pintor: sin visera y caída para el lado de quien mira. */
+  pintor: (H, { color }) => {
+    const F = joint(H, [-1, 5.2, 0.4], { lean: 0.16, roll: 0.16 });
+    return [
+      piece(F, (x, y, z) => ell(x, y, z, [-0.6, 1.7, 0.9], [9.2, 3.3, 8.9]), 10.5, { color, cut: (x, y) => y + 0.4, bump: (x, y, z) => 0.12 * noise3(x * 0.6, y * 0.6, z * 0.6, 8), skin: 1.3 }),
+      ring(F, [0.3, 0.2, 0], [7.4, 7], 0.55, { color: darker(color, 0.2), skin: 0.6 }),
+      roll(F, [-0.5, 4.8, 0.9], [-0.9, 6.3, 1.1], 0.42, 0.3, { color: darker(color, 0.2) }),
+    ];
+  },
+  /** Gorro de lana, con su vuelta tejida. */
+  lana: (H, { color }) => {
+    const F = joint(H, [-0.7, 3.7, 0], { lean: 0.06 });
+    const knit = (n) => (x, y, z) => 0.2 * Math.sin(Math.atan2(z, x) * n);
+    return [
+      piece(F, (x, y, z) => ell(x, y, z, [-0.2, 0.6, 0], [7.7, 7.6, 7.4]), 9, { color, cut: (x, y) => y, bump: knit(26), skin: 0.9 }),
+      drum(F, [0, 1.2, 0], [8, 7.7], 1.5, 0.6, { color: lighter(color, 0.12), bump: knit(30), skin: 0.9 }),
+    ];
+  },
   /** Vincha de tela. */
   vincha: (H, { color }) => [ring(joint(H, [-0.4, 3.6, 0], { lean: -0.12 }), [0, 0, 0], [7.3, 6.95], 0.85, { color, skin: 0.6 })],
 };
