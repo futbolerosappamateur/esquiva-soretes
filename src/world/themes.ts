@@ -123,4 +123,18 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x8fd0f2,
   },
+  'san-nicolas': {
+    id: 'san-nicolas',
+    name: 'SAN NICOLÁS',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 2 },
+      { variant: 1, weight: 1 },
+      { variant: 2, weight: 2 },
+    ],
+    skyColor: 0x8fd0f2,
+  },
 };

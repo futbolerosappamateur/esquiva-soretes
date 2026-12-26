@@ -274,6 +274,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.2,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.2 },
   },
+  // Las palomas del Obelisco y las ratas del centro; pocos gatos y perros.
+  'san-nicolas': {
+    per1000: { gato: 0.7, perro: 0.7, gorrion: 0.9, paloma: 1.8, rata: 0.6, lagartija: 0.05 },
+    chaseChance: 0.15,
+    night: { gorrion: 0, paloma: 0.4, lagartija: 0, rata: 2 },
+  },
 };
 
 export const DEFAULT_ANIMAL_MIX: AnimalMix = {

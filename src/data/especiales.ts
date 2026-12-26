@@ -131,7 +131,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'belgrano',
+    barrioId: 'san-nicolas',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

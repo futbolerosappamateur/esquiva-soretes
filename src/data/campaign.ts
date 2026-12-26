@@ -395,6 +395,45 @@ const BELGRANO: BarrioDef = {
   ],
 };
 
+const SAN_NICOLAS: BarrioDef = {
+  id: 'san-nicolas',
+  name: 'SAN NICOLÁS',
+  geoName: 'San Nicolas',
+  comuna: 1,
+  theme: 'san-nicolas',
+  traits: { crowd: 0.7, pigeons: 1.5, brokenSidewalk: 0.3, background: { walker: 1.6, lady: 1.1, tourist: 1.4 } },
+  levels: [
+    {
+      id: 'san-nicolas-1',
+      number: 1,
+      name: 'MEDIODÍA EN LA CITY',
+      environment: 'day',
+      blocks: route('SAN MARTÍN', ['BARTOLOMÉ MITRE', 'PERÓN', 'SARMIENTO', 'CORRIENTES', 'LAVALLE', 'TUCUMÁN']),
+      missionBlock: 2,
+      waterBlocks: [3],
+    },
+    {
+      id: 'san-nicolas-2',
+      number: 2,
+      name: 'CORRIENTES NO DUERME',
+      environment: 'night',
+      blocks: route('CORRIENTES', ['CALLAO', 'RODRÍGUEZ PEÑA', 'MONTEVIDEO', 'PARANÁ', 'URUGUAY', 'TALCAHUANO']),
+      traffic: 1.2,
+      missionBlock: 1,
+    },
+    {
+      id: 'san-nicolas-3',
+      number: 3,
+      name: 'OTOÑO EN TRIBUNALES',
+      environment: 'autumn',
+      blocks: route('TALCAHUANO', ['SARMIENTO', 'CORRIENTES', 'LAVALLE', 'TUCUMÁN', 'VIAMONTE', 'CÓRDOBA']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+      waterBlocks: [2],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -420,7 +459,7 @@ export const BARRIOS: BarrioDef[] = [
   PALERMO,
   LUGANO,
   BELGRANO,
-  soon('san-nicolas', 'SAN NICOLÁS', 'San Nicolas', 1),
+  SAN_NICOLAS,
   soon('puerto-madero', 'PUERTO MADERO', 'Puerto Madero', 1),
   soon('retiro', 'RETIRO', 'Retiro', 1),
   soon('recoleta', 'RECOLETA', 'Recoleta', 2),

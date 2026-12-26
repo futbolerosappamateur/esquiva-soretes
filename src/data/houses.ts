@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -126,6 +126,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-dragon', 'paredon-panda'],
     billboardWall: 'paredon-tejas',
     postcard: ['portal-chino', 'dumplings', 'casa-inglesa', 'casa-de-te'],
+  },
+  // El Obelisco, los teatros y las pizzerías de Corrientes, los bancos de la City y Tribunales.
+  'san-nicolas': {
+    start: ['esquina-trasnoche', 'esquina-cafe'],
+    end: ['esquina-tribunales', 'esquina-teatro'],
+    homes: ['plaza-obelisco', 'teatro-telon', 'banco', 'edificio-cupula', 'oficinas', 'galeria', 'boca-subte', 'tribunales'],
+    shops: ['pizza-al-corte', 'libros-usados', 'casa-de-musica', 'churros', 'disqueria', 'sombrereria', 'disfraces'],
+    shopRatio: 1,
+    walls: ['paredon-mascaras', 'paredon-bandoneon'],
+    billboardWall: 'paredon-obra',
+    postcard: ['edificio-cupula', 'plaza-obelisco', 'teatro-telon', 'pizza-al-corte'],
   },
 };
 

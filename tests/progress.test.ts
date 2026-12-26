@@ -145,13 +145,22 @@ describe('Migración del guardado', () => {
     expect(isBarrioUnlocked(s, 'belgrano')).toBe(true);
   });
 
-  it('la campaña tiene San Telmo, Monserrat, Versalles, La Boca, Palermo, Villa Lugano y Belgrano jugables con 3 niveles de 5 cuadras', () => {
+  it('después de Belgrano viene San Nicolás', () => {
+    const s = createDefaultSave();
     for (const id of ['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano']) {
+      expect(isBarrioUnlocked(s, 'san-nicolas')).toBe(false);
+      for (let i = 0; i < 3; i++) applyLevelResult(s, { barrioId: id, levelIndex: i }, { score: 1000, stars: 1 });
+    }
+    expect(isBarrioUnlocked(s, 'san-nicolas')).toBe(true);
+  });
+
+  it('la campaña tiene San Telmo, Monserrat, Versalles, La Boca, Palermo, Villa Lugano, Belgrano y San Nicolás jugables con 3 niveles de 5 cuadras', () => {
+    for (const id of ['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas']) {
       const b = getBarrio(id)!;
       expect(b.levels).toHaveLength(3);
       for (const l of b.levels) expect(l.blocks).toHaveLength(5);
     }
-    expect(BARRIOS.filter((b) => b.levels.length > 0).map((b) => b.id)).toEqual(['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano']);
+    expect(BARRIOS.filter((b) => b.levels.length > 0).map((b) => b.id)).toEqual(['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas']);
   });
 });
 
