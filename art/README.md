@@ -495,6 +495,13 @@ la azotea, los apoyos y las macetas. Se ve con `?prueba=gato`.
 `public/assets/barrilete`: quien lo remonta, el barrilete y sus moños, los árboles, los nubarrones, el
 avión, el Planetario y los fondos (se repiten cada 320 unidades). Se ve con `?prueba=barrilete`.
 
+### La comparsa
+
+`npm run comparsa` (con `--rapido`, un borrador) modela con `scripts/comparsa` lo de ese nivel, en
+`public/assets/comparsa`: quien toca el repique, el jefe y los otros dos tambores, la mama vieja, el
+gramillero, el escobero, la abanderada, dos vecinos que bailan, las fichas de la guía, el papel picado
+y el arco de globos. Se ve con `?prueba=comparsa`.
+
 ### La Paloma Reina
 
 `npm run reina` (con `--rapido`, un borrador) modela con `scripts/reina` lo de la pelea final, en
@@ -1025,5 +1032,5 @@ con su hoja, `source/pibe-sheet.png`.
 
 ### Los dibujos de los niveles especiales
 
-`npm run especiales` arma `public/assets/especiales`: la moto, el paseaperros, el limpiavidrios, la cupecita de la carrera, el bote, el pibe del picado, la Paloma Reina, el gato y el barrilete (los mismos modelos
+`npm run especiales` arma `public/assets/especiales`: la moto, el paseaperros, el limpiavidrios, la cupecita de la carrera, el bote, el pibe del picado, la Paloma Reina, el gato, el barrilete y la comparsa (los mismos modelos
 de sus niveles) para el mapa y la pantalla del barrio, y el teléfono de la llamada en tres cuadros.

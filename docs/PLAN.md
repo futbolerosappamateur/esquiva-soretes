@@ -507,6 +507,24 @@ llamada, `?prueba=llamada-barrilete`. Falta que lo vea el dueño del juego.
 - Mecánica en `src/barrilete`, escena en `src/scenes/BarrileteScene.ts` y arte en `scripts/barrilete`
   (`npm run barrilete`).
 
+## Nivel especial: la comparsa (26 de diciembre de 2026)
+
+El décimo especial, el segundo de Monserrat (el viejo barrio del Tambor): `?prueba=comparsa` (en
+desarrollo o con `&debug`) o, con la llamada, `?prueba=llamada-comparsa`. Falta que lo vea el dueño del juego.
+
+- Tocar el repique en una comparsa de candombe, setenta segundos hasta la plaza. Los toques llegan por
+  una guía: mano (flecha izquierda, o la mitad izquierda de la pantalla) y palo (derecha). Con un
+  sorete, los dos juntos (o la barra) y se lo salta.
+- En las llamadas toca primero el jefe de la cuerda y hay que contestarle igual.
+- La alegría es la vida: sube con los aciertos y baja con los errores; en cero se desarma la comparsa.
+  Con más alegría se suman vecinos a bailar (hasta cinco). En los primeros compases los errores pesan la mitad.
+- El reloj es la música: la partida se acomoda a lo que se está oyendo, y sin sonido corre igual. La
+  música es el candombe de Monserrat sin el repique, que lo pone el jugador. En la pausa se frena, y al
+  volver se perdona lo que viene enseguida.
+- Los toques cambian en cada partida. Estrellas: llegar, con 65 % a tiempo, y con 85 %.
+- Mecánica en `src/comparsa`, escena en `src/scenes/ComparsaScene.ts` y arte en `scripts/comparsa`
+  (`npm run comparsa`). La calle, las casas y los vecinos que miran son los de Monserrat.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -552,7 +570,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final, en San Telmo, el gato de la azotea, y en Palermo, el barrilete. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, y en Monserrat, la comparsa. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -564,5 +582,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato` y `?prueba=llamada-barrilete`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete` y `?prueba=llamada-comparsa`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

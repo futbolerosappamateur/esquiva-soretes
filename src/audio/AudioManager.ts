@@ -22,6 +22,8 @@ class AudioManager {
   private sequencer: Sequencer | null = null;
   private currentTrack: MusicKey | null = null;
   private desiredTrack: MusicKey | null = null;
+  /** Desde qué segundo arranca el próximo tema que se ponga. */
+  private startAt = 0;
   private ducked = false;
   private initialized = false;
   private readonly lastPlayed = new Map<SfxName, number>();
@@ -105,7 +107,21 @@ class AudioManager {
   /** 'menu', 'game', 'barrio:san-telmo'… (ver audio/catalog.ts). Si ya suena ese, sigue sin cortarse. */
   playMusic(track: MusicKey): void {
     this.desiredTrack = track;
+    this.startAt = 0;
     this.syncMusic();
+  }
+
+  /** Pone un tema desde un segundo dado, aunque ya esté sonando (los niveles que se juegan al ritmo). */
+  playSong(track: MusicKey, at: number): void {
+    this.desiredTrack = track;
+    this.startAt = at;
+    this.currentTrack = null;
+    this.syncMusic();
+  }
+
+  /** El segundo del tema que se está oyendo (null: no suena nada). */
+  get songTime(): number | null {
+    return this.sequencer && this.ctx?.state === 'running' ? this.sequencer.time : null;
   }
 
   stopMusic(): void {
@@ -133,7 +149,7 @@ class AudioManager {
     this.currentTrack = wanted;
     if (wanted) {
       this.sequencer = new Sequencer(this.ctx, this.musicBus, this.noiseBuffer, trackFor(wanted));
-      this.sequencer.start();
+      this.sequencer.start(this.startAt);
     }
   }
 }

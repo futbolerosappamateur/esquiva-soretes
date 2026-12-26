@@ -6,9 +6,10 @@ import { buildStyle, isStyleId, type StyleId } from './styles';
  * Qué se le puede pedir a audio.playMusic:
  *   'menu', 'game'       los dos temas originales
  *   'barrio:san-telmo'   el tema en el género de ese barrio (data/barrioMusic.ts)
+ *   'comparsa'           el candombe de Monserrat sin el repique, que lo toca el jugador
  *   'estilo:tango'       el tema en ese género, sin variaciones (para la prueba de música)
  */
-export type MusicKey = TrackName | `barrio:${string}` | `estilo:${StyleId}`;
+export type MusicKey = TrackName | 'comparsa' | `barrio:${string}` | `estilo:${StyleId}`;
 
 export const barrioMusicKey = (barrioId: string): MusicKey => `barrio:${barrioId}`;
 export const styleMusicKey = (style: StyleId): MusicKey => `estilo:${style}`;
@@ -18,6 +19,10 @@ const built = new Map<string, Track>();
 
 function build(key: MusicKey): Track {
   if (key === 'menu' || key === 'game') return TRACKS[key];
+  if (key === 'comparsa') {
+    const full = trackFor(barrioMusicKey('monserrat'));
+    return { ...full, channels: full.channels.filter((c) => c.inst !== 'repique') };
+  }
   const split = key.indexOf(':');
   const kind = key.slice(0, split);
   const id = key.slice(split + 1);

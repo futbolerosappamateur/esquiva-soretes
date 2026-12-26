@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * trae, además del suyo, la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -92,6 +92,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'barrilete',
     caller: 'EL CLUB DE BARRILETES DE LOS BOSQUES',
     call: '¡HOLA! HOY ES LA GRAN BARRILETEADA DEL PLANETARIO Y NOS FALTA EL MÁS LINDO. ¿NOS LO TRAÉS VOLANDO?',
+  },
+  {
+    id: 'comparsa',
+    barrioId: 'monserrat',
+    scene: SCENES.COMPARSA,
+    name: 'LA COMPARSA',
+    art: 'comparsa',
+    caller: 'EL JEFE DE LA CUERDA DE TAMBORES',
+    call: '¡HOLA! SALIMOS A TOCAR CANDOMBE POR EL BARRIO DEL TAMBOR Y NOS FALTA UN REPIQUE. ¿TE COLGÁS EL TAMBOR Y VENÍS?',
   },
   {
     id: 'reina',

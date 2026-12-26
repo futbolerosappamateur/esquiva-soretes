@@ -167,6 +167,8 @@ export class Sequencer {
   private timer: number | null = null;
   private step = 0;
   private nextTime = 0;
+  /** El momento del AudioContext en que empezó (o habría empezado) el tema. */
+  private origin = 0;
   private readonly bus: GainNode;
 
   constructor(
@@ -180,10 +182,14 @@ export class Sequencer {
     this.bus.connect(destination);
   }
 
-  start(): void {
+  /** `at`: desde qué segundo del tema (sigue dando vueltas si pasa el final). */
+  start(at = 0): void {
     this.stop();
-    this.step = 0;
-    this.nextTime = this.ctx.currentTime + 0.08;
+    const secPerStep = secondsPerStep(this.track);
+    const first = Math.ceil(at / secPerStep - 1e-6);
+    this.origin = this.ctx.currentTime + 0.08 - at;
+    this.step = first % this.track.length;
+    this.nextTime = this.origin + first * secPerStep;
     this.timer = window.setInterval(() => this.tick(), 25);
   }
 
@@ -207,13 +213,22 @@ export class Sequencer {
   private tick(): void {
     const secPerStep = secondsPerStep(this.track);
     const now = this.ctx.currentTime;
-    if (this.nextTime < now - 0.25) this.nextTime = now + 0.03;
+    if (this.nextTime < now - 0.25) {
+      this.origin += now + 0.03 - this.nextTime;
+      this.nextTime = now + 0.03;
+    }
     const s: SynthContext = { ctx: this.ctx, out: this.bus, noise: this.noiseBuffer, now: 0 };
     while (this.nextTime < now + 0.12) {
       scheduleStep(s, this.track, this.step, this.nextTime);
       this.nextTime += secPerStep;
       this.step = (this.step + 1) % this.track.length;
     }
+  }
+
+  /** Los segundos del tema que se están oyendo (cuenta de corrido, sin volver a cero en cada vuelta). */
+  get time(): number {
+    const late = this.ctx.outputLatency || this.ctx.baseLatency || 0;
+    return this.ctx.currentTime - late - this.origin;
   }
 
   /** Por dónde va el tema (paso dentro de la vuelta), para mostrarlo en la prueba de música. */
