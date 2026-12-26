@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildFacade, cruiseAt, LIMPIA_LEVEL, limpiaLevel, PICKUPS } from '../src/limpiavidrios/facade';
 import { LimpiaRun, type LimpiaInput } from '../src/limpiavidrios/LimpiaRun';
 import { LIMPIA } from '../src/limpiavidrios/limpiaTuning';
+import { expectInLimits } from './especialLimits';
 
 const DT = 1 / 60;
 const VIEW = 270 - LIMPIA.screenY;
@@ -48,6 +49,7 @@ function play(seed: number): LimpiaRun {
     run.step(DT, drive(run, plan, since));
     since += DT;
   }
+  if (seed === LIMPIA_LEVEL.seed) expectInLimits('limpiavidrios', run);
   return run;
 }
 

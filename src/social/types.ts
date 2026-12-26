@@ -1,3 +1,4 @@
+import type { EspecialProgress } from '../core/progress';
 import type { AchievementCounts } from '../data/achievements';
 import type { ItemId, ItemStock } from '../data/shop';
 import type { GameMode } from '../core/leaderboard';
@@ -48,6 +49,8 @@ export interface ProfileState {
   characters: { id: string; source: 'starter' | 'challenge' | 'coins' | 'import' }[];
   /** Objetos de la tienda que tiene (un servidor sin la tienda no lo manda). */
   items?: Record<string, number>;
+  /** Los niveles especiales (un servidor que todavía no los conoce no lo manda). */
+  especiales?: Record<string, EspecialProgress>;
   badges: { id: string; earnedAt: string }[];
   missionRewards: string[];
 }
@@ -118,6 +121,51 @@ export interface RunResult {
   rewards: RunRewards;
   ranks: { speed: number | null; score: number | null };
   state: ProfileState;
+}
+
+/** Lo que el juego manda al terminar una vuelta de un nivel especial (ganada o no). */
+export interface EspecialReport {
+  clientRunId: string;
+  especialId: string;
+  won: boolean;
+  stars: number;
+  score: number;
+  /** Monedas juntadas en el camino (el servidor calcula cuánto paga). */
+  coins: number;
+  timeMs: number;
+  playedAt: string;
+  clientVersion: string;
+}
+
+export const isEspecialReport = (r: RunReport | EspecialReport): r is EspecialReport => 'especialId' in r;
+
+export interface EspecialRunResult {
+  runId: string;
+  clientRunId: string;
+  status: RunStatus;
+  reasons: string[];
+  official: boolean;
+  duplicate: boolean;
+  rewards: { coins: number; starCoins: number; newStars: number; unlockedCharacters: string[] };
+  /** Su puesto en el ranking global (null si no entra). */
+  rank: number | null;
+  state: ProfileState;
+}
+
+export interface EspecialRow {
+  rank: number;
+  profileId: string;
+  nickname: string;
+  avatarId: string;
+  stars: number;
+  score: number;
+  playedAt: string;
+  isMe: boolean;
+}
+
+export interface EspecialLeaderboard {
+  rows: EspecialRow[];
+  me: EspecialRow | null;
 }
 
 export type LeaderboardKind = 'speed' | 'score' | 'character';
@@ -196,5 +244,6 @@ export interface ImportPayload {
   items: ItemStock;
   achievements: AchievementCounts;
   missionRewards: string[];
+  especiales: Record<string, EspecialProgress>;
   records: { id: string; levelId: string; mode: GameMode; characterId: string; timeMs: number | null; score: number; date: string; assisted: boolean }[];
 }

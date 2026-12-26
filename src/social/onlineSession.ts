@@ -1,3 +1,4 @@
+import { applyEspecialResult, type EspecialRunSource } from '../core/especiales';
 import type { GameMode } from '../core/leaderboard';
 import { profileSession } from '../core/profileSession';
 import { consumeItem, type BuyOutcome, type SaveData } from '../core/progress';
@@ -11,8 +12,12 @@ import { CLIENT_VERSION, ONLINE_CONFIG, TERMS_VERSION } from './config';
 import { Outbox } from './outbox';
 import { buildRunReport, type RunReportSource } from './runReport';
 import { importPayloadFrom, localBestEntries, saveFromServer } from './stateMapping';
+import { isEspecialReport } from './types';
 import type {
   AccountInfo,
+  EspecialLeaderboard,
+  EspecialReport,
+  EspecialRunResult,
   HistoryEntry,
   LeaderboardKind,
   LeaderboardResult,
@@ -22,6 +27,7 @@ import type {
   ProfileCard,
   ProfileState,
   PublicProfile,
+  RunReport,
   RunResult,
   Visibility,
 } from './types';
@@ -39,7 +45,7 @@ export type OnlineStatus = 'disabled' | 'starting' | 'signedOut' | 'signedIn' | 
 
 export interface Submission {
   state: 'sending' | 'queued' | 'waitingLogin' | 'done' | 'error';
-  result?: RunResult;
+  result?: RunResult | EspecialRunResult;
   error?: string;
 }
 
@@ -221,14 +227,16 @@ export class OnlineSession {
   }
 
   /**
-   * Progreso de un perfil según el servidor, menos los objetos que ya se
-   * usaron en partidas que todavía están en la cola (el servidor no se enteró).
+   * Progreso de un perfil según el servidor, con lo que todavía está en la cola
+   * (el servidor no se enteró): los objetos ya usados y lo logrado en los especiales.
    */
   private localCopy(state: ProfileState, local: SaveData | null): SaveData {
     const save = saveFromServer(state, local);
     if (!this.user) return save;
     for (const entry of this.outbox.pendingFor(this.user.id)) {
-      if (entry.profileId === state.profile.id) entry.report.itemsUsed?.forEach((id) => consumeItem(save, id));
+      if (entry.profileId !== state.profile.id) continue;
+      if (isEspecialReport(entry.report)) applyEspecialResult(save, entry.report.especialId, entry.report);
+      else entry.report.itemsUsed?.forEach((id) => consumeItem(save, id));
     }
     return save;
   }
@@ -419,7 +427,28 @@ export class OnlineSession {
     if (this.status === 'disabled') return null;
     const link = saveStore.activeProfile().online;
     if (!link) return null;
-    const report = buildRunReport(src, CLIENT_VERSION);
+    return this.enqueue(link, buildRunReport(src, CLIENT_VERSION));
+  }
+
+  /** Lo mismo, con una vuelta de un nivel especial. */
+  reportEspecial(especialId: string, r: EspecialRunSource): string | null {
+    if (this.status === 'disabled') return null;
+    const link = saveStore.activeProfile().online;
+    if (!link) return null;
+    return this.enqueue(link, {
+      clientRunId: uniqueId('e'),
+      especialId,
+      won: r.won,
+      stars: r.stars,
+      score: r.won ? Math.floor(r.score) : 0,
+      coins: r.coins,
+      timeMs: Math.round(r.time * 1000),
+      playedAt: new Date().toISOString(),
+      clientVersion: CLIENT_VERSION,
+    });
+  }
+
+  private enqueue(link: { accountId: string; profileId: string }, report: RunReport | EspecialReport): string {
     this.outbox.add(link.accountId, link.profileId, report);
     const mine = this.user?.id === link.accountId;
     this.setSubmission(report.clientRunId, { state: mine && this.status === 'signedIn' ? 'sending' : mine ? 'queued' : 'waitingLogin' });
@@ -450,7 +479,8 @@ export class OnlineSession {
         const id = entry.report.clientRunId;
         this.setSubmission(id, { state: 'sending' });
         try {
-          const res = await this.backend.rpc<RunResult>('submit_run', { p_profile: entry.profileId, p_run: entry.report });
+          const fn = isEspecialReport(entry.report) ? 'submit_especial_run' : 'submit_run';
+          const res = await this.backend.rpc<RunResult | EspecialRunResult>(fn, { p_profile: entry.profileId, p_run: entry.report });
           this.outbox.remove(id);
           this.applyProfileState(res.state);
           this.setSubmission(id, { state: 'done', result: res });
@@ -523,6 +553,11 @@ export class OnlineSession {
       p_viewer: this.viewerProfileId(),
       p_limit: 10,
     });
+  }
+
+  /** Los mejores de un nivel especial, de todos los jugadores. */
+  especialLeaderboard(especialId: string, limit = 5): Promise<EspecialLeaderboard> {
+    return this.rpc<EspecialLeaderboard>('get_especial_leaderboard', { p_especial: especialId, p_scope: 'global', p_viewer: this.viewerProfileId(), p_limit: limit });
   }
 
   publicProfile(profileId: string): Promise<PublicProfile> {

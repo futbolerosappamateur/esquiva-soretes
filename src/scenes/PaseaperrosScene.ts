@@ -290,7 +290,7 @@ export class PaseaperrosScene extends EspecialScene {
 
   private finish(won: boolean): void {
     const { run } = this;
-    this.end({ won, stars: run.stars, score: run.score, coins: run.coins });
+    this.end({ won, stars: run.stars, score: run.score, coins: run.coins, time: run.time });
     this.pointers.forEach((p) => p.setVisible(false));
     this.arrow.setVisible(false);
     if (won) {

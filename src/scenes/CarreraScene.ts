@@ -284,7 +284,7 @@ export class CarreraScene extends EspecialScene {
 
   private finish(): void {
     const { run } = this;
-    this.end({ won: run.won, stars: run.stars, score: run.score, coins: run.coins });
+    this.end({ won: run.won, stars: run.stars, score: run.score, coins: run.coins, time: run.time });
     if (run.won) {
       audio.play('victory');
       for (let i = 0; i < 46; i++) {

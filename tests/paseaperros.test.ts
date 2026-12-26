@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PaseoRun, turnTo, type PaseoEvent, type PaseoInput } from '../src/paseaperros/PaseoRun';
 import { PASEO } from '../src/paseaperros/paseoTuning';
 import { buildPlaza, isFree } from '../src/paseaperros/plaza';
+import { expectInLimits } from './especialLimits';
 
 const DT = 1 / 60;
 const STILL: PaseoInput = { x: 0, y: 0, jump: false };
@@ -51,6 +52,7 @@ function play(seed: number, every = 0.1): { run: PaseoRun; events: PaseoEvent[] 
     }
     events.push(...run.step(DT, toward(want)));
   }
+  if (run.phase === 'won') expectInLimits('paseaperros', run);
   return { run, events };
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CarreraRun, type CarreraEvent, type CarreraInput } from '../src/carrera/CarreraRun';
 import { CARRERA } from '../src/carrera/carreraTuning';
 import { buildPista, curveAt, heightAt } from '../src/carrera/pista';
+import { expectInLimits } from './especialLimits';
 
 const DT = 1 / 60;
 const STILL: CarreraInput = { x: 0, y: 0, turbo: false };
@@ -44,6 +45,7 @@ function race(seed: number, every: number, turbo = true, lag = 0): { run: Carrer
     events.push(...run.step(DT, { x, y: 0, turbo: boost }));
     boost = false;
   }
+  if (run.phase === 'done') expectInLimits('carrera', run);
   return { run, events };
 }
 

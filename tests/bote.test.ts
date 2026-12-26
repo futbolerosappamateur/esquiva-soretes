@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BoteRun, BUOYS, currentAt, DOCKS, type BoteEvent, type BoteInput } from '../src/bote/BoteRun';
 import { BOTE } from '../src/bote/boteTuning';
+import { expectInLimits } from './especialLimits';
 
 const DT = 1 / 60;
 const STILL: BoteInput = { x: 0, y: 0, jump: false };
@@ -47,6 +48,7 @@ function play(seed: number, every = 0.1, lag = 0, strokes = true): { run: BoteRu
     events.push(...run.step(DT, input));
     input = { ...input, jump: false };
   }
+  if (run.phase === 'won') expectInLimits('bote', run);
   return { run, events };
 }
 

@@ -495,8 +495,9 @@ mano. Falta que la vea andando.
   encuentra abierto.
 - Reglas en `src/core/especiales.ts`: 20 monedas por estrella nueva y un tercio de lo juntado
   (`ESPECIAL_TUNING`); puntaje y récord propios, con ranking entre los perfiles del dispositivo.
-- Pendiente, necesita trabajo en el servidor: ranking en línea y monedas para los perfiles en línea
-  (su billetera la lleva el servidor, así que por ahora no cobran).
+- Online (26 de diciembre): ranking global de cada especial y monedas para los perfiles con cuenta,
+  validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
+  Supabase hay que aplicar también las migraciones `…_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera` y
   `?prueba=llamada-bote`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

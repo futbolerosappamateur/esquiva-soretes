@@ -12,6 +12,11 @@ import { ICON_FRAMES, TEX } from '../graphics/keys';
 import { fitToTexture } from '../graphics/renderScale';
 import { addIcon } from '../graphics/textures/uiTextures';
 import { isTouchPrimary } from '../input/device';
+import { toSocialError } from '../social/backend';
+import { online } from '../social/onlineSession';
+import type { EspecialLeaderboard } from '../social/types';
+import { openPublicProfile } from '../social/ui/accountPanel';
+import { isPanelOpen } from '../social/ui/overlay';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
 import { addPanel } from '../ui/Panel';
@@ -38,6 +43,13 @@ export function leaveEspecial(scene: Phaser.Scene, def: EspecialDef, from: Espec
 export class LlamadaScene extends Phaser.Scene {
   private def: EspecialDef = ESPECIALES[0];
   private from: 'llamada' | 'barrio' = 'llamada';
+  /** El ranking que se mira: el de este dispositivo o el de todos los jugadores. */
+  private global = false;
+  private rows: Phaser.GameObjects.GameObject[] = [];
+  private sourceText!: Phaser.GameObjects.BitmapText;
+  private sourceBtn: Button | null = null;
+  /** Las respuestas del servidor que llegan tarde se descartan. */
+  private request = 0;
 
   constructor() {
     super(SCENES.LLAMADA);
@@ -46,6 +58,9 @@ export class LlamadaScene extends Phaser.Scene {
   init(data: EspecialData): void {
     this.def = especialById(data?.especial) ?? ESPECIALES[0];
     this.from = data?.from ?? 'llamada';
+    this.global = online.viewerProfileId() !== null;
+    this.rows = [];
+    this.sourceBtn = null;
   }
 
   preload(): void {
@@ -70,9 +85,14 @@ export class LlamadaScene extends Phaser.Scene {
   private buttons(accept: string, decline: string, y: number): void {
     const cx = GAME_WIDTH / 2;
     const leave = () => leaveEspecial(this, this.def, this.from);
-    const yes = new Button(this, cx - 84, y, accept, { width: 140, height: 20, onClick: () => this.scene.start(this.def.scene, { especial: this.def.id, from: this.from }) });
-    const no = new Button(this, cx + 84, y, decline, { width: 140, height: 20, onClick: leave });
-    const menu: ButtonMenu = new ButtonMenu(this, [{ button: yes, onAdjust: () => menu.focus(1, true) }, { button: no, onAdjust: () => menu.focus(0, true) }], { onBack: leave });
+    // Con el modo online, en el medio va el botón para cambiar de ranking.
+    const three = this.from === 'barrio' && online.configured;
+    const [side, width] = three ? [142, 128] : [84, 140];
+    const yes = new Button(this, cx - side, y, accept, { width, height: 20, onClick: () => this.scene.start(this.def.scene, { especial: this.def.id, from: this.from }) });
+    const no = new Button(this, cx + side, y, decline, { width, height: 20, onClick: leave });
+    if (three) this.sourceBtn = new Button(this, cx, y, '', { width, height: 20, onClick: () => this.toggleSource() });
+    const row = this.sourceBtn ? [yes, this.sourceBtn, no] : [yes, no];
+    const menu: ButtonMenu = new ButtonMenu(this, row.map((button, i) => ({ button, onAdjust: (dir) => menu.focus(i + dir, true) })), { onBack: () => !isPanelOpen() && leave() });
   }
 
   /** Suena el teléfono: atiende solo, y cuentan qué hace falta. */
@@ -136,7 +156,7 @@ export class LlamadaScene extends Phaser.Scene {
     audio.playMusic('menu');
   }
 
-  /** Desde el barrio: el dibujo, lo logrado y los mejores de este dispositivo. */
+  /** Desde el barrio: el dibujo, lo logrado y los mejores. */
   private present(): void {
     const { def } = this;
     const t = TEXTS2.especial;
@@ -152,18 +172,75 @@ export class LlamadaScene extends Phaser.Scene {
 
     addPanel(this, 354, 130, 216, 150);
     addText(this, 354, 70, t.ranking, { color: UI_COLORS.yellow, origin: 0.5 });
-    addText(this, 354, 82, t.rankingHere, { outline: false, color: 0xb9a6cc, origin: 0.5 });
-    const rows = especialRanking(saveStore.profiles(), def.id);
-    const me = saveStore.activeProfile().id;
-    if (rows.length === 0) addText(this, 354, 136, t.rankingEmpty, { color: UI_COLORS.cream, origin: 0.5, align: 'center', maxWidth: 180 });
-    rows.slice(0, 5).forEach((row, i) => {
-      const y = 98 + i * 20;
-      const color = row.id === me ? UI_COLORS.yellow : UI_COLORS.white;
-      addText(this, 258, y, `${i + 1}. ${row.nickname}`, { color });
-      addText(this, 450, y, formatThousands(row.score), { color, origin: [1, 0] });
-    });
+    this.sourceText = addText(this, 354, 82, '', { outline: false, color: 0xb9a6cc, origin: 0.5 });
     this.buttons(t.play, t.back, 230);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.request++);
+    this.showRanking();
     if (!isTouchPrimary()) addText(this, cx, GAME_HEIGHT - 12, t.keys, { outline: false, color: 0x8a7f96, origin: 0.5 });
     audio.playMusic('menu');
+  }
+
+  private toggleSource(): void {
+    if (isPanelOpen()) return;
+    this.global = !this.global;
+    this.showRanking();
+  }
+
+  private showRanking(): void {
+    const t = TEXTS2.especial;
+    const o = TEXTS2.online;
+    const request = ++this.request;
+    this.clearRows();
+    this.sourceText.setText(this.global ? t.rankingGlobal : t.rankingHere);
+    this.sourceBtn?.setText(`${o.see}: ${this.global ? 'DISPOSITIVO' : o.source.global}`);
+    if (!this.global) {
+      const me = saveStore.activeProfile().id;
+      const rows = especialRanking(saveStore.profiles(), this.def.id).slice(0, 5);
+      if (rows.length === 0) this.message(t.rankingEmpty);
+      rows.forEach((r, i) => this.row(i, i + 1, r.nickname, r.score, r.id === me));
+      return;
+    }
+    this.message(o.loading);
+    online.especialLeaderboard(this.def.id).then(
+      (data) => request === this.request && this.showGlobal(data),
+      (e) => {
+        if (request !== this.request) return;
+        this.clearRows();
+        this.message(toSocialError(e).code === 'disabled' ? o.notConfigured : o.noConnection);
+      },
+    );
+  }
+
+  private showGlobal({ rows, me }: EspecialLeaderboard): void {
+    this.clearRows();
+    if (rows.length === 0) this.message(TEXTS2.especial.rankingEmpty);
+    // Quien quedó más abajo se ve igual, en el último renglón.
+    const list = me && !rows.some((r) => r.isMe) ? [...rows.slice(0, 4), me] : rows.slice(0, 5);
+    list.forEach((r, i) => {
+      const name = this.row(i, r.rank, r.nickname, r.score, r.isMe);
+      // Tocando el apodo se ve su ficha, desde donde se lo puede reportar o bloquear.
+      name.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        if (isPanelOpen()) return;
+        audio.play('click');
+        openPublicProfile(r.profileId, () => this.scene.isActive() && this.showRanking());
+      });
+    });
+  }
+
+  private row(i: number, rank: number, nickname: string, score: number, mine: boolean): Phaser.GameObjects.BitmapText {
+    const y = 98 + i * 20;
+    const color = mine ? UI_COLORS.yellow : UI_COLORS.white;
+    const name = addText(this, 258, y, `${rank}. ${nickname}`, { color });
+    this.rows.push(name, addText(this, 450, y, formatThousands(score), { color, origin: [1, 0] }));
+    return name;
+  }
+
+  private message(text: string): void {
+    this.rows.push(addText(this, 354, 136, text, { color: UI_COLORS.cream, origin: 0.5, align: 'center', maxWidth: 180 }));
+  }
+
+  private clearRows(): void {
+    this.rows.forEach((r) => r.destroy());
+    this.rows = [];
   }
 }

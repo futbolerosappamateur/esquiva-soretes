@@ -21,6 +21,9 @@ export interface EspecialResult {
   coins: number;
 }
 
+/** Lo que cuenta una escena al terminar: además, los segundos que duró. */
+export type EspecialRunSource = EspecialResult & { time: number };
+
 export interface EspecialOutcome {
   newStars: number;
   newRecord: boolean;

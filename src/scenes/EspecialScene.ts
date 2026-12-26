@@ -3,7 +3,7 @@ import { audio } from '../audio/AudioManager';
 import { DEPTH, GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import { TEXTS2 } from '../config/texts';
-import { applyEspecialResult, type EspecialOutcome, type EspecialResult } from '../core/especiales';
+import { applyEspecialResult, type EspecialOutcome, type EspecialRunSource } from '../core/especiales';
 import { formatThousands } from '../core/math';
 import { creditCoins } from '../core/progress';
 import { saveStore } from '../core/save';
@@ -11,6 +11,8 @@ import { especialById, type EspecialDef } from '../data/especiales';
 import { isTouchPrimary } from '../input/device';
 import { InputController } from '../input/InputController';
 import { TouchControls } from '../input/TouchControls';
+import { online } from '../social/onlineSession';
+import { submissionLabel } from '../social/submissionLabel';
 import { Button } from '../ui/Button';
 import { ButtonMenu } from '../ui/ButtonMenu';
 import { addPanel } from '../ui/Panel';
@@ -66,6 +68,8 @@ export abstract class EspecialScene extends Phaser.Scene {
   private def: EspecialDef | null = null;
   private from: EspecialData['from'];
   private outcome: (EspecialOutcome & { score: number }) | null = null;
+  /** Con un perfil online, el envío de esta vuelta a la cuenta. */
+  private onlineRunId: string | null = null;
 
   init(data: EspecialData): void {
     this.def = especialById(data?.especial);
@@ -79,7 +83,7 @@ export abstract class EspecialScene extends Phaser.Scene {
   protected abstract starImage(x: number, y: number): Phaser.GameObjects.Image;
 
   protected startSpecial(): void {
-    Object.assign(this, { state: 'intro', clock: 0, rest: 0, jumpAsked: false, pauseBox: [], outcome: null });
+    Object.assign(this, { state: 'intro', clock: 0, rest: 0, jumpAsked: false, pauseBox: [], outcome: null, onlineRunId: null });
     this.controls = new InputController(this);
     // Los controles táctiles se pensaron para una escena que no se mueve: acá van pegados a la pantalla.
     const before = this.children.length;
@@ -188,7 +192,7 @@ export abstract class EspecialScene extends Phaser.Scene {
   }
 
   /** Terminó la vuelta. En la campaña se guarda acá mismo, aunque se cierre el juego antes del cartel. */
-  protected end(result: EspecialResult): void {
+  protected end(result: EspecialRunSource): void {
     this.state = 'end';
     this.clock = 0;
     const { def } = this;
@@ -196,14 +200,13 @@ export abstract class EspecialScene extends Phaser.Scene {
     // Los dedos ya no manejan: ahora tocan los botones.
     this.touch.setShown(false);
     this.touch.destroy();
-    // La billetera de un perfil en línea la lleva el servidor, que todavía no conoce los especiales.
-    const pays = saveStore.activeProfile().online === null;
     this.outcome = saveStore.update((s) => {
       const o = applyEspecialResult(s, def.id, result);
-      if (!pays) o.coins = 0;
       if (o.coins > 0) creditCoins(s, o.coins);
       return { ...o, score: result.won ? result.score : 0 };
     });
+    // En un perfil online manda el servidor: valida la vuelta, paga y la pone en el ranking.
+    this.onlineRunId = online.reportEspecial(def.id, result);
   }
 
   protected showResult({ title, color, stars, detail, y }: ResultText): void {
@@ -230,6 +233,17 @@ export abstract class EspecialScene extends Phaser.Scene {
     const o = this.outcome;
     const line = [o && o.score > 0 ? `${t.score} ${formatThousands(o.score)}` : '', o?.newRecord ? t.newRecord : '', o && o.coins > 0 ? `+${o.coins} ${t.coins}` : ''].filter(Boolean).join(' · ');
     addText(this, cx, y + 23, line, { ...TOP, color: UI_COLORS.yellow });
+    // El estado del envío, pegado al cartel (se actualiza solo cuando contesta el servidor).
+    const statusY = y > 190 ? y - 69 : y + 69;
+    const strip = addPanel(this, cx, statusY, 360, 18, DEPTH.overlay + 2).setScrollFactor(0);
+    const status = addText(this, cx, statusY, '', TOP);
+    const refresh = () => {
+      const label = submissionLabel(this.onlineRunId, !!o && o.score > 0);
+      strip.setVisible(label !== null);
+      status.setText(label?.text ?? '').setTint(label?.color ?? UI_COLORS.gray);
+    };
+    refresh();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, online.on(refresh));
     if (o?.newRecord) this.time.delayedCall(900, () => audio.play('record'));
     const { menu } = this.choices(y + 43, [t.go, () => this.leave()], [t.again, () => this.again()], () => this.leave());
     if (stars === 0) menu.focus(1, false);
