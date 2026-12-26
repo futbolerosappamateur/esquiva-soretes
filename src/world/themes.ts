@@ -80,4 +80,18 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x8fd0f2,
   },
+  palermo: {
+    id: 'palermo',
+    name: 'PALERMO',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 3 },
+      { variant: 1, weight: 2 },
+      { variant: 2, weight: 3 },
+    ],
+    skyColor: 0x8fd0f2,
+  },
 };

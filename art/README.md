@@ -60,15 +60,16 @@ pedirlas.
 
 ### Las casas
 
-Las 66 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 88 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles y La Boca, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca y Palermo, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
 | --- | --- |
 | `casas.mjs` | Cada casa: la lista de sus partes, de adelante hacia atrás |
 | `boca.mjs` | Las de La Boca, con lo suyo: chapa acanalada, balcones y escaleras de madera, ropa tendida y cosas del puerto |
+| `palermo.mjs` | Las de Palermo: hormigón, listones de madera, jardín vertical, bicis, cactus, neón y murales |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -269,6 +270,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | --- | --- |
 | `vecinos.mjs` | Las 15 personas de todos los barrios: medidas, ropa, lo que llevan y sus poses |
 | `boca.mjs` | Las 6 que sólo andan por La Boca |
+| `palermo.mjs` | Las 6 que sólo andan por Palermo |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |

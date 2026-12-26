@@ -13,11 +13,12 @@ import { generar } from '../plastilina/exportar.mjs';
 import { noise, smooth } from '../plastilina/plastilina.mjs';
 import { BOCA } from './boca.mjs';
 import { CASAS as COMUNES } from './casas.mjs';
+import { PALERMO } from './palermo.mjs';
 import { atNight } from './noche.mjs';
 import { H, Y } from './piezas.mjs';
 
 /** Todas. Las nuevas van al final: el lugar en la lista decide el amasado de cada una. */
-const CASAS = { ...COMUNES, ...BOCA };
+const CASAS = { ...COMUNES, ...BOCA, ...PALERMO };
 
 /** Las casas, apenas más apagadas que lo que pasa en la vereda: que resalten el pibe y los soretes. */
 const CALM = 0.88;

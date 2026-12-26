@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -93,6 +93,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-puerto', 'paredon-azul-oro'],
     billboardWall: 'paredon-chapas',
     postcard: ['conventillo-amarillo', 'cantina', 'conventillo-escalera', 'casa-azul-oro'],
+  },
+  // Casas recicladas llenas de plantas, murales, cafecitos, bicis y negocios para perros.
+  palermo: {
+    start: ['esquina-placita', 'esquina-confiteria'],
+    end: ['esquina-flores', 'esquina-teatro'],
+    homes: ['casa-reciclada', 'edificio-vidrio', 'casa-chicle', 'jardin-vertical', 'loft', 'casa-bici', 'palacete', 'edificio-selva', 'casa-santa-rita'],
+    shops: ['cafecito', 'perruneria', 'vivero', 'boutique', 'hamburguesas', 'bicicleteria', 'zapatillas', 'jugos', 'heladeria', 'libreria'],
+    shopRatio: 1,
+    walls: ['paredon-salchicha', 'paredon-colibri'],
+    billboardWall: 'paredon-hormigon',
+    postcard: ['casa-reciclada', 'cafecito', 'jardin-vertical', 'casa-chicle'],
   },
 };
 
