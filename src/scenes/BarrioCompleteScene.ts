@@ -6,7 +6,7 @@ import { TEXTS2 } from '../config/texts';
 import { barrioStars } from '../core/progress';
 import { saveStore } from '../core/save';
 import { getBarrio } from '../data/campaign';
-import { especialOf } from '../data/especiales';
+import { especialesOf } from '../data/especiales';
 import { ANIM } from '../graphics/animations';
 import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
 import { heightOf, standUp } from '../graphics/people';
@@ -70,7 +70,7 @@ export class BarrioCompleteScene extends Phaser.Scene {
     }
 
     // Antes de volver al mapa puede sonar el teléfono: el nivel especial del barrio.
-    const especial = especialOf(this.barrioId);
+    const [especial] = especialesOf(this.barrioId);
     const leave = () => {
       if (especial) this.scene.start(SCENES.LLAMADA, { especial: especial.id, from: 'llamada' });
       else this.scene.start(SCENES.WORLD_MAP, { focus: this.barrioId });

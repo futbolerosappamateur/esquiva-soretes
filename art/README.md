@@ -483,6 +483,12 @@ cada 320 unidades), los muelles con sus carteles, los barcos y lo que flota. Se 
 `public/assets/picado`: los cinco pibes en todas sus poses, la calle (se repite cada 320 unidades),
 las mochilas, la pelota limpia y embarrada, y lo dibujado con tiza. Se ve con `?prueba=picado`.
 
+### La Paloma Reina
+
+`npm run reina` (con `--rapido`, un borrador) modela con `scripts/reina` lo de la pelea final, en
+`public/assets/reina`: la Reina y quien la enfrenta en todas sus poses, la bandada, la plaza, el
+Obelisco, las bombuchas y los enchastres. Se ve con `?prueba=reina`.
+
 ### La carrera
 
 `npm run carrera` (con `--rapido`, un borrador) modela con `scripts/carrera` lo de ese nivel, en
@@ -1007,5 +1013,5 @@ con su hoja, `source/pibe-sheet.png`.
 
 ### Los dibujos de los niveles especiales
 
-`npm run especiales` arma `public/assets/especiales`: la moto, el paseaperros, el limpiavidrios, la cupecita de la carrera, el bote y el pibe del picado (los mismos modelos
+`npm run especiales` arma `public/assets/especiales`: la moto, el paseaperros, el limpiavidrios, la cupecita de la carrera, el bote, el pibe del picado y la Paloma Reina (los mismos modelos
 de sus niveles) para el mapa y la pantalla del barrio, y el teléfono de la llamada en tres cuadros.

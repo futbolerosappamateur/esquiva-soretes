@@ -7,7 +7,7 @@ import { TEXTS2 } from '../config/texts';
 import { especialProgress, especialRanking } from '../core/especiales';
 import { formatThousands } from '../core/math';
 import { saveStore } from '../core/save';
-import { ESPECIALES, especialById, type EspecialDef } from '../data/especiales';
+import { ESPECIALES, especialById, especialesOf, type EspecialDef } from '../data/especiales';
 import { ICON_FRAMES, TEX } from '../graphics/keys';
 import { fitToTexture } from '../graphics/renderScale';
 import { addIcon } from '../graphics/textures/uiTextures';
@@ -29,10 +29,15 @@ export interface EspecialData {
   from?: 'llamada' | 'barrio';
 }
 
-/** A dónde se vuelve de un especial. */
+/** A dónde se vuelve de un especial. Tras una llamada, si el barrio tiene otro, vuelve a sonar el teléfono. */
 export function leaveEspecial(scene: Phaser.Scene, def: EspecialDef, from: EspecialData['from']): void {
-  if (from === 'barrio') scene.scene.start(SCENES.BARRIO, { barrioId: def.barrioId, especial: true });
-  else scene.scene.start(SCENES.WORLD_MAP, { focus: def.barrioId });
+  if (from === 'barrio') scene.scene.start(SCENES.BARRIO, { barrioId: def.barrioId, especial: def.id });
+  else {
+    const all = especialesOf(def.barrioId);
+    const next = all[all.indexOf(def) + 1];
+    if (next) scene.scene.start(SCENES.LLAMADA, { especial: next.id, from: 'llamada' });
+    else scene.scene.start(SCENES.WORLD_MAP, { focus: def.barrioId });
+  }
 }
 
 /**

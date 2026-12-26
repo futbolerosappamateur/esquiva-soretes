@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { COIN_TUNING, ESPECIAL_TUNING } from '../src/config/balance';
 import { applyEspecialResult, especialProgress, especialRanking, isEspecialUnlocked } from '../src/core/especiales';
 import { applyLevelResult, createDefaultSave, ensureBarrio, isBarrioCompleted, isBarrioUnlocked, migrateSave, type SaveData } from '../src/core/progress';
-import { getBarrio, nextBarrio } from '../src/data/campaign';
-import { ESPECIALES, especialOf } from '../src/data/especiales';
+import { BARRIOS, getBarrio, nextBarrio } from '../src/data/campaign';
+import { ESPECIALES, especialesOf } from '../src/data/especiales';
 
 /** Un guardado con ese barrio recién completado. */
 function finished(barrioId: string): SaveData {
@@ -15,15 +15,19 @@ function finished(barrioId: string): SaveData {
 const RUN = { won: true, stars: 2, score: 3000, coins: 30 };
 
 describe('los niveles especiales', () => {
-  it('hay uno distinto por barrio, en barrios que se juegan', () => {
-    expect(new Set(ESPECIALES.map((e) => e.barrioId)).size).toBe(ESPECIALES.length);
+  it('hay al menos uno por barrio de los que se juegan, y la pelea final va en el último', () => {
+    const playable = BARRIOS.filter((b) => b.levels.length > 0);
+    for (const b of playable) expect(especialesOf(b.id).length, b.id).toBeGreaterThan(0);
+    // La pantalla del barrio y el mapa muestran hasta dos.
+    for (const b of playable) expect(especialesOf(b.id).length, b.id).toBeLessThan(3);
+    expect(especialesOf(playable[playable.length - 1].id)[1]?.id).toBe('reina');
     for (const e of ESPECIALES) expect(getBarrio(e.barrioId)?.levels.length, e.id).toBeGreaterThan(0);
-    expect(especialOf('san-telmo')?.id).toBe('paseaperros');
-    expect(especialOf('la-boca')?.id).toBe('bote');
-    expect(especialOf('villa-lugano')?.id).toBe('carrera');
-    expect(especialOf('palermo')?.id).toBe('moto');
-    expect(especialOf('monserrat')?.id).toBe('limpiavidrios');
-    expect(especialOf('versalles')?.id).toBe('picado');
+    expect(especialesOf('san-telmo').map((e) => e.id)).toEqual(['paseaperros']);
+    expect(especialesOf('la-boca').map((e) => e.id)).toEqual(['bote']);
+    expect(especialesOf('villa-lugano').map((e) => e.id)).toEqual(['carrera', 'reina']);
+    expect(especialesOf('palermo').map((e) => e.id)).toEqual(['moto']);
+    expect(especialesOf('monserrat').map((e) => e.id)).toEqual(['limpiavidrios']);
+    expect(especialesOf('versalles').map((e) => e.id)).toEqual(['picado']);
   });
 
   it('se abren al completar su barrio, y no antes', () => {

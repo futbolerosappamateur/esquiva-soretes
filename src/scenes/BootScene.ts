@@ -128,6 +128,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'bote' && testing) return [SCENES.BOTE];
     // ?prueba=picado: el partidito en el pasaje Aguaribay (ídem).
     if (debugFlags.test === 'picado' && testing) return [SCENES.PICADO];
+    // ?prueba=reina: la pelea final, contra la Paloma Reina (ídem).
+    if (debugFlags.test === 'reina' && testing) return [SCENES.REINA];
     // ?prueba=carrera: la carrera de autos de Villa Lugano (ídem).
     if (debugFlags.test === 'carrera' && testing) return [SCENES.CARRERA];
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
