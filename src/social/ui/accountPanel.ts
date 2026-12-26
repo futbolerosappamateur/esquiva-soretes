@@ -2,12 +2,13 @@ import { formatTime } from '../../core/LevelClock';
 import { formatThousands } from '../../core/math';
 import { BARRIOS, getBarrio } from '../../data/campaign';
 import { CHARACTERS, getCharacter, isPlayable } from '../../data/characters';
+import { especialById, ESPECIALES } from '../../data/especiales';
 import { saveStore } from '../../core/save';
 import { AVATARS, DEFAULT_AVATAR_ID } from '../avatars';
 import { toSocialError } from '../backend';
 import { cleanNicknameInput, nicknameProblem } from '../nicknameRules';
 import { online, type ProfileChanges } from '../onlineSession';
-import type { HistoryEntry, PersonalRecord, ProfileState, PublicProfile, Visibility } from '../types';
+import type { EspecialHistoryEntry, HistoryEntry, PersonalRecord, ProfileState, PublicProfile, Visibility } from '../types';
 import { showAvatar } from './avatarImages';
 import { busy, button, checkbox, field, h, maskEmail, messageLine, textInput } from './dom';
 import { errorText, OT } from './onlineTexts';
@@ -80,6 +81,10 @@ function levelLabel(levelId: string): string {
   }
   return levelId.toUpperCase();
 }
+
+const especialLabel = (id: string): string => especialById(id)?.name ?? id.toUpperCase();
+/** Tres estrellas, con las ganadas llenas (y dicho con palabras, para quien no las ve). */
+const starsCell = (n: number): HTMLElement => h('span', { class: 'es-stars', text: '★'.repeat(n) + '☆'.repeat(3 - n), attrs: { role: 'img', 'aria-label': OT.starsOf(n) } });
 
 function badgeLabel(id: string): string {
   if (id.startsWith('char:')) return `DESBLOQUEÓ A ${getCharacter(id.slice(5)).name}`;
@@ -551,7 +556,10 @@ function showHistory(st: ProfileState, tab: 'runs' | 'records'): void {
   renderPanel([title(`${OT.historyTitle} · ${st.profile.nickname}`), tabs, content, actions(button(OT.back, () => showProfiles()))], () => showProfiles());
   const fail = (err: unknown) => content.replaceChildren(text(errorText(toSocialError(err).code), 'es-error'));
   if (tab === 'runs') online.history(st.profile.id).then((runs) => content.replaceChildren(runsTable(runs)), fail);
-  else online.personalRecords(st.profile.id).then((recs) => content.replaceChildren(recordsTable(recs)), fail);
+  else online.personalRecords(st.profile.id).then((recs) => {
+      const especiales = especialesTable(st.especiales ?? {});
+      content.replaceChildren(...(recs.length || !especiales ? [recordsTable(recs)] : []), ...(especiales ? [especiales] : []));
+    }, fail);
 }
 
 function runStatus(r: HistoryEntry): [string, string] {
@@ -563,6 +571,12 @@ function runStatus(r: HistoryEntry): [string, string] {
   if (r.official) return [OT.status.official, 'es-tag es-tag-green'];
   return [OT.status.valid, 'es-tag es-tag-blue'];
 }
+
+/** En una vuelta de un especial no se elige personaje: en ese lugar van las estrellas. */
+const especialCells = (r: EspecialHistoryEntry): HTMLElement[] => [
+  h('td', {}, `${especialLabel(r.especialId)} `, h('span', { class: 'es-tag es-tag-orange', text: OT.especialTag })),
+  h('td', {}, r.completed ? starsCell(r.stars) : '-'),
+];
 
 function runsTable(runs: HistoryEntry[]): HTMLElement {
   if (!runs.length) return text(OT.noRuns);
@@ -579,8 +593,7 @@ function runsTable(runs: HistoryEntry[]): HTMLElement {
           'tr',
           {},
           h('td', { text: dateOf(r.playedAt) }),
-          h('td', { text: levelLabel(r.levelId) + (r.mode === 'timeTrial' ? ` · ${OT.timeTrial}` : '') }),
-          h('td', { text: getCharacter(r.characterId).name }),
+          ...('especialId' in r ? especialCells(r) : [h('td', { text: levelLabel(r.levelId) + (r.mode === 'timeTrial' ? ` · ${OT.timeTrial}` : '') }), h('td', { text: getCharacter(r.characterId).name })]),
           h('td', { class: 'es-num', text: formatTime(r.timeMs) }),
           h('td', { class: 'es-num', text: formatThousands(r.score) }),
           h('td', {}, h('span', { class: cls, text: label })),
@@ -619,6 +632,25 @@ function recordsTable(recs: PersonalRecord[]): HTMLElement {
           ),
         ),
       ),
+    ),
+  );
+}
+
+/** Lo mejor en cada nivel especial jugado, en el orden de la lista (null, si no jugó ninguno). */
+function especialesTable(done: NonNullable<ProfileState['especiales']>): HTMLElement | null {
+  const played = ESPECIALES.filter((e) => (done[e.id]?.plays ?? 0) > 0);
+  if (!played.length) return null;
+  return h(
+    'table',
+    { class: 'es-table' },
+    h('thead', {}, h('tr', {}, ...[OT.especiales, OT.colStars, OT.bestScore, OT.colPlays].map((c) => h('th', { text: c })))),
+    h(
+      'tbody',
+      {},
+      ...played.map(({ id, name }) => {
+        const { won, stars, bestScore, plays } = done[id];
+        return h('tr', {}, h('td', { text: name }), h('td', {}, starsCell(stars)), h('td', { class: 'es-num', text: won ? formatThousands(bestScore) : '-' }), h('td', { class: 'es-num', text: String(plays) }));
+      }),
     ),
   );
 }

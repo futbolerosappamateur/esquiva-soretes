@@ -8,7 +8,7 @@ import { ESPECIALES, especialById } from '../../src/data/especiales';
 import { SocialError, type AuthUser, type SocialBackend } from '../../src/social/backend';
 import { OnlineSession } from '../../src/social/onlineSession';
 import { computeEspecialRules, maxEspecialScore } from '../../src/social/rules/especialRules';
-import type { EspecialLeaderboard, EspecialRunResult, ProfileState } from '../../src/social/types';
+import type { EspecialLeaderboard, EspecialRunResult, HistoryEntry, ProfileState } from '../../src/social/types';
 import { errorOf, SupabaseTestDb } from './pgliteSupabase';
 
 /**
@@ -161,6 +161,29 @@ describe('el servidor y las vueltas de los especiales', () => {
     await db.rpc(null, 'set_account_ban', { p_account: beto.uid, p_banned: true }, 'service_role');
     expect(await list()).toEqual([[1, ana.nick, 3500], [2, dani.nick, 3500]]);
     expect((await race(cata, 4600)).rank).toBeNull();
+  });
+
+  it('salen en el historial, mezcladas por fecha con las partidas comunes, y sólo las propias', async () => {
+    const p = await newPlayer('la-boca');
+    const other = await newPlayer('la-boca');
+    await submit(other, report());
+    const history = (limit = 30) => db.rpc<HistoryEntry[]>(p.uid, 'get_my_runs', { p_profile: p.id, p_limit: limit });
+    expect(await history()).toEqual([]);
+    await submit(p, report({ stars: 3, score: 3050, coins: 4 }));
+    // Una partida común, con lo justo para la base, entre las dos vueltas.
+    await db.sql(
+      `insert into public.runs (profile_id, account_id, client_run_id, nickname, level_id, barrio_id, mode, character_id, completed, time_ms, score, assisted, source, status, official, played_at)
+       values ($1, $2, 'comun-0001', $3, 'la-boca-1', 'la-boca', 'normal', 'player_default', true, 60000, 900, false, 'game', 'valid', true, now())`,
+      [p.id, p.uid, p.nick],
+    );
+    await submit(p, report({ won: false, stars: 0, score: 0 }));
+    const all = await history();
+    expect(all.map((r) => ('especialId' in r ? r.especialId : r.levelId))).toEqual(['bote', 'la-boca-1', 'bote']);
+    expect(all[0]).toMatchObject({ completed: false, score: 0, official: false, status: 'valid' });
+    expect(all[2]).toMatchObject({ especialId: 'bote', completed: true, stars: 3, coins: 4, score: 3050, timeMs: 60_000, official: true, source: 'game' });
+    expect((await history(2)).map((r) => r.runId)).toEqual(all.slice(0, 2).map((r) => r.runId));
+    expect(await errorOf(db.rpc(other.uid, 'get_my_runs', { p_profile: p.id }))).toBe('profile_not_found');
+    expect(await errorOf(db.rpc(null, 'get_my_runs', { p_profile: p.id }))).toMatch(/permission denied/);
   });
 
   it('al importar un perfil local vienen sus especiales, recortados a lo posible y sin entrar al ranking', async () => {
