@@ -5,7 +5,7 @@ import { PAL } from '../../config/palette';
 import { RNG } from '../../core/rng';
 import { mix, shade } from '../color';
 import { measureText } from '../fontData';
-import { gameFont } from '../BitmapFontBuilder';
+import { gameFont } from '../gameFont';
 import { displayScaleOf } from '../renderScale';
 import { hiResTexture } from './uiTextures';
 

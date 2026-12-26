@@ -20,6 +20,12 @@ export interface HouseArt {
 
 export const HOUSES = art as unknown as Record<string, HouseArt>;
 
+/** El archivo de una casa, en el detalle pedido (píxeles por unidad). De noche es otro dibujo, con las luces prendidas. */
+export const houseFile = (id: string, night: boolean, scale: number): string => `assets/fachadas/${id}${night ? '-noche' : ''}@${scale}.webp`;
+
+/** Las que se ven al abrir el menú, para pedirlas antes de que llegue el juego (cuáles son lo decide la calle del menú: hay una prueba). */
+export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kiosco'];
+
 /** Alto de todos los dibujos: lo que se ve arriba de la vereda, más un margen por el temblor de la cámara. */
 export const HOUSE_HEIGHT = 132;
 

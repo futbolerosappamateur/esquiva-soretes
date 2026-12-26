@@ -3,9 +3,9 @@
  * hojas en public/assets/characters (zapatillas limpias, una sucia y las dos
  * sucias) con los nombres de cuadro del juego, y un retrato para elegirlo.
  *
- * Los retratos se bajan al abrir el juego; las hojas, sólo las del personaje
- * elegido (ver graphics/characterTextures.ts). A quien no esté en estas listas
- * lo dibuja el código (graphics/characterLooks.ts).
+ * Se bajan los retratos de todos, pero las hojas sólo del personaje elegido
+ * (ver graphics/characterTextures.ts). A quien no esté en estas listas lo dibuja
+ * el código (graphics/characterLooks.ts).
  */
 
 /** Los que vienen de láminas dibujadas (scripts/sprites → npm run sprites). */

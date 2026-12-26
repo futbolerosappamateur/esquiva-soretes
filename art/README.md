@@ -129,8 +129,10 @@ por detrás.
 La plantilla `source/urbanos/graficos-1.png` (árboles, faroles, tachos y
 soretes) se separa con `npm run urbanos` (`scripts/urbanos/urbanos.json` dice
 dónde está cada uno, su tamaño en el juego y, en los faroles, dónde está la
-luz). Sale en dos atlas: `public/assets/urbanos/urbanos` (la vereda: se baja
-antes del nivel) y `frente` (las copas de primer plano: se bajan después).
+luz). Sale en dos atlas `.webp` (hace falta Python con Pillow):
+`public/assets/urbanos/urbanos` (la vereda: se baja al abrir el juego, porque
+está en el menú) y `frente` (las copas de primer plano: se bajan durante el
+nivel).
 
 - **Árboles de la vereda** (4): van en los lugares de los árboles de siempre,
   con la misma colisión. Son más grandes que los provisionales (5 a 6 m), así
@@ -673,9 +675,10 @@ cuadro, anotadas en `src/data/playerArt.ts`.
 
 **Se baja sólo el elegido.** Las tres hojas de un personaje (zapatillas
 limpias, una sucia y las dos sucias) pesan entre 370 y 550 KB en ×4. Al abrir el
-juego se bajan los retratos de todos y las hojas de uno solo; al quedarse un
-momento sobre otro en la pantalla de elegir, las suyas se van adelantando. Si no
-llegan, ese personaje se ve pixelado y se juega igual
+juego se baja sólo la limpia del elegido; mientras se mira el menú, los retratos
+de todos y sus otras dos hojas. Al quedarse un momento sobre otro en la pantalla
+de elegir, las de ese se van adelantando. Si no llegan, ese personaje se ve
+pixelado y se juega igual
 (`src/graphics/characterTextures.ts`).
 
 ### Los que se modelan por programa

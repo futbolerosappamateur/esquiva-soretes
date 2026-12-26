@@ -1,7 +1,7 @@
 // Separa la plantilla de objetos de la vereda (árboles, faroles, tachos y
 // soretes, art/source/urbanos/graficos-1.png) en un atlas para el juego.
 //
-//   npm run urbanos            → public/assets/urbanos/urbanos.png|json y src/data/urbanArt.json
+//   npm run urbanos            → public/assets/urbanos/urbanos.webp|json y src/data/urbanArt.json
 //   npm run urbanos -- --debug → además, art/debug/urbanos.png (todos sobre gris, con sus puntos de apoyo)
 //
 // Cada objeto se recorta de su caja (scripts/urbanos/urbanos.json), se limpia
@@ -16,10 +16,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escribirWebp } from '../plastilina/webp.mjs';
 import { bbox, blank, cleanAlpha, crop, dilate, erode, fill, keepMain, load, over, pack, phaserAtlas, save, softBlur } from '../vehiculos/imagen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEBUG = process.argv.includes('--debug');
+/** Calidad de los .webp: a simple vista, iguales a la plantilla, con la tercera parte de lo que pesan en .png. */
+const QUALITY = 90;
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/urbanos/urbanos.json'), 'utf8'));
 const src = load(path.join(ROOT, cfg.source));
 
@@ -166,10 +169,11 @@ fs.mkdirSync(outDir, { recursive: true });
 const packed = {};
 for (const name of [...new Set(frames.map((f) => f.atlas))]) {
   const { atlas, rects } = pack(frames.filter((f) => f.atlas === name), 2048, 2);
-  save(atlas, path.join(outDir, `${name}.png`));
-  fs.writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify(phaserAtlas(`${name}.png`, atlas, rects, 1)));
+  const out = path.join(outDir, `${name}.webp`);
+  escribirWebp([{ img: atlas, out, quality: QUALITY }]);
+  fs.writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify(phaserAtlas(`${name}.webp`, atlas, rects, 1)));
   packed[name] = { atlas, rects };
-  const kb = Math.round(fs.statSync(path.join(outDir, `${name}.png`)).size / 1024);
+  const kb = Math.round(fs.statSync(out).size / 1024);
   console.log(`atlas ${name}: ${atlas.w}×${atlas.h} (${kb} KB)`);
 }
 fs.writeFileSync(path.join(ROOT, cfg.dataFile), JSON.stringify({ note: 'Generado por scripts/urbanos/convert-urbanos.mjs: no editar a mano.', items }, null, 1) + '\n');

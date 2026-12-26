@@ -8,7 +8,7 @@ import { toSocialError } from '../backend';
 import { cleanNicknameInput, nicknameProblem } from '../nicknameRules';
 import { online, type ProfileChanges } from '../onlineSession';
 import type { HistoryEntry, PersonalRecord, ProfileState, PublicProfile, Visibility } from '../types';
-import { avatarUrl } from './avatarImages';
+import { showAvatar } from './avatarImages';
 import { busy, button, checkbox, field, h, maskEmail, messageLine, textInput } from './dom';
 import { errorText, OT } from './onlineTexts';
 import { closePanel, openPanel, renderPanel } from './overlay';
@@ -68,7 +68,9 @@ const closeButton = () => button(OT.close, () => closePanel());
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function avatarImg(id: string, cls = 'es-avatar es-avatar-small'): HTMLImageElement {
-  return h('img', { class: cls, attrs: { src: avatarUrl(id), alt: '', draggable: 'false' } });
+  const img = h('img', { class: cls, attrs: { alt: '', draggable: 'false' } });
+  showAvatar(img, id);
+  return img;
 }
 
 function levelLabel(levelId: string): string {

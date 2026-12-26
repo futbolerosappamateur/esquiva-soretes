@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { atlasData } from '../assets/atlasData';
 import { DEPTH } from '../config/constants';
 import { ANIMAL_ART, ANIMAL_PPU, ANIMAL_TUNING, ANIMAL_VARIANT_BY_ID, animalArtUrl, animalMixFor, forcedVariants, type AnimalSpecies } from '../data/animals';
 import { addShadow } from '../graphics/shadow';
@@ -13,7 +14,7 @@ export function loadAnimalArt(scene: Phaser.Scene, variants: Iterable<string>): 
     const art = ANIMAL_ART[id];
     if (!art || scene.textures.exists(art.key)) continue;
     const url = animalArtUrl(art);
-    scene.load.atlas(art.key, url.png, url.json);
+    scene.load.atlas(art.key, url.png, atlasData(url.json));
     n++;
   }
   return n;

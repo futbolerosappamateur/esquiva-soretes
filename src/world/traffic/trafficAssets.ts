@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { atlasData } from '../../assets/atlasData';
 import { URBAN_KEYS, urbanAtlasUrl } from '../../data/urban';
 
 /**
@@ -11,6 +12,6 @@ export function queueUrbanAtlas(scene: Phaser.Scene, name: 'urbanos' | 'frente')
   const key = URBAN_KEYS[name];
   if (scene.textures.exists(key)) return false;
   const url = urbanAtlasUrl(name);
-  scene.load.atlas(key, url.png, url.json);
+  scene.load.atlas(key, url.image, atlasData(url.atlas));
   return true;
 }

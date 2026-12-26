@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { applyArt, queueArt } from '../assets/AssetLoader';
+import { prefetcher } from '../assets/prefetch';
 import { audio } from '../audio/AudioManager';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
@@ -18,13 +20,14 @@ import { CHARACTERS, isPlayable, statBars, type CharacterDef } from '../data/cha
 import { portraitKey } from '../data/playerArt';
 import { ITEMS, type ItemId } from '../data/shop';
 import { ANIM } from '../graphics/animations';
-import { ensureCharacterPreview, prefetchCharacter } from '../graphics/characterTextures';
+import { characterFiles, ensureCharacterPreview } from '../graphics/characterTextures';
 import { ICON_FRAMES } from '../graphics/keys';
 import { addIcon, addPanelImage } from '../graphics/textures/uiTextures';
 import { PLAYER_FRAME } from '../graphics/textures/playerTextures';
 import { fitToTexture } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
 import { Button } from '../ui/Button';
+import { showSlowLoading } from '../ui/slowLoading';
 import { addText } from '../ui/text';
 import { isTouchPrimary } from '../input/device';
 import { uniqueKeyEvents } from '../input/keyEvents';
@@ -57,6 +60,8 @@ export class CharacterSelectScene extends Phaser.Scene {
   private cells: { frame: Phaser.GameObjects.Image; sprite: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image }[] = [];
   private detail: Phaser.GameObjects.GameObject[] = [];
   private prefetch?: Phaser.Time.TimerEvent;
+  /** Ya está entrando al nivel: los toques de más no vuelven a empezar el fundido. */
+  private leaving = false;
   private playButton!: Button;
   private coinText!: Phaser.GameObjects.BitmapText;
   private coinIcon!: Phaser.GameObjects.Image;
@@ -72,10 +77,17 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.mode = data?.mode ?? 'normal';
     this.cells = [];
     this.detail = [];
+    this.leaving = false;
+  }
+
+  preload(): void {
+    queueArt(this, 'portraits');
+    showSlowLoading(this);
   }
 
   create(): void {
     const t = TEXTS2.character;
+    applyArt(this, 'portraits');
     // Quien ya había juntado las monedas de un personaje lo encuentra destrabado al entrar.
     saveStore.update((s) => void checkCharacterUnlocks(s));
     this.cameras.main.setBackgroundColor('#2a1d33');
@@ -296,7 +308,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     }
 
     this.prefetch?.remove(false);
-    if (unlocked) this.prefetch = this.time.delayedCall(PREFETCH_DELAY, () => prefetchCharacter(c.id));
+    if (unlocked) this.prefetch = this.time.delayedCall(PREFETCH_DELAY, () => void prefetcher.add(characterFiles(c.id)));
 
     this.playButton.setEnabled(unlocked);
     this.playButton.setText(unlocked ? t.play : c.unlock.kind === 'future' ? t.soon : t.locked);
@@ -309,12 +321,14 @@ export class CharacterSelectScene extends Phaser.Scene {
   }
 
   private confirm(): void {
+    if (this.leaving) return;
     const c = CHARACTERS[this.index];
     if (!this.isUnlocked(c)) {
       audio.play('lifeLost');
       this.tweens.add({ targets: this.cells[this.index].frame, x: '+=3', duration: 50, yoyo: true, repeat: 2 });
       return;
     }
+    this.leaving = true;
     saveStore.update((s) => (s.selectedCharacter = c.id));
     audio.play('start');
     this.cameras.main.fadeOut(240, 18, 12, 24);

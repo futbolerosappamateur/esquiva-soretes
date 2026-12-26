@@ -3,7 +3,7 @@ import { packStrip, PixelCanvas } from '../PixelCanvas';
 import { ICON_FRAMES, TEX, UI_FRAMES } from '../keys';
 import { PAL } from '../../config/palette';
 import { hexToRgb } from '../color';
-import { gameFont } from '../BitmapFontBuilder';
+import { gameFont } from '../gameFont';
 import { applySmoothFilter } from '../../assets/AssetLoader';
 import { ASSET_SCALE, fitToTexture } from '../renderScale';
 
@@ -120,7 +120,6 @@ export function generateUiTextures(textures: Phaser.Textures.TextureManager): vo
     { name: UI_FRAMES.flag, canvas: flagIcon() },
     { name: UI_FRAMES.fullscreen, canvas: fullscreenIcon() },
   ]);
-  drawLogo(textures);
   drawMascotSheet(textures);
   drawCursor(textures);
   drawHdIcons(textures);
@@ -380,8 +379,12 @@ function dripPath(ctx: CanvasRenderingContext2D, d: { x: number; len: number }, 
   ctx.closePath();
 }
 
-/** Logo con letras gordas, degradé, contorno, sombra y (en SORETES) chorreado. */
-function drawLogo(textures: Phaser.Textures.TextureManager): void {
+/**
+ * El logo de antes, con letras gordas, degradé, contorno, sombra y (en SORETES) chorreado. Lleva
+ * trabajo y casi nunca se ve: se dibuja recién si el de plastilina no llegó (scenes/MenuScene.ts).
+ */
+export function ensureLogo(textures: Phaser.Textures.TextureManager): void {
+  if (textures.exists(TEX.logo)) return;
   const { w: W, h: H } = LOGO_SIZE;
   hiResTexture(textures, TEX.logo, W, H, (ctx) => {
     ctx.font = gameFont(100);

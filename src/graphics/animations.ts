@@ -34,18 +34,19 @@ function maker(anims: Phaser.Animations.AnimationManager): Make {
 }
 
 /**
- * Animaciones del protagonista. Se vuelven a crear cada vez que cambia el
- * personaje elegido, porque sus hojas de sprites se regeneran.
+ * Animaciones del protagonista, de las hojas que estén (en el menú, sólo la
+ * limpia). Se vuelven a crear cada vez que cambian: con otro personaje o al
+ * llegar las embarradas.
  */
-export function createPlayerAnimations(anims: Phaser.Animations.AnimationManager, textures?: Phaser.Textures.TextureManager): void {
+export function createPlayerAnimations(anims: Phaser.Animations.AnimationManager, textures: Phaser.Textures.TextureManager): void {
   const make = maker(anims);
   // Ciclos de caminar y correr: 4 cuadros en el arte provisional; el definitivo trae los que
   // tenga (de 3 a 8, seguidos desde walk0). La velocidad se ajusta a la cantidad de cuadros para
   // que el paso dure lo mismo.
   const cycle = (tex: string, base: string): string[] => {
-    const t = textures?.exists(tex) ? textures.get(tex) : null;
+    const t = textures.get(tex);
     const out: string[] = [];
-    for (let i = 0; t?.has(`${base}${i}`); i++) out.push(`${base}${i}`);
+    for (let i = 0; t.has(`${base}${i}`); i++) out.push(`${base}${i}`);
     return out.length ? out : [0, 1, 2, 3].map((i) => `${base}${i}`);
   };
   // Velocidad de la corrida. Si el arte dice cuánto avanza el personaje en una vuelta (meta.cycles
@@ -69,11 +70,11 @@ export function createPlayerAnimations(anims: Phaser.Animations.AnimationManager
   };
   const ordered = (tex: string, name: 'walk' | 'run'): string[] => {
     const order = cycleMeta(textures, tex, name)?.order;
-    const t = textures?.exists(tex) ? textures.get(tex) : null;
-    return order?.length && order.every((frame) => t?.has(frame)) ? order : cycle(tex, name);
+    return order?.length && order.every((frame) => textures.get(tex).has(frame)) ? order : cycle(tex, name);
   };
   for (let dirt = 0; dirt < 3; dirt++) {
     const tex = TEX.player(dirt);
+    if (!textures.exists(tex)) continue;
     const walk = ordered(tex, 'walk');
     const run = ordered(tex, 'run');
     make(ANIM.player(dirt, 'idle'), tex, ['idle0', 'idle0', 'idle1', 'idle1', 'idle0', 'blink', 'idle0', 'idle1', 'idle1', 'idle0'], 4);
@@ -93,8 +94,8 @@ export interface CycleMeta {
   order?: string[];
 }
 
-export function cycleMeta(textures: Phaser.Textures.TextureManager | undefined, tex: string, name: 'walk' | 'run'): CycleMeta | null {
-  if (!textures?.exists(tex)) return null;
+export function cycleMeta(textures: Phaser.Textures.TextureManager, tex: string, name: 'walk' | 'run'): CycleMeta | null {
+  if (!textures.exists(tex)) return null;
   const meta = (textures.get(tex).customData as { meta?: { cycles?: Record<string, Record<string, unknown>> } } | undefined)?.meta;
   const raw = meta?.cycles?.[name];
   if (!raw) return null;
@@ -104,14 +105,12 @@ export function cycleMeta(textures: Phaser.Textures.TextureManager | undefined, 
 }
 
 /** Unidades que avanza el personaje en una vuelta de un ciclo, si su arte lo declara (o null). */
-export function cycleDistance(textures: Phaser.Textures.TextureManager | undefined, tex: string, name: 'walk' | 'run'): number | null {
+export function cycleDistance(textures: Phaser.Textures.TextureManager, tex: string, name: 'walk' | 'run'): number | null {
   return cycleMeta(textures, tex, name)?.distance ?? null;
 }
 
 export function createAnimations(anims: Phaser.Animations.AnimationManager): void {
   const make = maker(anims);
-  createPlayerAnimations(anims);
-
   make(ANIM.pigeonPeck, TEX.pigeon, ['peck0', 'peck0', 'peck1', 'peck0', 'peck1', 'peck0', 'peck0', 'peck0'], 5);
   make(ANIM.pigeonFly, TEX.pigeon, ['fly0', 'fly1'], 14);
   make(ANIM.walker, TEX.npcWalker, ['walk0', 'walk1'], 4);

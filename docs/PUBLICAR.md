@@ -13,8 +13,9 @@ npm run sitio
 ```
 
 Genera `dist-sitio/` (no se sube al repositorio): la portada en la raíz y el juego compilado en
-`demo/`. Incluye un `.htaccess` que comprime el código del juego (de 1,6 MB a 0,5 MB) y ordena
-la caché del navegador.
+`demo/`. Incluye los `.htaccess` que comprimen el código del juego (de 2,1 MB a 0,5 MB) y ordenan
+la caché del navegador. Los dibujos del juego se guardan un año, porque se piden con la versión de
+su carpeta (`?v=…`): al publicar arte nuevo cambia la versión y se ve enseguida.
 
 ## Subirlo (Plesk)
 

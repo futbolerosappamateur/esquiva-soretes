@@ -1,11 +1,14 @@
 /**
  * Manifiesto de gráficos definitivos.
  *
- * Hoy está vacío: todos los gráficos son provisionales y se generan por
- * código. Cuando lleguen las ilustraciones, alcanza con agregar entradas acá
- * (con la MISMA clave de textura y los mismos nombres de frame que usa el
- * juego, ver graphics/keys.ts) y copiar los archivos a /public/assets.
- * BootScene los carga y reemplaza al gráfico provisional; la lógica no cambia.
+ * Cada entrada reemplaza a un gráfico provisional (los que genera el código, ver
+ * graphics/textures): lleva la MISMA clave de textura y los mismos nombres de
+ * frame que usa el juego (graphics/keys.ts) y su archivo está en /public/assets.
+ * La lógica no cambia, y si un archivo falta queda el provisional.
+ *
+ * `group` dice cuándo hace falta. Al abrir el juego se baja sólo lo del menú; el
+ * resto se va trayendo mientras se lo mira (assets/prefetch.ts) y cada escena
+ * pide lo suyo en su preload (queueArt y applyArt, en assets/AssetLoader.ts).
  *
  * Formatos admitidos (PNG con fondo transparente):
  *  - image:       una imagen suelta (fachadas, autos, etc.).
@@ -38,7 +41,19 @@ export interface AnimDef {
   repeat?: number;
 }
 
+/**
+ * Cuándo hace falta cada dibujo:
+ *  - 'menu':      se ve en el menú (o en lo que se abre encima). Es lo único que
+ *                 se espera para abrir el juego: acá, cada archivo de más es demora.
+ *  - 'portraits': los retratos, para elegir personaje.
+ *  - 'people':    los vecinos y los perros (en el menú salen a pasear cuando llegan).
+ *  - 'level':     lo que sólo se ve jugando.
+ */
+export const ART_GROUPS = ['menu', 'portraits', 'people', 'level'] as const;
+export type ArtGroup = (typeof ART_GROUPS)[number];
+
 interface BaseEntry {
+  group: ArtGroup;
   key: string;
   url: string;
   origin?: Origin;
@@ -62,6 +77,7 @@ export type AssetEntry =
 /** Retrato de un personaje (ilustración grande, en una sola versión): apoyado en el borde de abajo. */
 const characterPortrait = (look: string): AssetEntry => ({
   kind: 'image',
+  group: 'portraits',
   key: portraitKey(look),
   url: `assets/characters/${look}-portrait.webp`,
   origin: { x: 0.5, y: 1 },
@@ -76,19 +92,19 @@ const characterPortrait = (look: string): AssetEntry => ({
 const groundArt = (): AssetEntry[] => {
   const scale = detectArtScale([4, 6]);
   const url = (name: string, ext = 'webp') => `assets/suelo/${name}@${scale}.${ext}`;
-  const image = (key: string, name: string): AssetEntry => ({ kind: 'image', key, url: url(name), smooth: true, displayScale: 1 / scale });
+  const image = (group: ArtGroup, key: string, name: string): AssetEntry => ({ kind: 'image', group, key, url: url(name), smooth: true, displayScale: 1 / scale });
   // La escala de los atlas viene en su .json.
-  const atlas = (key: string, name: string): AssetEntry => ({ kind: 'atlas', key, url: url(name), atlasUrl: url(name, 'json'), smooth: true });
+  const atlas = (group: ArtGroup, key: string, name: string): AssetEntry => ({ kind: 'atlas', group, key, url: url(name), atlasUrl: url(name, 'json'), smooth: true });
   return [
-    image(TEX.claySidewalk, 'vereda'),
-    image(TEX.clayStreet, 'calle'),
-    image(TEX.crossingRoad, 'cruce'),
-    image(TEX.crossStreet, 'final'),
-    atlas(TEX.decals, 'detalles'),
-    atlas(TEX.looseTile, 'floja'),
-    atlas(TEX.leafPile, 'hojas'),
-    image(TEX.leafCover, 'hojas-tapa'),
-    atlas(TEX.claySquash, 'pisados'),
+    image('menu', TEX.claySidewalk, 'vereda'),
+    image('menu', TEX.clayStreet, 'calle'),
+    atlas('menu', TEX.decals, 'detalles'),
+    atlas('menu', TEX.looseTile, 'floja'),
+    atlas('menu', TEX.leafPile, 'hojas'),
+    image('menu', TEX.leafCover, 'hojas-tapa'),
+    image('level', TEX.crossingRoad, 'cruce'),
+    image('level', TEX.crossStreet, 'final'),
+    atlas('level', TEX.claySquash, 'pisados'),
   ];
 };
 
@@ -98,16 +114,16 @@ const groundArt = (): AssetEntry[] => {
  */
 const skyArt = (): AssetEntry[] => {
   const scale = detectArtScale([4, 6]);
-  const sky = (kind: SkyKind, name: string): AssetEntry => ({ kind: 'image', key: TEX.claySky(kind), url: `assets/cielo/${name}.webp`, smooth: true, displayScale: 1 / 2 });
-  const city = (key: string, name: string): AssetEntry => ({ kind: 'image', key, url: `assets/cielo/${name}@${scale}.webp`, smooth: true, displayScale: 1 / scale });
+  const sky = (group: ArtGroup, kind: SkyKind, name: string): AssetEntry => ({ kind: 'image', group, key: TEX.claySky(kind), url: `assets/cielo/${name}.webp`, smooth: true, displayScale: 1 / 2 });
+  const city = (group: ArtGroup, key: string, name: string): AssetEntry => ({ kind: 'image', group, key, url: `assets/cielo/${name}@${scale}.webp`, smooth: true, displayScale: 1 / scale });
   return [
-    sky('day', 'dia'),
-    sky('dusk', 'atardecer'),
-    sky('night', 'noche'),
-    sky('overcast', 'nublado'),
-    city(TEX.clayCity, 'ciudad'),
-    city(TEX.clayCityNight, 'ciudad-noche'),
-    { kind: 'atlas', key: TEX.claySkyThings, url: `assets/cielo/cosas@${scale}.webp`, atlasUrl: `assets/cielo/cosas@${scale}.json`, smooth: true },
+    sky('menu', 'day', 'dia'),
+    sky('level', 'dusk', 'atardecer'),
+    sky('level', 'night', 'noche'),
+    sky('level', 'overcast', 'nublado'),
+    city('menu', TEX.clayCity, 'ciudad'),
+    city('level', TEX.clayCityNight, 'ciudad-noche'),
+    { kind: 'atlas', group: 'menu', key: TEX.claySkyThings, url: `assets/cielo/cosas@${scale}.webp`, atlasUrl: `assets/cielo/cosas@${scale}.json`, smooth: true },
   ];
 };
 
@@ -120,27 +136,28 @@ const skyArt = (): AssetEntry[] => {
  */
 const objectArt = (): AssetEntry[] => {
   const scale = detectArtScale([4, 6]);
-  const atlas = (key: string, name: string): AssetEntry => ({ kind: 'atlas', key, url: `assets/objetos/${name}@${scale}.webp`, atlasUrl: `assets/objetos/${name}@${scale}.json`, smooth: true });
+  const atlas = (group: ArtGroup, key: string, name: string): AssetEntry => ({ kind: 'atlas', group, key, url: `assets/objetos/${name}@${scale}.webp`, atlasUrl: `assets/objetos/${name}@${scale}.json`, smooth: true });
   return [
-    atlas(TEX.clayIcons, 'iconos'),
-    atlas(TEX.clayControls, 'controles'),
-    atlas(TEX.fx, 'efectos'),
-    { ...atlas(TEX.stink, 'olor'), anims: [STINK_WAVE] },
-    { ...atlas(TEX.fly, 'moscas'), anims: [FLY_BUZZ] },
-    { kind: 'image', key: TEX.plaf, url: `assets/objetos/plaf@${scale}.webp`, smooth: true, displayScale: 1 / scale },
-    { ...atlas(TEX.coin, 'monedas'), anims: [COIN_SPIN] },
-    atlas(TEX.litter, 'basura'),
-    atlas(TEX.clayProps, 'calle'),
-    atlas(TEX.signals, 'semaforos'),
-    atlas(TEX.hudSignal, 'peatonal'),
-    atlas(TEX.clayCross, 'cruces'),
+    atlas('menu', TEX.clayIcons, 'iconos'),
+    // Con los controles viene el botón de pantalla completa, que está en el menú del celular.
+    atlas('menu', TEX.clayControls, 'controles'),
+    atlas('menu', TEX.fx, 'efectos'),
+    { ...atlas('menu', TEX.stink, 'olor'), anims: [STINK_WAVE] },
+    { ...atlas('menu', TEX.fly, 'moscas'), anims: [FLY_BUZZ] },
+    atlas('menu', TEX.clayProps, 'calle'),
+    { kind: 'image', group: 'level', key: TEX.plaf, url: `assets/objetos/plaf@${scale}.webp`, smooth: true, displayScale: 1 / scale },
+    { ...atlas('level', TEX.coin, 'monedas'), anims: [COIN_SPIN] },
+    atlas('level', TEX.litter, 'basura'),
+    atlas('level', TEX.signals, 'semaforos'),
+    atlas('level', TEX.hudSignal, 'peatonal'),
+    atlas('level', TEX.clayCross, 'cruces'),
   ];
 };
 
 /** Carteleras de plastilina (npm run carteleras): los marcos y los avisos de la casa. Sin esto, no hay carteleras. */
 const billboardArt = (): AssetEntry[] => {
   const scale = detectArtScale([4, 6]);
-  const atlas = (key: string, name: string): AssetEntry => ({ kind: 'atlas', key, url: `assets/carteleras/${name}@${scale}.webp`, atlasUrl: `assets/carteleras/${name}@${scale}.json`, smooth: true });
+  const atlas = (key: string, name: string): AssetEntry => ({ kind: 'atlas', group: 'level', key, url: `assets/carteleras/${name}@${scale}.webp`, atlasUrl: `assets/carteleras/${name}@${scale}.json`, smooth: true });
   return [atlas(TEX.adFrames, 'marcos'), atlas(TEX.ads('2x1'), 'avisos-2x1'), atlas(TEX.ads('2x3'), 'avisos-2x3')];
 };
 
@@ -150,7 +167,7 @@ const billboardArt = (): AssetEntry[] => {
  */
 const peopleArt = (): AssetEntry[] => {
   const scale = detectArtScale([4, 6]);
-  return PEOPLE_ATLASES.map(({ key, file, anims }) => ({ kind: 'atlas', key, url: `assets/gente/${file}@${scale}.webp`, atlasUrl: `assets/gente/${file}@${scale}.json`, smooth: true, anims }));
+  return PEOPLE_ATLASES.map(({ key, file, anims }) => ({ kind: 'atlas', group: 'people', key, url: `assets/gente/${file}@${scale}.webp`, atlasUrl: `assets/gente/${file}@${scale}.json`, smooth: true, anims }));
 };
 
 export const ASSET_MANIFEST: AssetEntry[] = [
@@ -159,21 +176,21 @@ export const ASSET_MANIFEST: AssetEntry[] = [
   // La escala (104 u de alto en el menú) y el filtro suave vienen en el .json del atlas.
   {
     kind: 'atlas',
+    group: 'menu',
     key: 'logo-capas',
     url: 'assets/ui/logo-capas.webp',
     atlasUrl: 'assets/ui/logo-capas.json',
     smooth: true,
   },
-  // Los personajes, para elegirlos.
   ...PORTRAIT_LOOKS.map(characterPortrait),
-  ...groundArt(),
   ...skyArt(),
   ...objectArt(),
+  ...groundArt(),
   ...billboardArt(),
   ...peopleArt(),
   // Ejemplos (descomentar cuando existan los archivos):
-  // { kind: 'image', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },
-  // { kind: 'spritesheet', key: 'poops', url: 'assets/poops.png', frameWidth: 32, frameHeight: 32, frames: ['pile', 'log', 'nuggets', 'squash', 'giant', 'giant-squash', 'camo'] },
+  // { kind: 'image', group: 'level', key: 'facade-casa-rosa', url: 'assets/facades/casa-rosa.png', origin: { x: 0, y: 1 } },
+  // { kind: 'spritesheet', group: 'menu', key: 'poops', url: 'assets/poops.png', frameWidth: 32, frameHeight: 32, frames: ['pile', 'log', 'nuggets', 'squash', 'giant', 'giant-squash', 'camo'] },
 ];
 
 /** Prefijo temporal con el que se cargan los archivos antes de reemplazar al provisional. */
