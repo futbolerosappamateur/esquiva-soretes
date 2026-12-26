@@ -477,6 +477,12 @@ los rayos sueltos (`rayos`) puestos encima de cada una. Se ve con `?prueba=moto`
 `public/assets/bote`: el bote con su botero en volumen, el agua, la ribera y la orilla (se repiten
 cada 320 unidades), los muelles con sus carteles, los barcos y lo que flota. Se ve con `?prueba=bote`.
 
+### El picado
+
+`npm run picado` (con `--rapido`, un borrador) modela con `scripts/picado` lo de ese nivel, en
+`public/assets/picado`: los cinco pibes en todas sus poses, la calle (se repite cada 320 unidades),
+las mochilas, la pelota limpia y embarrada, y lo dibujado con tiza. Se ve con `?prueba=picado`.
+
 ### La carrera
 
 `npm run carrera` (con `--rapido`, un borrador) modela con `scripts/carrera` lo de ese nivel, en
@@ -1001,5 +1007,5 @@ con su hoja, `source/pibe-sheet.png`.
 
 ### Los dibujos de los niveles especiales
 
-`npm run especiales` arma `public/assets/especiales`: la moto, el paseaperros, el limpiavidrios , la cupecita de la carrera y el bote (los mismos modelos
+`npm run especiales` arma `public/assets/especiales`: la moto, el paseaperros, el limpiavidrios, la cupecita de la carrera, el bote y el pibe del picado (los mismos modelos
 de sus niveles) para el mapa y la pantalla del barrio, y el teléfono de la llamada en tres cuadros.

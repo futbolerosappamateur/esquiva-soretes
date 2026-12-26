@@ -8,11 +8,15 @@ import { CUADROS as MOTO } from '../moto/repartidor.mjs';
 import { CUADROS as LIMPIA } from '../limpiavidrios/limpiador.mjs';
 import { CUADROS as BOTE } from '../bote/bote.mjs';
 import { COLORES, cupecita } from '../carrera/autos.mjs';
+import { PIBES, pelota } from '../picado/pibes.mjs';
 import { RETRATOS } from '../gente/jugables.mjs';
 import { muneco } from '../gente/muneco.mjs';
 
 /** El paseaperros, con uno de los suyos. */
 const PASEA = [64, 66, 24, () => muneco(RETRATOS.paseador.look, RETRATOS.paseador.pose, RETRATOS.paseador.cosas)];
+
+/** El pibe del picado, dándole a la pelota. */
+const PICADO = [70, 62, 26, () => [...PIBES.yo.patea(), pelota(1, { x: 19, y: 9 })]];
 
 /** La cupecita de la carrera, de frente y un poco de costado. */
 const auto = () => sculpt(96, 82, cupecita(COLORES.jugador, 2.3), { ground: 60, cx: 48, tilt: 0.3 });
@@ -55,6 +59,7 @@ await generar({
       paseaperros: figura(PASEA),
       carrera: auto,
       bote: () => sculpt(112, 78, BOTE.rema1(), { ground: 56, cx: 56, tilt: 0.3 }),
+      picado: figura(PICADO),
       telefono0: telefono(0, 0),
       telefono1: telefono(6, 0.12),
       telefono2: telefono(6, -0.12),

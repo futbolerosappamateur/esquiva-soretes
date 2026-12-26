@@ -34,6 +34,7 @@
     "limpiavidrios": "node scripts/limpiavidrios/generar-limpiavidrios.mjs",
     "paseaperros": "node scripts/paseaperros/generar-paseaperros.mjs",
     "bote": "node scripts/bote/generar-bote.mjs",
+    "picado": "node scripts/picado/generar-picado.mjs",
     "carrera": "node scripts/carrera/generar-carrera.mjs",
     "moto": "node scripts/moto/generar-moto.mjs",
     "dificultad": "node scripts/dificultad.mjs"

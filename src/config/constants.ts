@@ -43,6 +43,8 @@ export const SCENES = {
   CARRERA: 'Carrera',
   /** Prueba del nivel del bote (?prueba=bote). */
   BOTE: 'Bote',
+  /** Prueba del nivel del picado (?prueba=picado). */
+  PICADO: 'Picado',
   /** Alguien llama para pedir un nivel especial. */
   LLAMADA: 'Llamada',
 } as const;

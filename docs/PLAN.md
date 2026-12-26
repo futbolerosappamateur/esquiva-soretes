@@ -442,6 +442,24 @@ El quinto especial, de La Boca: `?prueba=bote` (en desarrollo o con `&debug`) o,
 - Mecánica en `src/bote`, escena en `src/scenes/BoteScene.ts` y arte en `scripts/bote`
   (`npm run bote`). Las casas y los vecinos son los de La Boca.
 
+## Nivel especial: el picado (26 de diciembre de 2026)
+
+El sexto especial, de Versalles: `?prueba=picado` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-picado`.
+
+- Un partidito en el pasaje Aguaribay, con dos mochilas de arco: hay que meter 5 goles en 90 s, antes
+  de que llamen a comer. Después de cada gol el reloj se para y se saca de atrás.
+- La pelota se lleva pegada al pie. Los tres del otro equipo avisan (un signo de admiración) antes
+  de tirarse a barrer: cambiando de rumbo ahí, pasan de largo. Si la sacan, la revolean para atrás.
+- Con saltar se patea. Derecho, el arquero la ataja casi siempre; con arriba o abajo va a ese palo
+  haciendo comba. Sin la pelota, el mismo botón es un pique.
+- Los soretes hacen resbalar y embarran la pelota, que anda más lenta por 5 s.
+- Cada tanto gritan «¡auto!»: se para el partido (los goles no valen) y hay que irse a la vereda. El
+  auto pincha la pelota si queda en la calle; un vecino tira otra. Nadie sale lastimado: es un susto.
+- Estrellas: ganar, con 30 s de resto, y sin sustos.
+- Mecánica en `src/picado`, escena en `src/scenes/PicadoScene.ts` y arte en `scripts/picado`
+  (`npm run picado`). Las camisetas son inventadas. Las casas son las de Versalles.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -487,7 +505,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Uno por barrio (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca. Para sumar
+- Uno por barrio (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -498,6 +516,6 @@ mano. Falta que la vea andando.
 - Online (26 de diciembre): ranking global de cada especial y monedas para los perfiles con cuenta,
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql` y la última de reglas.
-- Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera` y
-  `?prueba=llamada-bote`, en desarrollo o con `?debug`.
+- Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
+  `?prueba=llamada-bote` y `?prueba=llamada-picado`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.
