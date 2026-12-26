@@ -82,8 +82,11 @@ export abstract class EspecialScene extends Phaser.Scene {
   /** La estrella del resultado, sin ubicar. */
   protected abstract starImage(x: number, y: number): Phaser.GameObjects.Image;
 
-  /** `stick` en false: con los dedos no hay joystick, sólo el botón. */
-  protected startSpecial(stick = true): void {
+  /** Para el que tenga algo más que frenar (la comparsa, la música). */
+  protected onPause(_paused: boolean): void {}
+
+  /** `stick` en false: con los dedos no hay joystick, sólo el botón; 'pausa': ni siquiera el botón. */
+  protected startSpecial(stick: boolean | 'pausa' = true): void {
     Object.assign(this, { state: 'intro', clock: 0, rest: 0, jumpAsked: false, pauseBox: [], outcome: null, onlineRunId: null });
     this.controls = new InputController(this);
     // Los controles táctiles se pensaron para una escena que no se mueve: acá van pegados a la pantalla.
@@ -164,6 +167,7 @@ export abstract class EspecialScene extends Phaser.Scene {
     audio.play('pause');
     audio.setDucked(true);
     this.tweens.pauseAll();
+    this.onPause(true);
     this.pauseBox = [
       addPanel(this, GAME_WIDTH / 2, 130, 330, 70, DEPTH.overlay + 2).setScrollFactor(0),
       addText(this, GAME_WIDTH / 2, 118, T.paused, { ...TOP, scale: 2, color: 0xffd23f }),
@@ -183,6 +187,7 @@ export abstract class EspecialScene extends Phaser.Scene {
     audio.setDucked(false);
     this.controls.reset();
     this.state = 'ride';
+    this.onPause(false);
   }
 
   /** En la prueba suelta, ENTER o tocar: seguir después de la pausa, u otra vuelta al terminar. */

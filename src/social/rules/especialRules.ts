@@ -9,6 +9,7 @@ import { MOTO } from '../../moto/motoTuning';
 import { PASEO } from '../../paseaperros/paseoTuning';
 import { PICADO } from '../../picado/picadoTuning';
 import { GATO } from '../../gato/gatoTuning';
+import { COMPARSA, SONG_SECS } from '../../comparsa/comparsaTuning';
 import { BARRILETE } from '../../barrilete/barrileteTuning';
 import { REINA } from '../../reina/reinaTuning';
 
@@ -117,6 +118,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: Math.ceil(BARRILETE.legs * 1.5),
     // El camino más corto posible, siempre a la velocidad de la llegada.
     minTimeMs: Math.floor(((BARRILETE.legs * Math.min(...Object.values(BARRILETE.leg)) + BARRILETE.tail) / BARRILETE.speed[1]) * 1000),
+  }),
+  comparsa: () => ({
+    // Llegar y tocar todo justo. El tema dura siempre lo mismo.
+    basePoints: COMPARSA.points.arrive + COMPARSA.points.rhythm,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: COMPARSA.coins,
+    minTimeMs: Math.floor(SONG_SECS * 1000) - 1,
   }),
   reina: () => ({
     basePoints: 800 + REINA.hp * 100,

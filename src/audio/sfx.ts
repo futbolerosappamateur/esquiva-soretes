@@ -47,7 +47,11 @@ export type SfxName =
   | 'coo'
   | 'chirp'
   | 'squeak'
-  | 'rustle';
+  | 'rustle'
+  | 'drumHand'
+  | 'drumStick'
+  | 'drumCall'
+  | 'drumOff';
 
 type SfxFn = (s: SynthContext, param: number) => void;
 
@@ -74,6 +78,25 @@ export const SFX: Record<SfxName, SfxFn> = {
   },
   land: (s) => {
     noise(s, { dur: 0.07, vol: 0.16, filter: 'lowpass', freq: 600 });
+  },
+  /** El repique del jugador, con la mano (redondo) y con el palo (seco). `param` 1: justo a tiempo. */
+  drumHand: (s, exact) => {
+    tone(s, { type: 'sine', freq: 300, to: 205, dur: 0.17, vol: exact ? 0.34 : 0.24, attack: 0.002 });
+    noise(s, { dur: 0.03, vol: 0.1, filter: 'bandpass', freq: 1100, q: 1 });
+  },
+  drumStick: (s, exact) => {
+    tone(s, { type: 'sine', freq: 455, to: 345, dur: 0.11, vol: exact ? 0.27 : 0.19, attack: 0.002 });
+    noise(s, { dur: 0.026, vol: 0.2, filter: 'bandpass', freq: 2300, q: 1.2 });
+  },
+  /** El del jefe, que llama: más agudo. `param` 1: con el palo. */
+  drumCall: (s, stick) => {
+    tone(s, { type: 'sine', freq: stick ? 640 : 480, to: stick ? 500 : 360, dur: 0.12, vol: 0.24, attack: 0.002 });
+    noise(s, { dur: 0.025, vol: 0.16, filter: 'bandpass', freq: stick ? 2900 : 1700, q: 1.2 });
+  },
+  /** Un golpe fuera de lugar: el parche apagado. */
+  drumOff: (s) => {
+    tone(s, { type: 'triangle', freq: 120, to: 88, dur: 0.09, vol: 0.16, attack: 0.002 });
+    noise(s, { dur: 0.05, vol: 0.09, filter: 'lowpass', freq: 420 });
   },
   splat: (s) => {
     // "¡SPLORCH!": ruido pastoso que baja + golpe grave.

@@ -51,6 +51,8 @@ export const SCENES = {
   GATO: 'Gato',
   /** Prueba del nivel de volar (?prueba=barrilete). */
   BARRILETE: 'Barrilete',
+  /** Prueba del nivel de tocar el tambor (?prueba=comparsa). */
+  COMPARSA: 'Comparsa',
   /** Alguien llama para pedir un nivel especial. */
   LLAMADA: 'Llamada',
 } as const;
