@@ -23,9 +23,11 @@ const OWN: Own = { walker: ['vecina'], lady: ['lady'], tourist: ['tourist'] };
 /** Los propios de un barrio (caminan a cualquier velocidad) y a quiénes les toca primero ahí. */
 const LA_BOCA: readonly LocalLook[] = ['hincha', 'turista-mapa', 'tanguera', 'pintor', 'tanguero', 'pescador'];
 const PALERMO: readonly LocalLook[] = ['corredora', 'barbudo', 'upa', 'disenadora', 'yoga', 'plantas'];
+const LUGANO: readonly LocalLook[] = ['mecanica', 'acordeonista', 'chipera', 'albanil', 'futbolera', 'aviadora'];
 const LOCAL: Record<string, { looks: readonly LocalLook[]; own: Partial<Own> }> = {
   'la-boca': { looks: LA_BOCA, own: { walker: LA_BOCA, lady: ['lady', 'vecina'], tourist: [...LA_BOCA, 'tourist'] } },
   palermo: { looks: PALERMO, own: { walker: PALERMO, lady: ['lady', 'vecina'], tourist: [...PALERMO, 'tourist'] } },
+  'villa-lugano': { looks: LUGANO, own: { walker: LUGANO, lady: ['lady', 'vecina'], tourist: [...LUGANO, 'tourist'] } },
 };
 
 const castOf = (barrioId = '') => {

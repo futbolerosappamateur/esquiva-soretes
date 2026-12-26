@@ -13,10 +13,11 @@ import { palma, pico } from './cosas.mjs';
 import { perro, PERROS, zancada } from './perros.mjs';
 import { BOCA } from './boca.mjs';
 import { GENTE as COMUNES } from './vecinos.mjs';
+import { LUGANO } from './lugano.mjs';
 import { PALERMO } from './palermo.mjs';
 
 /** Los de todos los barrios y los que sólo andan por el suyo. */
-const GENTE = { ...COMUNES, ...BOCA, ...PALERMO };
+const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO };
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;

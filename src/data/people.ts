@@ -40,6 +40,7 @@ export const WALKERS = ['walker', 'lady', 'tourist', 'vecina', 'abuelo', 'mate',
 export const LOCAL_WALKERS = {
   'la-boca': ['hincha', 'pintor', 'tanguera', 'tanguero', 'pescador', 'turista-mapa'],
   palermo: ['corredora', 'barbudo', 'upa', 'disenadora', 'yoga', 'plantas'],
+  'villa-lugano': ['mecanica', 'chipera', 'acordeonista', 'futbolera', 'albanil', 'aviadora'],
 } as const;
 export type LocalLook = (typeof LOCAL_WALKERS)[keyof typeof LOCAL_WALKERS][number];
 export type WalkerLook = (typeof WALKERS)[number] | LocalLook;

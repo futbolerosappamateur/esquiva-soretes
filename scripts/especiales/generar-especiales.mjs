@@ -6,6 +6,11 @@ import { ball, box, join, model, poly, within } from '../plastilina/formas.mjs';
 import { hex } from '../plastilina/plastilina.mjs';
 import { CUADROS as MOTO } from '../moto/repartidor.mjs';
 import { CUADROS as LIMPIA } from '../limpiavidrios/limpiador.mjs';
+import { RETRATOS } from '../gente/jugables.mjs';
+import { muneco } from '../gente/muneco.mjs';
+
+/** El paseaperros, con uno de los suyos. */
+const PASEA = [64, 66, 24, () => muneco(RETRATOS.paseador.look, RETRATOS.paseador.pose, RETRATOS.paseador.cosas)];
 
 const figura = ([w, h, cx, make]) => () => sculpt(w, h, make(), { ground: h - 2, cx });
 
@@ -42,6 +47,7 @@ await generar({
     dibujos: {
       moto: figura(MOTO.anda0),
       limpiavidrios: figura(LIMPIA.saluda),
+      paseaperros: figura(PASEA),
       telefono0: telefono(0, 0),
       telefono1: telefono(6, 0.12),
       telefono2: telefono(6, -0.12),

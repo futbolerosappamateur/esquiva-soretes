@@ -120,7 +120,7 @@ describe('reglas cargadas desde el código', () => {
              (select count(*)::int from public.game_characters where starter) as starters,
              (select count(*)::int from public.game_achievements) as achievements,
              (select count(*)::int from public.game_avatars) as avatars`);
-    expect(counts).toEqual({ levels: 15, playable: 8, starters: 4, achievements: 8, avatars: 12 });
+    expect(counts).toEqual({ levels: 18, playable: 8, starters: 4, achievements: 8, avatars: 12 });
     const [l1] = await db.sql<{ min_time_ms: number; max_score: number }>(`select min_time_ms, max_score from public.game_levels where id = 'san-telmo-1'`);
     expect(l1.min_time_ms).toBe(L1.minTimeMs);
     expect(l1.max_score).toBe(L1.maxScore);
@@ -171,7 +171,7 @@ describe('seguridad: RLS y permisos mínimos', () => {
     expect(await errorOf(db.as('authenticated', a.uid, 'select * from public.reports'))).toMatch(/permission denied/);
     expect(await errorOf(db.as('authenticated', a.uid, 'select * from public.game_banned_words'))).toMatch(/permission denied/);
     // Las reglas del juego son públicas.
-    expect(await db.as('anon', null, 'select id from public.game_levels')).toHaveLength(15);
+    expect(await db.as('anon', null, 'select id from public.game_levels')).toHaveLength(18);
   });
 
   it('funciones: invitados sólo rankings y perfiles públicos; nadie llama a las internas ni a moderación', async () => {

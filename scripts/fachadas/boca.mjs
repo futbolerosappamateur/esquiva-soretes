@@ -24,7 +24,7 @@ const canal = (x, step) => 0.95 * Math.cos((x / step) * Math.PI * 2);
  * Chapa acanalada pintada, de x0 a x1 y de u0 a u1. Se nota dónde empieza cada hoja, los clavos y
  * el óxido, que baja desde las juntas y sube desde la vereda.
  */
-function chapa(x0, x1, u0, u1, color, { seed = 1, step = 5.2, hoja = [31, 47], rust = 0.5, shape = null, ...more } = {}) {
+export function chapa(x0, x1, u0, u1, color, { seed = 1, step = 5.2, hoja = [31, 47], rust = 0.5, shape = null, ...more } = {}) {
   const base = rgb(color);
   const [dark, light, oxide] = [darker(base, 0.42), lighter(base, 0.34), hex('#a4532c')];
   const sheet = (x, y) => {
@@ -109,7 +109,7 @@ const PRENDAS = {
 };
 
 /** Una soga con ropa, de x0 a x1. `prendas`: [cuál, color, color de las rayas]. */
-function soga(x0, x1, u, prendas, seed = 1, s = 1) {
+export function soga(x0, x1, u, prendas, seed = 1, s = 1) {
   const sag = (x) => 2.6 * (1 - ((x - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 2);
   const each = (x1 - x0) / prendas.length;
   const line = Array.from({ length: 10 }, (_, i) => [lerp(x0, x1, i / 9), u - sag(lerp(x0, x1, i / 9))]);

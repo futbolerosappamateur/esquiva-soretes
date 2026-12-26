@@ -45,7 +45,8 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      respiro y su último termina más arriba que el del barrio anterior, sin llegar nunca al
      máximo, así queda lugar para los barrios que se sumen. San Telmo va de 0 a 0,70,
      Monserrat de 0,35 a 0,78 y Versalles de 0,39 a 0,84 (antes los tres llegaban a 0,92–0,98).
-     La Boca, desde el 25 de diciembre, de 0,42 a 0,89, y Palermo, de 0,44 a 0,92.
+     La Boca, desde el 25 de diciembre, de 0,42 a 0,89, Palermo, de 0,44 a 0,92, y
+     Villa Lugano, desde el 26, de 0,46 a 0,94.
      Un nivel puede fijar su propia dificultad en `src/data/campaign.ts`.
    - **Sube parejo dentro de cada nivel.** El generador lleva la cuenta de las "decisiones"
      (cada vez que hay que elegir por dónde pasar) y del esquive (cuánto hay que moverse en
@@ -128,12 +129,12 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - Las flores caídas son del color del árbol. Los niveles no cambiaron.
      - Ver "El piso" en `art/README.md`.
    - ✅ **Casas de plastilina** (25 de diciembre de 2026), también por programa
-     (`npm run fachadas`): 88 frentes a la escala realista, de día y de noche.
+     (`npm run fachadas`): 107 frentes a la escala realista, de día y de noche.
      - Cada barrio tiene los suyos: casonas, balcones y negocios en San Telmo; edificios, hotel y
        comercios en Monserrat; casas bajas con jardín, garages, ligustros y vecinos hinchas de
        Vélez en Versalles; conventillos de chapa, cantinas, tango y puerto en La Boca;
-       casas recicladas, murales, plantas, cafecitos y negocios para perros en Palermo. Las
-       esquinas se van turnando.
+       casas recicladas, murales, plantas, cafecitos y negocios para perros en Palermo;
+       monoblocks, casas a medio ampliar, talleres y cumbia en Villa Lugano. Las esquinas se van turnando.
      - Se ven en los niveles, en el menú y en la postal de cada barrio. Reemplazan a las
        pixeladas, que tenían puertas de la mitad del pibe.
      - Una casa no se repite hasta que pasan otras once. Los niveles no cambiaron.
@@ -148,10 +149,11 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
      colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
    - ✅ **La gente del barrio y los perros de plastilina** (25 de diciembre de 2026), también por
-     programa (`npm run gente`): 27 vecinos y 4 perros, con esqueleto. Seis sólo andan
+     programa (`npm run gente`): 33 vecinos y 4 perros, con esqueleto. Seis sólo andan
      por La Boca: hincha, pintor, tanguera, tanguero, pescador y turista con mapa. Y seis, por
      Palermo: corredora, barbudo con café, diseñadora con bolsas, la de yoga, el de las plantas y
-     la del perrito a upa.
+     la del perrito a upa. Y seis, por Villa Lugano: mecánica, chipera, acordeonista, futbolera,
+     albañil y la abuela aviadora.
      - Barren, saludan, riegan, caminan sin patinar y, si los chocás, se quejan con cara de enojo.
        Toby y los perros de los paseadores mueven la cola cuando están quietos.
      - Los adultos miden 1,7 m al lado del pibe, que mide 1,35.
@@ -350,6 +352,17 @@ reales** de quien juega.
 - **Al publicarlo** hay que aplicar la migración nueva de reglas (`…_game_rules.sql`): sin ella,
   el servidor no acepta los puntajes de sus niveles.
 
+## Villa Lugano (26 de diciembre de 2026)
+
+- **Va sexto en la campaña**, después de Palermo. Con él quedan jugables todos los barrios del lanzamiento.
+- **Tres recorridos con sus esquinas de verdad** (sacadas de OpenStreetMap): Murguiondo de Aquino a
+  Batlle y Ordóñez, de día; Chilavert de Cafayate a Larraya, de noche; y Soldado de la Frontera de
+  Guerrico a Uriburu, entre los monoblocks, en otoño.
+- **Ni un árbol y la vereda toda rota:** poca gente, y muchas baldosas flojas y soretes.
+- Las casas cuentan el barrio: monoblocks, casas a medio ampliar, talleres (por el Autódromo), chipá,
+  salteñas y cumbia; y una casita suiza y aviones, por sus comienzos. Nada copia marcas ni murales.
+- **Al publicarlo** hay que aplicar la migración nueva de reglas, como en Palermo.
+
 ## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
 
 La idea: que cada tanto toque un nivel con otra jugabilidad, a la manera de Battletoads. Por ahora
@@ -382,6 +395,21 @@ El segundo nivel especial, idea del dueño del juego: `?prueba=limpiavidrios` (e
   `scripts/limpiavidrios` (`npm run limpiavidrios`). Lo común con la moto (presentación, pausa,
   táctil y resultado) está en `src/scenes/EspecialScene.ts`: el próximo especial arranca de ahí.
 
+## Nivel especial: la jauría (26 de diciembre de 2026)
+
+El tercer especial, de San Telmo: `?prueba=paseaperros` (en desarrollo o con `&debug`) o, con la
+llamada, `?prueba=llamada-paseaperros`.
+
+- Se soltaron 18 perros en la plaza de la feria. Es una viborita: nunca se frena, cada perro que se
+  engancha se suma a la fila y va más rápido. Hay 80 s para juntarlos y llevarlos con los dueños.
+- Cruzarse con la propia fila es un enredo y se escapan tres; chocar un puesto suelta uno. Saltando
+  se pasa por arriba de los soretes y de los perros, no de los puestos.
+- La fila deja soretes frescos (pisarlos hace patinar), algunos perros disparan y, cada tanto, pasa
+  un gato y la jauría tira para ahí.
+- Estrellas: juntarlos a todos, con 22 s de sobra, y con una caída a lo sumo.
+- Mecánica en `src/paseaperros`, escena en `src/scenes/PaseaperrosScene.ts` y arte en
+  `scripts/paseaperros` (`npm run paseaperros`). El paseador y los perros son los del juego.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -407,7 +435,7 @@ Se pueden probar en cualquier nivel con `?rasgos=<barrio>` (por ejemplo,
 | Versalles | Casas bajas, muchos árboles, nadie apurado, muchos paseadores de perros y vecinas; hinchas de Vélez | Perros (muchos soretes) y vecinas regando | Jugable (faltan las esquinas) |
 | La Boca | Conventillos de chapa, turistas, vereda gastada, pocos árboles | Gente y vereda rota. Más adelante: turistas que se frenan a sacar fotos | Jugable, con sus esquinas de verdad: Del Valle Iberlucea, Necochea y Olavarría |
 | Palermo | Muchos paseadores con perros, palomas, vereda casi sana, casas recicladas y murales | Más adelante: la jauría deja soretes frescos | Jugable, con sus esquinas de verdad: Honduras, Thames y República Árabe Siria |
-| Lugano | Sin árboles, la vereda toda rota | Muchas baldosas flojas | Sin niveles |
+| Villa Lugano | Sin árboles, la vereda toda rota, monoblocks, talleres y cumbia | Muchas baldosas flojas | Jugable, con sus esquinas de verdad: Murguiondo, Chilavert y Soldado de la Frontera |
 
 ## Ideas para la publicidad en el juego
 
@@ -427,7 +455,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Uno por barrio (`src/data/especiales.ts`): limpiavidrios en Monserrat, moto en Palermo. Para sumar
+- Uno por barrio (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -437,5 +465,5 @@ mano. Falta que la vea andando.
   (`ESPECIAL_TUNING`); puntaje y récord propios, con ranking entre los perfiles del dispositivo.
 - Pendiente, necesita trabajo en el servidor: ranking en línea y monedas para los perfiles en línea
   (su billetera la lleva el servidor, así que por ahora no cobran).
-- Para probar: `?prueba=llamada` (moto) y `?prueba=llamada-limpiavidrios`, en desarrollo o con `?debug`.
+- Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios` y `?prueba=llamada-paseaperros`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

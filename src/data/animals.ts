@@ -262,6 +262,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.2,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2 },
   },
+  // Perros sueltos con ganas de correr, gatos de monoblock y lagartijas en los paredones.
+  'villa-lugano': {
+    per1000: { gato: 1.2, perro: 1.8, gorrion: 1.2, paloma: 0.6, rata: 0.4, lagartija: 0.6 },
+    chaseChance: 0.35,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.2 },
+  },
 };
 
 export const DEFAULT_ANIMAL_MIX: AnimalMix = {

@@ -17,7 +17,7 @@ const ALTOS = 98;
 // ================================================================== materiales
 
 /** Listones de madera parados, bien juntos. */
-const listones = (x0, u0, x1, u1, color, seed = 1, { step = 4.4, ...more } = {}) => ({
+export const listones = (x0, u0, x1, u1, color, seed = 1, { step = 4.4, ...more } = {}) => ({
   d: rect(x0, u0, x1, u1, 0.6),
   color: (x, y) => {
     const i = Math.floor((x - x0) / step);
@@ -31,7 +31,7 @@ const listones = (x0, u0, x1, u1, color, seed = 1, { step = 4.4, ...more } = {})
 });
 
 /** Hormigón a la vista: los paños del encofrado y sus agujeritos. */
-const hormigon = (x0, x1, u0, u1, seed = 1, color = '#b4b1aa', [pw, ph] = [48, 34]) => ({
+export const hormigon = (x0, x1, u0, u1, seed = 1, color = '#b4b1aa', [pw, ph] = [48, 34]) => ({
   d: rect(x0, u0, x1, u1, 0.4),
   color: (x, y) => mixColor(rgb(color), fbm(x, y, 14, 3, seed) > 0 ? [1, 1, 1] : [0.3, 0.3, 0.34], 0.3 * Math.abs(fbm(x, y, 14, 3, seed)) + 0.1 * smooth(0.25, 0.5, fbm(x * 3, y * 0.3, 9, 2, seed + 3))),
   h: (x, y) => {
@@ -59,7 +59,7 @@ const balconVidrio = (x0, x1, u, seed, { flowers = [], n = Math.round((x1 - x0) 
 // ================================================================== plantas y bicis
 
 /** Un cactus en su maceta. */
-function cactus(x, seed, { s = 1, color = '#e8e2d4', arms = true } = {}) {
+export function cactus(x, seed, { s = 1, color = '#e8e2d4', arms = true } = {}) {
   const base = 12 * s;
   const body = join(0.8, rod(x, base, x, base + 24 * s, 3.8 * s), ...(arms ? [rod(x + 3 * s, base + 9 * s, x + 8 * s, base + 10 * s, 2 * s), rod(x + 8 * s, base + 10 * s, x + 8 * s, base + 17 * s, 2.2 * s), rod(x - 3 * s, base + 13 * s, x - 7.4 * s, base + 14 * s, 1.8 * s), rod(x - 7.4 * s, base + 14 * s, x - 7.4 * s, base + 20 * s, 2 * s)] : []));
   return [
@@ -70,7 +70,7 @@ function cactus(x, seed, { s = 1, color = '#e8e2d4', arms = true } = {}) {
 }
 
 /** Una bici apoyada, de costado. `x` es el medio y `u`, dónde apoya. */
-function bici(x, u, { color = '#e8567a', s = 1, basket = true, seed = 1 } = {}) {
+export function bici(x, u, { color = '#e8567a', s = 1, basket = true, seed = 1 } = {}) {
   const [R, back, front] = [9.6 * s, x - 13.4 * s, x + 13.4 * s];
   const P = (dx, dy) => [x + dx * s, u + dy * s];
   const tube = (a, b, r = 1.05) => rod(...a, ...b, r * s);
@@ -102,7 +102,7 @@ const banco = (x0, x1, seed, color = '#c98d4e') => [
 ];
 
 /** Luz de neón con forma: brilla también de día. */
-const neon = (d, color) => ({ d, color: lighter(color, 0.08), tall: 1.8, bevel: 0.8, skin: 0, shine: 0.6, glow: 0.35, lit: lighter(color, 0.55), cast: 1.6 });
+export const neon = (d, color) => ({ d, color: lighter(color, 0.08), tall: 1.8, bevel: 0.8, skin: 0, shine: 0.6, glow: 0.35, lit: lighter(color, 0.55), cast: 1.6 });
 const corazon = (x, u, s) => {
   const p = Array.from({ length: 25 }, (_, i) => { const t = (i / 24) * Math.PI * 2; return [x + 0.95 * s * Math.sin(t) ** 3 * 8, u + s * 0.5 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; });
   return join(0, ...p.slice(1).map((q, i) => rod(...p[i], ...q, 0.8)));
