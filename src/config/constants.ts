@@ -33,6 +33,8 @@ export const SCENES = {
   TREE_TEST: 'TreeTest',
   /** Prueba de música: el tema en cada género (?prueba=musica). */
   MUSIC_TEST: 'MusicTest',
+  /** Prueba del nivel de la moto (?prueba=moto). */
+  MOTO: 'Moto',
 } as const;
 
 /**

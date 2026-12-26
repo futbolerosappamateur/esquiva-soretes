@@ -350,6 +350,22 @@ reales** de quien juega.
 - **Al publicarlo** hay que aplicar la migración nueva de reglas (`…_game_rules.sql`): sin ella,
   el servidor no acepta los puntajes de sus niveles.
 
+## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
+
+La idea: que cada tanto toque un nivel con otra jugabilidad, a la manera de Battletoads. Por ahora
+es **una sola prueba, fuera de la campaña**: `?prueba=moto` (en desarrollo o con `&debug`). No da
+monedas ni puntaje, y no toca la partida guardada.
+
+- Hay que llevar las pizzas a una puerta de Palermo antes de que se enfríen (80 s). La moto anda
+  sola y cada vez más rápido; se cambia de carril, se salta, se acelera y se frena.
+- Baches, soretes, conos, lomos de burro, zanjas con rampa, autos, bocacalles y perros. Lo grande
+  se avisa con un cartel antes de entrar en la pantalla. Las llamitas devuelven calor.
+- Chocar no termina la entrega: cuesta tiempo. Tres estrellas con 12 s de sobra y un golpe a lo sumo.
+- La mecánica está en `src/moto` (sin dibujo, con sus pruebas), los números en `motoTuning.ts`, la
+  escena en `src/scenes/MotoScene.ts` y el arte en `scripts/moto` (`npm run moto`).
+- **Falta decidir**, después de probarla: si va, cada cuántos niveles, si es obligatoria, qué
+  premio da y qué otros niveles especiales sumar. Tampoco tiene ruido de motor todavía.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué

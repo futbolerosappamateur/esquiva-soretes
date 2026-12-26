@@ -462,6 +462,13 @@ van por el de adelante: en el del cordón taparían la vereda.
 - El **tránsito de las calles que cruzan** (los autos que vienen de frente o
   de atrás en los cruces) lo modela un programa: ver "Los objetos simples".
 
+### La moto de las entregas
+
+`npm run moto` (con `--rapido`, un borrador) modela con `scripts/moto` lo del nivel de la moto y lo
+deja en `public/assets/moto`: el repartidor en todas sus poses, las cosas de la calle (baches,
+zanja, rampa, lomo, conos, carteles) y la avenida, que se repite cada 320 u. Las ruedas giran con
+los rayos sueltos (`rayos`) puestos encima de cada una. Se ve con `?prueba=moto`.
+
 ### Fondos por capas (un tramo de cuadra entero)
 
 Además de las piezas sueltas, un fondo puede llegar como un **tramo de cuadra
