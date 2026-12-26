@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * trae, además del suyo, la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -110,6 +110,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'caminito',
     caller: 'LA DUEÑA DEL CONVENTILLO DE CAMINITO',
     call: '¡HOLA! SE ME DESPINTARON LAS CHAPAS Y YA VIENE EL MICRO DE LOS TURISTAS. ¿AGARRÁS EL RODILLO Y ME LAS PINTÁS?',
+  },
+  {
+    id: 'bochas',
+    barrioId: 'versalles',
+    scene: SCENES.BOCHAS,
+    name: 'LAS BOCHAS',
+    art: 'bochas',
+    caller: 'LA BUFETERA DEL CLUB',
+    call: '¡HOLA! DON ROQUE HACE VEINTE AÑOS QUE NO PIERDE A LAS BOCHAS Y ESTÁ INSOPORTABLE. ¿VENÍS A BAJARLE EL COPETE?',
   },
   {
     id: 'reina',

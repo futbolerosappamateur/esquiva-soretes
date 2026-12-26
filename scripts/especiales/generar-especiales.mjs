@@ -13,6 +13,7 @@ import { gato, YO_CUADROS as TREPA } from '../gato/figuras.mjs';
 import { RETRATO } from '../barrilete/figuras.mjs';
 import { RETRATO as TAMBOR } from '../comparsa/figuras.mjs';
 import { RETRATO as PINTORA } from '../caminito/figuras.mjs';
+import { RETRATO as ROQUE } from '../bochas/figuras.mjs';
 import { reina } from '../reina/figuras.mjs';
 import { RETRATOS } from '../gente/jugables.mjs';
 import { muneco } from '../gente/muneco.mjs';
@@ -70,6 +71,7 @@ await generar({
       barrilete: RETRATO,
       comparsa: () => sculpt(62, 68, TAMBOR(), { ground: 64, cx: 27 }),
       caminito: () => sculpt(62, 62, PINTORA(), { ground: 58, cx: 22 }),
+      bochas: () => sculpt(62, 64, ROQUE(), { ground: 60, cx: 26 }),
       telefono0: telefono(0, 0),
       telefono1: telefono(6, 0.12),
       telefono2: telefono(6, -0.12),

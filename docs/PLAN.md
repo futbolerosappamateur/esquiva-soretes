@@ -528,7 +528,7 @@ desarrollo o con `&debug`) o, con la llamada, `?prueba=llamada-comparsa`. Falta 
 ## Nivel especial: pintar Caminito (26 de diciembre de 2026)
 
 El undécimo especial, el segundo de La Boca: `?prueba=caminito` (en desarrollo o con `&debug`) o, con la
-llamada, `?prueba=llamada-caminito`. Falta que lo vea el dueño del juego.
+llamada, `?prueba=llamada-caminito`.
 
 - Tres conventillos de chapa y tres minutos: hay que pintar las chapas grises (22 en total) del color que
   pide cada una, antes de que llegue el micro de los turistas. Cada color tiene además su seña (corazón,
@@ -542,6 +542,23 @@ llamada, `?prueba=llamada-caminito`. Falta que lo vea el dueño del juego.
 - Los colores y las chapas cambian en cada partida. Estrellas: terminar, con 35 segundos de sobra, y con 70.
 - Mecánica en `src/caminito`, escena en `src/scenes/CaminitoScene.ts` y arte en `scripts/caminito`
   (`npm run caminito`).
+
+## Nivel especial: las bochas (26 de diciembre de 2026)
+
+El duodécimo especial, el segundo de Versalles: `?prueba=bochas` (en desarrollo o con `&debug`) o, con la
+llamada, `?prueba=llamada-bochas`. Falta que lo vea el dueño del juego.
+
+- Un partido a cinco puntos contra Don Roque en el club del barrio, por turnos y con la cancha vista desde
+  arriba. Arriba y abajo apuntan; el botón arranca la barra de fuerza, y otra vez, tira. Una rayita marca la
+  fuerza justa para llegar al bochín.
+- Tres bochas cada uno por mano. Tira siempre el que no tiene la más cerca, y suma cada una que quede más
+  cerca que la mejor del otro. A los quince segundos sin decidirse, tira sola.
+- Los soretes frenan la bocha y la embarran; desde la segunda mano anda una perra suelta que desvía lo que le
+  pasa cerca. Las monedas se juntan pasándoles por encima con una bocha propia.
+- El tiro derecho al bochín siempre arranca sin soretes en el medio. Don Roque le pifia un poco y a veces va a
+  sacar la bocha ajena. Estrellas: ganar, con tres puntos en contra a lo sumo, y con uno.
+- Mecánica en `src/bochas`, escena en `src/scenes/BochasScene.ts` y arte en `scripts/bochas`
+  (`npm run bochas`).
 
 ## Lo que hace falta de afuera
 
@@ -588,7 +605,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, y en La Boca, pintar Caminito. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -600,5 +617,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa` y `?prueba=llamada-caminito`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito` y `?prueba=llamada-bochas`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

@@ -27,7 +27,7 @@ describe('los niveles especiales', () => {
     expect(especialesOf('villa-lugano').map((e) => e.id)).toEqual(['carrera', 'reina']);
     expect(especialesOf('palermo').map((e) => e.id)).toEqual(['moto', 'barrilete']);
     expect(especialesOf('monserrat').map((e) => e.id)).toEqual(['limpiavidrios', 'comparsa']);
-    expect(especialesOf('versalles').map((e) => e.id)).toEqual(['picado']);
+    expect(especialesOf('versalles').map((e) => e.id)).toEqual(['picado', 'bochas']);
   });
 
   it('se abren al completar su barrio, y no antes', () => {

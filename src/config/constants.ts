@@ -55,6 +55,8 @@ export const SCENES = {
   COMPARSA: 'Comparsa',
   /** Prueba del nivel de pintar las chapas (?prueba=caminito). */
   CAMINITO: 'Caminito',
+  /** Prueba del partido de bochas (?prueba=bochas). */
+  BOCHAS: 'Bochas',
   /** Alguien llama para pedir un nivel especial. */
   LLAMADA: 'Llamada',
 } as const;
