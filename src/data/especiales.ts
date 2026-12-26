@@ -7,7 +7,7 @@ import type { BarrioDef } from './campaign';
  * repiten cuando se quiera desde la pantalla del barrio.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -45,6 +45,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'moto',
     caller: 'LA PIZZERÍA DE LA VUELTA',
     call: '¡HOLA! TENGO UN PEDIDO QUE SE ENFRÍA Y NO VINO EL REPARTIDOR. ¿ME HACÉS UNA ENTREGA EN MOTO?',
+  },
+  {
+    id: 'carrera',
+    barrioId: 'villa-lugano',
+    scene: SCENES.CARRERA,
+    name: 'LA CARRERA',
+    art: 'carrera',
+    caller: 'EL TALLER EL PISTÓN',
+    call: '¡HOLA! SE NOS ENFERMÓ EL PILOTO Y LA CARRERA LARGA EN CINCO MINUTOS. ¿TE SUBÍS AL AUTO?',
   },
 ];
 

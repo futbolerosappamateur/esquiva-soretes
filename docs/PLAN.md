@@ -410,6 +410,23 @@ llamada, `?prueba=llamada-paseaperros`.
 - Mecánica en `src/paseaperros`, escena en `src/scenes/PaseaperrosScene.ts` y arte en
   `scripts/paseaperros` (`npm run paseaperros`). El paseador y los perros son los del juego.
 
+## Nivel especial: la carrera (26 de diciembre de 2026)
+
+El cuarto especial, de Villa Lugano: `?prueba=carrera` (en desarrollo o con `&debug`) o, con la
+llamada, `?prueba=llamada-carrera`.
+
+- Una carrera de autos vista desde atrás, con curvas y lomadas: tres vueltas (poco más de un minuto)
+  contra siete rivales, largando último.
+- El auto acelera solo: se dobla, se frena y se usa el turbo, que se carga yendo pegado atrás de otro
+  (la succión). Con toda la barra dura 2,8 s; desde un tercio ya se puede usar.
+- La curva tira para afuera y el pasto frena. Los soretes hacen patinar, el aceite y el perro que
+  cruza terminan en trompo (el perro se salva siempre) y los conos vuelan.
+- Estrellas: el podio. Tercero, una; segundo, dos; primero, tres. El que va muy adelante afloja y el
+  que quedó atrás aprieta, para que siempre haya carrera.
+- Mecánica en `src/carrera` (ahí también `vista.ts`, la perspectiva), escena en
+  `src/scenes/CarreraScene.ts` y arte en `scripts/carrera` (`npm run carrera`). Los autos y los
+  carteles son inventados: ni marcas ni modelos de verdad. Necesita WebGL, para dibujar la pista.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -455,7 +472,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Uno por barrio (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo. Para sumar
+- Uno por barrio (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -465,5 +482,5 @@ mano. Falta que la vea andando.
   (`ESPECIAL_TUNING`); puntaje y récord propios, con ranking entre los perfiles del dispositivo.
 - Pendiente, necesita trabajo en el servidor: ranking en línea y monedas para los perfiles en línea
   (su billetera la lleva el servidor, así que por ahora no cobran).
-- Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios` y `?prueba=llamada-paseaperros`, en desarrollo o con `?debug`.
+- Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros` y `?prueba=llamada-carrera`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.
