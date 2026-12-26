@@ -281,7 +281,7 @@ const conBalde = (p) => ({ ...p, arms: [{ swing: 0.06, bend: 0.12, out: 0.24 }, 
 /** El mapa a la altura de la panza y la vista en las casas: ve por dónde va. */
 const conMapa = (p, dy = 0) => ({ ...p, arms: [{ hand: [8, 6 + dy, 4.2], pole: [-0.6, -1, 0.6] }, p.arms[1]], grips: [true, false], face: { mouth: 'abierta', browUp: 0.5 }, head: { ...p.head, lean: -0.1 } });
 
-const anda = (look, distance, size, cx, pose, cosas, walk = {}, extra = {}) => ({
+export const anda = (look, distance, size, cx, pose, cosas, walk = {}, extra = {}) => ({
   look,
   size,
   cx,

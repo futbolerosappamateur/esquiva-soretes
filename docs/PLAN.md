@@ -45,7 +45,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      respiro y su último termina más arriba que el del barrio anterior, sin llegar nunca al
      máximo, así queda lugar para los barrios que se sumen. San Telmo va de 0 a 0,70,
      Monserrat de 0,35 a 0,78 y Versalles de 0,39 a 0,84 (antes los tres llegaban a 0,92–0,98).
-     La Boca, desde el 25 de diciembre, de 0,42 a 0,89.
+     La Boca, desde el 25 de diciembre, de 0,42 a 0,89, y Palermo, de 0,44 a 0,92.
      Un nivel puede fijar su propia dificultad en `src/data/campaign.ts`.
    - **Sube parejo dentro de cada nivel.** El generador lleva la cuenta de las "decisiones"
      (cada vez que hay que elegir por dónde pasar) y del esquive (cuánto hay que moverse en
@@ -128,10 +128,11 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - Las flores caídas son del color del árbol. Los niveles no cambiaron.
      - Ver "El piso" en `art/README.md`.
    - ✅ **Casas de plastilina** (25 de diciembre de 2026), también por programa
-     (`npm run fachadas`): 66 frentes a la escala realista, de día y de noche.
+     (`npm run fachadas`): 88 frentes a la escala realista, de día y de noche.
      - Cada barrio tiene los suyos: casonas, balcones y negocios en San Telmo; edificios, hotel y
        comercios en Monserrat; casas bajas con jardín, garages, ligustros y vecinos hinchas de
-       Vélez en Versalles; conventillos de chapa, cantinas, tango y puerto en La Boca. Las
+       Vélez en Versalles; conventillos de chapa, cantinas, tango y puerto en La Boca;
+       casas recicladas, murales, plantas, cafecitos y negocios para perros en Palermo. Las
        esquinas se van turnando.
      - Se ven en los niveles, en el menú y en la postal de cada barrio. Reemplazan a las
        pixeladas, que tenían puertas de la mitad del pibe.
@@ -147,8 +148,10 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
      colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
    - ✅ **La gente del barrio y los perros de plastilina** (25 de diciembre de 2026), también por
-     programa (`npm run gente`): 21 vecinos y 4 perros, con esqueleto. Seis sólo andan
-     por La Boca: hincha, pintor, tanguera, tanguero, pescador y turista con mapa.
+     programa (`npm run gente`): 27 vecinos y 4 perros, con esqueleto. Seis sólo andan
+     por La Boca: hincha, pintor, tanguera, tanguero, pescador y turista con mapa. Y seis, por
+     Palermo: corredora, barbudo con café, diseñadora con bolsas, la de yoga, el de las plantas y
+     la del perrito a upa.
      - Barren, saludan, riegan, caminan sin patinar y, si los chocás, se quejan con cara de enojo.
        Toby y los perros de los paseadores mueven la cola cuando están quietos.
      - Los adultos miden 1,7 m al lado del pibe, que mide 1,35.
@@ -334,6 +337,19 @@ reales** de quien juega.
 - **Al publicarla** hay que aplicar la migración nueva de reglas (`…_game_rules.sql`): sin ella,
   el servidor no acepta los puntajes de sus niveles.
 
+## Palermo (25 de diciembre de 2026)
+
+- **Va quinto en la campaña**, después de La Boca, por lo mismo: los barrios que lo separaban
+  todavía no tienen niveles.
+- **Tres recorridos con sus esquinas de verdad** (sacadas de OpenStreetMap): Honduras de Thames a
+  Scalabrini Ortiz, de día; Thames de Niceto Vega a Costa Rica, de noche (sin contar los
+  pasajes); y República Árabe Siria de Las Heras a Del Libertador, al lado del Botánico, en otoño.
+- **Muchos perros:** los paseadores con sus jaurías van por atrás y hay más perros sueltos que en
+  cualquier otro barrio. Falta la mecánica propia: que la jauría deje soretes frescos.
+- **Sus vecinos se bajan recién al entrar al barrio** (grupo `people-palermo` del manifiesto).
+- **Al publicarlo** hay que aplicar la migración nueva de reglas (`…_game_rules.sql`): sin ella,
+  el servidor no acepta los puntajes de sus niveles.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -358,7 +374,7 @@ Se pueden probar en cualquier nivel con `?rasgos=<barrio>` (por ejemplo,
 | Monserrat (el centro) | Mucha gente, el doble de palomas, menos árboles | Gente caminando que esquiva soretes; si la chocás, perdés puntos y te frenás | Jugable |
 | Versalles | Casas bajas, muchos árboles, nadie apurado, muchos paseadores de perros y vecinas; hinchas de Vélez | Perros (muchos soretes) y vecinas regando | Jugable (faltan las esquinas) |
 | La Boca | Conventillos de chapa, turistas, vereda gastada, pocos árboles | Gente y vereda rota. Más adelante: turistas que se frenan a sacar fotos | Jugable, con sus esquinas de verdad: Del Valle Iberlucea, Necochea y Olavarría |
-| Palermo | Muchos paseadores con perros | Más adelante: la jauría deja soretes frescos | Sin niveles |
+| Palermo | Muchos paseadores con perros, palomas, vereda casi sana, casas recicladas y murales | Más adelante: la jauría deja soretes frescos | Jugable, con sus esquinas de verdad: Honduras, Thames y República Árabe Siria |
 | Lugano | Sin árboles, la vereda toda rota | Muchas baldosas flojas | Sin niveles |
 
 ## Ideas para la publicidad en el juego

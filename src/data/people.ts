@@ -39,6 +39,7 @@ export const WALKERS = ['walker', 'lady', 'tourist', 'vecina', 'abuelo', 'mate',
 /** Los que sólo se cruzan en su barrio, además de los de siempre. */
 export const LOCAL_WALKERS = {
   'la-boca': ['hincha', 'pintor', 'tanguera', 'tanguero', 'pescador', 'turista-mapa'],
+  palermo: ['corredora', 'barbudo', 'upa', 'disenadora', 'yoga', 'plantas'],
 } as const;
 export type LocalLook = (typeof LOCAL_WALKERS)[keyof typeof LOCAL_WALKERS][number];
 export type WalkerLook = (typeof WALKERS)[number] | LocalLook;

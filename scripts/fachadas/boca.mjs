@@ -60,7 +60,7 @@ function chapa(x0, x1, u0, u1, color, { seed = 1, step = 5.2, hoja = [31, 47], r
 }
 
 /** Tabla de madera pintada, acostada o parada. */
-const tabla = (x0, u0, x1, u1, color, seed = 1, more = {}) => ({ d: rect(x0, u0, x1, u1, 0.8), color: wood(color, seed, { across: x1 - x0 > u1 - u0 }), tall: 1.6, bevel: 1.1, skin: 0.5, shine: 0.1, cast: 2.6, ...more });
+export const tabla = (x0, u0, x1, u1, color, seed = 1, more = {}) => ({ d: rect(x0, u0, x1, u1, 0.8), color: wood(color, seed, { across: x1 - x0 > u1 - u0 }), tall: 1.6, bevel: 1.1, skin: 0.5, shine: 0.1, cast: 2.6, ...more });
 
 /** Balcón corrido de madera: piso, tirantes, baranda de listones y los postes que lo sostienen. */
 function balcon(x0, x1, { u = ALTOS, piso = '#8c4a30', baranda = '#f0c23a', postes = [], poste = baranda, seed = 1, listones = 7, cosas = [] } = {}) {
@@ -149,7 +149,7 @@ const ancla = (x, u, s = 1, color = '#3d4450') => {
 const rollo = (x, r = 9) => [0, 1, 2].map((i) => ({ d: rect(x - r + i * 1.3, i * 3.4, x + r - i * 1.3, i * 3.4 + 3.8, 1.8), color: (px, py) => mixColor(hex('#dcc08a'), hex('#a98a54'), 0.5 + 0.5 * Math.sin((px + py * 0.8) * 2.4)), tall: 2.2, bevel: 1.8, skin: 0.5, cast: 2 })).reverse();
 
 /** Guirnalda de lamparitas de colores. */
-function lamparitas(x0, x1, u, seed = 1) {
+export function lamparitas(x0, x1, u, seed = 1) {
   const n = Math.round((x1 - x0) / 11);
   const at = (t) => [lerp(x0, x1, t), u - 3.6 * Math.abs(Math.sin(t * Math.PI * 3))];
   const colors = ['#ffd84a', '#ff7a5c', '#7ad0ff', '#9be27a'];
@@ -165,9 +165,9 @@ function lamparitas(x0, x1, u, seed = 1) {
 }
 
 /** Pintado en la pared: sin relieve y un poco gastado. */
-const pintado = (d, color, seed = 1) => ({ d, color: (x, y) => mixColor(rgb(color), lighter(color, 0.4), 0.34 * clamp(fbm(x, y, 7, 3, seed))), h: () => 0.25, skin: 0.4, shine: 0.04, flat: true, soft: true });
+export const pintado = (d, color, seed = 1) => ({ d, color: (x, y) => mixColor(rgb(color), lighter(color, 0.4), 0.34 * clamp(fbm(x, y, 7, 3, seed))), h: () => 0.25, skin: 0.4, shine: 0.04, flat: true, soft: true });
 
-const pts = (...list) => poly(list.map(([x, u]) => [x, Y(u)]));
+export const pts = (...list) => poly(list.map(([x, u]) => [x, Y(u)]));
 
 // ================================================================== casas
 
