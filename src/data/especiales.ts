@@ -7,7 +7,7 @@ import type { BarrioDef } from './campaign';
  * repiten cuando se quiera desde la pantalla del barrio.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -19,6 +19,15 @@ export interface EspecialDef {
 }
 
 export const ESPECIALES: readonly EspecialDef[] = [
+  {
+    id: 'picado',
+    barrioId: 'versalles',
+    scene: SCENES.PICADO,
+    name: 'EL PICADO',
+    art: 'picado',
+    caller: 'LOS PIBES DEL PASAJE AGUARIBAY',
+    call: '¡HOLA! NOS FALTA UNO PARA EL PICADO Y YA ESTÁN LAS MOCHILAS PUESTAS. ¿VENÍS ANTES DE QUE NOS LLAMEN A COMER?',
+  },
   {
     id: 'bote',
     barrioId: 'la-boca',

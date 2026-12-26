@@ -23,7 +23,7 @@ describe('los niveles especiales', () => {
     expect(especialOf('villa-lugano')?.id).toBe('carrera');
     expect(especialOf('palermo')?.id).toBe('moto');
     expect(especialOf('monserrat')?.id).toBe('limpiavidrios');
-    expect(especialOf('versalles')).toBeNull();
+    expect(especialOf('versalles')?.id).toBe('picado');
   });
 
   it('se abren al completar su barrio, y no antes', () => {

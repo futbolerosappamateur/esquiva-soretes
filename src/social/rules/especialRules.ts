@@ -7,6 +7,7 @@ import { LIMPIA } from '../../limpiavidrios/limpiaTuning';
 import { motoLevel } from '../../moto/motoLevel';
 import { MOTO } from '../../moto/motoTuning';
 import { PASEO } from '../../paseaperros/paseoTuning';
+import { PICADO } from '../../picado/picadoTuning';
 
 /**
  * Lo más que se puede lograr en cada nivel especial, para que el servidor
@@ -86,6 +87,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: BOTE.coins,
     // Cada uno que sube y cada uno que baja lleva su ratito, aunque el muelle estuviera al lado.
     minTimeMs: Math.floor((BOTE.passengers * 2 - 1) * BOTE.dock.every * 1000),
+  }),
+  picado: () => ({
+    basePoints: 600 + PICADO.goals * 300,
+    parMs: PICADO.time * 1000,
+    pointsPerSecond: 25,
+    maxCoins: PICADO.coins,
+    // Después de cada gol se saca de atrás: la pelota tiene que cruzar la calle entera.
+    minTimeMs: Math.floor(((PICADO.goals * (PICADO.goal.x - PICADO.start.x - PICADO.ball.lead)) / PICADO.shot.speed) * 1000),
   }),
 };
 
