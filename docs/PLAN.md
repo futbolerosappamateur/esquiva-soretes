@@ -46,7 +46,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      máximo, así queda lugar para los barrios que se sumen. San Telmo va de 0 a 0,70,
      Monserrat de 0,35 a 0,78 y Versalles de 0,39 a 0,84 (antes los tres llegaban a 0,92–0,98).
      La Boca, desde el 25 de diciembre, de 0,42 a 0,89, Palermo, de 0,44 a 0,92, y
-     Villa Lugano, desde el 26, de 0,46 a 0,94. Belgrano, de 0,47 a 0,96.
+     Villa Lugano, desde el 26, de 0,46 a 0,94. Belgrano, de 0,47 a 0,96, y San Nicolás, de 0,48 a 0,97.
      Un nivel puede fijar su propia dificultad en `src/data/campaign.ts`.
    - **Sube parejo dentro de cada nivel.** El generador lleva la cuenta de las "decisiones"
      (cada vez que hay que elegir por dónde pasar) y del esquive (cuánto hay que moverse en
@@ -129,13 +129,14 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - Las flores caídas son del color del árbol. Los niveles no cambiaron.
      - Ver "El piso" en `art/README.md`.
    - ✅ **Casas de plastilina** (25 de diciembre de 2026), también por programa
-     (`npm run fachadas`): 126 frentes a la escala realista, de día y de noche.
+     (`npm run fachadas`): 146 frentes a la escala realista, de día y de noche.
      - Cada barrio tiene los suyos: casonas, balcones y negocios en San Telmo; edificios, hotel y
        comercios en Monserrat; casas bajas con jardín, garages, ligustros y vecinos hinchas de
        Vélez en Versalles; conventillos de chapa, cantinas, tango y puerto en La Boca;
        casas recicladas, murales, plantas, cafecitos y negocios para perros en Palermo;
        monoblocks, casas a medio ampliar, talleres y cumbia en Villa Lugano;
-       el Barrio Chino y las casas inglesas de las Barrancas en Belgrano. Las esquinas se van turnando.
+       el Barrio Chino y las casas inglesas de las Barrancas en Belgrano; el Obelisco, los teatros,
+       los bancos y las pizzerías en San Nicolás. Las esquinas se van turnando.
      - Se ven en los niveles, en el menú y en la postal de cada barrio. Reemplazan a las
        pixeladas, que tenían puertas de la mitad del pibe.
      - Una casa no se repite hasta que pasan otras once. Los niveles no cambiaron.
@@ -150,12 +151,13 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
      colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
    - ✅ **La gente del barrio y los perros de plastilina** (25 de diciembre de 2026), también por
-     programa (`npm run gente`): 40 vecinos y 4 perros, con esqueleto. Seis sólo andan
+     programa (`npm run gente`): 47 vecinos y 4 perros, con esqueleto. Seis sólo andan
      por La Boca: hincha, pintor, tanguera, tanguero, pescador y turista con mapa. Y seis, por
      Palermo: corredora, barbudo con café, diseñadora con bolsas, la de yoga, el de las plantas y
      la del perrito a upa. Y seis, por Villa Lugano: mecánica, chipera, acordeonista, futbolera,
      albañil y la abuela aviadora. Y siete, por Belgrano: cocinero, la de la sombrilla, el nene del dragón, la de
-     taichí, estudiante, ajedrecista y florista.
+     taichí, estudiante, ajedrecista y florista. Y siete, por San Nicolás: acomodador, pizzera, abogada, mago,
+     bailarina, librera y la estatua viviente.
      - Barren, saludan, riegan, caminan sin patinar y, si los chocás, se quejan con cara de enojo.
        Toby y los perros de los paseadores mueven la cola cuando están quietos.
      - Los adultos miden 1,7 m al lado del pibe, que mide 1,35.
@@ -378,9 +380,26 @@ El primer barrio después de los del lanzamiento. Falta que lo vea el dueño del
   pescadería; y casas inglesas, casonas y la glorieta. Los carteles van en castellano, sin letras chinas
   inventadas, y nada copia marcas, murales ni el arco de verdad.
 - Suena una milonga, por la de la glorieta.
-- **La Paloma Reina se mudó acá** desde Villa Lugano, por ser el último barrio. A quien ya la jugó le
-  queda abierta.
+- Su especial es la danza del dragón. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive
+  en San Nicolás.
 - **Al publicarlo** hay que aplicar la migración nueva de reglas, como en los anteriores.
+
+## San Nicolás (26 de diciembre de 2026)
+
+El centro. Falta que lo vea el dueño del juego.
+
+- **Va octavo en la campaña**, después de Belgrano.
+- **Tres recorridos con sus esquinas de verdad** (sacadas de OpenStreetMap): San Martín de Bartolomé Mitre a
+  Tucumán, por la City, de día; Corrientes de Callao a Talcahuano, la de los teatros, de noche; y Talcahuano
+  de Sarmiento a Córdoba, por Tribunales, en otoño.
+- Mucha gente, mucho tránsito y muchas palomas.
+- Las casas cuentan el barrio: la plaza del Obelisco, el teatro con su marquesina, banco, cúpula, oficinas,
+  boca de subte, galería y Tribunales; pizza al corte, libros usados, discos, instrumentos, churros,
+  sombreros y disfraces. Menos el Obelisco, todo es inventado: ni marcas, ni salas, ni obras de verdad.
+- Suena un tango, el que ya tenía asignado.
+- **La Paloma Reina se mudó acá** desde Belgrano, por ser el último barrio: su pelea es al pie del
+  Obelisco. A quien ya la jugó le queda abierta. Le falta un especial propio.
+- **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
 
@@ -491,7 +510,7 @@ El séptimo especial: `?prueba=reina` (en desarrollo o con `&debug`) o, con la l
 - Cada tanto pasa al ras por una franja marcada y queda cansada en el piso: es el momento de mojarla.
   Enojada, además llama a una bandada en fila, con un hueco para pasar.
 - Cuatro vidas. Estrellas: ganarle, en menos de 60 s, y que ensucie una vez como mucho.
-- Vive en Belgrano, el último barrio, junto con la danza del dragón (hasta que se sumó, en Villa Lugano, con la carrera). Es una
+- Vive en San Nicolás, el último barrio, al pie del Obelisco (hasta que se sumó, en Villa Lugano, con la carrera). Es una
   decisión provisoria; si se suman barrios, conviene mudarla al último (la prueba de `tests/especiales.test.ts` lo recuerda).
 - Mecánica en `src/reina`, escena en `src/scenes/ReinaScene.ts` y arte en `scripts/reina` (`npm run reina`).
 
@@ -605,6 +624,7 @@ Se pueden probar en cualquier nivel con `?rasgos=<barrio>` (por ejemplo,
 | Palermo | Muchos paseadores con perros, palomas, vereda casi sana, casas recicladas y murales | Más adelante: la jauría deja soretes frescos | Jugable, con sus esquinas de verdad: Honduras, Thames y República Árabe Siria |
 | Villa Lugano | Sin árboles, la vereda toda rota, monoblocks, talleres y cumbia | Muchas baldosas flojas | Jugable, con sus esquinas de verdad: Murguiondo, Chilavert y Soldado de la Frontera |
 | Belgrano | El Barrio Chino y las Barrancas, mucha gente, vereda casi sana, palomas | Gente | Jugable, con sus esquinas de verdad: Arribeños, Juramento y 11 de Septiembre |
+| San Nicolás | El Obelisco, teatros, bancos y Tribunales; mucha gente, autos y palomas | Gente y palomas | Jugable, con sus esquinas de verdad: San Martín, Corrientes y Talcahuano |
 
 ## Ideas para la publicidad en el juego
 
@@ -641,7 +661,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón, en San Nicolás, la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
