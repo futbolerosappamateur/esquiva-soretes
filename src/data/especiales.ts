@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * trae, además del suyo, la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -101,6 +101,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'comparsa',
     caller: 'EL JEFE DE LA CUERDA DE TAMBORES',
     call: '¡HOLA! SALIMOS A TOCAR CANDOMBE POR EL BARRIO DEL TAMBOR Y NOS FALTA UN REPIQUE. ¿TE COLGÁS EL TAMBOR Y VENÍS?',
+  },
+  {
+    id: 'caminito',
+    barrioId: 'la-boca',
+    scene: SCENES.CAMINITO,
+    name: 'PINTAR CAMINITO',
+    art: 'caminito',
+    caller: 'LA DUEÑA DEL CONVENTILLO DE CAMINITO',
+    call: '¡HOLA! SE ME DESPINTARON LAS CHAPAS Y YA VIENE EL MICRO DE LOS TURISTAS. ¿AGARRÁS EL RODILLO Y ME LAS PINTÁS?',
   },
   {
     id: 'reina',

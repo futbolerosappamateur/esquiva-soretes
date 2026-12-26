@@ -525,6 +525,24 @@ desarrollo o con `&debug`) o, con la llamada, `?prueba=llamada-comparsa`. Falta 
 - Mecánica en `src/comparsa`, escena en `src/scenes/ComparsaScene.ts` y arte en `scripts/comparsa`
   (`npm run comparsa`). La calle, las casas y los vecinos que miran son los de Monserrat.
 
+## Nivel especial: pintar Caminito (26 de diciembre de 2026)
+
+El undécimo especial, el segundo de La Boca: `?prueba=caminito` (en desarrollo o con `&debug`) o, con la
+llamada, `?prueba=llamada-caminito`. Falta que lo vea el dueño del juego.
+
+- Tres conventillos de chapa y tres minutos: hay que pintar las chapas grises (22 en total) del color que
+  pide cada una, antes de que llegue el micro de los turistas. Cada color tiene además su seña (corazón,
+  sol, olas y hoja), para no depender del color.
+- Quieto delante de un tacho se moja el rodillo: alcanza para cuatro chapas y se seca a los catorce
+  segundos. Delante de una chapa de ese color, pinta solo. Se sube por las escaleras del andamio y para
+  bajar, flecha abajo en cualquier lado.
+- Las palomas arruinan lo recién pintado: saltando debajo de ellas en el piso de arriba se las espanta (y
+  dan una moneda). También hay soretes, huecos en las tablas y una pelota que cruza la vereda. Un golpe no
+  termina el nivel: se pierde la pintura del rodillo y un ratito.
+- Los colores y las chapas cambian en cada partida. Estrellas: terminar, con 35 segundos de sobra, y con 70.
+- Mecánica en `src/caminito`, escena en `src/scenes/CaminitoScene.ts` y arte en `scripts/caminito`
+  (`npm run caminito`).
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -570,7 +588,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, y en Monserrat, la comparsa. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, y en La Boca, pintar Caminito. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -582,5 +600,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete` y `?prueba=llamada-comparsa`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa` y `?prueba=llamada-caminito`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

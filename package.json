@@ -38,6 +38,7 @@
     "gato": "node scripts/gato/generar-gato.mjs",
     "barrilete": "node scripts/barrilete/generar-barrilete.mjs",
     "comparsa": "node scripts/comparsa/generar-comparsa.mjs",
+    "caminito": "node scripts/caminito/generar-caminito.mjs",
     "reina": "node scripts/reina/generar-reina.mjs",
     "carrera": "node scripts/carrera/generar-carrera.mjs",
     "moto": "node scripts/moto/generar-moto.mjs",

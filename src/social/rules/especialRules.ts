@@ -10,6 +10,7 @@ import { PASEO } from '../../paseaperros/paseoTuning';
 import { PICADO } from '../../picado/picadoTuning';
 import { GATO } from '../../gato/gatoTuning';
 import { COMPARSA, SONG_SECS } from '../../comparsa/comparsaTuning';
+import { CAMINITO, MAX_COINS, NEED } from '../../caminito/caminitoTuning';
 import { BARRILETE } from '../../barrilete/barrileteTuning';
 import { REINA } from '../../reina/reinaTuning';
 
@@ -126,6 +127,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: COMPARSA.coins,
     minTimeMs: Math.floor(SONG_SECS * 1000) - 1,
+  }),
+  caminito: () => ({
+    basePoints: CAMINITO.points.arrive + NEED * CAMINITO.points.chapa,
+    parMs: CAMINITO.time * 1000,
+    pointsPerSecond: CAMINITO.points.second,
+    maxCoins: MAX_COINS,
+    // Cada chapa lleva su mano de pintura, aunque estuvieran todas al lado.
+    minTimeMs: Math.floor(NEED * CAMINITO.roller.secs * 1000) - 1,
   }),
   reina: () => ({
     basePoints: 800 + REINA.hp * 100,
