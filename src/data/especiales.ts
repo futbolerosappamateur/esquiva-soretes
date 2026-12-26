@@ -7,7 +7,7 @@ import type { BarrioDef } from './campaign';
  * repiten cuando se quiera desde la pantalla del barrio.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -19,6 +19,15 @@ export interface EspecialDef {
 }
 
 export const ESPECIALES: readonly EspecialDef[] = [
+  {
+    id: 'paseaperros',
+    barrioId: 'san-telmo',
+    scene: SCENES.PASEAPERROS,
+    name: 'LA JAURÍA',
+    art: 'paseaperros',
+    caller: 'EL PASEAPERROS DE LA PLAZA',
+    call: '¡AUXILIO! SE ME SOLTARON LOS DIECIOCHO PERROS EN PLENA FERIA. ¿ME AYUDÁS A ENGANCHARLOS?',
+  },
   {
     id: 'limpiavidrios',
     barrioId: 'monserrat',

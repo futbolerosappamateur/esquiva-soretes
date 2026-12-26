@@ -11,6 +11,7 @@ import { BackdropTestScene } from './scenes/BackdropTestScene';
 import { AnimalTestScene } from './scenes/AnimalTestScene';
 import { LlamadaScene } from './scenes/LlamadaScene';
 import { LimpiavidriosScene } from './scenes/LimpiavidriosScene';
+import { PaseaperrosScene } from './scenes/PaseaperrosScene';
 import { MotoScene } from './scenes/MotoScene';
 import { TreeTestScene } from './scenes/TreeTestScene';
 import { MusicTestScene } from './scenes/MusicTestScene';
@@ -90,6 +91,7 @@ const game = new Phaser.Game({
     AnimalTestScene,
     MotoScene,
     LimpiavidriosScene,
+    PaseaperrosScene,
     LlamadaScene,
     TreeTestScene,
     MusicTestScene,

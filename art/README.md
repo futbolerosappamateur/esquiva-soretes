@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 88 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 107 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca y Palermo, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo y Villa Lugano, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -70,6 +70,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `casas.mjs` | Cada casa: la lista de sus partes, de adelante hacia atrás |
 | `boca.mjs` | Las de La Boca, con lo suyo: chapa acanalada, balcones y escaleras de madera, ropa tendida y cosas del puerto |
 | `palermo.mjs` | Las de Palermo: hormigón, listones de madera, jardín vertical, bicis, cactus, neón y murales |
+| `lugano.mjs` | Las de Villa Lugano: monoblocks, ladrillo hueco, venecitas, talleres con autos de carrera, cumbia y murales |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -271,6 +272,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `vecinos.mjs` | Las 15 personas de todos los barrios: medidas, ropa, lo que llevan y sus poses |
 | `boca.mjs` | Las 6 que sólo andan por La Boca |
 | `palermo.mjs` | Las 6 que sólo andan por Palermo |
+| `lugano.mjs` | Las 6 que sólo andan por Villa Lugano |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -468,6 +470,12 @@ van por el de adelante: en el del cordón taparían la vereda.
 deja en `public/assets/moto`: el repartidor en todas sus poses, las cosas de la calle (baches,
 zanja, rampa, lomo, conos, carteles) y la avenida, que se repite cada 320 u. Las ruedas giran con
 los rayos sueltos (`rayos`) puestos encima de cada una. Se ve con `?prueba=moto`.
+
+### La plaza del paseaperros
+
+`npm run paseaperros` (con `--rapido`, un borrador) modela con `scripts/paseaperros` lo de ese nivel,
+en `public/assets/paseaperros`: el piso (se repite cada 320 unidades), los puestos de la feria, las
+mesas, el banco, el cantero y los banderines. Se ve con `?prueba=paseaperros`.
 
 ### El edificio del limpiavidrios
 
@@ -980,5 +988,5 @@ con su hoja, `source/pibe-sheet.png`.
 
 ### Los dibujos de los niveles especiales
 
-`npm run especiales` arma `public/assets/especiales`: la moto y el limpiavidrios (los mismos modelos
+`npm run especiales` arma `public/assets/especiales`: la moto, el paseaperros y el limpiavidrios (los mismos modelos
 de sus niveles) para el mapa y la pantalla del barrio, y el teléfono de la llamada en tres cuadros.

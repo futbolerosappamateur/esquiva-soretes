@@ -25,6 +25,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *                       cuenta para los récords (en desarrollo o con ?debug)
  *   ?prueba=moto        la entrega contra reloj en moto, para probarla (en desarrollo o con ?debug)
  *   ?prueba=limpiavidrios  bajar un edificio con sogas, limpiando los vidrios (en desarrollo o con ?debug)
+ *   ?prueba=paseaperros juntar a los perros que se soltaron en la plaza (en desarrollo o con ?debug)
  *   ?prueba=arboles     todos los árboles animados, junto a los quietos de siempre (en desarrollo o con ?debug)
  *   ?arbol=todos        en un nivel, todos los dibujos con brisa; ?arbol=naranjo-gato (o el id de otro) hace que todos
  *                       los eventos del nivel sean ese; ?arbol=no, todos quietos (en desarrollo o con ?debug)

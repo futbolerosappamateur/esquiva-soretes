@@ -7,6 +7,7 @@ import { SCENES } from '../config/constants';
 import { createRun } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { BARRIOS } from '../data/campaign';
+import { especialById } from '../data/especiales';
 import { CHARACTERS, type CharacterDef } from '../data/characters';
 import { MENU_HOUSES } from '../data/houses';
 import { debugFlags, pixelHouses } from '../debug/DebugOverlay';
@@ -117,10 +118,12 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'musica' && testing) return [SCENES.MUSIC_TEST];
     // ?prueba=moto: la entrega contra reloj, para probar si es divertida (en desarrollo o con ?debug).
     if (debugFlags.test === 'moto' && testing) return [SCENES.MOTO];
-    // ?prueba=llamada (o llamada-limpiavidrios): el final del barrio, con la llamada que trae el especial.
-    if (debugFlags.test?.startsWith('llamada') && testing) return [SCENES.BARRIO_COMPLETE, { barrioId: debugFlags.test.endsWith('limpiavidrios') ? 'monserrat' : 'palermo' }];
+    // ?prueba=llamada (o llamada-limpiavidrios, o llamada-paseaperros): el final del barrio, con la llamada que trae el especial.
+    if (debugFlags.test?.startsWith('llamada') && testing) return [SCENES.BARRIO_COMPLETE, { barrioId: (especialById(debugFlags.test.slice('llamada-'.length)) ?? especialById('moto')!).barrioId }];
     // ?prueba=limpiavidrios: bajar un edificio con sogas, limpiando los vidrios (ídem).
     if (debugFlags.test === 'limpiavidrios' && testing) return [SCENES.LIMPIAVIDRIOS];
+    // ?prueba=paseaperros: juntar a la jauría que se soltó en la plaza (ídem).
+    if (debugFlags.test === 'paseaperros' && testing) return [SCENES.PASEAPERROS];
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
     for (const barrio of debugFlags.level ? BARRIOS : []) {
       const levelIndex = barrio.levels.findIndex((l) => l.id === debugFlags.level);
