@@ -204,7 +204,7 @@ export class LimpiavidriosScene extends EspecialScene {
   }
 
   private neighbour(look: string, x: number, y: number, range: number): Resident {
-    const who = standUp(this.add.sprite(x, y + 40, TEX.npc(look), range ? 'walk0' : 'idle'), { x: 0.5, y: 1 }).setDepth(Z.people);
+    const who = standUp(this.add.sprite(x, y + 40, TEX.npc(look), look === 'senora' ? 'idle' : 'walk0'), { x: 0.5, y: 1 }).setDepth(Z.people);
     if (range && this.anims.exists(NPC_ANIM.walk(look))) who.play({ key: NPC_ANIM.walk(look), startFrame: 0, frameRate: 6 });
     const start = x * 0.7 + y;
     return {
