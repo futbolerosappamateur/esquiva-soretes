@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { applyArt, queueArt } from '../assets/AssetLoader';
 import { audio } from '../audio/AudioManager';
 import { barrioMusicKey, styleMusicKey, type MusicKey } from '../audio/catalog';
 import { isStyleId } from '../audio/styles';
@@ -336,6 +337,8 @@ export class GameScene extends Phaser.Scene {
     // ?fondo=aguaribay: las imágenes del fondo por capas (pesan varios MB: sólo se bajan si se piden).
     const backdrop = getBackdrop(debugFlags.backdrop);
     if (backdrop) queueBackdrop(this, backdrop);
+    // La gente, los cruces, las monedas, las carteleras... (el menú ya los fue trayendo).
+    queueArt(this, 'people', 'level');
     // Árboles, faroles, tachos y soretes de plastilina (los autos se bajan después, sin frenar el nivel).
     queueUrbanAtlas(this, 'urbanos');
     // Las palomas del nivel ya están al empezar (el resto de los animales se baja después).
@@ -390,6 +393,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
+    applyArt(this, 'people', 'level');
     // La contrarreloj sólo existe en niveles ya completados en modo normal.
     if (this.run.mode === 'timeTrial' && !isTimeTrialUnlocked(saveStore.get(), this.built.level.id)) this.run.mode = 'normal';
     const env = this.built.env;

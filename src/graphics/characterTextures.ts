@@ -10,70 +10,73 @@ import { displayScaleOf } from './renderScale';
 import { detectArtScale } from './renderScaleDetect';
 import { generatePlayerTextures, PLAYER_POSES, renderPose } from './textures/playerTextures';
 
+/** Con qué hojas alcanza: en el menú el personaje sólo pasea, limpio; para jugar hacen falta también las embarradas. */
+export type SheetSet = 'clean' | 'all';
+const dirtOf = (sheets: SheetSet): readonly number[] => (sheets === 'clean' ? DIRT_LEVELS.slice(0, 1) : DIRT_LEVELS);
+
 /**
  * Gráficos del personaje elegido: las hojas del jugador ('player-0..2'), su
  * cabecita y sus animaciones.
  *
- * Las hojas de plastilina pesan: se baja sólo la del personaje que se va a
- * usar (queueCharacter, en el preload de cada escena) y al ponérsela se suelta
- * la anterior (applyPlayerCharacter). Si no llegó, o si ese personaje no tiene,
- * lo dibuja el código.
+ * Las hojas de plastilina pesan: se bajan sólo las del personaje que se va a
+ * usar (queueCharacter, en el preload de cada escena) y al ponérselas se sueltan
+ * las anteriores (applyPlayerCharacter). Si no llegaron, o si ese personaje no
+ * tiene, lo dibuja el código.
+ *
+ * `clay`: qué hojas de las puestas son de plastilina.
  */
-let applied: { look: string; clay: boolean } | null = null;
+let applied: { look: string; clay: readonly number[] } | null = null;
 
 const lookOf = (characterId: string): string => getCharacter(characterId).lookId;
-const sheetsReady = (textures: Phaser.Textures.TextureManager, look: string): boolean => DIRT_LEVELS.every((d) => textures.exists(playerSheetKey(look, d)));
 
 let scale = 0;
 const files = (look: string, dirt: number) => playerSheetFiles(look, dirt, (scale ||= detectArtScale([4, 6])));
 
+/** Las hojas de plastilina que le faltan a un personaje. */
+function missingSheets(look: string, sheets: SheetSet): readonly number[] {
+  if (!PLAYER_LOOKS.includes(look)) return [];
+  const worn = applied?.look === look ? applied.clay : [];
+  return dirtOf(sheets).filter((d) => !worn.includes(d));
+}
+
 /** Pone a bajar las hojas de un personaje, si hacen falta. Va en el preload de la escena que lo muestra. */
-export function queueCharacter(scene: Phaser.Scene, characterId: string): void {
+export function queueCharacter(scene: Phaser.Scene, characterId: string, sheets: SheetSet = 'all'): void {
   const look = lookOf(characterId);
-  if (!PLAYER_LOOKS.includes(look) || (applied?.look === look && applied.clay)) return;
-  for (const d of DIRT_LEVELS) {
+  for (const d of missingSheets(look, sheets)) {
     const key = playerSheetKey(look, d);
     const { image, atlas } = files(look, d);
     if (!scene.textures.exists(key)) scene.load.atlas(key, image, atlas);
   }
 }
 
-const fetched = new Set<string>();
-/**
- * Adelanta la bajada de un personaje que quizás se elija: queda en la memoria
- * del navegador, sin ocupar la placa de video. Si falla, se baja al jugar.
- */
-export function prefetchCharacter(characterId: string): void {
+/** Los archivos que le faltan a un personaje para jugar con él, para adelantarlos (assets/prefetch.ts). */
+export function characterFiles(characterId: string): string[] {
   const look = lookOf(characterId);
-  if (!PLAYER_LOOKS.includes(look) || applied?.look === look || fetched.has(look)) return;
-  fetched.add(look);
-  for (const d of DIRT_LEVELS) {
-    for (const url of Object.values(files(look, d))) {
-      fetch(url)
-        .then((r) => r.arrayBuffer())
-        .catch(() => fetched.delete(look));
-    }
-  }
+  return missingSheets(look, 'all').flatMap((d) => Object.values(files(look, d)));
 }
 
-export function applyPlayerCharacter(scene: Phaser.Scene, characterId: string): void {
+export function applyPlayerCharacter(scene: Phaser.Scene, characterId: string, sheets: SheetSet = 'all'): void {
   const { textures } = scene;
   const look = getLook(lookOf(characterId));
-  const ready = sheetsReady(textures, look.id);
-  if (applied?.look === look.id && (applied.clay || !ready) && textures.exists(TEX.player(0))) return;
-  if (ready) {
+  const missing = missingSheets(look.id, sheets);
+  const ready = missing.every((d) => textures.exists(playerSheetKey(look.id, d)));
+  // Ya lo tiene puesto (o es de los que dibuja el código, y no hay nada nuevo).
+  if (applied?.look === look.id && textures.exists(TEX.player(0)) && (missing.length === 0 || (applied.clay.length === 0 && !ready))) return;
+  if (missing.length > 0 && ready) {
     // Las recién bajadas pasan a ser las del jugador: no se copian, y las del anterior se sueltan.
-    for (const d of DIRT_LEVELS) {
+    for (const d of missing) {
       if (textures.exists(TEX.player(d))) textures.remove(TEX.player(d));
       textures.renameTexture(playerSheetKey(look.id, d), TEX.player(d));
       applySmoothFilter(textures.get(TEX.player(d)));
     }
-    buildHead(textures);
+    if (missing.includes(0)) buildHead(textures);
+    applied = { look: look.id, clay: [...(applied?.look === look.id ? applied.clay : []), ...missing] };
   } else {
+    // Todas o ninguna: con algunas de plastilina y otras no, cambiaría de cuerpo al ensuciarse.
     generatePlayerTextures(textures, look);
+    applied = { look: look.id, clay: [] };
   }
   createPlayerAnimations(scene.anims, textures);
-  applied = { look: look.id, clay: ready };
 }
 
 /** Copia un cuadro de una textura cargada a un lienzo (para recortarlo o analizarlo). */

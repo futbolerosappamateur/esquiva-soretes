@@ -1,12 +1,13 @@
 import type Phaser from 'phaser';
 import { applySmoothFilter } from '../../assets/AssetLoader';
+import { atlasData } from '../../assets/atlasData';
 import { CITY_ART, CITY_ATLASES, cityFiles } from '../../data/cityFiles';
 import { detectArtScale } from '../../graphics/renderScaleDetect';
 
 /**
  * El mapa de plastilina no se baja al abrir el juego: el menú lo va trayendo a
- * la memoria del navegador, el mapa lo carga al abrirse y, cuando empieza un
- * nivel, se suelta (son varios MB de la placa de video).
+ * la memoria del navegador (assets/prefetch.ts), el mapa lo carga al abrirse y,
+ * cuando empieza un nivel, se suelta (son varios MB de la placa de video).
  */
 const KEYS: readonly string[] = [CITY_ART.base, ...CITY_ATLASES];
 
@@ -18,7 +19,7 @@ export function queueCityArt(scene: Phaser.Scene): void {
   for (const key of KEYS) {
     if (scene.textures.exists(key)) continue;
     const { image, atlas } = cityFiles(key, artScale());
-    if (atlas) scene.load.atlas(key, image, atlas);
+    if (atlas) scene.load.atlas(key, image, atlasData(atlas));
     else scene.load.image(key, image);
   }
 }
@@ -32,17 +33,11 @@ export function cityArtReady(textures: Phaser.Textures.TextureManager): boolean 
   return true;
 }
 
-let fetched = false;
-/** Adelanta la bajada mientras se mira el menú, sin ocupar la placa de video. Si falla, se baja al abrir el mapa. */
-export function prefetchCityArt(): void {
-  if (fetched) return;
-  fetched = true;
-  for (const url of KEYS.flatMap((key) => Object.values(cityFiles(key, artScale())))) {
-    fetch(url)
-      .then((r) => r.arrayBuffer())
-      .catch(() => (fetched = false));
-  }
-}
+/** Los límites de los barrios (datos abiertos de la Ciudad). */
+export const CITY_GEO = { key: 'caba-barrios', url: 'data/caba-barrios.geojson' } as const;
+
+/** Todo lo que baja el mapa, para adelantarlo mientras se mira el menú. */
+export const cityMapFiles = (): string[] => [CITY_GEO.url, ...KEYS.map((key) => cityFiles(key, artScale()).image)];
 
 /** Libera el mapa (al empezar un nivel). */
 export function dropCityArt(textures: Phaser.Textures.TextureManager): void {

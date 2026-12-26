@@ -17,6 +17,7 @@ import { ICON_FRAMES, TEX } from '../graphics/keys';
 import { fitToTexture } from '../graphics/renderScale';
 import { isTouchPrimary } from '../input/device';
 import { Button } from '../ui/Button';
+import { showSlowLoading } from '../ui/slowLoading';
 import { addText } from '../ui/text';
 import { GROUND_PERIOD } from '../world/ground/groundMath';
 import { addHouse, queueHouses } from '../world/houses/houseArt';
@@ -78,6 +79,7 @@ export class BarrioScene extends Phaser.Scene {
 
   preload(): void {
     queueHouses(this, houseSetFor(this.barrio.theme).postcard, false);
+    showSlowLoading(this);
   }
 
   create(): void {

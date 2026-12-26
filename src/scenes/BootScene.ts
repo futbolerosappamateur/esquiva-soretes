@@ -1,134 +1,132 @@
 import { hideLoadingScreen, setLoadingProgress } from '../ui/loadingScreen';
 import Phaser from 'phaser';
-import { applyManifest, queueManifest } from '../assets/AssetLoader';
-import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
-import { UI_COLORS } from '../config/palette';
+import { applyArt, queueArt } from '../assets/AssetLoader';
+import { ART_GROUPS, type ArtGroup } from '../assets/manifest';
+import { prefetcher } from '../assets/prefetch';
+import { SCENES } from '../config/constants';
 import { createRun } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { BARRIOS } from '../data/campaign';
-import { CHARACTERS, DEFAULT_CHARACTER_ID, type CharacterDef } from '../data/characters';
+import { CHARACTERS, type CharacterDef } from '../data/characters';
+import { MENU_HOUSES } from '../data/houses';
 import { debugFlags, pixelHouses } from '../debug/DebugOverlay';
 import { createAnimations } from '../graphics/animations';
-import { loadGameFont, registerFonts } from '../graphics/BitmapFontBuilder';
+import { registerFonts } from '../graphics/BitmapFontBuilder';
 import { queueCharacter } from '../graphics/characterTextures';
+import { loadGameFont } from '../graphics/gameFont';
 import { TEXTURE_STEPS } from '../graphics/textures';
-import { addText } from '../ui/text';
+import { loadAnimalArt } from '../systems/AnimalSystem';
 import { queueHouses } from '../world/houses/houseArt';
-import { housesNear } from '../world/houses/housePlan';
-import { menuStreet } from '../world/houses/levelHouses';
 import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
 
+/** Cuánto se arma por cuadro (ms): lo que falta espera al siguiente, así el porcentaje se sigue moviendo. Sólo se ve un texto: no hace falta más fluidez. */
+const STEP_BUDGET = 50;
+
 /**
- * Carga inicial: gráficos definitivos declarados en el manifiesto (si los
- * hay), la letra del juego, texturas provisionales y animaciones. Lo hace por
- * pasos para poder mostrar el progreso.
+ * Carga inicial. Espera sólo lo que se ve en el menú, que ya viene en camino
+ * (start.ts; lo demás lo va trayendo el menú: MenuScene.fetchTheRest) y,
+ * mientras tanto, arma por código los gráficos provisionales. Hasta que el menú
+ * está listo se ve la pantalla de carga de la página (ui/loadingScreen.ts).
  */
 export class BootScene extends Phaser.Scene {
+  /** Qué dibujos se esperan: las escenas de prueba los usan todos. */
+  private readonly groups: readonly ArtGroup[] = debugFlags.test ? ART_GROUPS : ['menu'];
   private readonly steps = TEXTURE_STEPS.filter((s) => !s.pixelHouses || pixelHouses());
-  private step = 0;
-  private bar!: Phaser.GameObjects.Graphics;
-  private label!: Phaser.GameObjects.BitmapText;
+  /** Se cumple cuando están los provisionales. */
+  private built!: Promise<void>;
 
   constructor() {
     super(SCENES.BOOT);
   }
 
   preload(): void {
-    queueManifest(this.load);
-    // De los personajes, sólo el elegido: es el que pasea por el menú (los demás, cuando se eligen).
-    queueCharacter(this, debugFlags.level ? (this.askedCharacter()?.id ?? DEFAULT_CHARACTER_ID) : saveStore.get().selectedCharacter);
-    // Los árboles, faroles y soretes de plastilina ya se ven en la vereda del menú (si no, ahí quedaban los pixelados hasta jugar un nivel).
+    this.waitForFiles();
     queueUrbanAtlas(this, 'urbanos');
-    // Las primeras casas del menú (las demás se bajan a medida que pasan).
-    if (!debugFlags.level) queueHouses(this, housesNear(menuStreet().houses, 0), false);
-    // Mientras bajan los dibujos, el porcentaje en la pantalla de carga de la página.
-    this.load.on(Phaser.Loader.Events.PROGRESS, (fraction: number) => setLoadingProgress(fraction));
+    if (!debugFlags.level && !debugFlags.test) {
+      queueCharacter(this, saveStore.get().selectedCharacter, 'clean');
+      queueHouses(this, MENU_HOUSES, false);
+      loadAnimalArt(this, ['paloma']);
+    }
+    queueArt(this, ...this.groups);
+    const labels = ['Zapatillas recién compradas', ...this.steps.map((s) => s.label)];
+    this.load.on(Phaser.Loader.Events.PROGRESS, (fraction: number) => setLoadingProgress(fraction, labels));
     // Un archivo faltante no rompe nada: queda el gráfico provisional.
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => console.warn(`No se pudo cargar ${file.key}`));
+    // Algunos provisionales llevan texto: la letra viene en un archivo aparte, y se espera.
+    this.built = loadGameFont().then(() => this.buildTextures());
+  }
+
+  /**
+   * Los archivos ya se están bajando: cada uno se carga cuando terminó de llegar (de la memoria del navegador),
+   * en vez de pedirlo otra vez. Se esperan todos juntos: no hay nada que limitar.
+   */
+  private waitForFiles(): void {
+    this.load.maxParallelDownloads = Infinity;
+    this.load.on(Phaser.Loader.Events.ADD, (_key: string, _type: string, _loader: unknown, file: Phaser.Loader.File) => {
+      if (typeof file.url !== 'string') return;
+      const { url } = file;
+      const load = file.load.bind(file);
+      file.load = () => void prefetcher.now([url]).then(load);
+    });
+  }
+
+  /** Arma los provisionales de a pocos, sin esperar a que terminen de bajar los definitivos. */
+  private buildTextures(): Promise<void> {
+    const steps = [...this.steps];
+    return new Promise((done) => {
+      const build = () => {
+        const start = performance.now();
+        while (steps.length > 0 && performance.now() - start < STEP_BUDGET) steps.shift()!.run(this.textures);
+        if (steps.length > 0) return;
+        this.events.off(Phaser.Scenes.Events.UPDATE, build);
+        done();
+      };
+      this.events.on(Phaser.Scenes.Events.UPDATE, build);
+    });
+  }
+
+  create(): void {
+    this.cameras.main.setBackgroundColor('#1d1424');
+    void this.built.then(() => {
+      if (this.sys.isActive()) this.open();
+    });
+  }
+
+  private open(): void {
+    registerFonts(this);
+    createAnimations(this.anims);
+    // Los definitivos reemplazan a los provisionales (y pueden redefinir animaciones).
+    applyArt(this, ...this.groups);
+    const [key, data] = this.firstScene();
+    // La pantalla de carga se va cuando la escena ya tiene qué mostrar (un nivel, antes: baja lo suyo y lo dice).
+    if (key === SCENES.GAME) hideLoadingScreen();
+    else this.scene.get(key).events.once(Phaser.Scenes.Events.CREATE, hideLoadingScreen);
+    this.scene.start(key, data);
+  }
+
+  /** El menú, o lo que pida la dirección (para probar). */
+  private firstScene(): [key: string, data?: object] {
+    const testing = import.meta.env.DEV || debugFlags.enabled;
+    // ?prueba=fondo: los fondos por capas.
+    if (debugFlags.test === 'fondo' || debugFlags.test === 'fondos') return [SCENES.BACKDROP_TEST];
+    // ?prueba=animales: todas las animaciones de los animales (en desarrollo o con ?debug).
+    if (debugFlags.test === 'animales' && testing) return [SCENES.ANIMAL_TEST];
+    // ?prueba=arboles: los árboles animados junto a los quietos (en desarrollo o con ?debug).
+    if (debugFlags.test === 'arboles' && testing) return [SCENES.TREE_TEST];
+    // ?prueba=musica: el tema del juego en cada género, para escucharlos (en desarrollo o con ?debug).
+    if (debugFlags.test === 'musica' && testing) return [SCENES.MUSIC_TEST];
+    // ?level=san-telmo-2 abre directamente ese nivel (para probar).
+    for (const barrio of debugFlags.level ? BARRIOS : []) {
+      const levelIndex = barrio.levels.findIndex((l) => l.id === debugFlags.level);
+      const character = this.askedCharacter();
+      if (levelIndex >= 0) return [SCENES.GAME, { run: createRun({ barrioId: barrio.id, levelIndex }, character ? { characterId: character.id } : {}) }];
+    }
+    return [SCENES.MENU];
   }
 
   /** ?personaje=skater (el look o el id): con quién se prueba el nivel de ?level=, en desarrollo o con ?debug. */
   private askedCharacter(): CharacterDef | undefined {
     const wanted = import.meta.env.DEV || debugFlags.enabled ? debugFlags.character : null;
     return wanted ? CHARACTERS.find((c) => c.id === wanted || c.lookId === wanted) : undefined;
-  }
-
-  create(): void {
-    this.cameras.main.setBackgroundColor('#1d1424');
-    // La letra viene en un archivo aparte: se espera a que esté (tarda un instante) antes de escribir.
-    void loadGameFont().then(() => {
-      if (this.sys.isActive()) this.start();
-    });
-  }
-
-  private start(): void {
-    registerFonts(this);
-    // Desde acá se ve la barra de progreso del juego.
-    hideLoadingScreen();
-    const cx = GAME_WIDTH / 2;
-    addText(this, cx, GAME_HEIGHT / 2 - 34, 'ESQUIVA SORETES', { scale: 2, color: UI_COLORS.yellow, origin: 0.5 });
-    this.label = addText(this, cx, GAME_HEIGHT / 2 + 22, '', { color: UI_COLORS.cream, origin: 0.5 });
-    this.bar = this.add.graphics();
-    this.step = 0;
-    this.showProgress();
-    this.time.delayedCall(30, () => this.runStep());
-  }
-
-  private showProgress(): void {
-    const total = this.steps.length;
-    const w = 200;
-    const x = Math.round(GAME_WIDTH / 2 - w / 2);
-    const y = Math.round(GAME_HEIGHT / 2 + 4);
-    this.bar.clear();
-    this.bar.fillStyle(0x120c18, 1).fillRect(x - 2, y - 2, w + 4, 10);
-    this.bar.fillStyle(0x4a3657, 1).fillRect(x, y, w, 6);
-    this.bar.fillStyle(0xffd23f, 1).fillRect(x, y, Math.round((w * this.step) / total), 6);
-    const next = this.steps[this.step];
-    this.label.setText(next ? `${next.label.toUpperCase()}...` : '¡LISTO!');
-  }
-
-  private runStep(): void {
-    if (this.step < this.steps.length) {
-      this.steps[this.step].run(this.textures);
-      this.step++;
-      this.showProgress();
-      this.time.delayedCall(16, () => this.runStep());
-      return;
-    }
-    createAnimations(this.anims);
-    // Los definitivos reemplazan a los provisionales (y pueden redefinir animaciones).
-    applyManifest(this.textures, this.anims);
-    // ?prueba=fondo abre la escena de prueba de los fondos por capas.
-    if (debugFlags.test === 'fondo' || debugFlags.test === 'fondos') {
-      this.scene.start(SCENES.BACKDROP_TEST);
-      return;
-    }
-    // ?prueba=animales: todas las animaciones de los animales (en desarrollo o con ?debug).
-    if (debugFlags.test === 'animales' && (import.meta.env.DEV || debugFlags.enabled)) {
-      this.scene.start(SCENES.ANIMAL_TEST);
-      return;
-    }
-    // ?prueba=arboles: los árboles animados junto a los quietos (en desarrollo o con ?debug).
-    if (debugFlags.test === 'arboles' && (import.meta.env.DEV || debugFlags.enabled)) {
-      this.scene.start(SCENES.TREE_TEST);
-      return;
-    }
-    // ?prueba=musica: el tema del juego en cada género, para escucharlos (en desarrollo o con ?debug).
-    if (debugFlags.test === 'musica' && (import.meta.env.DEV || debugFlags.enabled)) {
-      this.scene.start(SCENES.MUSIC_TEST);
-      return;
-    }
-    // ?level=san-telmo-2 abre directamente ese nivel (para probar).
-    if (debugFlags.level) {
-      const character = this.askedCharacter();
-      for (const barrio of BARRIOS) {
-        const levelIndex = barrio.levels.findIndex((l) => l.id === debugFlags.level);
-        if (levelIndex >= 0) {
-          this.scene.start(SCENES.GAME, { run: createRun({ barrioId: barrio.id, levelIndex }, character ? { characterId: character.id } : {}) });
-          return;
-        }
-      }
-    }
-    this.scene.start(SCENES.MENU);
   }
 }

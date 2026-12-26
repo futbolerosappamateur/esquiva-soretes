@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { HOUSES, HOUSE_HEIGHT } from '../../data/houses';
+import { houseFile, HOUSES, HOUSE_HEIGHT } from '../../data/houses';
 import { displayScaleOf } from '../../graphics/renderScale';
 import { detectArtScale } from '../../graphics/renderScaleDetect';
 
@@ -21,7 +21,7 @@ export function queueHouses(scene: Phaser.Scene, ids: Iterable<string>, night: b
   for (const id of new Set(ids)) {
     const key = houseKey(id, night);
     if (scene.textures.exists(key)) continue;
-    scene.load.image(key, `assets/fachadas/${id}${night ? '-noche' : ''}@${artScale()}.webp`);
+    scene.load.image(key, houseFile(id, night, artScale()));
     n++;
   }
   return n;

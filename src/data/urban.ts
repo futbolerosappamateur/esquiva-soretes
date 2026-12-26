@@ -31,8 +31,8 @@ export const URBAN_ART: Record<string, UrbanArt> = Object.fromEntries((urbanData
 /** Claves de textura de los dos atlas. */
 export const URBAN_KEYS = { urbanos: 'urbanos', frente: 'urbanos-frente' } as const;
 
-export function urbanAtlasUrl(name: 'urbanos' | 'frente'): { png: string; json: string } {
-  return { png: `assets/urbanos/${name}.png`, json: `assets/urbanos/${name}.json` };
+export function urbanAtlasUrl(name: 'urbanos' | 'frente'): { image: string; atlas: string } {
+  return { image: `assets/urbanos/${name}.webp`, atlas: `assets/urbanos/${name}.json` };
 }
 
 /** Árboles de la vereda (con tronco fino: la misma huella que los de siempre). */

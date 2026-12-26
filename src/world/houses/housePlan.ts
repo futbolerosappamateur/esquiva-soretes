@@ -49,8 +49,8 @@ const place = (id: string, x: number): PlacedHouse => {
 };
 
 /** Las casas que se ven al empezar en x: las pide el nivel antes de arrancar. */
-export const housesNear = (houses: readonly PlacedHouse[], x: number): string[] =>
-  houses.filter((h) => h.x + h.width > x - GAME_WIDTH && h.x < x + GAME_WIDTH * 2).map((h) => h.id);
+export const housesNear = (houses: readonly PlacedHouse[], x: number, screens = 1): string[] =>
+  houses.filter((h) => h.x + h.width > x - GAME_WIDTH * screens && h.x < x + GAME_WIDTH * (1 + screens)).map((h) => h.id);
 
 /** Los tramos de pared lisa de la fila, juntando los de dos casas vecinas. */
 export function freeWalls(houses: readonly PlacedHouse[]): [number, number][] {

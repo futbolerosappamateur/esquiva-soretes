@@ -15,9 +15,11 @@ export interface HouseRowOptions {
   tint: number;
   /** Anota un dibujo para esconderlo cuando queda fuera de cámara. */
   track: (img: Phaser.GameObjects.Image, x0: number, x1: number) => Slot;
+  /** Con cuánta anticipación se baja una casa (unidades). */
+  ahead?: number;
 }
 
-/** Con cuánta anticipación se baja una casa (unidades): más de cinco pantallas. */
+/** Jugando: cinco pantallas, que se pueden recorrer corriendo. */
 const AHEAD = 2400;
 const FADE_MS = 180;
 
@@ -63,7 +65,7 @@ export class HouseRow {
         this.swap(w);
         return false;
       }
-      if (!this.asked.has(w.key) && w.house.x < scrollX + AHEAD && w.house.x + w.house.width > scrollX) {
+      if (!this.asked.has(w.key) && w.house.x < scrollX + (opts.ahead ?? AHEAD) && w.house.x + w.house.width > scrollX) {
         this.asked.add(w.key);
         near.push(w.house.id);
       }

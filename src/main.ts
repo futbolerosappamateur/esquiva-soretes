@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
-import { applySmoothFilter } from './assets/AssetLoader';
+import { applySmoothFilter, installVersions } from './assets/AssetLoader';
 import { audio } from './audio/AudioManager';
-import { loadGameFont } from './graphics/BitmapFontBuilder';
 import { canvasSizeFor, installRenderScale, renderScale, watchRenderScale } from './graphics/renderScale';
 import { importLegacyRecords } from './core/migrations';
 import { recordsRepo } from './core/recordsRepository';
@@ -38,8 +37,7 @@ import { attachOverlay, isPanelOpen } from './social/ui/overlay';
 audio.init();
 // Se dibuja con la resolución de la pantalla (ver graphics/renderScale.ts): antes de crear el juego.
 installRenderScale();
-// La letra se empieza a cargar ya (BootScene la espera antes de escribir).
-void loadGameFont();
+installVersions();
 // Los récords de la v0.2 pasan (una sola vez) a la nueva tabla de récords.
 importLegacyRecords();
 
@@ -62,6 +60,8 @@ const game = new Phaser.Game({
   // El audio lo maneja nuestro propio sintetizador (audio/AudioManager.ts).
   audio: { noAudio: true },
   render: { powerPreference: 'high-performance' },
+  // Los efectos por objeto de Phaser no se usan, y prepararlos demora el arranque.
+  disablePreFX: true,
   banner: false,
   // El orden define qué escena se dibuja encima de cuál.
   scene: [

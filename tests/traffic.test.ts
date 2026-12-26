@@ -13,7 +13,7 @@ import {
   type LaneDef,
 } from '../src/data/traffic';
 import { BARRIOS } from '../src/data/campaign';
-import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, CLAY_POOPS, CLAY_TREES, clayPoopFor, FOREGROUND_TREES, spotHash, URBAN_ART } from '../src/data/urban';
+import { CLAY_BINS, CLAY_CANOPIES, CLAY_LAMPS, CLAY_POOPS, CLAY_TREES, clayPoopFor, FOREGROUND_TREES, spotHash, URBAN_ART, urbanAtlasUrl } from '../src/data/urban';
 import { chooseClayTree, treeOverlap, visibleBoxes } from '../src/world/clayTrees';
 import { OBSTACLE_TYPES } from '../src/entities/obstacles/ObstacleTypes';
 import { CrossingController, TRAFFIC_NEAR_STOP_Y, type CrossingGeometry } from '../src/world/crossing/CrossingController';
@@ -35,7 +35,7 @@ const SLOW = 30000;
 /** Archivos que genera el conversor (los atlas, con sus nombres de cuadro). */
 const VEHICLE_ATLASES = import.meta.glob('../public/assets/vehiculos/*.json', { eager: true, import: 'default' }) as Record<string, { frames: Record<string, unknown> }>;
 const VEHICLE_PNGS = Object.keys(import.meta.glob('../public/assets/vehiculos/*.png', { query: '?url', import: 'default' }));
-const URBAN_PNGS = Object.keys(import.meta.glob('../public/assets/urbanos/*.png', { query: '?url', import: 'default' }));
+const URBAN_IMAGES = Object.keys(import.meta.glob('../public/assets/urbanos/*.webp', { query: '?url', import: 'default' }));
 const LANES = TRAFFIC_TUNING.lanes;
 const FAR = LANES.findIndex((l) => l.id === 'lejano');
 const NEAR = LANES.findIndex((l) => l.id === 'cercano');
@@ -673,7 +673,7 @@ describe('Objetos de plastilina', () => {
     check(CLAY_LAMPS, 'lamp');
     check(CLAY_BINS, 'bin');
     for (const sets of Object.values(CLAY_POOPS)) for (const set of sets) check(set, 'poop');
-    for (const name of ['urbanos', 'frente']) expect(URBAN_PNGS, name).toContain(`../public/assets/urbanos/${name}.png`);
+    for (const name of ['urbanos', 'frente'] as const) expect(URBAN_IMAGES, name).toContain(`../public/${urbanAtlasUrl(name).image}`);
     // Los faroles saben dónde está su luz.
     for (const id of CLAY_LAMPS) expect(URBAN_ART[id].head, id).toBeDefined();
   });

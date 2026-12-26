@@ -24,7 +24,7 @@ import { Button } from '../ui/Button';
 import { addText } from '../ui/text';
 import { showSlowLoading } from '../ui/slowLoading';
 import { pickColors, touchingBarrios, type BarrioVisual } from '../world/map/barrioColors';
-import { cityArtReady, queueCityArt } from '../world/map/cityArt';
+import { CITY_GEO, cityArtReady, queueCityArt } from '../world/map/cityArt';
 import { CityPath, type Stretch } from '../world/map/CityPath';
 import type { CityView } from '../world/map/cityView';
 import { ClayCity } from '../world/map/ClayCity';
@@ -36,7 +36,6 @@ import { addIcon } from '../graphics/textures/uiTextures';
 import { formatThousands } from '../core/math';
 import { openShop } from './ShopScene';
 
-const GEO_KEY = 'caba-barrios';
 /** Cuántas veces se agranda el mapa. En el más alejado, la ciudad entra entera en la pantalla. */
 const ZOOMS = [0.82, 2, 3] as const;
 const MIN_ZOOM = ZOOMS[0];
@@ -94,6 +93,8 @@ export class WorldMapScene extends Phaser.Scene {
   /** Pellizco: a qué distancia empezaron los dedos, con qué zoom, y dónde estaba el medio. */
   private pinch: { dist: number; zoom: number; mid: Point } | null = null;
   private animating = false;
+  /** Ya está entrando a un barrio: los toques de más no vuelven a empezar el fundido. */
+  private leaving = false;
   private pathProgress = new Map<number, number>();
   private focusId: string | null = null;
   /** El barrio recién destrabado, que todavía se muestra con candado: se abre delante del jugador. */
@@ -114,6 +115,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.drag = null;
     this.pinch = null;
     this.animating = false;
+    this.leaving = false;
     this.pathProgress = new Map();
     // (El primero de la campaña viene abierto desde siempre.)
     const pending = pendingUnlocks(saveStore.get());
@@ -121,7 +123,7 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   preload(): void {
-    if (!this.cache.json.exists(GEO_KEY)) this.load.json(GEO_KEY, 'data/caba-barrios.geojson');
+    if (!this.cache.json.exists(CITY_GEO.key)) this.load.json(CITY_GEO.key, CITY_GEO.url);
     // Si no se puede cargar, se usa el mapa provisional (claramente marcado).
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => undefined);
     queueCityArt(this);
@@ -174,7 +176,7 @@ export class WorldMapScene extends Phaser.Scene {
     if (!cached) {
       let map: ProjectedMap;
       try {
-        map = projectCity(parseBarriosGeoJson(this.cache.json.get(GEO_KEY) as unknown));
+        map = projectCity(parseBarriosGeoJson(this.cache.json.get(CITY_GEO.key) as unknown));
       } catch {
         map = provisionalMap(BARRIOS.map((b) => b.name), 30);
       }
@@ -428,12 +430,14 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private enterSelected(): void {
+    if (this.leaving) return;
     const b = BARRIOS[this.selected];
     if (!isBarrioUnlocked(saveStore.get(), b.id) || b.levels.length === 0 || this.animating) {
       audio.play('lifeLost');
       this.cameras.main.shake(120, 0.003);
       return;
     }
+    this.leaving = true;
     audio.play('start');
     saveStore.update((s) => (s.currentBarrio = b.id));
     this.cameras.main.fadeOut(220, 18, 12, 24);

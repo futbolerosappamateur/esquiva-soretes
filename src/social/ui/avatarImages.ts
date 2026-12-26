@@ -1,3 +1,5 @@
+import { artReady, whenArt } from '../../assets/AssetLoader';
+import type { ArtGroup } from '../../assets/manifest';
 import { portraitKey } from '../../data/playerArt';
 import { frameCanvas } from '../../graphics/characterTextures';
 import { getLook } from '../../graphics/characterLooks';
@@ -13,10 +15,19 @@ import { overlayGame } from './overlay';
  */
 const cache = new Map<string, string>();
 
+/** De dónde salen: los retratos y, en los vecinos, su dibujo del juego. */
+const ART: readonly ArtGroup[] = ['portraits', 'people'];
+
 const FALLBACK =
   "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>%F0%9F%92%A9</text></svg>";
 
-export function avatarUrl(id: string): string {
+/** Pone la imagen de un avatar. Si su dibujo de plastilina todavía está bajando, va el provisional y se cambia al llegar. */
+export function showAvatar(img: HTMLImageElement, id: string): void {
+  img.src = avatarUrl(id);
+  if (!artReady(...ART)) whenArt(ART, () => (img.src = avatarUrl(id)));
+}
+
+function avatarUrl(id: string): string {
   const hit = cache.get(id);
   if (hit) return hit;
   const def = getAvatar(id);
@@ -33,7 +44,7 @@ export function avatarUrl(id: string): string {
     url = '';
   }
   if (!url) url = FALLBACK;
-  cache.set(def.id, url);
+  if (artReady(...ART)) cache.set(def.id, url);
   return url;
 }
 

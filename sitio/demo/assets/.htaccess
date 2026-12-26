@@ -1,0 +1,8 @@
+# Los dibujos del juego se piden con su versión (…@4.webp?v=3f9c2a17: ver src/assets/versions.ts).
+# El que quedó guardado en el navegador sirve hasta que cambie: la segunda vez, abre enseguida.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType application/json "access plus 1 year"
+</IfModule>

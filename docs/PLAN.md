@@ -286,6 +286,10 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
    personajes iniciales.
    - ✅ **El arte ya está** (25 de diciembre de 2026): los tres barrios que se juegan, los menús y
      los personajes son enteros de plastilina.
+   - ✅ **Abre tres veces más rápido** (25 de diciembre de 2026): baja primero sólo lo que se ve en
+     el menú y el resto mientras se lo mira. Ver "Qué se baja y cuándo" en `README.md`. Si hiciera
+     falta más, lo que queda es acercar los archivos a quien juega, con una red de distribución
+     (CDN): el servidor está a 0,27 segundos de ida y vuelta.
    - **Falta:** el modo online (punto 6) y la revisión legal.
 
 ## Decidido: el juego en la hora y la estación de la vida real

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import fontUrl from '../assets/fonts/geologica-semibold.ttf';
 import { TEXTS, TEXTS2 } from '../config/texts';
 import { GLYPH_CELL_HEIGHT, measureText, supportedCharacters } from './fontData';
+import { gameFont } from './gameFont';
 import { onRenderScaleChange, renderScale } from './renderScale';
 
 /**
@@ -40,8 +40,6 @@ export const FONT_SIZE: Record<FontBase, number> = {
   [FONTS.OUTLINE]: GLYPH_CELL_HEIGHT + 2,
 };
 
-const FAMILY = 'Esquiva Geologica';
-const WEIGHT = 600;
 const OUTLINE_COLOR = '#1a0f22';
 /** Alto de las mayúsculas (unidades del juego), como la fuente pixelada. */
 const CAP = 7;
@@ -78,34 +76,6 @@ function gameTexts(): string[] {
   return out.filter((s) => s.length >= 12);
 }
 
-let fontLoad: Promise<boolean> | null = null;
-
-/** Carga la letra (una sola vez; si falla, se usa una del sistema). */
-export function loadGameFont(): Promise<boolean> {
-  if (!fontLoad) {
-    fontLoad = (async () => {
-      try {
-        if (typeof FontFace === 'undefined' || !document.fonts) return false;
-        const face = new FontFace(FAMILY, `url(${fontUrl})`, { weight: String(WEIGHT) });
-        await face.load();
-        document.fonts.add(face);
-        return true;
-      } catch (err) {
-        console.warn('No se pudo cargar la letra del juego: se usa una del sistema.', err);
-        return false;
-      }
-    })();
-  }
-  return fontLoad;
-}
-
-const fontAt = (px: number) => `${WEIGHT} ${px}px "${FAMILY}", "Segoe UI", Roboto, Arial, sans-serif`;
-
-/** La letra del juego como fuente CSS de canvas (para dibujar textos dentro de texturas, como el logo). */
-export function gameFont(px: number): string {
-  return fontAt(px);
-}
-
 /** Una sola forma por letra: las minúsculas usan la mayúscula (como siempre). */
 function shapeOf(ch: string): string {
   const up = ch.toUpperCase();
@@ -126,7 +96,7 @@ let metrics: Metrics | null = null;
 function measure(): Metrics {
   const ctx = document.createElement('canvas').getContext('2d');
   if (!ctx) throw new Error('Sin canvas 2D para las letras');
-  ctx.font = fontAt(100);
+  ctx.font = gameFont(100);
   const capRatio = ctx.measureText('H').actualBoundingBoxAscent / 100 || 0.7;
   const unit = CAP / (capRatio * 100);
   const natural = (ch: string) => ctx.measureText(shapeOf(ch)).width * unit;
@@ -201,7 +171,7 @@ function draw(g: Phaser.Game, v: Variant): void {
 
   const scratch = document.createElement('canvas').getContext('2d');
   if (!scratch) return;
-  scratch.font = fontAt((CAP * res) / m.capRatio);
+  scratch.font = gameFont((CAP * res) / m.capRatio);
 
   // Medidas de cada forma y ubicación en la textura (filas de hasta ATLAS_WIDTH).
   const shapes = [...m.advance.keys()];

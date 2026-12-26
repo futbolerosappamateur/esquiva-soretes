@@ -101,6 +101,8 @@ export interface WorldViewOptions {
   env?: EnvironmentDef;
   /** Las casas de plastilina, ya ubicadas (world/houses). Sin esto, las provisionales del nivel. */
   houses?: readonly PlacedHouse[] | null;
+  /** Con cuánta anticipación se baja el dibujo de cada casa (unidades), si no es la de jugar. */
+  housesAhead?: number;
   /**
    * Fondo por capas para algunas cuadras (ver world/backdrop/): reemplaza el
    * dibujo de las fachadas entre las esquinas, el de la vereda y la calle, y
@@ -112,6 +114,8 @@ export interface WorldViewOptions {
   barrioId?: string;
   /** Palomas provisorias (false: las del nivel las dibuja el sistema de animales, en plastilina). */
   pigeons?: boolean;
+  /** Los que pasean por atrás (false: todavía no llegó su dibujo; salen con addWalkers). */
+  walkers?: boolean;
   /**
    * Árboles animados: la semilla del nivel (siempre los mismos en el mismo
    * nivel) y lo que fuerza ?arbol= para probar. Sin esto, todos quietos.
@@ -205,6 +209,7 @@ export class WorldView {
         night: env.nightFacades,
         tint: worldTint,
         track: (img, x0, x1) => this.track(img, x0, x1),
+        ahead: opts.housesAhead,
       });
     }
     for (const f of opts.houses ? [] : layout.facades) {
@@ -279,17 +284,22 @@ export class WorldView {
     this.fgPending = (env.foliage !== 'bare' && opts.barrioId && FOREGROUND_TREES.barrios[opts.barrioId]) || null;
 
     if (opts.pigeons !== false) for (const p of layout.pigeons) this.pigeons.push(new Pigeon(scene, p.x, p.y));
-    const looks = sidewalkLooks(layout.npcs);
-    layout.npcs.forEach((n, i) => this.npcs.push(new Npc(scene, n, looks[i])));
-    if (env.actorTint !== 0xffffff) {
-      this.pigeons.forEach((p) => p.setTint(env.actorTint));
-      this.npcs.forEach((n) => n.setTint(multiplyColor(env.actorTint, 0xc8ccdc)));
-    }
+    if (env.actorTint !== 0xffffff) this.pigeons.forEach((p) => p.setTint(env.actorTint));
+    if (opts.walkers !== false) this.addWalkers();
 
     if (env.fallingLeaves) this.createFallingLeaves();
 
     // Ordenar por x permite cortar el recorrido del recorte temprano.
     this.cullables.sort((a, b) => a.x0 - b.x0);
+  }
+
+  /** Salen a pasear los que caminan por detrás de la vereda. */
+  addWalkers(): void {
+    if (this.npcs.length > 0) return;
+    const looks = sidewalkLooks(this.layout.npcs);
+    this.layout.npcs.forEach((n, i) => this.npcs.push(new Npc(this.scene, n, looks[i])));
+    const { actorTint } = this.env;
+    if (actorTint !== 0xffffff) this.npcs.forEach((n) => n.setTint(multiplyColor(actorTint, 0xc8ccdc)));
   }
 
   /**

@@ -217,6 +217,24 @@ la escala, desde la esquina (`src/graphics/renderScale.ts`).
   completa (`uiTextures.ts`); los gráficos provisionales, en pixel art, sólo aparecen si un dibujo no
   llega a bajar.
 
+### Qué se baja y cuándo
+
+El servidor está lejos: cada pedido cuesta tanto como lo que pesa. Por eso, para abrir el menú se
+baja sólo lo que se ve ahí (unos 30 archivos, contra 119 de antes), y el resto mientras se lo mira.
+
+- **`src/start.ts` es lo primero que corre.** Es chico: mientras bajan Phaser y el juego, ya pide los
+  dibujos del menú (`src/assets/menuFiles.ts`). `BootScene` los espera y abre el menú.
+- **Cada dibujo del manifiesto dice cuándo hace falta** (`group`: `menu`, `portraits`, `people` o
+  `level`). Los que no son del menú se adelantan de a cuatro, en el orden en que van a aparecer
+  (`MenuScene.fetchTheRest`, `src/assets/prefetch.ts`). A quien se apura, cada pantalla le dice
+  cuánto falta.
+- **Las medidas de cada lámina (su `.json`) viajan en el código,** para no pedirlas de a una, y cada
+  dibujo se pide con la versión de su carpeta, para que el navegador lo guarde hasta que cambie
+  (`scripts/vite/plugins.mjs`).
+- **`tests/loading.test.ts` cuida que siga así:** falla si lo que se baja para el menú se agranda.
+- **Medido** el 25 de diciembre de 2026 imitando la red de una casa contra el servidor de la demo:
+  de 16 a 5 segundos en una compu y de 19 a 7 en un celular lento.
+
 ### Perspectiva 2.5D
 
 Cada entidad tiene tres coordenadas: `x` (avance), `y` (**profundidad** dentro de la vereda) y
@@ -315,12 +333,13 @@ chacarera, carnavalito, chamamé, cuarteto, cumbia, rock nacional, cachengue y t
 
 ```
 src/
+  start.ts                lo primero que corre: pide los dibujos del menú mientras baja el juego
   main.ts                 configuración de Phaser y escenas
   config/                 dimensiones, balance, controles, paleta y textos
   data/                   datos del escenario: campaña, ambientaciones, vehículos, personajes, NPC, misiones, tienda
   core/                   LocalStorage, perfiles y progreso, cronómetro, rankings, logros, estado de la partida
   abilities/              poderes (uno por personaje) y pasivas
-  assets/                 manifiesto y carga de gráficos definitivos
+  assets/                 manifiesto, carga y adelanto de gráficos definitivos
   audio/                  sintetizador Web Audio: efectos, música y sus versiones por género
   input/                  teclado (KeyboardInputState) + controles táctiles
   graphics/               lienzo de pixel art, fuente, animaciones, looks de personajes
@@ -349,13 +368,14 @@ sitio/                    la portada de esquivasoretes.com.ar (npm run sitio arm
 tests/                    pruebas de Vitest (salto, teclado, cruces, niveles, guardado, mapa, poderes,
                           cronómetro y récords, perfiles y logros, tienda, vecinas y perro perdido,
                           rasgos de barrio, gente caminando y su dibujo, dibujos de los personajes,
-                          música de los barrios, casas y carteleras)
+                          música de los barrios, casas, carteleras y qué se baja al abrir)
   social/                 base de datos online (PostgreSQL real con PGlite) y cliente online
 scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos del mapa),
                           online-rules.mjs (reglas del servidor), online-sandbox/ (servidor de prueba),
                           fachadas/, suelo/, cielo/, objetos/, mapa/, carteleras/ y gente/ (modelan con
                           plastilina/)
-                          y los conversores de arte (sprites/, urbanos/, animales/...)
+                          y los conversores de arte (sprites/, urbanos/, animales/...);
+                          vite/ (cómo se arma el juego para que abra rápido)
 ```
 
 ## Cómo extenderlo
@@ -381,8 +401,8 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
   ayuda cada uno, en `ITEM_TUNING` (`src/config/balance.ts`). El total de monedas de cada personaje
   está en `src/data/characters.ts`. Después de cambiar un precio o un total: `npm run online:rules`.
 - **Gráficos definitivos:** declarar los archivos en `src/assets/manifest.ts` (imágenes,
-  spritesheets o atlas con fondo transparente, con nombres de frame y punto de apoyo). Reemplazan
-  al gráfico provisional con la misma clave sin tocar la lógica. Cada personaje dibuja su versión de
+  spritesheets o atlas con fondo transparente, con nombres de frame y punto de apoyo) y decir cuándo
+  hacen falta (`group`). Reemplazan al gráfico provisional con la misma clave sin tocar la lógica. Cada personaje dibuja su versión de
   las animaciones con los mismos nombres de cuadro (`ANIMATION_FRAMES` en `src/data/characters.ts`);
   las ideas para cada uno (el portero revisando la suela, la vieja lavándose las zapatillas...) están
   anotadas en el campo `animations` de cada personaje.

@@ -48,7 +48,7 @@ describe('personajes de plastilina: los archivos', () => {
     }
   });
 
-  it('al abrir el juego no se bajan las hojas de nadie: sólo los retratos', () => {
+  it('en el manifiesto van sólo los retratos: las hojas se bajan de a un personaje', () => {
     const urls = ASSET_MANIFEST.map((e) => e.url).filter((url) => url.startsWith('assets/characters/'));
     expect(urls).toHaveLength(PORTRAIT_LOOKS.length);
     for (const url of urls) expect(url).toContain('-portrait.');

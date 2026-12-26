@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { artFiles, artReady, bringArt } from '../assets/AssetLoader';
+import { prefetcher } from '../assets/prefetch';
 import { audio } from '../audio/AudioManager';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
@@ -7,7 +9,7 @@ import { formatThousands } from '../core/math';
 import { records } from '../core/records';
 import { pixelHouses } from '../debug/DebugOverlay';
 import { saveStore } from '../core/save';
-import { applyPlayerCharacter, queueCharacter } from '../graphics/characterTextures';
+import { applyPlayerCharacter, characterFiles, queueCharacter } from '../graphics/characterTextures';
 import { ObstacleManager } from '../entities/obstacles/ObstacleManager';
 import { ANIM, cycleDistance } from '../graphics/animations';
 import { TEX, UI_FRAMES } from '../graphics/keys';
@@ -16,7 +18,7 @@ import { standUp } from '../graphics/people';
 import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { fitToTexture, snapToPixel } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
-import { addIcon } from '../graphics/textures/uiTextures';
+import { addIcon, ensureLogo } from '../graphics/textures/uiTextures';
 import { profileSession } from '../core/profileSession';
 import { online } from '../social/onlineSession';
 import { onlineStatusLabel } from '../social/onlineStatusLabel';
@@ -33,15 +35,15 @@ import { queueHouses } from '../world/houses/houseArt';
 import { housesNear, type PlacedHouse } from '../world/houses/housePlan';
 import { menuStreet } from '../world/houses/levelHouses';
 import type { LevelLayout } from '../world/LevelLayout';
-import { prefetchCityArt } from '../world/map/cityArt';
+import { cityMapFiles } from '../world/map/cityArt';
 import { WorldView } from '../world/WorldView';
 
 const UI_DEPTH = DEPTH.overlay;
 const WALK_SPEED = 30;
 const WALKER_SCREEN_X = 104;
 const WALKER_Y = 199;
-/** Cuándo empieza a bajar el mapa, para no competir con lo que muestra el menú (ms). */
-const MAP_PREFETCH_DELAY = 500;
+/** Con cuánta anticipación se bajan las casas que van pasando: dos pantallas (acá se pasea despacio). */
+const HOUSES_AHEAD = GAME_WIDTH * 2;
 
 /** Menú principal con una vereda de San Telmo animada de fondo. */
 export class MenuScene extends Phaser.Scene {
@@ -62,20 +64,20 @@ export class MenuScene extends Phaser.Scene {
 
   preload(): void {
     ({ layout: this.layout, houses: this.houses, skyColor: this.skyColor } = menuStreet());
-    queueHouses(this, housesNear(this.houses, 0), false);
-    queueCharacter(this, saveStore.get().selectedCharacter);
+    queueHouses(this, housesNear(this.houses, 0, 0), false);
+    queueCharacter(this, saveStore.get().selectedCharacter, 'clean');
     loadAnimalArt(this, ['paloma']);
     showSlowLoading(this);
   }
 
   create(): void {
     this.scroll = 0;
-    applyPlayerCharacter(this, saveStore.get().selectedCharacter);
+    applyPlayerCharacter(this, saveStore.get().selectedCharacter, 'clean');
     // Carril libre para el paseante del menú.
     this.layout.obstacles = this.layout.obstacles.filter((o) => o.y < WALKER_Y - 16);
     this.cameras.main.setBackgroundColor(this.skyColor);
 
-    this.world = new WorldView(this, this.layout, { houses: pixelHouses() ? null : this.houses });
+    this.world = new WorldView(this, this.layout, { houses: pixelHouses() ? null : this.houses, housesAhead: HOUSES_AHEAD, walkers: artReady('people') });
     this.effects = new EffectsSystem(this);
     this.obstacles = new ObstacleManager(this, this.layout.obstacles, this.effects);
     this.world.onPigeonScared = () => audio.play('flap');
@@ -90,10 +92,23 @@ export class MenuScene extends Phaser.Scene {
     if (stride && walk) this.walker.anims.timeScale = (WALK_SPEED * walk.frames.length) / (stride * walk.frameRate);
 
     this.buildUi();
-    // Lo próximo que se abre es el mapa: se va trayendo mientras tanto.
-    this.time.delayedCall(MAP_PREFETCH_DELAY, prefetchCityArt);
+    this.fetchTheRest();
     audio.playMusic('menu');
     this.cameras.main.fadeIn(350, 18, 12, 24);
+  }
+
+  /**
+   * Al abrir el juego se baja sólo lo que se ve acá. Lo demás se trae mientras
+   * se mira el menú, en el orden en que va a aparecer: el mapa, los personajes,
+   * lo del nivel y la gente (que recién ahí sale a pasear por la vereda).
+   */
+  private fetchTheRest(): void {
+    let here = true;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (here = false));
+    void prefetcher.add([...cityMapFiles(), ...artFiles('portraits'), ...characterFiles(saveStore.get().selectedCharacter), ...artFiles('level')]);
+    void prefetcher.add(artFiles('people')).then(() => {
+      if (here) bringArt(this, ['portraits', 'people'], () => this.world.addWalkers());
+    });
   }
 
   private buildUi(): void {
@@ -107,6 +122,7 @@ export class MenuScene extends Phaser.Scene {
       this.tweens.add({ targets: clay.container, y: 5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       logoBottom = 3 + clay.height;
     } else {
+      ensureLogo(this.textures);
       const logo = fitToTexture(this.add.image(cx, 7, TEX.logo)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(UI_DEPTH);
       this.tweens.add({ targets: logo, y: 10, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       const mascot = this.add
