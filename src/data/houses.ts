@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -104,6 +104,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-salchicha', 'paredon-colibri'],
     billboardWall: 'paredon-hormigon',
     postcard: ['casa-reciclada', 'cafecito', 'jardin-vertical', 'casa-chicle'],
+  },
+  // Monoblocks, casas a medio ampliar, talleres y cumbia; y lo que quedó de los primeros vuelos.
+  'villa-lugano': {
+    start: ['esquina-curva', 'esquina-despensa'],
+    end: ['esquina-tropical', 'esquina-bazar'],
+    homes: ['monoblock', 'casa-ampliada', 'casita-suiza', 'monoblock-celeste', 'casa-venecitas', 'casa-ladrillos', 'casa-helice'],
+    shops: ['taller', 'chiperia', 'cumbia', 'saltenas', 'club', 'lavadero', 'choripan'],
+    shopRatio: 0.8,
+    walls: ['paredon-carrera', 'paredon-avion'],
+    billboardWall: 'paredon-bloques',
+    postcard: ['monoblock', 'taller', 'casita-suiza', 'chiperia'],
   },
 };
 

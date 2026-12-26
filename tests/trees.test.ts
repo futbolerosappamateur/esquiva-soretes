@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BARRIOS } from '../src/data/campaign';
+import { BARRIOS, getBarrio } from '../src/data/campaign';
 import { ANIMATED_TREES, EVENT_TREES, TREE_TUNING, treeCycle, treeFrameAt, WIND_TREES } from '../src/data/trees';
 import { CLAY_TREES, URBAN_ART } from '../src/data/urban';
 import { chooseClayTree, levelTreeDesigns, planLevelTrees, plannedTree, treeOverlap, treeShapeOf, visibleBoxes } from '../src/world/clayTrees';
@@ -133,6 +133,11 @@ describe('árboles animados: en el nivel', () => {
         const spots = layout.props.filter((p) => p.kind === 'tree');
         const span = { x0: layout.startX, x1: layout.length };
         const plan = planLevelTrees(built.seed, spots, boxes, span);
+        if (getBarrio(ref.barrioId)?.traits?.trees === 0) {
+          // Un barrio sin árboles (Villa Lugano): ni quietos ni con evento.
+          expect([spots.length, plan.events.length], ref.barrioId).toEqual([0, 0]);
+          continue;
+        }
         // Los eventos: unos pocos dibujos que se turnan, separados (nunca dos en la misma pantalla) y sin tapar nada.
         const len = span.x1 - span.x0;
         const ids = new Set(plan.events.map((e) => e.id));

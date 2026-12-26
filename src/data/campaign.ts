@@ -316,22 +316,55 @@ const PALERMO: BarrioDef = {
   ],
 };
 
+/** Veredas rotas de punta a punta, ni un árbol y perros sueltos. */
+const LUGANO: BarrioDef = {
+  id: 'villa-lugano',
+  name: 'VILLA LUGANO',
+  geoName: 'Villa Lugano',
+  comuna: 8,
+  theme: 'villa-lugano',
+  traits: { crowd: 0.2, trees: 0, brokenSidewalk: 1, background: { walker: 1, lady: 1, tourist: 0 } },
+  levels: [
+    {
+      id: 'villa-lugano-1',
+      number: 1,
+      name: 'SÁBADO EN MURGUIONDO',
+      environment: 'day',
+      blocks: route('MURGUIONDO', ['AQUINO', 'SOMELLERA', 'DELFÍN GALLO', 'RIESTRA', 'SAYOS', 'BATLLE Y ORDÓÑEZ']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+      waterBlocks: [2, 4],
+    },
+    {
+      id: 'villa-lugano-2',
+      number: 2,
+      name: 'CUMBIA EN CHILAVERT',
+      environment: 'night',
+      blocks: route('CHILAVERT', ['CAFAYATE', 'M. LEGUIZAMÓN', 'MURGUIONDO', 'OLIDEN', 'LARRAZÁBAL', 'LARRAYA']),
+      traffic: 1.1,
+      missionBlock: 2,
+    },
+    {
+      id: 'villa-lugano-3',
+      number: 3,
+      name: 'OTOÑO EN LOS MONOBLOCKS',
+      environment: 'autumn',
+      blocks: route('S. DE LA FRONTERA', ['GUERRICO', 'RACEDO', 'SAN CARLOS', 'COSTAMAGNA', 'C. RAMÍREZ', 'URIBURU']),
+      missionBlock: 1,
+      waterBlocks: [3],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
-const soon = (id: string, name: string, geoName: string, comuna: number, traits?: Partial<BarrioTraits>): BarrioDef => ({
+const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
   name,
   geoName,
   comuna,
   theme: 'san-telmo',
-  traits,
   levels: [],
 });
-
-/*
- * Rasgos ya pensados para los barrios del lanzamiento que todavía no tienen
- * niveles (se pueden probar en cualquier nivel con ?rasgos=<barrio>).
- */
-const LUGANO_TRAITS: Partial<BarrioTraits> = { crowd: 0.2, trees: 0, brokenSidewalk: 1, background: { walker: 1, lady: 1, tourist: 0 } };
 
 /**
  * Los 48 barrios en el orden de la campaña (cada uno se desbloquea al
@@ -346,6 +379,7 @@ export const BARRIOS: BarrioDef[] = [
   // Estos van acá para que se llegue jugando: los barrios que los separaban todavía no tienen niveles.
   LA_BOCA,
   PALERMO,
+  LUGANO,
   soon('san-nicolas', 'SAN NICOLÁS', 'San Nicolas', 1),
   soon('puerto-madero', 'PUERTO MADERO', 'Puerto Madero', 1),
   soon('retiro', 'RETIRO', 'Retiro', 1),
@@ -382,7 +416,6 @@ export const BARRIOS: BarrioDef[] = [
   soon('liniers', 'LINIERS', 'Liniers', 9),
   soon('mataderos', 'MATADEROS', 'Mataderos', 9),
   soon('parque-avellaneda', 'PARQUE AVELLANEDA', 'Parque Avellaneda', 9),
-  soon('villa-lugano', 'VILLA LUGANO', 'Villa Lugano', 8, LUGANO_TRAITS),
   soon('villa-riachuelo', 'VILLA RIACHUELO', 'Villa Riachuelo', 8),
   soon('villa-soldati', 'VILLA SOLDATI', 'Villa Soldati', 8),
   soon('flores', 'FLORES', 'Flores', 7),

@@ -51,7 +51,7 @@ export interface AnimDef {
  *  - 'especiales': cómo se presentan los niveles especiales (el mapa, el barrio y la llamada).
  *  - 'people-…':  los vecinos que sólo andan por ese barrio (ver localPeople).
  */
-export const ART_GROUPS = ['menu', 'portraits', 'people', 'level', 'especiales', 'people-la-boca', 'people-palermo'] as const;
+export const ART_GROUPS = ['menu', 'portraits', 'people', 'level', 'especiales', 'people-la-boca', 'people-palermo', 'people-villa-lugano'] as const;
 export type ArtGroup = (typeof ART_GROUPS)[number];
 
 /** El grupo de los vecinos propios de un barrio (ninguno, si no tiene). */
