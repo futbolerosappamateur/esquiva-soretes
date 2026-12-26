@@ -25,6 +25,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *                       cuenta para los récords (en desarrollo o con ?debug)
  *   ?prueba=moto        la entrega contra reloj en moto, para probarla (en desarrollo o con ?debug)
  *   ?prueba=limpiavidrios  bajar un edificio con sogas, limpiando los vidrios (en desarrollo o con ?debug)
+ *   ?prueba=bote       cruzar gente en bote por el Riachuelo (en desarrollo o con ?debug)
  *   ?prueba=carrera    la carrera de autos de Villa Lugano (en desarrollo o con ?debug)
  *   ?prueba=paseaperros juntar a los perros que se soltaron en la plaza (en desarrollo o con ?debug)
  *   ?prueba=arboles     todos los árboles animados, junto a los quietos de siempre (en desarrollo o con ?debug)
