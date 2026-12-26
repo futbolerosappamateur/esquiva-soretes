@@ -105,7 +105,7 @@ export class MenuScene extends Phaser.Scene {
   private fetchTheRest(): void {
     let here = true;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (here = false));
-    void prefetcher.add([...cityMapFiles(), ...artFiles('portraits'), ...characterFiles(saveStore.get().selectedCharacter), ...artFiles('level')]);
+    void prefetcher.add([...cityMapFiles(), ...artFiles('portraits'), ...characterFiles(saveStore.get().selectedCharacter), ...artFiles('level', 'especiales')]);
     void prefetcher.add(artFiles('people')).then(() => {
       if (here) bringArt(this, ['portraits', 'people'], () => this.world.addWalkers());
     });

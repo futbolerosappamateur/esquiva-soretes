@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { COIN_TUNING, ESPECIAL_TUNING } from '../src/config/balance';
+import { applyEspecialResult, especialProgress, especialRanking, isEspecialUnlocked } from '../src/core/especiales';
+import { applyLevelResult, createDefaultSave, ensureBarrio, isBarrioCompleted, isBarrioUnlocked, migrateSave, type SaveData } from '../src/core/progress';
+import { getBarrio, nextBarrio } from '../src/data/campaign';
+import { ESPECIALES, especialOf } from '../src/data/especiales';
+
+/** Un guardado con ese barrio recién completado. */
+function finished(barrioId: string): SaveData {
+  const save = createDefaultSave();
+  ensureBarrio(save, barrioId).unlocked = true;
+  getBarrio(barrioId)!.levels.forEach((_, levelIndex) => applyLevelResult(save, { barrioId, levelIndex }, { stars: 1, score: 10, coins: 0 } as never));
+  return save;
+}
+const RUN = { won: true, stars: 2, score: 3000, coins: 30 };
+
+describe('los niveles especiales', () => {
+  it('hay uno distinto por barrio, en barrios que se juegan', () => {
+    expect(new Set(ESPECIALES.map((e) => e.barrioId)).size).toBe(ESPECIALES.length);
+    for (const e of ESPECIALES) expect(getBarrio(e.barrioId)?.levels.length, e.id).toBeGreaterThan(0);
+    expect(especialOf('palermo')?.id).toBe('moto');
+    expect(especialOf('monserrat')?.id).toBe('limpiavidrios');
+    expect(especialOf('versalles')).toBeNull();
+  });
+
+  it('se abren al completar su barrio, y no antes', () => {
+    for (const { id, barrioId } of ESPECIALES) {
+      expect(isEspecialUnlocked(createDefaultSave(), id)).toBe(false);
+      const save = finished(barrioId);
+      expect(isBarrioCompleted(save, barrioId)).toBe(true);
+      expect(isEspecialUnlocked(save, id)).toBe(true);
+    }
+  });
+
+  it('nunca frenan la campaña: el barrio que sigue se abre sin jugarlos', () => {
+    const next = nextBarrio('monserrat')!.id;
+    const save = finished('monserrat');
+    expect(isBarrioUnlocked(save, next)).toBe(true);
+    applyEspecialResult(save, 'limpiavidrios', { won: false, stars: 0, score: 0, coins: 0 });
+    expect(isBarrioUnlocked(save, next)).toBe(true);
+  });
+
+  it('pagan las estrellas nuevas una sola vez, y una parte de lo juntado', () => {
+    const save = createDefaultSave();
+    const star = COIN_TUNING.newStarCoins * ESPECIAL_TUNING.starWorth;
+    expect(applyEspecialResult(save, 'moto', RUN)).toEqual({ newStars: 2, newRecord: true, coins: 2 * star + 10 });
+    expect(applyEspecialResult(save, 'moto', RUN)).toEqual({ newStars: 0, newRecord: false, coins: 10 });
+    expect(applyEspecialResult(save, 'moto', { ...RUN, stars: 3, score: 3500 })).toEqual({ newStars: 1, newRecord: true, coins: star + 10 });
+  });
+
+  it('una vuelta mala no baja nada, y perder no da récord', () => {
+    const save = createDefaultSave();
+    applyEspecialResult(save, 'moto', RUN);
+    applyEspecialResult(save, 'moto', { won: false, stars: 3, score: 9999, coins: 5 });
+    expect(especialProgress(save, 'moto')).toEqual({ won: true, stars: 2, bestScore: 3000, plays: 2 });
+  });
+
+  it('se guardan, y lo roto o desconocido se descarta', () => {
+    const save = createDefaultSave();
+    applyEspecialResult(save, 'moto', RUN);
+    expect(migrateSave(JSON.parse(JSON.stringify(save)))).toEqual(save);
+    const broken = { ...save, especiales: { moto: { won: 'sí', stars: 40, bestScore: -3, plays: 'x' }, otro: { stars: 3 } } };
+    expect(migrateSave(broken).especiales).toEqual({ moto: { won: false, stars: 3, bestScore: 0, plays: 0 } });
+    const { especiales: _, ...old } = save;
+    expect(migrateSave(old).especiales).toEqual({});
+  });
+
+  it('tienen su propio ranking, y no tocan los puntajes de los niveles', () => {
+    const [a, b, c] = [createDefaultSave(), createDefaultSave(), createDefaultSave()];
+    const before = JSON.stringify(a.barrios);
+    applyEspecialResult(a, 'moto', RUN);
+    applyEspecialResult(b, 'moto', { ...RUN, score: 4200 });
+    expect(JSON.stringify(a.barrios)).toBe(before);
+    const rows = especialRanking([{ id: 'a', nickname: 'ANA', data: a }, { id: 'b', nickname: 'BETO', data: b }, { id: 'c', nickname: 'CATA', data: c }], 'moto');
+    expect(rows.map((r) => [r.nickname, r.score])).toEqual([['BETO', 4200], ['ANA', 3000]]);
+    expect(especialRanking([{ id: 'a', nickname: 'ANA', data: a }], 'limpiavidrios')).toEqual([]);
+  });
+});

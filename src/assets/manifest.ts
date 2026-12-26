@@ -48,9 +48,10 @@ export interface AnimDef {
  *  - 'portraits': los retratos, para elegir personaje.
  *  - 'people':    los vecinos y los perros (en el menú salen a pasear cuando llegan).
  *  - 'level':     lo que sólo se ve jugando.
+ *  - 'especiales': cómo se presentan los niveles especiales (el mapa, el barrio y la llamada).
  *  - 'people-…':  los vecinos que sólo andan por ese barrio (ver localPeople).
  */
-export const ART_GROUPS = ['menu', 'portraits', 'people', 'level', 'people-la-boca', 'people-palermo'] as const;
+export const ART_GROUPS = ['menu', 'portraits', 'people', 'level', 'especiales', 'people-la-boca', 'people-palermo'] as const;
 export type ArtGroup = (typeof ART_GROUPS)[number];
 
 /** El grupo de los vecinos propios de un barrio (ninguno, si no tiene). */
@@ -142,6 +143,7 @@ const objectArt = (): AssetEntry[] => {
   const scale = detectArtScale([4, 6]);
   const atlas = (group: ArtGroup, key: string, name: string): AssetEntry => ({ kind: 'atlas', group, key, url: `assets/objetos/${name}@${scale}.webp`, atlasUrl: `assets/objetos/${name}@${scale}.json`, smooth: true });
   return [
+    { ...atlas('especiales', TEX.especiales, ''), url: `assets/especiales/dibujos@${scale}.webp`, atlasUrl: `assets/especiales/dibujos@${scale}.json` } as AssetEntry,
     atlas('menu', TEX.clayIcons, 'iconos'),
     // Con los controles viene el botón de pantalla completa, que está en el menú del celular.
     atlas('menu', TEX.clayControls, 'controles'),

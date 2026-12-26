@@ -46,6 +46,8 @@ export function saveFromServer(state: ProfileState, local: SaveData | null): Sav
   return migrateSave({
     barrios,
     currentBarrio: local && unlockedBarrios.includes(local.currentBarrio) ? local.currentBarrio : unlockedBarrios[unlockedBarrios.length - 1],
+    // Los especiales todavía no van al servidor: lo jugado queda en este dispositivo.
+    especiales: local?.especiales ?? {},
     // En un dispositivo nuevo no se repiten los avisos de lo que ya estaba desbloqueado.
     seenUnlocks: local ? local.seenUnlocks : unlockedBarrios,
     wallet: { coins: state.stats.coins, totalEarned: state.stats.coinsEarned },

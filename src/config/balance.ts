@@ -220,6 +220,14 @@ export const STAR_RULES = {
   referenceMultiplier: 2.2,
 };
 
+/** Premios y puntaje de los niveles especiales (core/especiales.ts). */
+export const ESPECIAL_TUNING = {
+  /** Una estrella nueva vale por tantas de un nivel común. */
+  starWorth: 2,
+  /** Parte de las monedas juntadas que va a la billetera (en los especiales hay muchas más por minuto). */
+  coinShare: 1 / 3,
+} as const;
+
 /** Monedas: moneda persistente para desbloquear personajes y cosméticos. */
 export const COIN_TUNING = {
   /** Monedas sueltas en la vereda por cuadra (aprox.). */

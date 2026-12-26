@@ -350,6 +350,38 @@ reales** de quien juega.
 - **Al publicarlo** hay que aplicar la migración nueva de reglas (`…_game_rules.sql`): sin ella,
   el servidor no acepta los puntajes de sus niveles.
 
+## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
+
+La idea: que cada tanto toque un nivel con otra jugabilidad, a la manera de Battletoads. Por ahora
+es **una sola prueba, fuera de la campaña**: `?prueba=moto` (en desarrollo o con `&debug`). No da
+monedas ni puntaje, y no toca la partida guardada.
+
+- Hay que llevar las pizzas a una puerta de Palermo antes de que se enfríen (80 s). La moto anda
+  sola y cada vez más rápido; se cambia de carril, se salta, se acelera y se frena.
+- Baches, soretes, conos, lomos de burro, zanjas con rampa, autos, bocacalles y perros. Lo grande
+  se avisa con un cartel antes de entrar en la pantalla. Las llamitas devuelven calor.
+- Chocar no termina la entrega: cuesta tiempo. Tres estrellas con 12 s de sobra y un golpe a lo sumo.
+- La mecánica está en `src/moto` (sin dibujo, con sus pruebas), los números en `motoTuning.ts`, la
+  escena en `src/scenes/MotoScene.ts` y el arte en `scripts/moto` (`npm run moto`).
+- **Falta decidir**, después de probarla: si va, cada cuántos niveles, si es obligatoria, qué
+  premio da y qué otros niveles especiales sumar. Tampoco tiene ruido de motor todavía.
+
+## Nivel especial de prueba: el limpiavidrios (26 de diciembre de 2026)
+
+El segundo nivel especial, idea del dueño del juego: `?prueba=limpiavidrios` (en desarrollo o con
+`&debug`), también fuera de la campaña.
+
+- Se bajan 44 pisos en una silleta, cada vez más rápido (unos 55 s): te hamacás, frenás, soltás la
+  soga y pateás la pared para pasar por delante de lo que sobresale poco.
+- El secador limpia solo al pasar por una ventana sucia, y se ve quién vive adentro.
+- Aires, ropa tendida, cornisas, balcones, postigos, alfombras, macetas y palomas. Lo que viene de
+  afuera de la pantalla se avisa con un cartel, y el postigo tiembla antes de abrirse.
+- La soga tiene cuatro hebras: cada golpe corta una y los rollos la reparan. Estrellas: llegar, el
+  75 % de los vidrios limpios y un golpe a lo sumo.
+- Mecánica en `src/limpiavidrios`, escena en `src/scenes/LimpiavidriosScene.ts` y arte en
+  `scripts/limpiavidrios` (`npm run limpiavidrios`). Lo común con la moto (presentación, pausa,
+  táctil y resultado) está en `src/scenes/EspecialScene.ts`: el próximo especial arranca de ahí.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -389,3 +421,21 @@ la partida: la pantalla de carga y la de resultados ("esta cuadra te la trajo…
 La lata de espinaca, el alfajor, el broche para la nariz y las botas de lluvia ya están (paso 4).
 Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING`
 (`src/config/balance.ts`), lo que hace en `src/scenes/GameScene.ts` y `npm run online:rules`.
+
+## Los niveles especiales, en la campaña (26 de diciembre de 2026)
+
+Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
+mano. Falta que la vea andando.
+
+- Uno por barrio (`src/data/especiales.ts`): limpiavidrios en Monserrat, moto en Palermo. Para sumar
+  otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
+- Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
+  en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
+- Es optativo: perder o no jugarlo no frena el barrio que sigue. Quien ya tenía el barrio completo lo
+  encuentra abierto.
+- Reglas en `src/core/especiales.ts`: 20 monedas por estrella nueva y un tercio de lo juntado
+  (`ESPECIAL_TUNING`); puntaje y récord propios, con ranking entre los perfiles del dispositivo.
+- Pendiente, necesita trabajo en el servidor: ranking en línea y monedas para los perfiles en línea
+  (su billetera la lleva el servidor, así que por ahora no cobran).
+- Para probar: `?prueba=llamada` (moto) y `?prueba=llamada-limpiavidrios`, en desarrollo o con `?debug`.
+  A diferencia de `?prueba=moto`, guardan lo logrado.

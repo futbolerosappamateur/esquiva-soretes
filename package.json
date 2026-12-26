@@ -30,6 +30,9 @@
     "urbanos": "node scripts/urbanos/convert-urbanos.mjs",
     "animales": "node scripts/animales/convert-animales.mjs",
     "arboles": "node scripts/arboles/convert-arboles.mjs",
+    "especiales": "node scripts/especiales/generar-especiales.mjs",
+    "limpiavidrios": "node scripts/limpiavidrios/generar-limpiavidrios.mjs",
+    "moto": "node scripts/moto/generar-moto.mjs",
     "dificultad": "node scripts/dificultad.mjs"
   },
   "dependencies": {

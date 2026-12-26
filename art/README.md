@@ -462,6 +462,20 @@ van por el de adelante: en el del cordón taparían la vereda.
 - El **tránsito de las calles que cruzan** (los autos que vienen de frente o
   de atrás en los cruces) lo modela un programa: ver "Los objetos simples".
 
+### La moto de las entregas
+
+`npm run moto` (con `--rapido`, un borrador) modela con `scripts/moto` lo del nivel de la moto y lo
+deja en `public/assets/moto`: el repartidor en todas sus poses, las cosas de la calle (baches,
+zanja, rampa, lomo, conos, carteles) y la avenida, que se repite cada 320 u. Las ruedas giran con
+los rayos sueltos (`rayos`) puestos encima de cada una. Se ve con `?prueba=moto`.
+
+### El edificio del limpiavidrios
+
+`npm run limpiavidrios` (con `--rapido`, un borrador) modela con `scripts/limpiavidrios` lo de ese
+nivel, en `public/assets/limpiavidrios`: el limpiavidrios en su silleta, la pared (se repite en
+cada piso y sus ventanas son agujeros: la gente se dibuja atrás), la medianera, la azotea, la
+entrada y lo que estorba. Los de adentro son los vecinos y los gatos de siempre.
+
 ### Fondos por capas (un tramo de cuadra entero)
 
 Además de las piezas sueltas, un fondo puede llegar como un **tramo de cuadra
@@ -963,3 +977,8 @@ La configuración de una sola hoja grande (`"source"`, `"region"`,
 `"renderScale"`, `"targetHeight"`) también funciona: es la de la ilustración
 anterior del pibe, guardada en `scripts/sprites/pibe-ilustracion.json` junto
 con su hoja, `source/pibe-sheet.png`.
+
+### Los dibujos de los niveles especiales
+
+`npm run especiales` arma `public/assets/especiales`: la moto y el limpiavidrios (los mismos modelos
+de sus niveles) para el mapa y la pantalla del barrio, y el teléfono de la llamada en tres cuadros.

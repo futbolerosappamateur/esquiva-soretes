@@ -1,0 +1,45 @@
+import { SCENES } from '../config/constants';
+import type { BarrioDef } from './campaign';
+
+/**
+ * Los niveles especiales: otra jugabilidad, como cierre de un barrio. Se
+ * destraban al completarlo (alguien llama por teléfono), son optativos y se
+ * repiten cuando se quiera desde la pantalla del barrio.
+ */
+export interface EspecialDef {
+  id: 'moto' | 'limpiavidrios';
+  barrioId: BarrioDef['id'];
+  scene: string;
+  name: string;
+  /** El cuadro del atlas de dibujos (npm run especiales). */
+  art: string;
+  /** Quién llama y qué pide. */
+  caller: string;
+  call: string;
+}
+
+export const ESPECIALES: readonly EspecialDef[] = [
+  {
+    id: 'limpiavidrios',
+    barrioId: 'monserrat',
+    scene: SCENES.LIMPIAVIDRIOS,
+    name: 'EL LIMPIAVIDRIOS',
+    art: 'limpiavidrios',
+    caller: 'EL ENCARGADO DEL EDIFICIO BRILLO',
+    call: '¡HOLA! LAS PALOMAS ME DEJARON LOS VIDRIOS HECHOS UN ASCO. ¿TE ANIMÁS A COLGARTE Y LIMPIARLOS?',
+  },
+  {
+    id: 'moto',
+    barrioId: 'palermo',
+    scene: SCENES.MOTO,
+    name: 'LA ENTREGA EN MOTO',
+    art: 'moto',
+    caller: 'LA PIZZERÍA DE LA VUELTA',
+    call: '¡HOLA! TENGO UN PEDIDO QUE SE ENFRÍA Y NO VINO EL REPARTIDOR. ¿ME HACÉS UNA ENTREGA EN MOTO?',
+  },
+];
+
+export const ESPECIAL_IDS = ESPECIALES.map((e) => e.id);
+export const especialById = (id: string | null | undefined): EspecialDef | null => ESPECIALES.find((e) => e.id === id) ?? null;
+/** El especial de un barrio, si tiene. */
+export const especialOf = (barrioId: string): EspecialDef | null => ESPECIALES.find((e) => e.barrioId === barrioId) ?? null;

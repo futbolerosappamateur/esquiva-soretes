@@ -115,6 +115,12 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'arboles' && testing) return [SCENES.TREE_TEST];
     // ?prueba=musica: el tema del juego en cada género, para escucharlos (en desarrollo o con ?debug).
     if (debugFlags.test === 'musica' && testing) return [SCENES.MUSIC_TEST];
+    // ?prueba=moto: la entrega contra reloj, para probar si es divertida (en desarrollo o con ?debug).
+    if (debugFlags.test === 'moto' && testing) return [SCENES.MOTO];
+    // ?prueba=llamada (o llamada-limpiavidrios): el final del barrio, con la llamada que trae el especial.
+    if (debugFlags.test?.startsWith('llamada') && testing) return [SCENES.BARRIO_COMPLETE, { barrioId: debugFlags.test.endsWith('limpiavidrios') ? 'monserrat' : 'palermo' }];
+    // ?prueba=limpiavidrios: bajar un edificio con sogas, limpiando los vidrios (ídem).
+    if (debugFlags.test === 'limpiavidrios' && testing) return [SCENES.LIMPIAVIDRIOS];
     // ?level=san-telmo-2 abre directamente ese nivel (para probar).
     for (const barrio of debugFlags.level ? BARRIOS : []) {
       const levelIndex = barrio.levels.findIndex((l) => l.id === debugFlags.level);
