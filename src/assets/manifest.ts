@@ -48,9 +48,13 @@ export interface AnimDef {
  *  - 'portraits': los retratos, para elegir personaje.
  *  - 'people':    los vecinos y los perros (en el menú salen a pasear cuando llegan).
  *  - 'level':     lo que sólo se ve jugando.
+ *  - 'people-…':  los vecinos que sólo andan por ese barrio (ver localPeople).
  */
-export const ART_GROUPS = ['menu', 'portraits', 'people', 'level'] as const;
+export const ART_GROUPS = ['menu', 'portraits', 'people', 'level', 'people-la-boca'] as const;
 export type ArtGroup = (typeof ART_GROUPS)[number];
+
+/** El grupo de los vecinos propios de un barrio (ninguno, si no tiene). */
+export const localPeople = (barrioId: string): ArtGroup[] => ART_GROUPS.filter((g) => g === `people-${barrioId}`);
 
 interface BaseEntry {
   group: ArtGroup;
@@ -167,7 +171,7 @@ const billboardArt = (): AssetEntry[] => {
  */
 const peopleArt = (): AssetEntry[] => {
   const scale = detectArtScale([4, 6]);
-  return PEOPLE_ATLASES.map(({ key, file, anims }) => ({ kind: 'atlas', group: 'people', key, url: `assets/gente/${file}@${scale}.webp`, atlasUrl: `assets/gente/${file}@${scale}.json`, smooth: true, anims }));
+  return PEOPLE_ATLASES.map(({ key, file, barrio, anims }) => ({ kind: 'atlas', group: (barrio && localPeople(barrio)[0]) || 'people', key, url: `assets/gente/${file}@${scale}.webp`, atlasUrl: `assets/gente/${file}@${scale}.json`, smooth: true, anims }));
 };
 
 export const ASSET_MANIFEST: AssetEntry[] = [

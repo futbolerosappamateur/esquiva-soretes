@@ -232,6 +232,50 @@ const MONSERRAT: BarrioDef = {
   ],
 };
 
+/*
+ * La Boca: conventillos de chapa de todos colores, cantinas, tango y turistas. La
+ * vereda está rota, hay pocos árboles y mucha gente. Las esquinas son las de verdad.
+ */
+const LA_BOCA: BarrioDef = {
+  id: 'la-boca',
+  name: 'LA BOCA',
+  geoName: 'La Boca',
+  comuna: 4,
+  theme: 'la-boca',
+  traits: { crowd: 0.5, trees: 0.4, brokenSidewalk: 0.5, background: { walker: 0.6, lady: 0.8, tourist: 2.5 } },
+  levels: [
+    {
+      id: 'la-boca-1',
+      number: 1,
+      name: 'DE CAMINITO A LA CANCHA',
+      environment: 'day',
+      blocks: route('DEL VALLE IBERLUCEA', ['MAGALLANES', 'LAMADRID', 'OLAVARRÍA', 'SUÁREZ', 'BRANDSEN', 'PINZÓN']),
+      traffic: 0.9,
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'la-boca-2',
+      number: 2,
+      name: 'CANTINAS DE NECOCHEA',
+      environment: 'night',
+      blocks: route('NECOCHEA', ['PINZÓN', 'BRANDSEN', 'SUÁREZ', 'OLAVARRÍA', 'LAMADRID', 'PEDRO DE MENDOZA']),
+      traffic: 0.8,
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'la-boca-3',
+      number: 3,
+      name: 'OLAVARRÍA EN OTOÑO',
+      environment: 'autumn',
+      blocks: route('OLAVARRÍA', ['DEL VALLE IBERLUCEA', 'PALOS', 'MARTÍN RODRÍGUEZ', 'ALTE. BROWN', 'NECOCHEA', 'MINISTRO BRIN']),
+      missionBlock: 3,
+      waterBlocks: [1, 2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number, traits?: Partial<BarrioTraits>): BarrioDef => ({
   id,
@@ -247,7 +291,6 @@ const soon = (id: string, name: string, geoName: string, comuna: number, traits?
  * Rasgos ya pensados para los barrios del lanzamiento que todavía no tienen
  * niveles (se pueden probar en cualquier nivel con ?rasgos=<barrio>).
  */
-const LA_BOCA_TRAITS: Partial<BarrioTraits> = { crowd: 0.5, trees: 0.4, brokenSidewalk: 0.5, background: { walker: 0.6, lady: 0.8, tourist: 2.5 } };
 const PALERMO_TRAITS: Partial<BarrioTraits> = { crowd: 0.35, pigeons: 0.8, brokenSidewalk: 0.15, background: { walker: 2.5, lady: 1, tourist: 0.8 } };
 const LUGANO_TRAITS: Partial<BarrioTraits> = { crowd: 0.2, trees: 0, brokenSidewalk: 1, background: { walker: 1, lady: 1, tourist: 0 } };
 
@@ -261,6 +304,8 @@ export const BARRIOS: BarrioDef[] = [
   // El barrio de prueba del arte. Tercero para no cambiar el progreso guardado ni las
   // reglas del servidor (se prueba directo con ?level=versalles-1).
   VERSALLES,
+  // Cuarto, para que se llegue jugando: los barrios que lo separaban todavía no tienen niveles.
+  LA_BOCA,
   soon('san-nicolas', 'SAN NICOLÁS', 'San Nicolas', 1),
   soon('puerto-madero', 'PUERTO MADERO', 'Puerto Madero', 1),
   soon('retiro', 'RETIRO', 'Retiro', 1),
@@ -269,7 +314,6 @@ export const BARRIOS: BarrioDef[] = [
   soon('san-cristobal', 'SAN CRISTÓBAL', 'San Cristobal', 3),
   soon('constitucion', 'CONSTITUCIÓN', 'Constitucion', 1),
   soon('barracas', 'BARRACAS', 'Barracas', 4),
-  soon('la-boca', 'LA BOCA', 'La Boca', 4, LA_BOCA_TRAITS),
   soon('parque-patricios', 'PARQUE PATRICIOS', 'Parque Patricios', 4),
   soon('nueva-pompeya', 'NUEVA POMPEYA', 'Nueva Pompeya', 4),
   soon('boedo', 'BOEDO', 'Boedo', 5),

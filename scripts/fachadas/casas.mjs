@@ -252,7 +252,7 @@ function paredonPelota() {
 // ================================================================== San Telmo: negocios
 
 /** Un negocio en planta baja: el local, la pared a los costados y lo que hay arriba. */
-function local({ w, wall: color, trim, seed, above, sides = [], lamps = [], foot = '#a89880', margin = 9, ...opts }) {
+export function local({ w, wall: color, trim, seed, above, sides = [], lamps = [], foot = '#a89880', margin = 9, ...opts }) {
   return {
     w,
     wall: color,
@@ -1158,7 +1158,7 @@ function gomeria() {
  * Edificio de esquina. `side`: de qué lado está la ochava (el que da a la calle que cruza), con su
  * puerta; el resto es el local, con la vidriera y el toldo.
  */
-function esquina({ side, w = 196, wall: color, trim, front, name, board, stripes, goods, back, lit, seed, corner = 34, top = FULL, above, outside = [], extra = [] }) {
+export function esquina({ side, w = 196, wall: color, trim, front, name, board, stripes, goods, back, lit, seed, corner = 34, top = FULL, above, outside = [], extra = [] }) {
   const left = side === 'left';
   const [a, b] = left ? [0, corner] : [w - corner, w];
   const cx = (a + b) / 2;

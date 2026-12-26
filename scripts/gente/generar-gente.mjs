@@ -11,7 +11,11 @@ import { sculpt } from '../plastilina/escultura.mjs';
 import { armar, muneco } from './muneco.mjs';
 import { palma, pico } from './cosas.mjs';
 import { perro, PERROS, zancada } from './perros.mjs';
-import { GENTE } from './vecinos.mjs';
+import { BOCA } from './boca.mjs';
+import { GENTE as COMUNES } from './vecinos.mjs';
+
+/** Los de todos los barrios y los que sólo andan por el suyo. */
+const GENTE = { ...COMUNES, ...BOCA };
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;

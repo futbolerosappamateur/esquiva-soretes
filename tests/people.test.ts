@@ -5,7 +5,7 @@ import { GAME_WIDTH } from '../src/config/constants';
 import { BARRIOS } from '../src/data/campaign';
 import { CHARACTERS, npcLookFor } from '../src/data/characters';
 import { NPC_DEFS } from '../src/data/npcs';
-import { DOG_FILES, PEOPLE_ATLASES, WALK_FRAMES, WALK_RATE, WALKERS } from '../src/data/people';
+import { DOG_FILES, LOCAL_WALKERS, PEOPLE_ATLASES, WALK_FRAMES, WALK_RATE, WALKERS } from '../src/data/people';
 import { DOG_KINDS, NPC_ANIM, TEX } from '../src/graphics/keys';
 import { crowdLooks, PHONE_LOOKS, sidewalkLooks } from '../src/world/crowdLooks';
 import { buildLevel } from '../src/world/levelBuilder';
@@ -25,8 +25,9 @@ interface Atlas {
 const ATLASES = import.meta.glob('../public/assets/gente/*.json', { eager: true, import: 'default' }) as Record<string, Atlas>;
 const FILES = Object.keys(import.meta.glob('../public/assets/gente/*', { query: '?url' })).map((f) => f.split('/').pop()!);
 const atlas = (file: string, scale = 6): Atlas => ATLASES[`../public/assets/gente/${file}@${scale}.json`];
-const LAYOUTS = BARRIOS.flatMap((b) => b.levels.map((_, levelIndex) => buildLevel({ barrioId: b.id, levelIndex }).layout));
-const CROWDS = LAYOUTS.map((l) => l.crowd).filter((c) => c.length > 0);
+const LAYOUTS = BARRIOS.flatMap((b) => b.levels.map((_, levelIndex) => ({ barrio: b.id, layout: buildLevel({ barrioId: b.id, levelIndex }).layout })));
+const CROWDS = LAYOUTS.map(({ barrio, layout }) => ({ barrio, crowd: layout.crowd })).filter((c) => c.crowd.length > 0);
+const LOCALS = Object.values(LOCAL_WALKERS).flat();
 
 /** La mayor cantidad de veces que se repite un dibujo en una pantalla, y en cuántas pantallas aparece repetido. */
 function repeats(list: { x: number }[], looks: string[]): { worst: number; share: number } {
@@ -93,7 +94,7 @@ describe('gente de plastilina: los dibujos', () => {
 
   it('los que caminan dicen cuánto avanzan, y saben esperar y quejarse', () => {
     expect(WALK_FRAMES.length / WALK_RATE).toBe(1); // una vuelta por segundo: paceWalk cuenta con eso
-    for (const look of WALKERS) {
+    for (const look of [...WALKERS, ...LOCALS]) {
       const { frames, meta } = atlas(look);
       expect(meta.cycles?.walk?.distance, look).toBeGreaterThan(10);
       if (look !== 'walker') for (const f of ['quieto', 'queja']) expect(frames[f], `${look}/${f}`).toBeDefined();
@@ -133,36 +134,39 @@ describe('gente de plastilina: los dibujos', () => {
 
 describe('gente de plastilina: quién camina por la vereda', () => {
   it('el que va con el celular se reconoce: lo lleva en la mano, y nadie más lo lleva', () => {
-    for (const crowd of CROWDS) {
-      const looks = crowdLooks(crowd);
+    for (const { barrio, crowd } of CROWDS) {
+      const looks = crowdLooks(crowd, barrio);
       expect(looks.length).toBe(crowd.length);
       crowd.forEach((p, i) => expect(PHONE_LOOKS.includes(looks[i]), `x ${p.x}`).toBe(p.distracted));
-      expect(looks).toEqual(crowdLooks(crowd)); // siempre igual: sin sorteo
+      expect(looks).toEqual(crowdLooks(crowd, barrio)); // siempre igual: sin sorteo
     }
   });
 
   it('aparecen todos, y los de pasos cortos nunca van apurados', () => {
     const seen = new Set<string>();
-    for (const crowd of CROWDS) {
-      crowdLooks(crowd).forEach((look, i) => {
+    for (const { barrio, crowd } of CROWDS) {
+      const own: readonly string[] = LOCAL_WALKERS[barrio as keyof typeof LOCAL_WALKERS] ?? [];
+      crowdLooks(crowd, barrio).forEach((look, i) => {
         seen.add(look);
+        // Los de un barrio no aparecen en otro.
+        if ((LOCALS as string[]).includes(look)) expect(own, barrio).toContain(look);
         if (look === 'lady' || look === 'abuelo') expect(crowd[i].speed).toBeLessThanOrEqual(21);
       });
     }
-    expect([...seen].sort()).toEqual(WALKERS.filter((w) => w !== 'walker').sort());
+    expect([...seen].sort()).toEqual([...WALKERS.filter((w) => w !== 'walker'), ...LOCALS].sort());
   });
 
   it('en una pantalla casi nunca se ve dos veces a la misma persona', () => {
-    for (const crowd of CROWDS) {
-      const { worst, share } = repeats(crowd, crowdLooks(crowd));
+    for (const { barrio, crowd } of CROWDS) {
+      const { worst, share } = repeats(crowd, crowdLooks(crowd, barrio));
       expect(worst).toBeLessThanOrEqual(2);
       expect(share).toBeLessThan(0.2);
     }
   });
 
   it('por atrás, contra las casas, el paseador lleva los perros y los demás se turnan', () => {
-    for (const { npcs } of LAYOUTS) {
-      const looks = sidewalkLooks(npcs);
+    for (const { barrio, layout: { npcs } } of LAYOUTS) {
+      const looks = sidewalkLooks(npcs, barrio);
       npcs.forEach((p, i) => expect(looks[i] === 'walker').toBe(p.kind === 'walker'));
       const others = npcs.map((p, i) => ({ x: p.x, look: looks[i] })).filter((p) => p.look !== 'walker');
       if (others.length > 1) expect(repeats(others, others.map((p) => p.look)).worst).toBe(1);

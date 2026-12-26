@@ -10,6 +10,8 @@ export interface PeopleAtlas {
   key: string;
   /** Archivo en public/assets/gente, sin la escala ni la extensión. */
   file: string;
+  /** Sólo anda por este barrio: se baja recién ahí. */
+  barrio?: string;
   anims: { key: string; frames: string[]; frameRate: number; repeat?: number }[];
 }
 
@@ -34,7 +36,12 @@ const sweeper = (look: string): PeopleAtlas => ({
 
 /** Los que caminan por la vereda entre la gente (ver world/crowdLooks.ts) y los que van por atrás. */
 export const WALKERS = ['walker', 'lady', 'tourist', 'vecina', 'abuelo', 'mate', 'mozo', 'musico', 'celular', 'oficinista', 'selfie'] as const;
-export type WalkerLook = (typeof WALKERS)[number];
+/** Los que sólo se cruzan en su barrio, además de los de siempre. */
+export const LOCAL_WALKERS = {
+  'la-boca': ['hincha', 'pintor', 'tanguera', 'tanguero', 'pescador', 'turista-mapa'],
+} as const;
+export type LocalLook = (typeof LOCAL_WALKERS)[keyof typeof LOCAL_WALKERS][number];
+export type WalkerLook = (typeof WALKERS)[number] | LocalLook;
 
 /** Los perros, en el orden de DOG_KINDS. */
 export const DOG_FILES = ['perro-chico', 'perro-mediano', 'perro-grande', 'perro-salchicha'];
@@ -57,5 +64,6 @@ export const PEOPLE_ATLASES: PeopleAtlas[] = [
     anims: [breathe('duena'), { key: NPC_ANIM.wave('duena'), frames: times(3, ['wave', 'wave1', 'wave2', 'wave1']), frameRate: 8, repeat: 0 }],
   },
   ...WALKERS.map((look) => ({ key: TEX.npc(look), file: look, anims: [walk(NPC_ANIM.walk(look))] })),
+  ...Object.entries(LOCAL_WALKERS).flatMap(([barrio, looks]) => looks.map((look) => ({ key: TEX.npc(look), file: look, barrio, anims: [walk(NPC_ANIM.walk(look))] }))),
   ...DOG_FILES.map((file, i) => ({ key: TEX.npcDog(i), file, anims: [walk(NPC_ANIM.dog(i)), { key: NPC_ANIM.dogWag(i), frames: ['quieto0', 'quieto1', 'quieto2', 'quieto1'], frameRate: 7 }] })),
 ];

@@ -48,10 +48,11 @@ export class CrowdSystem {
     placements: CrowdPlacement[],
     blockers: CrowdBlocker[],
     tint: number,
+    barrioId: string,
     private readonly events: CrowdEvents,
   ) {
     this.blockers = [...blockers].sort((a, b) => a.x - b.x);
-    const looks = crowdLooks(placements);
+    const looks = crowdLooks(placements, barrioId);
     placements.forEach((p, i) => {
       const logic = new Pedestrian(p);
       const shadow = addShadow(scene, p.x, p.y);

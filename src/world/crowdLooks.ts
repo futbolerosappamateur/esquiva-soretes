@@ -1,4 +1,4 @@
-import type { WalkerLook } from '../data/people';
+import type { LocalLook, WalkerLook } from '../data/people';
 import type { CrowdPlacement, NpcKind, NpcPlacement } from './LevelLayout';
 
 /**
@@ -16,8 +16,20 @@ const BRISK: readonly WalkerLook[] = ['vecina', 'mate', 'tourist', 'mozo', 'musi
 const CALM: readonly WalkerLook[] = ['lady', 'abuelo'];
 const CALM_SPEED = 21;
 
-/** Con quién arranca cada tipo de persona del nivel. */
-const OWN: Record<NpcKind, WalkerLook> = { walker: 'vecina', lady: 'lady', tourist: 'tourist' };
+/** Con quién arranca cada tipo de persona del nivel. Si hay varios, se turnan. */
+type Own = Record<NpcKind, readonly WalkerLook[]>;
+const OWN: Own = { walker: ['vecina'], lady: ['lady'], tourist: ['tourist'] };
+
+/** Los propios de un barrio (caminan a cualquier velocidad) y a quiénes les toca primero ahí. */
+const LA_BOCA: readonly LocalLook[] = ['hincha', 'turista-mapa', 'tanguera', 'pintor', 'tanguero', 'pescador'];
+const LOCAL: Record<string, { looks: readonly LocalLook[]; own: Partial<Own> }> = {
+  'la-boca': { looks: LA_BOCA, own: { walker: LA_BOCA, lady: ['lady', 'vecina'], tourist: [...LA_BOCA, 'tourist'] } },
+};
+
+const castOf = (barrioId = '') => {
+  const local = LOCAL[barrioId];
+  return { own: { ...OWN, ...local?.own }, brisk: [...(local?.looks ?? []), ...BRISK] };
+};
 
 /** Cuánto tarda en repetirse un dibujo si su tipo lo pide (u): algo más que una pantalla. */
 const APART = 560;
@@ -26,8 +38,10 @@ const APART = 560;
 function dealer() {
   const last = new Map<WalkerLook, number>();
   const since = (look: WalkerLook, x: number) => x - (last.get(look) ?? -1e6);
-  return (x: number, own: WalkerLook | null, pool: readonly WalkerLook[]): WalkerLook => {
-    const look = own && pool.includes(own) && since(own, x) >= APART ? own : pool.reduce((a, b) => (since(b, x) > since(a, x) ? b : a));
+  const oldest = (looks: readonly WalkerLook[], x: number) => looks.reduce((a, b) => (since(b, x) > since(a, x) ? b : a));
+  return (x: number, own: readonly WalkerLook[], pool: readonly WalkerLook[]): WalkerLook => {
+    const mine = own.filter((look) => pool.includes(look) && since(look, x) >= APART);
+    const look = oldest(mine.length ? mine : pool, x);
     last.set(look, x);
     return look;
   };
@@ -37,19 +51,21 @@ function dealer() {
 const byX = <T extends { x: number }>(list: readonly T[]): [T, number][] => list.map((p, i): [T, number] => [p, i]).sort((a, b) => a[0].x - b[0].x || a[1] - b[1]);
 
 /** El dibujo de cada persona de la vereda de juego, en el mismo orden que la lista. */
-export function crowdLooks(crowd: readonly CrowdPlacement[]): WalkerLook[] {
+export function crowdLooks(crowd: readonly CrowdPlacement[], barrioId?: string): WalkerLook[] {
   const out: WalkerLook[] = [];
   const deal = dealer();
-  const calmToo = [...CALM, ...BRISK];
-  for (const [p, i] of byX(crowd)) out[i] = p.distracted ? deal(p.x, null, PHONE_LOOKS) : deal(p.x, OWN[p.kind], p.speed <= CALM_SPEED ? calmToo : BRISK);
+  const { own, brisk } = castOf(barrioId);
+  const calmToo = [...CALM, ...brisk];
+  for (const [p, i] of byX(crowd)) out[i] = p.distracted ? deal(p.x, [], PHONE_LOOKS) : deal(p.x, own[p.kind], p.speed <= CALM_SPEED ? calmToo : brisk);
   return out;
 }
 
-/** Los que van por atrás, contra las casas: el paseador siempre con sus perros; los demás se turnan. */
-export function sidewalkLooks(npcs: readonly NpcPlacement[]): WalkerLook[] {
+/** Los que van por atrás, contra las casas: el paseador siempre con sus perros; los demás se turnan (al revés que adelante, para no coincidir). */
+export function sidewalkLooks(npcs: readonly NpcPlacement[], barrioId?: string): WalkerLook[] {
   const out: WalkerLook[] = [];
   const deal = dealer();
-  const anyone = [...CALM, ...BRISK];
-  for (const [p, i] of byX(npcs)) out[i] = p.kind === 'walker' ? 'walker' : deal(p.x, OWN[p.kind], anyone);
+  const { own, brisk } = castOf(barrioId);
+  const anyone = [...CALM, ...brisk];
+  for (const [p, i] of byX(npcs)) out[i] = p.kind === 'walker' ? 'walker' : deal(p.x, [...own[p.kind]].reverse(), anyone);
   return out;
 }

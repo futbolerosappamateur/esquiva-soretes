@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -82,6 +82,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-fortinero', 'ligustro'],
     billboardWall: 'paredon-ladrillo',
     postcard: ['chalet', 'casa-fortinera', 'casa-verde', 'casa-curva'],
+  },
+  // Conventillos de chapa de todos colores, cantinas, tango y cosas del puerto.
+  'la-boca': {
+    start: ['esquina-puerto', 'esquina-cafe'],
+    end: ['esquina-milonga', 'esquina-bodegon'],
+    homes: ['conventillo-amarillo', 'casa-lila', 'conventillo-escalera', 'casita-chapa', 'altos-de-chapa', 'conventillo-mitades', 'patio-conventillo', 'casa-azul-oro', 'astillero'],
+    shops: ['cantina', 'recuerdos', 'atelier', 'tangueria', 'parrilla', 'nautica', 'kiosco', 'pizzeria', 'almacen'],
+    shopRatio: 0.8,
+    walls: ['paredon-puerto', 'paredon-azul-oro'],
+    billboardWall: 'paredon-chapas',
+    postcard: ['conventillo-amarillo', 'cantina', 'conventillo-escalera', 'casa-azul-oro'],
   },
 };
 
