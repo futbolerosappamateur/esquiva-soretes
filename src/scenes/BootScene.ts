@@ -136,6 +136,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'comparsa' && testing) return [SCENES.COMPARSA];
     // ?prueba=caminito: a pintar las chapas de La Boca (ídem).
     if (debugFlags.test === 'caminito' && testing) return [SCENES.CAMINITO];
+    // ?prueba=bochas: a jugar a las bochas en Versalles (ídem).
+    if (debugFlags.test === 'bochas' && testing) return [SCENES.BOCHAS];
     // ?prueba=reina: la pelea final, contra la Paloma Reina (ídem).
     if (debugFlags.test === 'reina' && testing) return [SCENES.REINA];
     // ?prueba=carrera: la carrera de autos de Villa Lugano (ídem).

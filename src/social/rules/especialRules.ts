@@ -11,6 +11,7 @@ import { PICADO } from '../../picado/picadoTuning';
 import { GATO } from '../../gato/gatoTuning';
 import { COMPARSA, SONG_SECS } from '../../comparsa/comparsaTuning';
 import { CAMINITO, MAX_COINS, NEED } from '../../caminito/caminitoTuning';
+import { BOCHAS, MAX_HANDS } from '../../bochas/bochasTuning';
 import { BARRILETE } from '../../barrilete/barrileteTuning';
 import { REINA } from '../../reina/reinaTuning';
 
@@ -40,6 +41,9 @@ type Limits = Omit<EspecialRules, 'id' | 'barrioId' | 'name' | 'coinPoints'>;
 const COIN_POINTS = 25;
 /** Atar a los dieciocho y salir en menos no lo hace nadie (el robot, que no duda, tarda más del doble). */
 const PASEO_MIN_MS = 15_000;
+
+/** Dos manos (con tres puntos la más grande no alcanza con una): doce tiros, con su brazo y su rato quieto. */
+const BOCHAS_MIN_MS = Math.floor(2 * BOCHAS.each * 2 * (BOCHAS.windup + BOCHAS.rest) * 1000);
 
 const count = (list: readonly { kind: string }[], kind: string): number => list.filter((t) => t.kind === kind).length;
 
@@ -135,6 +139,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: MAX_COINS,
     // Cada chapa lleva su mano de pintura, aunque estuvieran todas al lado.
     minTimeMs: Math.floor(NEED * CAMINITO.roller.secs * 1000) - 1,
+  }),
+  bochas: () => ({
+    // Ganar sin que el rival sume. Es por turnos: no hay puntos por apurarse.
+    basePoints: BOCHAS.points.win + BOCHAS.goal * BOCHAS.points.apart,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: MAX_HANDS * BOCHAS.coins.perHand,
+    minTimeMs: BOCHAS_MIN_MS,
   }),
   reina: () => ({
     basePoints: 800 + REINA.hp * 100,
