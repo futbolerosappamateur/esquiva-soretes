@@ -16,7 +16,7 @@ const virtual = (id, load) => ({
  * Las carpetas de public/assets cuyos .json viajan adentro del código. Los de los personajes y los
  * de lo que se baja durante el nivel (vehículos, árboles animados) quedan aparte: pesan más.
  */
-const FOLDERS = ['animales', 'carteleras', 'cielo', 'gente', 'mapa', 'objetos', 'suelo', 'ui', 'urbanos'];
+const FOLDERS = ['animales', 'carteleras', 'cielo', 'especiales', 'gente', 'mapa', 'objetos', 'suelo', 'ui', 'urbanos'];
 
 /**
  * Dónde está cada dibujo dentro de su lámina: los .json que acompañan a los atlas, juntos en un

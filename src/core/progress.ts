@@ -2,6 +2,7 @@ import { BARRIOS, FIRST_BARRIO_ID, getBarrio, nextBarrio, type BarrioDef, type L
 import { ITEM_TUNING } from '../config/balance';
 import { ACHIEVEMENT_IDS, type AchievementCounts } from '../data/achievements';
 import { CHARACTERS, DEFAULT_CHARACTER_ID, getCharacter, isPlayable, STARTER_CHARACTERS } from '../data/characters';
+import { ESPECIAL_IDS } from '../data/especiales';
 import { getItem, ITEM_IDS, type ItemId, type ItemStock } from '../data/shop';
 
 /**
@@ -23,9 +24,19 @@ export interface BarrioProgress {
   levels: Record<string, LevelProgress>;
 }
 
+/** Lo logrado en un nivel especial (reglas en core/especiales.ts). */
+export interface EspecialProgress {
+  won: boolean;
+  stars: number;
+  bestScore: number;
+  plays: number;
+}
+
 export interface SaveData {
   version: number;
   barrios: Record<string, BarrioProgress>;
+  /** Niveles especiales jugados: id → lo logrado. */
+  especiales: Record<string, EspecialProgress>;
   /** Último barrio visitado (ahí aparece la ficha en el mapa). */
   currentBarrio: string;
   /** Barrios cuya animación de desbloqueo ya se mostró en el mapa. */
@@ -48,6 +59,7 @@ export function createDefaultSave(): SaveData {
   return {
     version: SAVE_VERSION,
     barrios: { [FIRST_BARRIO_ID]: { unlocked: true, completed: false, levels: {} } },
+    especiales: {},
     currentBarrio: FIRST_BARRIO_ID,
     seenUnlocks: [FIRST_BARRIO_ID],
     wallet: { coins: 0, totalEarned: 0 },
@@ -103,6 +115,12 @@ export function migrateSave(raw: unknown): SaveData {
       const levels: Record<string, LevelProgress> = {};
       if (isObj(value.levels)) for (const [lid, lv] of Object.entries(value.levels)) levels[lid] = sanitizeLevel(lv);
       save.barrios[id] = { unlocked: value.unlocked === true || id === FIRST_BARRIO_ID, completed: value.completed === true, levels };
+    }
+  }
+  if (isObj(raw.especiales)) {
+    for (const id of ESPECIAL_IDS) {
+      const v = raw.especiales[id];
+      if (isObj(v)) save.especiales[id] = { won: v.won === true, stars: num(v.stars, 0, 0, 3), bestScore: num(v.bestScore), plays: num(v.plays) };
     }
   }
   if (typeof raw.currentBarrio === 'string' && getBarrio(raw.currentBarrio)) save.currentBarrio = raw.currentBarrio;

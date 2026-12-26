@@ -6,6 +6,7 @@ import { TEXTS2 } from '../config/texts';
 import { barrioStars } from '../core/progress';
 import { saveStore } from '../core/save';
 import { getBarrio } from '../data/campaign';
+import { especialOf } from '../data/especiales';
 import { ANIM } from '../graphics/animations';
 import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
 import { heightOf, standUp } from '../graphics/people';
@@ -68,8 +69,14 @@ export class BarrioCompleteScene extends Phaser.Scene {
       this.tweens.add({ targets: c, y: GAME_HEIGHT + 10, x: c.x + (Math.random() * 40 - 20), angle: 360, duration: 2200 + Math.random() * 1800, delay: Math.random() * 1200, repeat: -1 });
     }
 
-    const go = new Button(this, cx, 230, t.continue, { width: 160, height: 19, onClick: () => this.scene.start(SCENES.WORLD_MAP, { focus: this.barrioId }) });
-    new ButtonMenu(this, [{ button: go }], { onBack: () => this.scene.start(SCENES.WORLD_MAP, { focus: this.barrioId }) });
+    // Antes de volver al mapa puede sonar el teléfono: el nivel especial del barrio.
+    const especial = especialOf(this.barrioId);
+    const leave = () => {
+      if (especial) this.scene.start(SCENES.LLAMADA, { especial: especial.id, from: 'llamada' });
+      else this.scene.start(SCENES.WORLD_MAP, { focus: this.barrioId });
+    };
+    const go = new Button(this, cx, 230, t.continue, { width: 160, height: 19, onClick: leave });
+    new ButtonMenu(this, [{ button: go }], { onBack: leave });
     this.cameras.main.fadeIn(300, 18, 12, 24);
   }
 }

@@ -1,0 +1,50 @@
+// Los dibujos con que se presentan los niveles especiales (el mapa, el barrio y la llamada),
+// de plastilina → public/assets/especiales (npm run especiales).
+import { sculpt } from '../plastilina/escultura.mjs';
+import { generar } from '../plastilina/exportar.mjs';
+import { ball, box, join, model, poly, within } from '../plastilina/formas.mjs';
+import { hex } from '../plastilina/plastilina.mjs';
+import { CUADROS as MOTO } from '../moto/repartidor.mjs';
+import { CUADROS as LIMPIA } from '../limpiavidrios/limpiador.mjs';
+
+const figura = ([w, h, cx, make]) => () => sculpt(w, h, make(), { ground: h - 2, cx });
+
+/** El teléfono de disco. `up` levanta el tubo y `turn` lo sacude. */
+const telefono = (up, turn) => () => {
+  const [w, h] = [84, 76];
+  const c = w / 2;
+  const holes = Array.from({ length: 10 }, (_, i) => {
+    const a = -0.9 - (i / 10) * Math.PI * 1.75;
+    return ball(c + 11.6 * Math.cos(a), 49 + 11.6 * Math.sin(a), 2.5);
+  });
+  const naranja = '#f2762e';
+  const y = 17 - up;
+  const rot = (x, dy = 0) => [c + (x - c) * Math.cos(turn) - dy * Math.sin(turn), y + (x - c) * Math.sin(turn) + dy * Math.cos(turn)];
+  const [ax, ay] = rot(14, 5);
+  const [bx, by] = rot(70, 5);
+  return model(w, h, [
+    // El tubo.
+    { d: join(5, box(c, y, 27, 4.6, 4, turn), ball(ax, ay, 9.6, 7.4), ball(bx, by, 9.6, 7.4)), color: hex(naranja), tall: 4, bevel: 4.4, shine: 0.6, skin: 0.5, cast: 3 },
+    // El disco con sus agujeros.
+    { d: ball(c, 49, 5.4), color: hex('#fff1d2'), tall: 2, bevel: 1.6, shine: 0.4 },
+    { d: join(0, ...holes), color: hex('#3a2430'), h: () => -0.6, sunk: 1.4, skin: 0.2 },
+    { d: ball(c, 49, 16.4), color: hex('#ffd9a8'), tall: 2.2, bevel: 1.6, shine: 0.5, skin: 0.4, cast: 1.6 },
+    { d: join(1.2, box(c - 12, 26, 3.4, 5, 1.4), box(c + 12, 26, 3.4, 5, 1.4)), color: hex('#d95a1c'), tall: 2.4, bevel: 1.8 },
+    { d: poly([[24, 32], [60, 32], [74, 68], [10, 68]], 5), color: hex(naranja), tall: 5, bevel: 6, shine: 0.55, skin: 0.6 },
+    { d: within((x, py) => 3 - Math.abs(py - 73) - Math.max(0, Math.abs(x - c) - 30), [6, 69, 78, 76]), color: hex('#8f3a12'), tall: 1, bevel: 1 },
+  ], { seed: 7100 });
+};
+
+await generar({
+  script: import.meta.url,
+  carpeta: 'especiales',
+  atlases: {
+    dibujos: {
+      moto: figura(MOTO.anda0),
+      limpiavidrios: figura(LIMPIA.saluda),
+      telefono0: telefono(0, 0),
+      telefono1: telefono(6, 0.12),
+      telefono2: telefono(6, -0.12),
+    },
+  },
+});

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { applyArt, queueArt } from '../assets/AssetLoader';
 import { atlasData } from '../assets/atlasData';
 import { audio } from '../audio/AudioManager';
 import { barrioMusicKey } from '../audio/catalog';
@@ -16,11 +17,16 @@ import { MOTO_LEVEL, motoLevel, type MotoLevel } from '../moto/motoLevel';
 import { MotoRun, type LiveHazard, type MotoEvent } from '../moto/MotoRun';
 import { MOTO } from '../moto/motoTuning';
 import { loadAnimalArt } from '../systems/AnimalSystem';
+import { showSlowLoading } from '../ui/slowLoading';
 import { addText } from '../ui/text';
 import { groundPieces } from '../world/ground/groundMath';
+import { housesNear } from '../world/houses/housePlan';
+import { queueHouses } from '../world/houses/houseArt';
 import { HouseRow } from '../world/houses/HouseRow';
+import { dropCityArt } from '../world/map/cityArt';
 import { addClaySky, type ClaySky } from '../world/sky/skyView';
 import { loadVehicleArt } from '../world/traffic/TrafficSystem';
+import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
 import { VehicleView } from '../world/traffic/VehicleView';
 import { EspecialScene, HUD } from './EspecialScene';
 
@@ -62,9 +68,9 @@ interface HazardView {
 }
 
 /**
- * Prueba del nivel de la moto (?prueba=moto, en desarrollo o con ?debug): una
- * entrega contra reloj por Palermo. La mecánica está en src/moto; acá sólo se
- * dibuja y suena. No toca la campaña, las monedas ni los puntajes.
+ * El nivel especial de Palermo: una entrega en moto, contra reloj (suelta, con
+ * ?prueba=moto, en desarrollo o con ?debug). La mecánica está en src/moto; acá
+ * sólo se dibuja y suena.
  */
 export class MotoScene extends EspecialScene {
   private level!: MotoLevel;
@@ -104,13 +110,20 @@ export class MotoScene extends EspecialScene {
     }
     loadAnimalArt(this, ['perra-negra', 'perro-grande']);
     loadVehicleArt(this, CARS);
+    queueArt(this, 'people', 'level');
+    queueUrbanAtlas(this, 'urbanos');
+    // Las casas del principio; las demás se bajan a medida que se acercan.
+    this.level = motoLevel();
+    queueHouses(this, housesNear(this.level.houses, 0), false);
+    dropCityArt(this.textures);
+    showSlowLoading(this);
   }
 
   create(): void {
+    applyArt(this, 'people', 'level');
     this.textures.get(ART.road).customData = { meta: { displayScale: 1 / detectArtScale([4, 6]), smooth: true } };
     for (const key of Object.values(ART)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
     Object.assign(this, { culls: [], views: [], road: [], spokes: [], signs: [], camX: -MOTO.screenX, bikeTurn: 0 });
-    this.level = motoLevel();
     this.run = new MotoRun(this.level.course);
     this.startSpecial();
     this.cameras.main.setBackgroundColor('#8fd0f2');
@@ -393,9 +406,9 @@ export class MotoScene extends EspecialScene {
   }
 
   private finish(won: boolean): void {
-    this.end();
-    this.signs.forEach((s) => s.setVisible(false));
     const { run } = this;
+    this.end({ won, stars: run.stars, score: run.score, coins: run.coins });
+    this.signs.forEach((s) => s.setVisible(false));
     if (won) {
       audio.play('victory');
       const { door } = this.level;

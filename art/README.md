@@ -977,3 +977,8 @@ La configuración de una sola hoja grande (`"source"`, `"region"`,
 `"renderScale"`, `"targetHeight"`) también funciona: es la de la ilustración
 anterior del pibe, guardada en `scripts/sprites/pibe-ilustracion.json` junto
 con su hoja, `source/pibe-sheet.png`.
+
+### Los dibujos de los niveles especiales
+
+`npm run especiales` arma `public/assets/especiales`: la moto y el limpiavidrios (los mismos modelos
+de sus niveles) para el mapa y la pantalla del barrio, y el teléfono de la llamada en tres cuadros.

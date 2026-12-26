@@ -421,3 +421,21 @@ la partida: la pantalla de carga y la de resultados ("esta cuadra te la trajo…
 La lata de espinaca, el alfajor, el broche para la nariz y las botas de lluvia ya están (paso 4).
 Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING`
 (`src/config/balance.ts`), lo que hace en `src/scenes/GameScene.ts` y `npm run online:rules`.
+
+## Los niveles especiales, en la campaña (26 de diciembre de 2026)
+
+Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
+mano. Falta que la vea andando.
+
+- Uno por barrio (`src/data/especiales.ts`): limpiavidrios en Monserrat, moto en Palermo. Para sumar
+  otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
+- Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
+  en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
+- Es optativo: perder o no jugarlo no frena el barrio que sigue. Quien ya tenía el barrio completo lo
+  encuentra abierto.
+- Reglas en `src/core/especiales.ts`: 20 monedas por estrella nueva y un tercio de lo juntado
+  (`ESPECIAL_TUNING`); puntaje y récord propios, con ranking entre los perfiles del dispositivo.
+- Pendiente, necesita trabajo en el servidor: ranking en línea y monedas para los perfiles en línea
+  (su billetera la lleva el servidor, así que por ahora no cobran).
+- Para probar: `?prueba=llamada` (moto) y `?prueba=llamada-limpiavidrios`, en desarrollo o con `?debug`.
+  A diferencia de `?prueba=moto`, guardan lo logrado.

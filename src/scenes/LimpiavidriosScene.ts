@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { applyArt, queueArt } from '../assets/AssetLoader';
 import { atlasData } from '../assets/atlasData';
 import { audio } from '../audio/AudioManager';
 import { barrioMusicKey } from '../audio/catalog';
@@ -14,8 +15,12 @@ import { LIMPIA_LEVEL, limpiaLevel } from '../limpiavidrios/facade';
 import { LimpiaRun, POSTIGO_OPENS, type LimpiaEvent, type LiveThing, type LiveWindow } from '../limpiavidrios/LimpiaRun';
 import { LIMPIA } from '../limpiavidrios/limpiaTuning';
 import { loadAnimalArt } from '../systems/AnimalSystem';
+import type { ArtGroup } from '../assets/manifest';
+import { showSlowLoading } from '../ui/slowLoading';
 import { addText } from '../ui/text';
+import { dropCityArt } from '../world/map/cityArt';
 import { addClaySky, type ClaySky } from '../world/sky/skyView';
+import { queueUrbanAtlas } from '../world/traffic/trafficAssets';
 import { EspecialScene, HUD } from './EspecialScene';
 
 const DIR = 'assets/limpiavidrios';
@@ -58,6 +63,8 @@ const OUCH: Record<string, string> = {
 };
 /** Los que andan por su casa, y los que se quedan mirando. */
 const INSIDE = ['abuelo', 'lady', 'mate', 'yoga', 'oficinista', 'musico', 'celular', 'vecina', 'barbudo', 'pintor'];
+/** Lo que se dibuja: también los vecinos de La Boca y de Palermo, que acá viven en el edificio. */
+const GROUPS: ArtGroup[] = ['people', 'level', 'people-la-boca', 'people-palermo'];
 const CATS: [string, string][] = [['gato-tuxedo', 'mirar'], ['gatito', 'jugar'], ['gato-peludo', 'sentado']];
 
 interface Resident {
@@ -79,8 +86,8 @@ interface ThingView {
 }
 
 /**
- * Prueba del nivel del limpiavidrios (?prueba=limpiavidrios, en desarrollo o
- * con ?debug): se baja un edificio en una silleta, limpiando vidrios. La
+ * El nivel especial del centro: se baja un edificio en una silleta, limpiando
+ * vidrios (suelto, con ?prueba=limpiavidrios, en desarrollo o con ?debug). La
  * mecánica está en src/limpiavidrios; acá sólo se dibuja y suena.
  */
 export class LimpiavidriosScene extends EspecialScene {
@@ -119,9 +126,14 @@ export class LimpiavidriosScene extends EspecialScene {
     for (const name of PIECES) if (!this.textures.exists(WALL(name))) this.load.image(WALL(name), `${DIR}/${name}@${scale}.webp`);
     if (!this.textures.exists(ROAD)) this.load.image(ROAD, `assets/moto/avenida@${scale}.webp`);
     loadAnimalArt(this, ['paloma', ...CATS.map(([id]) => id)]);
+    queueArt(this, ...GROUPS);
+    queueUrbanAtlas(this, 'urbanos');
+    dropCityArt(this.textures);
+    showSlowLoading(this);
   }
 
   create(): void {
+    applyArt(this, ...GROUPS);
     for (const key of [ROAD, ...PIECES.map(WALL)]) this.textures.get(key).customData = { meta: { displayScale: 1 / detectArtScale([4, 6]), smooth: true } };
     for (const key of [WHO, THINGS, SIGNS, ROAD, ...PIECES.map(WALL)]) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
     Object.assign(this, { walls: [], sides: [], rooms: [], views: [], lives: [], signs: [], camY: -LIMPIA.screenY, wiping: 0, tilt: 0 });
@@ -391,7 +403,7 @@ export class LimpiavidriosScene extends EspecialScene {
 
   private arrive(): void {
     const { run } = this;
-    this.end();
+    this.end({ won: true, stars: run.stars, score: run.score, coins: run.coins });
     const ground = run.facade.length + GROUND + 14;
     const stepped = POOPS_AT.some((x) => Math.abs(x - run.x) < 17);
     this.body.setVisible(false);
@@ -420,7 +432,7 @@ export class LimpiavidriosScene extends EspecialScene {
   /** Se cortó la soga: cae, y lo ataja el toldo (no le pasa nada). */
   private fall(): void {
     const { run } = this;
-    this.end();
+    this.end({ won: false, stars: 0, score: 0, coins: run.coins });
     audio.play('doubleJump');
     this.pose('golpe');
     this.shade.setVisible(false);

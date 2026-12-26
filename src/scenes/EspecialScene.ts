@@ -1,11 +1,21 @@
 import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import { DEPTH, GAME_WIDTH, SCENES } from '../config/constants';
+import { UI_COLORS } from '../config/palette';
+import { TEXTS2 } from '../config/texts';
+import { applyEspecialResult, type EspecialOutcome, type EspecialResult } from '../core/especiales';
+import { formatThousands } from '../core/math';
+import { creditCoins } from '../core/progress';
+import { saveStore } from '../core/save';
+import { especialById, type EspecialDef } from '../data/especiales';
 import { isTouchPrimary } from '../input/device';
 import { InputController } from '../input/InputController';
 import { TouchControls } from '../input/TouchControls';
+import { Button } from '../ui/Button';
+import { ButtonMenu } from '../ui/ButtonMenu';
 import { addPanel } from '../ui/Panel';
 import { addText } from '../ui/text';
+import { leaveEspecial, type EspecialData } from './LlamadaScene';
 
 export const HUD = { scrollFactor: 0, depth: DEPTH.overlay };
 const TOP = { ...HUD, depth: DEPTH.overlay + 3, origin: 0.5 as const };
@@ -40,7 +50,8 @@ export interface ResultText {
 /**
  * Lo que comparten los niveles especiales (los de jugabilidad distinta): los
  * controles, la presentación con su cuenta, la pausa y el resultado. Cada uno
- * pone su mecánica en `advance` y su dibujo en `draw`.
+ * pone su mecánica en `advance` y su dibujo en `draw`. Desde la campaña se
+ * anota lo logrado y se sigue camino; con ?prueba= no se guarda nada.
  */
 export abstract class EspecialScene extends Phaser.Scene {
   protected controls!: InputController;
@@ -49,7 +60,17 @@ export abstract class EspecialScene extends Phaser.Scene {
   protected clock = 0;
   private rest = 0;
   private jumpAsked = false;
-  private pauseBox: Phaser.GameObjects.GameObject[] = [];
+  private pauseBox: { destroy(): void }[] = [];
+  private touch!: TouchControls;
+  /** El especial de la campaña que se está jugando (null: la prueba suelta). */
+  private def: EspecialDef | null = null;
+  private from: EspecialData['from'];
+  private outcome: (EspecialOutcome & { score: number }) | null = null;
+
+  init(data: EspecialData): void {
+    this.def = especialById(data?.especial);
+    this.from = data?.from;
+  }
 
   /** Un pasito de la mecánica (siempre del mismo largo). */
   protected abstract advance(dt: number, jump: boolean): void;
@@ -58,22 +79,44 @@ export abstract class EspecialScene extends Phaser.Scene {
   protected abstract starImage(x: number, y: number): Phaser.GameObjects.Image;
 
   protected startSpecial(): void {
-    Object.assign(this, { state: 'intro', clock: 0, rest: 0, jumpAsked: false, pauseBox: [] });
+    Object.assign(this, { state: 'intro', clock: 0, rest: 0, jumpAsked: false, pauseBox: [], outcome: null });
     this.controls = new InputController(this);
     // Los controles táctiles se pensaron para una escena que no se mueve: acá van pegados a la pantalla.
     const before = this.children.length;
-    const touch = new TouchControls(this);
+    const touch = (this.touch = new TouchControls(this));
     for (const o of this.children.list.slice(before) as (Phaser.GameObjects.Image | Phaser.GameObjects.Graphics)[]) o.setScrollFactor(0).setDepth(DEPTH.overlay + o.depth / 100);
     touch.setShown(isTouchPrimary());
     this.input.on('pointerdown', () => this.confirm());
     this.input.keyboard?.on('keydown-ENTER', () => this.confirm());
-    this.input.keyboard?.on('keydown-ESC', () => this.state !== 'ride' && this.scene.start(SCENES.MENU));
+    this.input.keyboard?.on('keydown-ESC', () => {
+      // En la campaña, ESC en la pausa sigue jugando y en el resultado lo atienden los botones.
+      if (this.def) {
+        if (this.state === 'intro') this.leave();
+      } else if (this.state !== 'ride') this.scene.start(SCENES.MENU);
+    });
     const away = () => this.pause();
     this.game.events.on(Phaser.Core.Events.BLUR, away);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(Phaser.Core.Events.BLUR, away);
       audio.setDucked(false);
     });
+  }
+
+  private leave(): void {
+    if (this.def) leaveEspecial(this, this.def, this.from);
+    else this.scene.start(SCENES.MENU);
+  }
+
+  private again(): void {
+    this.scene.restart({ especial: this.def?.id, from: this.from });
+  }
+
+  /** Dos botones lado a lado, con teclado, mouse o dedo. */
+  private choices(y: number, a: [string, () => void], b: [string, () => void], onBack: () => void): { menu: ButtonMenu; buttons: Button[] } {
+    const depth = DEPTH.overlay + 4;
+    const buttons = [a, b].map(([text, onClick], i) => new Button(this, GAME_WIDTH / 2 + (i ? 78 : -78), y, text, { width: 126, height: 18, depth, onClick }));
+    const menu: ButtonMenu = new ButtonMenu(this, buttons.map((button, i) => ({ button, onAdjust: () => menu.focus(1 - i, true) })), { depth, onBack });
+    return { menu, buttons };
   }
 
   protected showIntro(text: IntroText): void {
@@ -119,24 +162,48 @@ export abstract class EspecialScene extends Phaser.Scene {
     this.pauseBox = [
       addPanel(this, GAME_WIDTH / 2, 130, 330, 70, DEPTH.overlay + 2).setScrollFactor(0),
       addText(this, GAME_WIDTH / 2, 118, T.paused, { ...TOP, scale: 2, color: 0xffd23f }),
-      addText(this, GAME_WIDTH / 2, 144, isTouchPrimary() ? T.resumeTouch : T.resume, TOP),
     ];
+    if (this.def) {
+      const t = TEXTS2.especial;
+      const { menu, buttons } = this.choices(147, [t.go, () => this.resume()], [t.quit, () => this.leave()], () => undefined);
+      this.pauseBox.push(menu, ...buttons);
+    } else this.pauseBox.push(addText(this, GAME_WIDTH / 2, 144, isTouchPrimary() ? T.resumeTouch : T.resume, TOP));
   }
 
-  /** ENTER o tocar: seguir después de la pausa, u otra vuelta al terminar. */
+  private resume(): void {
+    if (this.state !== 'paused') return;
+    this.pauseBox.forEach((o) => o.destroy());
+    this.pauseBox = [];
+    this.tweens.resumeAll();
+    audio.setDucked(false);
+    this.controls.reset();
+    this.state = 'ride';
+  }
+
+  /** En la prueba suelta, ENTER o tocar: seguir después de la pausa, u otra vuelta al terminar. */
   private confirm(): void {
-    if (this.state === 'paused') {
-      this.pauseBox.forEach((o) => o.destroy());
-      this.tweens.resumeAll();
-      audio.setDucked(false);
-      this.controls.reset();
-      this.state = 'ride';
-    } else if (this.state === 'end' && this.clock > 1.6) this.scene.restart();
+    if (this.def) return;
+    if (this.state === 'paused') this.resume();
+    else if (this.state === 'end' && this.clock > 1.6) this.again();
   }
 
-  protected end(): void {
+  /** Terminó la vuelta. En la campaña se guarda acá mismo, aunque se cierre el juego antes del cartel. */
+  protected end(result: EspecialResult): void {
     this.state = 'end';
     this.clock = 0;
+    const { def } = this;
+    if (!def) return;
+    // Los dedos ya no manejan: ahora tocan los botones.
+    this.touch.setShown(false);
+    this.touch.destroy();
+    // La billetera de un perfil en línea la lleva el servidor, que todavía no conoce los especiales.
+    const pays = saveStore.activeProfile().online === null;
+    this.outcome = saveStore.update((s) => {
+      const o = applyEspecialResult(s, def.id, result);
+      if (!pays) o.coins = 0;
+      if (o.coins > 0) creditCoins(s, o.coins);
+      return { ...o, score: result.won ? result.score : 0 };
+    });
   }
 
   protected showResult({ title, color, stars, detail, y }: ResultText): void {
@@ -153,8 +220,22 @@ export abstract class EspecialScene extends Phaser.Scene {
         this.tweens.add({ targets: star, scale: size, delay: 250 * i, duration: 300, ease: 'Back.out', onStart: () => audio.play('star', i) });
       }
     }
-    addText(this, cx, y + 16, detail, TOP);
-    addText(this, cx, y + 38, isTouchPrimary() ? T.againTouch : T.again, { ...TOP, color: 0xb9a6cc });
+    if (!this.def) {
+      addText(this, cx, y + 16, detail, TOP);
+      addText(this, cx, y + 38, isTouchPrimary() ? T.againTouch : T.again, { ...TOP, color: 0xb9a6cc });
+      return;
+    }
+    addText(this, cx, y + 9, detail, TOP);
+    const t = TEXTS2.especial;
+    const o = this.outcome;
+    const line = [o && o.score > 0 ? `${t.score} ${formatThousands(o.score)}` : '', o?.newRecord ? t.newRecord : '', o && o.coins > 0 ? `+${o.coins} ${t.coins}` : ''].filter(Boolean).join(' · ');
+    addText(this, cx, y + 23, line, { ...TOP, color: UI_COLORS.yellow });
+    if (o?.newRecord) this.time.delayedCall(900, () => audio.play('record'));
+    const { menu } = this.choices(y + 43, [t.go, () => this.leave()], [t.again, () => this.again()], () => this.leave());
+    if (stars === 0) menu.focus(1, false);
+    // Un ratito quietos: que no los apriete quien venía saltando.
+    menu.setEnabled(false);
+    this.time.delayedCall(600, () => menu.setEnabled(true));
   }
 
   update(_time: number, deltaMs: number): void {
@@ -162,7 +243,7 @@ export abstract class EspecialScene extends Phaser.Scene {
     this.controls.update(dt);
     const pause = this.controls.consumePause();
     if (this.state === 'paused') {
-      if (pause) this.confirm();
+      if (pause) this.resume();
       return;
     }
     if (pause && this.state === 'ride') return this.pause();

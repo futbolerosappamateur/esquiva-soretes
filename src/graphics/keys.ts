@@ -53,6 +53,8 @@ export const TEX = {
   cornerSign: (street: string) => `corner-sign-${street}`,
 
   pigeon: 'pigeon',
+  /** Los dibujos de los niveles especiales y el teléfono. */
+  especiales: 'especiales',
   npcWalker: 'npc-walker',
   npcDog: (n: number) => `npc-dog-${n}`,
   npcLady: 'npc-lady',

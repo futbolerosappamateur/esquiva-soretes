@@ -23,6 +23,7 @@ export type SfxName =
   | 'coin'
   | 'walkSignal'
   | 'warning'
+  | 'phone'
   | 'scared'
   | 'mission'
   | 'missionDone'
@@ -196,6 +197,12 @@ export const SFX: Record<SfxName, SfxFn> = {
   walkSignal: (s) => {
     // "Pip pip pip" del semáforo peatonal.
     for (let i = 0; i < 3; i++) tone(s, { type: 'square', freq: 1760, start: i * 0.13, dur: 0.06, vol: 0.07 });
+  },
+  /** El ring del teléfono: dos campanillas que se alternan rapidito, dos veces. */
+  phone: (s) => {
+    for (const start of [0, 0.55]) {
+      for (let i = 0; i < 10; i++) tone(s, { type: 'triangle', freq: i % 2 ? 1180 : 940, dur: 0.05, vol: 0.13, start: start + i * 0.04 });
+    }
   },
   warning: (s) => {
     tone(s, { type: 'square', freq: 440, start: 0, dur: 0.1, vol: 0.1 });

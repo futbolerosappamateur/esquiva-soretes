@@ -53,7 +53,9 @@ export class Button {
       this.label.setX(-shift);
       parts.push(icon);
     }
-    this.container = scene.add.container(Math.round(x), Math.round(y), parts).setScrollFactor(0, 0, true);
+    // A mano, uno por uno: `setScrollFactor(0, 0, true)` del contenedor no llega a los que nunca lo cambiaron.
+    for (const part of parts as Phaser.GameObjects.Image[]) part.setScrollFactor(0);
+    this.container = scene.add.container(Math.round(x), Math.round(y), parts).setScrollFactor(0);
     if (opts.depth !== undefined) this.container.setDepth(opts.depth);
 
     this.bg.setInteractive({ useHandCursor: true });

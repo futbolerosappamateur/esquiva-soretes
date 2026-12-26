@@ -9,6 +9,7 @@ import { saveStore } from './core/save';
 import { debugFlags } from './debug/DebugOverlay';
 import { BackdropTestScene } from './scenes/BackdropTestScene';
 import { AnimalTestScene } from './scenes/AnimalTestScene';
+import { LlamadaScene } from './scenes/LlamadaScene';
 import { LimpiavidriosScene } from './scenes/LimpiavidriosScene';
 import { MotoScene } from './scenes/MotoScene';
 import { TreeTestScene } from './scenes/TreeTestScene';
@@ -89,6 +90,7 @@ const game = new Phaser.Game({
     AnimalTestScene,
     MotoScene,
     LimpiavidriosScene,
+    LlamadaScene,
     TreeTestScene,
     MusicTestScene,
   ],

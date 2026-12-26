@@ -62,6 +62,11 @@ export class LimpiaRun {
     return this.windows.length === 0 ? 1 : this.cleaned / this.windows.length;
   }
 
+  /** Para el ranking del especial: llegar, los vidrios, las monedas y sin golpes. */
+  get score(): number {
+    return Math.max(100, 1000 + this.cleaned * 150 + this.coins * 25 - this.hits * 200);
+  }
+
   get stars(): number {
     if (this.phase !== 'won') return 0;
     return 1 + (this.shine >= LIMPIA.stars.clean ? 1 : 0) + (this.hits <= LIMPIA.stars.hits ? 1 : 0);

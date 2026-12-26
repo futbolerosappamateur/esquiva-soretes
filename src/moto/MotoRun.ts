@@ -54,6 +54,11 @@ export class MotoRun {
     return this.z > 0 || this.vz > 0;
   }
 
+  /** Para el ranking del especial: llegar, con cuánto calor, las monedas y sin golpes. */
+  get score(): number {
+    return Math.max(100, 1000 + Math.round(this.heat * 100) + this.coins * 25 - this.falls * 150);
+  }
+
   get stars(): number {
     if (this.phase !== 'won') return 0;
     const quick = this.heat >= MOTO.stars.spare;

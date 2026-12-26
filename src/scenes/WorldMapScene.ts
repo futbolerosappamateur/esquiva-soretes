@@ -34,6 +34,9 @@ import { uniqueKeyEvents } from '../input/keyEvents';
 import { CHARACTERS, isPlayable } from '../data/characters';
 import { addIcon } from '../graphics/textures/uiTextures';
 import { formatThousands } from '../core/math';
+import { applyArt, queueArt } from '../assets/AssetLoader';
+import { especialProgress, isEspecialUnlocked } from '../core/especiales';
+import { ESPECIALES, especialOf } from '../data/especiales';
 import { openShop } from './ShopScene';
 
 /** Cuántas veces se agranda el mapa. En el más alejado, la ciudad entra entera en la pantalla. */
@@ -44,6 +47,9 @@ const MAX_ZOOM = ZOOMS[ZOOMS.length - 1];
 const MIN_ICON = 0.6;
 /** Puntos por unidad de la grilla que dice qué barrio hay en cada lugar. */
 const GRID = 2;
+/** El dibujo del nivel especial: su alto y cuánto se corre de la medalla. */
+const ESPECIAL_H = 26;
+const ESPECIAL_DX = 24;
 const TOP_BAR = 20;
 const PANEL_H = 58;
 const VIEW_CY = TOP_BAR + (GAME_HEIGHT - TOP_BAR - PANEL_H) / 2;
@@ -127,10 +133,12 @@ export class WorldMapScene extends Phaser.Scene {
     // Si no se puede cargar, se usa el mapa provisional (claramente marcado).
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => undefined);
     queueCityArt(this);
+    queueArt(this, 'especiales');
     showSlowLoading(this);
   }
 
   create(): void {
+    applyArt(this, 'especiales');
     this.cameras.main.setBackgroundColor('#3a6fc4');
     if (debugFlags.unlockAll) {
       saveStore.update((s) => {
@@ -252,6 +260,16 @@ export class WorldMapScene extends Phaser.Scene {
       m.setData({ barrio: i, scale: m.scaleX });
       this.markers.push(m);
     });
+    // El nivel especial, al lado de la medalla de su barrio.
+    if (this.textures.exists(TEX.especiales)) {
+      for (const def of ESPECIALES) {
+        if (!isEspecialUnlocked(save, def.id)) continue;
+        const m = fitToTexture(this.add.image(0, 0, TEX.especiales, def.art)).setDepth(5);
+        m.setScale((m.scaleX * ESPECIAL_H) / m.displayHeight);
+        m.setData({ barrio: BARRIOS.findIndex((b) => b.id === def.barrioId), scale: m.scaleX, dx: ESPECIAL_DX });
+        this.markers.push(m);
+      }
+    }
     this.layoutWorldObjects();
   }
 
@@ -282,7 +300,7 @@ export class WorldMapScene extends Phaser.Scene {
     for (const m of this.markers) {
       const i = m.getData('barrio') as number;
       const s = this.screenOf(this.labelPoint(i));
-      m.setPosition(Math.round(s.x), Math.round(s.y)).setScale((m.getData('scale') as number) * size);
+      m.setPosition(Math.round(s.x + ((m.getData('dx') as number | undefined) ?? 0) * size), Math.round(s.y)).setScale((m.getData('scale') as number) * size);
     }
     this.token.setScale(size);
     this.placeToken();
@@ -414,7 +432,9 @@ export class WorldMapScene extends Phaser.Scene {
       for (let k = 0; k < max; k++) {
         this.panelStars[k].setFrame(k < stars ? ICON_FRAMES.starSmall : ICON_FRAMES.starSmallEmpty).setPosition(x0 + k * 9, GAME_HEIGHT - PANEL_H + 29).setVisible(true);
       }
-      this.panelNote.setText(b.provisional ? TEXTS2.map.provisional : '');
+      const especial = especialOf(b.id);
+      const waiting = especial !== null && isEspecialUnlocked(save, especial.id) && !especialProgress(save, especial.id).won;
+      this.panelNote.setText(waiting ? `${TEXTS2.especial.title}: ${especial.name}` : b.provisional ? TEXTS2.map.provisional : '');
     }
     this.enterButton.setEnabled(canEnter);
     this.enterButton.container.setVisible(canEnter);
