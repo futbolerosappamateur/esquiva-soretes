@@ -489,6 +489,12 @@ las mochilas, la pelota limpia y embarrada, y lo dibujado con tiza. Se ve con `?
 `public/assets/gato`: quien trepa, Michifuz, los dos pisos del conventillo que se alternan, el patio,
 la azotea, los apoyos y las macetas. Se ve con `?prueba=gato`.
 
+### El barrilete
+
+`npm run barrilete` (con `--rapido`, un borrador) modela con `scripts/barrilete` lo de ese nivel, en
+`public/assets/barrilete`: quien lo remonta, el barrilete y sus moños, los árboles, los nubarrones, el
+avión, el Planetario y los fondos (se repiten cada 320 unidades). Se ve con `?prueba=barrilete`.
+
 ### La Paloma Reina
 
 `npm run reina` (con `--rapido`, un borrador) modela con `scripts/reina` lo de la pelea final, en
@@ -1019,5 +1025,5 @@ con su hoja, `source/pibe-sheet.png`.
 
 ### Los dibujos de los niveles especiales
 
-`npm run especiales` arma `public/assets/especiales`: la moto, el paseaperros, el limpiavidrios, la cupecita de la carrera, el bote, el pibe del picado, la Paloma Reina y el gato (los mismos modelos
+`npm run especiales` arma `public/assets/especiales`: la moto, el paseaperros, el limpiavidrios, la cupecita de la carrera, el bote, el pibe del picado, la Paloma Reina, el gato y el barrilete (los mismos modelos
 de sus niveles) para el mapa y la pantalla del barrio, y el teléfono de la llamada en tres cuadros.

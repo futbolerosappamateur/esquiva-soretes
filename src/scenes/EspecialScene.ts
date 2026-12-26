@@ -82,12 +82,13 @@ export abstract class EspecialScene extends Phaser.Scene {
   /** La estrella del resultado, sin ubicar. */
   protected abstract starImage(x: number, y: number): Phaser.GameObjects.Image;
 
-  protected startSpecial(): void {
+  /** `stick` en false: con los dedos no hay joystick, sólo el botón. */
+  protected startSpecial(stick = true): void {
     Object.assign(this, { state: 'intro', clock: 0, rest: 0, jumpAsked: false, pauseBox: [], outcome: null, onlineRunId: null });
     this.controls = new InputController(this);
     // Los controles táctiles se pensaron para una escena que no se mueve: acá van pegados a la pantalla.
     const before = this.children.length;
-    const touch = (this.touch = new TouchControls(this));
+    const touch = (this.touch = new TouchControls(this, stick));
     for (const o of this.children.list.slice(before) as (Phaser.GameObjects.Image | Phaser.GameObjects.Graphics)[]) o.setScrollFactor(0).setDepth(DEPTH.overlay + o.depth / 100);
     touch.setShown(isTouchPrimary());
     this.input.on('pointerdown', () => this.confirm());

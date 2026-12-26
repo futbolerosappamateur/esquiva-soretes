@@ -36,6 +36,7 @@
     "bote": "node scripts/bote/generar-bote.mjs",
     "picado": "node scripts/picado/generar-picado.mjs",
     "gato": "node scripts/gato/generar-gato.mjs",
+    "barrilete": "node scripts/barrilete/generar-barrilete.mjs",
     "reina": "node scripts/reina/generar-reina.mjs",
     "carrera": "node scripts/carrera/generar-carrera.mjs",
     "moto": "node scripts/moto/generar-moto.mjs",

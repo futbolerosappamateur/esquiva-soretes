@@ -9,6 +9,7 @@ import { MOTO } from '../../moto/motoTuning';
 import { PASEO } from '../../paseaperros/paseoTuning';
 import { PICADO } from '../../picado/picadoTuning';
 import { GATO } from '../../gato/gatoTuning';
+import { BARRILETE } from '../../barrilete/barrileteTuning';
 import { REINA } from '../../reina/reinaTuning';
 
 /**
@@ -106,6 +107,16 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: Math.ceil(GATO.top / GATO.step.up[0] / 2) + 2 * Math.ceil(GATO.top / GATO.step.up[0] / 6),
     // Subiendo sin parar a la velocidad del rebote.
     minTimeMs: Math.floor((GATO.top / GATO.bounce) * 1000),
+  }),
+  barrilete: () => ({
+    // Llegar, el camino entero y la cola más larga. El paso lo marca el nivel: no hay puntos por apurarse.
+    basePoints: 2000 + BARRILETE.bows.max * BARRILETE.bows.points,
+    parMs: 60_000,
+    pointsPerSecond: 0,
+    // Una por tramo, y otra cada dos.
+    maxCoins: Math.ceil(BARRILETE.legs * 1.5),
+    // El camino más corto posible, siempre a la velocidad de la llegada.
+    minTimeMs: Math.floor(((BARRILETE.legs * Math.min(...Object.values(BARRILETE.leg)) + BARRILETE.tail) / BARRILETE.speed[1]) * 1000),
   }),
   reina: () => ({
     basePoints: 800 + REINA.hp * 100,

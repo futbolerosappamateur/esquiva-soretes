@@ -491,6 +491,22 @@ llamada, `?prueba=llamada-gato`. Falta que lo vea el dueño del juego.
 - Estrellas: rescatarlo, con 55 s de resto, y con un macetazo como mucho.
 - Mecánica en `src/gato`, escena en `src/scenes/GatoScene.ts` y arte en `scripts/gato` (`npm run gato`).
 
+## Nivel especial: el barrilete (26 de diciembre de 2026)
+
+El noveno especial, el segundo de Palermo: `?prueba=barrilete` (en desarrollo o con `&debug`) o, con la
+llamada, `?prueba=llamada-barrilete`. Falta que lo vea el dueño del juego.
+
+- Llevar volando un barrilete por los Bosques hasta la barrileteada del Planetario: un minuto y pico,
+  siempre para adelante y cada vez más rápido. Un solo botón: apretado sube, suelto baja (en el
+  celular, cualquier dedo apoyado; no hay joystick).
+- Se esquivan las copas de los árboles, los nubarrones, las palomas y el pasto. El avión avisa con un
+  signo en el borde y cruza por la altura que tenía el barrilete. Las ráfagas lo empujan.
+- Los moños de la cola son las vidas: arranca con tres, cada golpe le saca uno y se juntan hasta cinco.
+- Cada partida arma un camino distinto, siempre posible: el robot rápido llega sin un golpe.
+- Estrellas: llegar, con tres moños, y con el 60 % de las monedas.
+- Mecánica en `src/barrilete`, escena en `src/scenes/BarrileteScene.ts` y arte en `scripts/barrilete`
+  (`npm run barrilete`).
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -536,7 +552,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final, y en San Telmo, el gato de la azotea. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final, en San Telmo, el gato de la azotea, y en Palermo, el barrilete. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -548,5 +564,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina` y `?prueba=llamada-gato`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato` y `?prueba=llamada-barrilete`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.
