@@ -4,10 +4,12 @@ import type { BarrioDef } from './campaign';
 /**
  * Los niveles especiales: otra jugabilidad, como cierre de un barrio. Se
  * destraban al completarlo (alguien llama por teléfono), son optativos y se
- * repiten cuando se quiera desde la pantalla del barrio.
+ * repiten cuando se quiera desde la pantalla del barrio. Un barrio puede tener
+ * más de uno: llaman en el orden de esta lista. El último barrio de la campaña
+ * trae, además del suyo, la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -73,9 +75,18 @@ export const ESPECIALES: readonly EspecialDef[] = [
     caller: 'EL TALLER EL PISTÓN',
     call: '¡HOLA! SE NOS ENFERMÓ EL PILOTO Y LA CARRERA LARGA EN CINCO MINUTOS. ¿TE SUBÍS AL AUTO?',
   },
+  {
+    id: 'reina',
+    barrioId: 'villa-lugano',
+    scene: SCENES.REINA,
+    name: 'LA PALOMA REINA',
+    art: 'reina',
+    caller: 'EL BARRENDERO DEL OBELISCO',
+    call: '¡SOCORRO! UNA PALOMA GIGANTE CON CORONA COPÓ LA PLAZA Y NO DEJA PASAR A NADIE. ¡TRAÉ BOMBUCHAS, QUE ODIA BAÑARSE!',
+  },
 ];
 
 export const ESPECIAL_IDS = ESPECIALES.map((e) => e.id);
 export const especialById = (id: string | null | undefined): EspecialDef | null => ESPECIALES.find((e) => e.id === id) ?? null;
-/** El especial de un barrio, si tiene. */
-export const especialOf = (barrioId: string): EspecialDef | null => ESPECIALES.find((e) => e.barrioId === barrioId) ?? null;
+/** Los especiales de un barrio, en el orden en que llaman (ninguno, si no tiene). */
+export const especialesOf = (barrioId: string): readonly EspecialDef[] => ESPECIALES.filter((e) => e.barrioId === barrioId);

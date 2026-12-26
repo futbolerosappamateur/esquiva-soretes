@@ -21,7 +21,7 @@ import { showSlowLoading } from '../ui/slowLoading';
 import { addText } from '../ui/text';
 import { applyArt, queueArt } from '../assets/AssetLoader';
 import { especialProgress, isEspecialUnlocked } from '../core/especiales';
-import { especialOf, type EspecialDef } from '../data/especiales';
+import { especialesOf, type EspecialDef } from '../data/especiales';
 import { debugFlags } from '../debug/DebugOverlay';
 import { GROUND_PERIOD } from '../world/ground/groundMath';
 import { addHouse, queueHouses } from '../world/houses/houseArt';
@@ -36,8 +36,17 @@ const INFO_Y = 97;
 const BUTTONS_Y = 240;
 /** Cuánto se achica la cuadra de la postal (así la vereda y la ciudad se repiten cada un número entero de unidades). */
 const MINI = 27 / 64;
-/** El nivel especial va al lado de la postal, que se corre. */
-const ESPECIAL = { x: 405, y: 58, w: 124, h: 72, postcardX: 172 };
+/** Los niveles especiales van al lado de la postal, que se corre. Si son dos, cada uno en media tarjeta. */
+const ESPECIAL = { x: 405, y: 58, w: 124, h: 72, gap: 4, postcardX: 172 };
+
+interface EspecialCard {
+  def: EspecialDef;
+  container: Phaser.GameObjects.Container;
+  frame: Phaser.GameObjects.Image;
+  unlocked: boolean;
+  /** Dónde lo señala la flecha. */
+  edge: number;
+}
 
 interface Card {
   container: Phaser.GameObjects.Container;
@@ -53,8 +62,8 @@ export interface BarrioSceneData {
   barrioId?: string;
   focus?: number;
   mode?: GameMode;
-  /** Volver con el nivel especial elegido. */
-  especial?: boolean;
+  /** Volver con ese nivel especial elegido. */
+  especial?: string;
 }
 
 /**
@@ -72,10 +81,11 @@ export class BarrioScene extends Phaser.Scene {
   private modeBtn!: Button;
   private rankBtn!: Button;
   private toast?: Phaser.GameObjects.BitmapText;
-  /** El nivel especial del barrio, si tiene. */
-  private especial: EspecialDef | null = null;
-  private especialCard?: { container: Phaser.GameObjects.Container; frame: Phaser.GameObjects.Image; unlocked: boolean };
-  private onEspecial = false;
+  /** Los niveles especiales del barrio, si tiene. */
+  private especiales: readonly EspecialDef[] = [];
+  private especialCards: EspecialCard[] = [];
+  /** Cuál está elegido (-1: ninguno, se está en los niveles comunes). */
+  private especialFocus = -1;
 
   constructor() {
     super(SCENES.BARRIO);
@@ -87,14 +97,14 @@ export class BarrioScene extends Phaser.Scene {
     this.mode = data?.mode ?? 'normal';
     this.requestedFocus = typeof data?.focus === 'number' ? data.focus : null;
     this.toast = undefined;
-    this.especial = especialOf(this.barrio.id);
-    this.especialCard = undefined;
-    this.onEspecial = data?.especial === true && this.especial !== null;
+    this.especiales = especialesOf(this.barrio.id);
+    this.especialCards = [];
+    this.especialFocus = this.especiales.findIndex((e) => e.id === data?.especial);
   }
 
   preload(): void {
     queueHouses(this, houseSetFor(this.barrio.theme).postcard, false);
-    if (this.especial) queueArt(this, 'especiales');
+    if (this.especiales.length) queueArt(this, 'especiales');
     showSlowLoading(this);
   }
 
@@ -102,11 +112,11 @@ export class BarrioScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     const save = saveStore.get();
     this.cameras.main.setBackgroundColor('#1d1424');
-    if (this.especial) applyArt(this, 'especiales');
+    if (this.especiales.length) applyArt(this, 'especiales');
     this.drawPostcard();
-    if (this.especial) this.buildEspecial(this.especial);
+    this.especiales.forEach((def, i) => this.buildEspecial(def, i));
 
-    addText(this, this.especial ? ESPECIAL.postcardX : cx, 6, this.barrio.name, { scale: 2, color: UI_COLORS.yellow, origin: [0.5, 0] });
+    addText(this, this.especiales.length ? ESPECIAL.postcardX : cx, 6, this.barrio.name, { scale: 2, color: UI_COLORS.yellow, origin: [0.5, 0] });
     const { stars, max } = barrioStars(save, this.barrio);
     // El progreso y, si el recorrido es provisional, el aviso: en un solo renglón (dos no entran sin pisar las tarjetas), cada parte con su color.
     const provisional = this.barrio.provisional === true;
@@ -127,18 +137,22 @@ export class BarrioScene extends Phaser.Scene {
     new Button(this, cx - 150, BUTTONS_Y, t.back, { width: 136, height: 17, depth: 5, onClick: () => this.toMap() });
     this.modeBtn = new Button(this, cx, BUTTONS_Y, '', { width: 150, height: 17, depth: 5, onClick: () => this.toggleMode() });
     this.rankBtn = new Button(this, cx + 150, BUTTONS_Y, `${TEXTS2.ranking.open} (R)`, { width: 136, height: 17, depth: 5, onClick: () => this.openRanking() });
-    if (!isTouchPrimary()) addText(this, cx, 254, (this.especial ? TEXTS2.especial.hint : '') + t.keysHint, { outline: false, color: 0x8a7f96, origin: [0.5, 0] });
+    if (!isTouchPrimary()) addText(this, cx, 254, (this.especiales.length ? TEXTS2.especial.hint : '') + t.keysHint, { outline: false, color: 0x8a7f96, origin: [0.5, 0] });
+    const back = this.especialFocus;
     this.setFocus(first, false);
-    if (this.onEspecial) this.focusEspecial(false);
+    if (back >= 0) this.focusEspecial(back, false);
 
     this.input.keyboard?.on('keydown', uniqueKeyEvents((e: KeyboardEvent) => {
       const up = e.code === 'ArrowUp' || e.code === 'KeyW';
       const down = e.code === 'ArrowDown' || e.code === 'KeyS';
-      if (this.onEspecial) {
+      if (this.especialFocus >= 0) {
+        const side = e.code === 'ArrowLeft' || e.code === 'KeyA' ? -1 : e.code === 'ArrowRight' || e.code === 'KeyD' ? 1 : 0;
+        // Con más de uno, los costados pasan de uno al otro.
+        if (side && this.especialCards[this.especialFocus + side]) return this.focusEspecial(this.especialFocus + side, true);
         if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') return this.openEspecial();
         if (up) return;
         if (down) return this.setFocus(this.focus, true);
-      } else if (up && this.especial) return this.focusEspecial(true);
+      } else if (up && this.especiales.length) return this.focusEspecial(0, true);
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.setFocus(this.focus - 1, true);
       else if (e.code === 'ArrowRight' || e.code === 'KeyD') this.setFocus(this.focus + 1, true);
       else if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') this.choose(this.focus);
@@ -154,7 +168,7 @@ export class BarrioScene extends Phaser.Scene {
   private drawPostcard(): void {
     const w = 300;
     const h = 62;
-    const middle = this.especial ? ESPECIAL.postcardX : GAME_WIDTH / 2;
+    const middle = this.especiales.length ? ESPECIAL.postcardX : GAME_WIDTH / 2;
     const left = middle - w / 2;
     const top = 58 - h / 2;
     addPanelImage(this, middle, 58, w + 10, h + 10).setDepth(-1);
@@ -200,28 +214,35 @@ export class BarrioScene extends Phaser.Scene {
   }
 
   /** La tarjeta del nivel especial: cerrada hasta completar el barrio. */
-  private buildEspecial(def: EspecialDef): void {
-    const { x, y, w, h } = ESPECIAL;
+  private buildEspecial(def: EspecialDef, i: number): void {
+    const { y, h, gap } = ESPECIAL;
+    const n = this.especiales.length;
+    const w = (ESPECIAL.w - gap * (n - 1)) / n;
+    const x = ESPECIAL.x - ESPECIAL.w / 2 + w / 2 + i * (w + gap);
+    const small = n > 1;
     const save = saveStore.get();
     const unlocked = isEspecialUnlocked(save, def.id) || debugFlags.unlockAll;
     const mine = especialProgress(save, def.id);
     const frame = addPanelImage(this, 0, 0, w, h);
     const parts: Phaser.GameObjects.GameObject[] = [frame];
     if (this.textures.exists(TEX.especiales)) {
-      const img = fitToTexture(this.add.image(-24, 7, TEX.especiales, def.art));
-      parts.push(img.setScale((img.scaleX * 54) / img.displayHeight));
+      const img = fitToTexture(this.add.image(small ? 0 : -24, small ? -7 : 7, TEX.especiales, def.art));
+      parts.push(img.setScale(img.scaleX * (small ? Math.min(44 / img.displayHeight, (w - 8) / img.displayWidth) : 54 / img.displayHeight)));
       if (!unlocked) img.setTintFill(0x4a3657);
     }
-    parts.push(addText(this, 0, -h / 2 + 6, TEXTS2.especial.title, { color: unlocked ? UI_COLORS.orange : UI_COLORS.gray, origin: [0.5, 0] }));
-    if (unlocked) for (let s = 0; s < 3; s++) parts.push(addIcon(this, 34, -8 + s * 16, s < mine.stars ? ICON_FRAMES.star : ICON_FRAMES.starEmpty));
-    else parts.push(addIcon(this, 34, 6, ICON_FRAMES.lock, 2));
+    if (!small) parts.push(addText(this, 0, -h / 2 + 6, TEXTS2.especial.title, { color: unlocked ? UI_COLORS.orange : UI_COLORS.gray, origin: [0.5, 0] }));
+    if (unlocked) for (let s = 0; s < 3; s++) parts.push(addIcon(this, small ? (s - 1) * 16 : 34, small ? 25 : -8 + s * 16, s < mine.stars ? ICON_FRAMES.star : ICON_FRAMES.starEmpty));
+    else parts.push(small ? addIcon(this, 0, 24, ICON_FRAMES.lock) : addIcon(this, 34, 6, ICON_FRAMES.lock, 2));
     const container = this.add.container(x, y, parts);
     // Recién abierto y sin jugar, llama la atención.
     if (unlocked && mine.plays === 0) this.tweens.add({ targets: container, scale: 1.04, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     frame.setInteractive({ useHandCursor: true });
-    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => this.focusEspecial(true));
-    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.openEspecial());
-    this.especialCard = { container, frame, unlocked };
+    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => this.focusEspecial(i, true));
+    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      this.focusEspecial(i, false);
+      this.openEspecial();
+    });
+    this.especialCards.push({ def, container, frame, unlocked, edge: x - w / 2 });
   }
 
   /** La flecha que marca lo elegido, moviéndose hacia donde apunta. */
@@ -231,30 +252,31 @@ export class BarrioScene extends Phaser.Scene {
     this.tweens.add({ targets: this.cursor, [sideways ? 'x' : 'y']: '+=3', duration: 320, yoyo: true, repeat: -1 });
   }
 
-  private focusEspecial(sound: boolean): void {
-    if (!this.especialCard) return;
-    if (sound && !this.onEspecial) audio.play('click');
+  private focusEspecial(i: number, sound: boolean): void {
+    const card = this.especialCards[i];
+    if (!card) return;
+    if (sound && this.especialFocus !== i) audio.play('click');
     this.setFocus(this.focus, false);
-    this.onEspecial = true;
+    this.especialFocus = i;
     this.cards[this.focus].frame.setTint(0xffffff);
     this.cards[this.focus].container.setY(CARD_Y);
-    this.especialCard.frame.setTint(0xfff0b0);
-    this.pointAt(ESPECIAL.x - ESPECIAL.w / 2 - 5, ESPECIAL.y, true);
+    card.frame.setTint(0xfff0b0);
+    this.pointAt(card.edge - 5, ESPECIAL.y, true);
     // La modalidad y el ranking de abajo son de los niveles comunes.
     this.modeBtn.setEnabled(false);
     this.rankBtn.setEnabled(false);
   }
 
   private openEspecial(): void {
-    const card = this.especialCard;
-    if (!card || !this.especial) return;
+    const card = this.especialCards[this.especialFocus];
+    if (!card) return;
     if (!card.unlocked) {
       audio.play('lifeLost');
       this.showToast(TEXTS2.especial.locked);
       return;
     }
     audio.play('select');
-    this.scene.start(SCENES.LLAMADA, { especial: this.especial.id, from: 'barrio' });
+    this.scene.start(SCENES.LLAMADA, { especial: card.def.id, from: 'barrio' });
   }
 
   private buildCard(i: number): void {
@@ -337,10 +359,10 @@ export class BarrioScene extends Phaser.Scene {
   private setFocus(i: number, sound: boolean): void {
     const n = this.cards.length;
     const next = ((i % n) + n) % n;
-    if (sound && (next !== this.focus || this.onEspecial)) audio.play('click');
+    if (sound && (next !== this.focus || this.especialFocus >= 0)) audio.play('click');
     this.focus = next;
-    this.onEspecial = false;
-    this.especialCard?.frame.setTint(0xffffff);
+    this.especialFocus = -1;
+    this.especialCards.forEach((c) => c.frame.setTint(0xffffff));
     this.cards.forEach((c, k) => {
       c.frame.setTint(k === next ? 0xfff0b0 : 0xffffff);
       c.container.setY(CARD_Y - (k === next ? 3 : 0));
@@ -351,7 +373,7 @@ export class BarrioScene extends Phaser.Scene {
   }
 
   private toggleMode(): void {
-    if (this.onEspecial) return;
+    if (this.especialFocus >= 0) return;
     if (!this.cards[this.focus]?.completed) {
       audio.play('lifeLost');
       this.showToast(TEXTS2.barrio.timeTrialLocked);
@@ -371,7 +393,7 @@ export class BarrioScene extends Phaser.Scene {
 
   private openRanking(): void {
     const card = this.cards[this.focus];
-    if (this.onEspecial || !card?.unlocked) {
+    if (this.especialFocus >= 0 || !card?.unlocked) {
       audio.play('lifeLost');
       return;
     }

@@ -36,7 +36,7 @@ import { addIcon } from '../graphics/textures/uiTextures';
 import { formatThousands } from '../core/math';
 import { applyArt, queueArt } from '../assets/AssetLoader';
 import { especialProgress, isEspecialUnlocked } from '../core/especiales';
-import { ESPECIALES, especialOf } from '../data/especiales';
+import { ESPECIALES, especialesOf } from '../data/especiales';
 import { openShop } from './ShopScene';
 
 /** Cuántas veces se agranda el mapa. En el más alejado, la ciudad entra entera en la pantalla. */
@@ -260,13 +260,13 @@ export class WorldMapScene extends Phaser.Scene {
       m.setData({ barrio: i, scale: m.scaleX });
       this.markers.push(m);
     });
-    // El nivel especial, al lado de la medalla de su barrio.
+    // El nivel especial, al lado de la medalla de su barrio (si hay otro, del otro lado).
     if (this.textures.exists(TEX.especiales)) {
       for (const def of ESPECIALES) {
         if (!isEspecialUnlocked(save, def.id)) continue;
         const m = fitToTexture(this.add.image(0, 0, TEX.especiales, def.art)).setDepth(5);
         m.setScale((m.scaleX * ESPECIAL_H) / m.displayHeight);
-        m.setData({ barrio: BARRIOS.findIndex((b) => b.id === def.barrioId), scale: m.scaleX, dx: ESPECIAL_DX });
+        m.setData({ barrio: BARRIOS.findIndex((b) => b.id === def.barrioId), scale: m.scaleX, dx: especialesOf(def.barrioId).indexOf(def) % 2 ? -ESPECIAL_DX : ESPECIAL_DX });
         this.markers.push(m);
       }
     }
@@ -432,9 +432,8 @@ export class WorldMapScene extends Phaser.Scene {
       for (let k = 0; k < max; k++) {
         this.panelStars[k].setFrame(k < stars ? ICON_FRAMES.starSmall : ICON_FRAMES.starSmallEmpty).setPosition(x0 + k * 9, GAME_HEIGHT - PANEL_H + 29).setVisible(true);
       }
-      const especial = especialOf(b.id);
-      const waiting = especial !== null && isEspecialUnlocked(save, especial.id) && !especialProgress(save, especial.id).won;
-      this.panelNote.setText(waiting ? `${TEXTS2.especial.title}: ${especial.name}` : b.provisional ? TEXTS2.map.provisional : '');
+      const waiting = especialesOf(b.id).find((e) => isEspecialUnlocked(save, e.id) && !especialProgress(save, e.id).won);
+      this.panelNote.setText(waiting ? `${TEXTS2.especial.title}: ${waiting.name}` : b.provisional ? TEXTS2.map.provisional : '');
     }
     this.enterButton.setEnabled(canEnter);
     this.enterButton.container.setVisible(canEnter);

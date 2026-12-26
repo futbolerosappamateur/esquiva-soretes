@@ -8,6 +8,7 @@ import { motoLevel } from '../../moto/motoLevel';
 import { MOTO } from '../../moto/motoTuning';
 import { PASEO } from '../../paseaperros/paseoTuning';
 import { PICADO } from '../../picado/picadoTuning';
+import { REINA } from '../../reina/reinaTuning';
 
 /**
  * Lo más que se puede lograr en cada nivel especial, para que el servidor
@@ -95,6 +96,15 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: PICADO.coins,
     // Después de cada gol se saca de atrás: la pelota tiene que cruzar la calle entera.
     minTimeMs: Math.floor(((PICADO.goals * (PICADO.goal.x - PICADO.start.x - PICADO.ball.lead)) / PICADO.shot.speed) * 1000),
+  }),
+  reina: () => ({
+    basePoints: 800 + REINA.hp * 100,
+    parMs: REINA.par * 1000,
+    pointsPerSecond: 25,
+    // Suelta una con cada bombuchazo (la del último queda en el piso).
+    maxCoins: REINA.hp,
+    // Mientras se sacude el agua no le entra otra.
+    minTimeMs: Math.floor((REINA.hp - 1) * REINA.queen.flinch * 1000),
   }),
 };
 

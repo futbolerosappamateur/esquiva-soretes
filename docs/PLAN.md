@@ -460,6 +460,23 @@ El sexto especial, de Versalles: `?prueba=picado` (en desarrollo o con `&debug`)
 - Mecánica en `src/picado`, escena en `src/scenes/PicadoScene.ts` y arte en `scripts/picado`
   (`npm run picado`). Las camisetas son inventadas. Las casas son las de Versalles.
 
+## La pelea final: la Paloma Reina (26 de diciembre de 2026)
+
+El séptimo especial: `?prueba=reina` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-reina`. Falta que la vea el dueño del juego.
+
+- Una paloma gigante con corona copó la plaza del Obelisco. Se juntan bombuchas del piso (hasta dos)
+  y se tiran para arriba, parándose justo abajo de ella. Con las manos vacías, el botón es un pique.
+- Aguanta 15 bombuchazos y se enoja dos veces: vuela más rápido y tira más seguido. Lo que tira avisa
+  con un círculo rojo, y el charco que queda frena.
+- Cada tanto pasa al ras por una franja marcada y queda cansada en el piso: es el momento de mojarla.
+  Enojada, además llama a una bandada en fila, con un hueco para pasar.
+- Cuatro vidas. Estrellas: ganarle, en menos de 60 s, y que ensucie una vez como mucho.
+- Vive en Villa Lugano, el último barrio, junto con la carrera: al completarlo suena el teléfono dos
+  veces, y la pantalla del barrio muestra dos tarjetas. Es una decisión provisoria; si se suman
+  barrios, conviene mudarla al último (la prueba de `tests/especiales.test.ts` lo recuerda).
+- Mecánica en `src/reina`, escena en `src/scenes/ReinaScene.ts` y arte en `scripts/reina` (`npm run reina`).
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -505,7 +522,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Uno por barrio (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Villa Lugano, además, la pelea final. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -517,5 +534,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote` y `?prueba=llamada-picado`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` y `?prueba=llamada-reina`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.
