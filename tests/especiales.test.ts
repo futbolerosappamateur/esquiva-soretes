@@ -22,7 +22,7 @@ describe('los niveles especiales', () => {
     for (const b of playable) expect(especialesOf(b.id).length, b.id).toBeLessThan(3);
     expect(especialesOf(playable[playable.length - 1].id)[1]?.id).toBe('reina');
     for (const e of ESPECIALES) expect(getBarrio(e.barrioId)?.levels.length, e.id).toBeGreaterThan(0);
-    expect(especialesOf('san-telmo').map((e) => e.id)).toEqual(['paseaperros']);
+    expect(especialesOf('san-telmo').map((e) => e.id)).toEqual(['paseaperros', 'gato']);
     expect(especialesOf('la-boca').map((e) => e.id)).toEqual(['bote']);
     expect(especialesOf('villa-lugano').map((e) => e.id)).toEqual(['carrera', 'reina']);
     expect(especialesOf('palermo').map((e) => e.id)).toEqual(['moto']);

@@ -8,6 +8,7 @@ import { motoLevel } from '../../moto/motoLevel';
 import { MOTO } from '../../moto/motoTuning';
 import { PASEO } from '../../paseaperros/paseoTuning';
 import { PICADO } from '../../picado/picadoTuning';
+import { GATO } from '../../gato/gatoTuning';
 import { REINA } from '../../reina/reinaTuning';
 
 /**
@@ -96,6 +97,15 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: PICADO.coins,
     // Después de cada gol se saca de atrás: la pelota tiene que cruzar la calle entera.
     minTimeMs: Math.floor(((PICADO.goals * (PICADO.goal.x - PICADO.start.x - PICADO.ball.lead)) / PICADO.shot.speed) * 1000),
+  }),
+  gato: () => ({
+    basePoints: 2000,
+    parMs: GATO.time * 1000,
+    pointsPerSecond: 25,
+    // Un camino de a lo sumo 1350/38 apoyos: una moneda cada dos, y dos más cada seis.
+    maxCoins: Math.ceil(GATO.top / GATO.step.up[0] / 2) + 2 * Math.ceil(GATO.top / GATO.step.up[0] / 6),
+    // Subiendo sin parar a la velocidad del rebote.
+    minTimeMs: Math.floor((GATO.top / GATO.bounce) * 1000),
   }),
   reina: () => ({
     basePoints: 800 + REINA.hp * 100,

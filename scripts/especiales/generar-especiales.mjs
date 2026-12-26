@@ -9,6 +9,7 @@ import { CUADROS as LIMPIA } from '../limpiavidrios/limpiador.mjs';
 import { CUADROS as BOTE } from '../bote/bote.mjs';
 import { COLORES, cupecita } from '../carrera/autos.mjs';
 import { PIBES, pelota } from '../picado/pibes.mjs';
+import { gato, YO_CUADROS as TREPA } from '../gato/figuras.mjs';
 import { reina } from '../reina/figuras.mjs';
 import { RETRATOS } from '../gente/jugables.mjs';
 import { muneco } from '../gente/muneco.mjs';
@@ -62,6 +63,7 @@ await generar({
       bote: () => sculpt(112, 78, BOTE.rema1(), { ground: 56, cx: 56, tilt: 0.3 }),
       picado: figura(PICADO),
       reina: () => sculpt(112, 78, reina({ high: 26, alas: 0.5, cara: 'grito' }), { ground: 72, cx: 56, tilt: 0.12 }),
+      gato: () => sculpt(66, 62, [...TREPA.sube(), ...gato({ maulla: true, x: 23 })], { ground: 56, cx: 28, tilt: 0.12 }),
       telefono0: telefono(0, 0),
       telefono1: telefono(6, 0.12),
       telefono2: telefono(6, -0.12),
