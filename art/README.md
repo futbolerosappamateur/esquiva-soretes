@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 107 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 126 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo y Villa Lugano, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano y Belgrano, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -71,6 +71,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `boca.mjs` | Las de La Boca, con lo suyo: chapa acanalada, balcones y escaleras de madera, ropa tendida y cosas del puerto |
 | `palermo.mjs` | Las de Palermo: hormigón, listones de madera, jardín vertical, bicis, cactus, neón y murales |
 | `lugano.mjs` | Las de Villa Lugano: monoblocks, ladrillo hueco, venecitas, talleres con autos de carrera, cumbia y murales |
+| `belgrano.mjs` | Las de Belgrano: portal, tejados y faroles del Barrio Chino, casas inglesas y casonas de las Barrancas |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -273,6 +274,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `boca.mjs` | Las 6 que sólo andan por La Boca |
 | `palermo.mjs` | Las 6 que sólo andan por Palermo |
 | `lugano.mjs` | Las 6 que sólo andan por Villa Lugano |
+| `belgrano.mjs` | Las 7 que sólo andan por Belgrano |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |

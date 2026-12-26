@@ -60,7 +60,7 @@ function paleta(S) {
 }
 
 /** Abanico abierto en la mano. */
-function abanico(S, { a = '#2b2830', b = '#f2c53a' } = {}) {
+export function abanico(S, { a = '#2b2830', b = '#f2c53a' } = {}) {
   const h = palma(S.arms[0]);
   const F = joint({ ...FLOOR, s: S.k, o: add(h, [0.3, 0.4, 0.4]) }, [0, 0, 0], { yaw: -0.5, lean: -0.3 });
   const R = 7;
@@ -276,7 +276,7 @@ const TURISTA_MAPA = {
 const bob = (t, k = 0.25) => k * Math.sin(t * TAU * 2);
 export const conPelota = (p) => ({ ...p, arms: [{ hand: [3.4, 0.6, 9.8], pole: [-1, 0, 0.7] }, p.arms[1]], grips: [false, false], face: { mouth: 'abierta', browUp: 0.3 } });
 const pintando = (p, dy = 0) => ({ ...p, arms: [{ hand: [7.6, 6.6 + dy, 4.8], pole: [-0.7, -0.8, 0.7] }, { hand: [7.4, 9.4 - dy, -5.4], pole: [-0.3, -1, -0.8] }], grips: [false, true], face: { mouth: 'sonrisa', gaze: [0.2, 0.25] } });
-const conAbanico = (p, dy = 0) => ({ ...p, arms: [{ hand: [6.8, 9.2 + dy, 5.6], pole: [-0.5, -1, 0.7] }, p.arms[1]], grips: [true, false], face: { mouth: 'sonrisa' }, head: { ...p.head, lean: -0.07 } });
+export const conAbanico = (p, dy = 0) => ({ ...p, arms: [{ hand: [6.8, 9.2 + dy, 5.6], pole: [-0.5, -1, 0.7] }, p.arms[1]], grips: [true, false], face: { mouth: 'sonrisa' }, head: { ...p.head, lean: -0.07 } });
 export const conBalde = (p) => ({ ...p, arms: [{ swing: 0.06, bend: 0.12, out: 0.24 }, p.arms[1]], grips: [true, false], face: { mouth: 'sonrisa' } });
 /** El mapa a la altura de la panza y la vista en las casas: ve por dónde va. */
 const conMapa = (p, dy = 0) => ({ ...p, arms: [{ hand: [8, 6 + dy, 4.2], pole: [-0.6, -1, 0.6] }, p.arms[1]], grips: [true, false], face: { mouth: 'abierta', browUp: 0.5 }, head: { ...p.head, lean: -0.1 } });

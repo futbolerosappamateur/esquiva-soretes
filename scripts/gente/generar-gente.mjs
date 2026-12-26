@@ -15,9 +15,10 @@ import { BOCA } from './boca.mjs';
 import { GENTE as COMUNES } from './vecinos.mjs';
 import { LUGANO } from './lugano.mjs';
 import { PALERMO } from './palermo.mjs';
+import { BELGRANO } from './belgrano.mjs';
 
 /** Los de todos los barrios y los que sólo andan por el suyo. */
-const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO };
+const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO };
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;

@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -115,6 +115,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-carrera', 'paredon-avion'],
     billboardWall: 'paredon-bloques',
     postcard: ['monoblock', 'taller', 'casita-suiza', 'chiperia'],
+  },
+  // El Barrio Chino, con su portal y sus faroles, y las casas inglesas de las Barrancas.
+  belgrano: {
+    start: ['esquina-loto', 'esquina-confiteria'],
+    end: ['esquina-glorieta', 'esquina-bazar'],
+    homes: ['portal-chino', 'casa-inglesa', 'casa-faroles', 'casona-barrancas', 'casa-tejado', 'edificio-juramento', 'casa-hiedra'],
+    shops: ['dumplings', 'casa-de-te', 'fideos', 'bazar-suerte', 'mercadito', 'pescaderia', 'faroleria'],
+    shopRatio: 1,
+    walls: ['paredon-dragon', 'paredon-panda'],
+    billboardWall: 'paredon-tejas',
+    postcard: ['portal-chino', 'dumplings', 'casa-inglesa', 'casa-de-te'],
   },
 };
 
