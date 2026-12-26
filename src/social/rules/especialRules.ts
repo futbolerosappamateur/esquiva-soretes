@@ -1,0 +1,98 @@
+import { BOTE } from '../../bote/boteTuning';
+import { CARRERA } from '../../carrera/carreraTuning';
+import { buildPista } from '../../carrera/pista';
+import { ESPECIALES, type EspecialDef } from '../../data/especiales';
+import { limpiaLevel } from '../../limpiavidrios/facade';
+import { LIMPIA } from '../../limpiavidrios/limpiaTuning';
+import { motoLevel } from '../../moto/motoLevel';
+import { MOTO } from '../../moto/motoTuning';
+import { PASEO } from '../../paseaperros/paseoTuning';
+
+/**
+ * Lo más que se puede lograr en cada nivel especial, para que el servidor
+ * descarte lo imposible. Todos los puntajes tienen la misma forma:
+ *
+ *   base + (parMs − tiempo) × puntos por segundo + monedas × puntos por moneda
+ *
+ * donde la base supone que salió todo perfecto (sin golpes ni caídas). Las
+ * pruebas comparan esto con vueltas jugadas de verdad por los robots.
+ */
+export interface EspecialRules {
+  id: EspecialDef['id'];
+  barrioId: string;
+  name: string;
+  basePoints: number;
+  parMs: number;
+  pointsPerSecond: number;
+  coinPoints: number;
+  maxCoins: number;
+  /** Ganando, no se puede terminar antes. */
+  minTimeMs: number;
+}
+
+type Limits = Omit<EspecialRules, 'id' | 'barrioId' | 'name' | 'coinPoints'>;
+const COIN_POINTS = 25;
+/** Atar a los dieciocho y salir en menos no lo hace nadie (el robot, que no duda, tarda más del doble). */
+const PASEO_MIN_MS = 15_000;
+
+const count = (list: readonly { kind: string }[], kind: string): number => list.filter((t) => t.kind === kind).length;
+
+/** La pista cambia en cada carrera: vale la que más monedas tenga, y un grupo más de margen. */
+function carreraCoins(): number {
+  let most = 0;
+  for (let seed = 0; seed < 200; seed++) most = Math.max(most, count(buildPista(seed).things, 'moneda'));
+  return (most + 3) * CARRERA.laps;
+}
+
+const LIMITS: Record<EspecialDef['id'], () => Limits> = {
+  moto: () => {
+    const { length, hazards } = motoLevel().course;
+    return {
+      basePoints: 1000 + count(hazards, 'fuego') * MOTO.heat.flame * 100,
+      parMs: MOTO.heat.total * 1000,
+      pointsPerSecond: 100,
+      maxCoins: count(hazards, 'moneda'),
+      minTimeMs: Math.floor((length / (MOTO.cruise[1] * MOTO.gas)) * 1000),
+    };
+  },
+  limpiavidrios: () => {
+    const { length, things, dirty } = limpiaLevel();
+    return {
+      basePoints: 1000 + dirty.length * 150,
+      parMs: 0,
+      pointsPerSecond: 0,
+      maxCoins: count(things, 'moneda'),
+      minTimeMs: Math.floor((length / (LIMPIA.cruise[1] * LIMPIA.drop + LIMPIA.kick.drop)) * 1000),
+    };
+  },
+  paseaperros: () => ({
+    basePoints: 1000 + PASEO.dogs * 100,
+    parMs: PASEO.time * 1000,
+    pointsPerSecond: 60,
+    maxCoins: PASEO.coins,
+    minTimeMs: PASEO_MIN_MS,
+  }),
+  carrera: () => ({
+    basePoints: 7 * 500,
+    parMs: CARRERA.par * 1000,
+    pointsPerSecond: 60,
+    maxCoins: carreraCoins(),
+    minTimeMs: Math.floor(((buildPista(0).length * CARRERA.laps) / (CARRERA.speed * CARRERA.turbo.boost)) * 1000),
+  }),
+  bote: () => ({
+    basePoints: 600 + BOTE.passengers * 150,
+    parMs: BOTE.time * 1000,
+    pointsPerSecond: 30,
+    maxCoins: BOTE.coins,
+    // Cada uno que sube y cada uno que baja lleva su ratito, aunque el muelle estuviera al lado.
+    minTimeMs: Math.floor((BOTE.passengers * 2 - 1) * BOTE.dock.every * 1000),
+  }),
+};
+
+export function computeEspecialRules(): EspecialRules[] {
+  return ESPECIALES.map(({ id, barrioId, name }) => ({ id, barrioId, name, coinPoints: COIN_POINTS, ...LIMITS[id]() }));
+}
+
+/** El puntaje más alto posible con ese tiempo y esas monedas (la misma cuenta que hace el servidor). */
+export const maxEspecialScore = (r: EspecialRules, timeMs: number, coins: number): number =>
+  r.basePoints + Math.ceil((Math.max(0, r.parMs - timeMs) / 1000) * r.pointsPerSecond) + coins * r.coinPoints + 1;

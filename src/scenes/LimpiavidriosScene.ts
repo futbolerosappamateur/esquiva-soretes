@@ -403,7 +403,7 @@ export class LimpiavidriosScene extends EspecialScene {
 
   private arrive(): void {
     const { run } = this;
-    this.end({ won: true, stars: run.stars, score: run.score, coins: run.coins });
+    this.end({ won: true, stars: run.stars, score: run.score, coins: run.coins, time: run.time });
     const ground = run.facade.length + GROUND + 14;
     const stepped = POOPS_AT.some((x) => Math.abs(x - run.x) < 17);
     this.body.setVisible(false);
@@ -432,7 +432,7 @@ export class LimpiavidriosScene extends EspecialScene {
   /** Se cortó la soga: cae, y lo ataja el toldo (no le pasa nada). */
   private fall(): void {
     const { run } = this;
-    this.end({ won: false, stars: 0, score: 0, coins: run.coins });
+    this.end({ won: false, stars: 0, score: 0, coins: run.coins, time: run.time });
     audio.play('doubleJump');
     this.pose('golpe');
     this.shade.setVisible(false);

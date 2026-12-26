@@ -32,6 +32,7 @@ export function submissionLabel(onlineRunId: string | null, completed: boolean):
   if (r.status === 'suspicious') return { text: o.suspicious, color: UI_COLORS.orange };
   if (!completed) return { text: o.savedNotRanked, color: UI_COLORS.cream };
   if (!r.official) return { text: o.assisted, color: UI_COLORS.cream };
-  if (r.ranks.speed === null) return { text: o.hiddenProfile, color: UI_COLORS.cream };
-  return { text: `${o.verified} · ${o.rank} ${r.ranks.speed} ${o.globalWord} EN VELOCIDAD`, color: UI_COLORS.green };
+  const rank = 'rank' in r ? r.rank : r.ranks.speed;
+  if (rank === null) return { text: o.hiddenProfile, color: UI_COLORS.cream };
+  return { text: `${o.verified} · ${o.rank} ${rank} ${o.globalWord}${'rank' in r ? '' : ' EN VELOCIDAD'}`, color: UI_COLORS.green };
 }

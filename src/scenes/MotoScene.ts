@@ -407,7 +407,7 @@ export class MotoScene extends EspecialScene {
 
   private finish(won: boolean): void {
     const { run } = this;
-    this.end({ won, stars: run.stars, score: run.score, coins: run.coins });
+    this.end({ won, stars: run.stars, score: run.score, coins: run.coins, time: run.time });
     this.signs.forEach((s) => s.setVisible(false));
     if (won) {
       audio.play('victory');

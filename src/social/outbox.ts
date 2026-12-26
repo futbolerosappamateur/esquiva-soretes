@@ -1,4 +1,4 @@
-import type { RunReport } from './types';
+import type { EspecialReport, RunReport } from './types';
 
 /**
  * Partidas pendientes de enviar al servidor (sin conexión, sin sesión o con
@@ -10,7 +10,8 @@ export interface OutboxEntry {
   /** Cuenta y perfil online a los que pertenece la partida. */
   accountId: string;
   profileId: string;
-  report: RunReport;
+  /** Una partida común o una vuelta de un nivel especial. */
+  report: RunReport | EspecialReport;
   queuedAt: string;
   attempts: number;
 }
@@ -56,7 +57,7 @@ export class Outbox {
   }
 
   /** Agrega una partida (si ya estaba, no la duplica). Si se llena, descarta las más viejas. */
-  add(accountId: string, profileId: string, report: RunReport): void {
+  add(accountId: string, profileId: string, report: RunReport | EspecialReport): void {
     if (this.entries.some((e) => e.report.clientRunId === report.clientRunId)) return;
     this.entries.push({ accountId, profileId, report, queuedAt: new Date(this.now()).toISOString(), attempts: 0 });
     if (this.entries.length > OUTBOX_LIMIT) this.entries.splice(0, this.entries.length - OUTBOX_LIMIT);

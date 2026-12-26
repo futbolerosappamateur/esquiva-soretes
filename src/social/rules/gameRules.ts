@@ -1,6 +1,7 @@
 import {
   COIN_TUNING,
   CROSSING_TUNING,
+  ESPECIAL_TUNING,
   ITEM_TUNING,
   PIXELS_PER_METER,
   RECORD_RULES,
@@ -17,6 +18,7 @@ import { OBSTACLE_TYPES } from '../../entities/obstacles/ObstacleTypes';
 import { buildLevel, speedTargets } from '../../world/levelBuilder';
 import { AVATARS } from '../avatars';
 import { BANNED_WORDS } from '../nicknameRules';
+import { computeEspecialRules, type EspecialRules } from './especialRules';
 
 /**
  * Reglas del juego que necesita el servidor para validar resultados.
@@ -64,9 +66,13 @@ export interface GameRulesData {
   version: string;
   speedBonus: { excellent: number; good: number; ok: number };
   coinsPerNewStar: number;
+  /** Los niveles especiales: monedas por estrella nueva y parte de lo juntado que se cobra. */
+  especialStarCoins: number;
+  especialCoinShare: number;
   maxProfilesPerAccount: number;
   barrios: { id: string; sortOrder: number; name: string }[];
   levels: LevelRules[];
+  especiales: EspecialRules[];
   characters: {
     id: string;
     name: string;
@@ -142,9 +148,12 @@ export function computeGameRules(): GameRulesData {
   const data: Omit<GameRulesData, 'version'> = {
     speedBonus: { ...SPEED_BONUS.points },
     coinsPerNewStar: COIN_TUNING.newStarCoins,
+    especialStarCoins: COIN_TUNING.newStarCoins * ESPECIAL_TUNING.starWorth,
+    especialCoinShare: ESPECIAL_TUNING.coinShare,
     maxProfilesPerAccount: MAX_ONLINE_PROFILES,
     barrios: BARRIOS.map((b, i) => ({ id: b.id, sortOrder: i, name: b.name })),
     levels: computeLevelRules(),
+    especiales: computeEspecialRules(),
     characters: CHARACTERS.map((c) => ({
       id: c.id,
       name: c.name,
@@ -197,6 +206,7 @@ const upsert = (table: string, cols: string[], rows: (string | number | boolean 
 /** Migración que carga (o actualiza) las reglas en la base de datos. */
 export function renderRulesSql(data: GameRulesData = computeGameRules()): string {
   const levelIds = data.levels.map((l) => q(l.id)).join(', ');
+  const especialIds = data.especiales.map((e) => q(e.id)).join(', ');
   const itemIds = data.items.map((i) => q(i.id)).join(', ');
   return [
     '-- =====================================================================',
@@ -207,8 +217,8 @@ export function renderRulesSql(data: GameRulesData = computeGameRules()): string
     '',
     upsert(
       'game_rules',
-      ['id', 'version', 'speed_bonus_excellent', 'speed_bonus_good', 'speed_bonus_ok', 'coins_per_new_star', 'max_profiles_per_account'],
-      [[1, data.version, data.speedBonus.excellent, data.speedBonus.good, data.speedBonus.ok, data.coinsPerNewStar, data.maxProfilesPerAccount]],
+      ['id', 'version', 'speed_bonus_excellent', 'speed_bonus_good', 'speed_bonus_ok', 'coins_per_new_star', 'especial_star_coins', 'especial_coin_share', 'max_profiles_per_account'],
+      [[1, data.version, data.speedBonus.excellent, data.speedBonus.good, data.speedBonus.ok, data.coinsPerNewStar, data.especialStarCoins, data.especialCoinShare, data.maxProfilesPerAccount]],
       'id',
     ),
     upsert('game_barrios', ['id', 'sort_order', 'name'], data.barrios.map((b) => [b.id, b.sortOrder, b.name]), 'id'),
@@ -229,6 +239,13 @@ export function renderRulesSql(data: GameRulesData = computeGameRules()): string
       'id',
     ),
     `update public.game_levels set active = false where id not in (${levelIds});\n`,
+    upsert(
+      'game_especiales',
+      ['id', 'barrio_id', 'name', 'active', 'base_points', 'par_ms', 'points_per_second', 'coin_points', 'max_coins', 'min_time_ms'],
+      data.especiales.map((e) => [e.id, e.barrioId, e.name, true, e.basePoints, e.parMs, e.pointsPerSecond, e.coinPoints, e.maxCoins, e.minTimeMs]),
+      'id',
+    ),
+    `update public.game_especiales set active = false where id not in (${especialIds});\n`,
     upsert(
       'game_characters',
       ['id', 'name', 'playable', 'starter', 'unlock_counter', 'unlock_target', 'unlock_coins'],

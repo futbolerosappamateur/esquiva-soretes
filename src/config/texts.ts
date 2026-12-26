@@ -171,6 +171,7 @@ export const TEXTS2 = {
     optional: 'ES OPTATIVO: LO ENCONTRÁS CUANDO QUIERAS EN LA PANTALLA DEL BARRIO',
     ranking: 'LOS MEJORES',
     rankingHere: 'EN ESTE DISPOSITIVO',
+    rankingGlobal: 'DE TODO EL JUEGO',
     rankingEmpty: 'TODAVÍA NADIE LO TERMINÓ. ¿LO ESTRENÁS?',
     play: 'JUGAR',
     back: 'VOLVER',

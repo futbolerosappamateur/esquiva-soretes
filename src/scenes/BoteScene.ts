@@ -325,7 +325,7 @@ export class BoteScene extends EspecialScene {
 
   private finish(won: boolean): void {
     const { run } = this;
-    this.end({ won, stars: run.stars, score: run.score, coins: run.coins });
+    this.end({ won, stars: run.stars, score: run.score, coins: run.coins, time: run.time });
     [...this.pointers, ...this.arrows, this.warning].forEach((o) => o.setVisible(false));
     if (won) {
       audio.play('victory');

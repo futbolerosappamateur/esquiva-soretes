@@ -3,6 +3,7 @@ import { MotoRun, type MotoInput } from '../src/moto/MotoRun';
 import { buildCourse, cruiseAt, PICKUPS } from '../src/moto/motoCourse';
 import { MOTO_LEVEL, motoLevel } from '../src/moto/motoLevel';
 import { MOTO } from '../src/moto/motoTuning';
+import { expectInLimits } from './especialLimits';
 
 const DT = 1 / 60;
 const VIEW = 480 - MOTO.screenX;
@@ -58,6 +59,7 @@ function play(seed: number): MotoRun {
     run.step(DT, drive(run, plan, since));
     since += DT;
   }
+  if (seed === MOTO_LEVEL.seed) expectInLimits('moto', run);
   return run;
 }
 

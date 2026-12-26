@@ -10,6 +10,7 @@ local**, como siempre, y el menú lo dice claramente.
 - [Probarlo sin Supabase (servidor de prueba)](#probarlo-sin-supabase-servidor-de-prueba)
 - [Configurar Supabase paso a paso](#configurar-supabase-paso-a-paso)
 - [Seguridad y validación de partidas](#seguridad-y-validación-de-partidas)
+- [Los niveles especiales](#los-niveles-especiales)
 - [La tienda](#la-tienda)
 - [Privacidad y perfiles de chicos](#privacidad-y-perfiles-de-chicos)
 - [Moderación](#moderación)
@@ -36,6 +37,9 @@ local**, como siempre, y el menú lo dice claramente.
 - Rankings globales por nivel y modalidad: menor tiempo, mayor puntaje y mejor
   marca de cada personaje (una marca por jugador). En el juego: **RANKING → VER:
   GLOBAL** (o la tecla **G**).
+- **Niveles especiales:** cada uno guarda su progreso en la cuenta, paga monedas
+  y tiene su ranking global, que se ve en su ficha (pantalla del barrio →
+  especial → **VER: GLOBAL**).
 - Récords personales verificados y no verificados (importados).
 - Bloquear perfiles y reportar apodos inapropiados (desde la ficha de un
   jugador en el ranking global). Privacidad del perfil: público, sólo amigos o
@@ -83,6 +87,7 @@ Archivos principales:
 |---|---|
 | `supabase/migrations/…_social_core.sql` | Tablas, RLS, permisos y funciones del servidor. |
 | `supabase/migrations/…_shop.sql` | La tienda: objetos, compras y personajes por monedas. |
+| `supabase/migrations/…_especiales.sql` | Los niveles especiales: progreso, vueltas y ranking. |
 | `supabase/migrations/…_game_rules.sql` | Reglas del juego para validar (generadas desde el código). |
 | `src/social/onlineSession.ts` | Sesión, sincronización, cola de envíos, rankings. |
 | `src/social/backend.ts` | Única pieza que conoce a Supabase (carga diferida). |
@@ -255,6 +260,29 @@ quedó preparado para una verificación más robusta:
 Otros límites: 10 reportes por día, 20 solicitudes de amistad y 20 desafíos por
 día por perfil, y un cambio de apodo por día (el primero es libre).
 
+## Los niveles especiales
+
+Cada vuelta va por `submit_especial_run`, con la misma cola y los mismos estados
+que las partidas comunes. El servidor controla:
+
+| Control | Si falla |
+|---|---|
+| El barrio del especial está completo (o ya lo jugó antes) | rechazada |
+| Tiempo: no menor que el mínimo posible de ese especial | rechazada |
+| Puntaje: no mayor que `base + (par − tiempo) × puntos por segundo + monedas × puntos por moneda` | rechazada |
+| Monedas y estrellas dentro de lo que da el especial | sospechosa (se paga recortado) |
+| Más de 40 vueltas en 5 minutos por cuenta | error (reintentar después) |
+
+Paga 20 monedas por estrella nueva y un tercio de lo juntado, igual que el juego
+sin cuenta. Sólo las vueltas válidas y ganadas entran al ranking, con una marca
+por perfil. Los topes salen de `src/social/rules/especialRules.ts` y se cargan con
+la migración de reglas: **si se suma un especial, hay que agregarle ahí sus
+topes** y correr `npm run online:rules`.
+
+Lo que no se controla: que las estrellas correspondan a esa vuelta (el servidor no
+sabe de golpes ni caídas). Lo más que se puede sacar con eso son 60 monedas, una
+sola vez por especial.
+
 ## La tienda
 
 Los objetos se compran con las monedas que se juntan jugando. **No hay dinero
@@ -340,6 +368,11 @@ select public.set_account_ban('ID-DE-LA-CUENTA', true, 'motivo');
 select id, nickname, level_id, time_ms, score, status_reasons from public.runs
 where status = 'suspicious' order by created_at desc;
 select public.set_run_status('ID-DE-LA-PARTIDA', 'valid', '{revisada a mano}');
+
+-- Lo mismo con los niveles especiales
+select id, nickname, especial_id, time_ms, score, coins, status_reasons from public.especial_runs
+where status = 'suspicious' order by created_at desc;
+select public.set_especial_run_status('ID-DE-LA-VUELTA', 'valid', '{revisada a mano}');
 ```
 
 La lista de palabras prohibidas en apodos está en `src/social/nicknameRules.ts`
@@ -350,7 +383,7 @@ La lista de palabras prohibidas en apodos está en `src/social/nicknameRules.ts`
 - Los datos actuales **no se tocan**: perfiles locales, récords del dispositivo
   y preferencias siguen en LocalStorage.
 - Al crear un perfil online, el juego ofrece **traer el progreso de un perfil
-  local** (una sola vez por perfil online): barrios, estrellas, monedas,
+  local** (una sola vez por perfil online): barrios, especiales, estrellas, monedas,
   objetos, personajes, logros y mejores marcas. Ese perfil local pasa a ser la
   copia del perfil online.
 - Lo importado queda marcado como **no verificado**: cuenta para la campaña y
@@ -377,7 +410,7 @@ monedas, la misma migración les da el personaje a quienes ya llegaban.
 
 | Tabla | Para qué |
 |---|---|
-| `game_rules`, `game_barrios`, `game_levels`, `game_characters`, `game_items`, `game_achievements`, `game_avatars`, `game_banned_words` | Reglas del juego (generadas). |
+| `game_rules`, `game_barrios`, `game_levels`, `game_especiales`, `game_characters`, `game_items`, `game_achievements`, `game_avatars`, `game_banned_words` | Reglas del juego (generadas). |
 | `accounts` | Una por identidad de Supabase Auth: confirmación de adulto, rol, suspensión. |
 | `profiles` | Perfiles de jugador: apodo, avatar, favorito, supervisado, privacidad. |
 | `guardian_consents` | Autorizaciones del adulto para perfiles supervisados. |
@@ -385,18 +418,20 @@ monedas, la misma migración les da el personaje a quienes ya llegaban.
 | `profile_levels`, `profile_achievements`, `profile_characters`, `profile_badges`, `profile_mission_rewards` | Progreso. |
 | `profile_items`, `purchases` | Objetos de la tienda que tiene cada perfil y sus compras. |
 | `runs` | Cada partida: usuario, perfil y apodo, personaje, barrio, nivel, tiempo, puntaje, fecha, modalidad, estado de validación, si se retomó desde un checkpoint y objetos usados. |
+| `profile_especiales`, `especial_runs` | Progreso en los niveles especiales y cada vuelta. |
 | `friendships`, `blocks`, `reports`, `challenges` | Funciones sociales. |
 | `ads`, `ad_daily_views` | Avisos de las carteleras y cuántas veces se vio cada uno por día y barrio ([PUBLICIDAD.md](PUBLICIDAD.md)). |
 
 Funciones para el juego: `get_my_state`, `accept_terms`, `create_profile`,
-`update_profile`, `delete_profile`, `delete_my_data`, `submit_run`, `buy_item`,
+`update_profile`, `delete_profile`, `delete_my_data`, `submit_run`,
+`submit_especial_run`, `get_especial_leaderboard`, `buy_item`,
 `get_my_runs`, `get_personal_records`, `get_leaderboard`, `get_public_profile`,
 `find_profile`, `import_local_progress`, `block_profile`, `unblock_profile`,
 `get_blocked`, `report_profile`, `send_friend_request`,
 `respond_friend_request`, `remove_friend`, `get_friends`, `create_challenge`,
 `respond_challenge`, `get_challenges`, `get_active_ads`, `add_ad_views` (estas dos
 y los rankings, también sin cuenta). Sólo con la clave secreta (moderación e
-informes): `moderate_nickname`, `set_run_status`, `set_account_ban`,
+informes): `moderate_nickname`, `set_run_status`, `set_especial_run_status`, `set_account_ban`,
 `resolve_report`, `ad_report`.
 
 ## Próximas etapas

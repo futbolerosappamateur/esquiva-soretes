@@ -221,6 +221,14 @@ describe('progreso: servidor ⇄ dispositivo', () => {
     expect(saveFromServer(state(), null).items).toEqual({ stock: {}, home: [] });
   });
 
+  it('los especiales: vale lo del servidor; si todavía no los conoce, lo de este dispositivo', () => {
+    const local = createDefaultSave();
+    local.especiales.moto = { won: true, stars: 3, bestScore: 9000, plays: 7 };
+    const bote = { won: true, stars: 1, bestScore: 2000, plays: 2 };
+    expect(saveFromServer(state({ especiales: { bote } }), local).especiales).toEqual({ bote });
+    expect(saveFromServer(state(), local).especiales).toEqual(local.especiales);
+  });
+
   it('un personaje destrabado con monedas llega como cualquier otro', () => {
     const save = saveFromServer(state({ characters: [{ id: 'player_hose', source: 'coins' }] }), null);
     expect(save.unlocks.characters).toContain('player_hose');
@@ -232,6 +240,7 @@ describe('progreso: servidor ⇄ dispositivo', () => {
     save.barrios['san-telmo'].levels['san-telmo-2'] = { completed: false, stars: 0, bestScore: 0, plays: 0 };
     save.wallet = { coins: 37, totalEarned: 127 };
     save.items.stock = { broche: 3 };
+    save.especiales.moto = { won: true, stars: 2, bestScore: 3000, plays: 4 };
     save.achievements.trashDeposited = 6;
     const entry = (id: string, timeMs: number | null, score: number): RecordEntry => ({
       id,
@@ -254,6 +263,7 @@ describe('progreso: servidor ⇄ dispositivo', () => {
     expect(payload.levels).toEqual({ 'san-telmo-1': { completed: true, stars: 2, bestScore: 9000, plays: 3 } });
     expect(payload).toMatchObject({ coins: 37, coinsEarned: 127, items: { broche: 3 } });
     expect(payload.achievements).toEqual({ trashDeposited: 6 });
+    expect(payload.especiales).toEqual({ moto: { won: true, stars: 2, bestScore: 3000, plays: 4 } });
     expect(payload.records.map((r) => r.id)).toEqual(['r-1', 'legacy-p-san-telmo-1']);
   });
 });
