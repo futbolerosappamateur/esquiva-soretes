@@ -356,6 +356,45 @@ const LUGANO: BarrioDef = {
   ],
 };
 
+const BELGRANO: BarrioDef = {
+  id: 'belgrano',
+  name: 'BELGRANO',
+  geoName: 'Belgrano',
+  comuna: 13,
+  theme: 'belgrano',
+  traits: { crowd: 0.6, pigeons: 1.2, brokenSidewalk: 0.2, background: { walker: 1.2, lady: 1.2, tourist: 1.6 } },
+  levels: [
+    {
+      id: 'belgrano-1',
+      number: 1,
+      name: 'DOMINGO EN ARRIBEÑOS',
+      environment: 'day',
+      blocks: route('ARRIBEÑOS', ['ECHEVERRÍA', 'JURAMENTO', 'MENDOZA', 'OLAZÁBAL', 'BLANCO ENCALADA', 'MONROE']),
+      missionBlock: 2,
+      missionId: 'lost-dog',
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'belgrano-2',
+      number: 2,
+      name: 'LA NOCHE DE JURAMENTO',
+      environment: 'night',
+      blocks: route('JURAMENTO', ['V. DE OBLIGADO', 'CUBA', 'ARCOS', "O'HIGGINS", '3 DE FEBRERO', '11 DE SEPTIEMBRE']),
+      traffic: 1.15,
+      missionBlock: 1,
+    },
+    {
+      id: 'belgrano-3',
+      number: 3,
+      name: 'OTOÑO EN LAS BARRANCAS',
+      environment: 'autumn',
+      blocks: route('11 DE SEPTIEMBRE', ['JOSÉ HERNÁNDEZ', 'LA PAMPA', 'SUCRE', 'ECHEVERRÍA', 'JURAMENTO', 'MENDOZA']),
+      missionBlock: 3,
+      waterBlocks: [2],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -380,6 +419,7 @@ export const BARRIOS: BarrioDef[] = [
   LA_BOCA,
   PALERMO,
   LUGANO,
+  BELGRANO,
   soon('san-nicolas', 'SAN NICOLÁS', 'San Nicolas', 1),
   soon('puerto-madero', 'PUERTO MADERO', 'Puerto Madero', 1),
   soon('retiro', 'RETIRO', 'Retiro', 1),
@@ -396,7 +436,6 @@ export const BARRIOS: BarrioDef[] = [
   soon('almagro', 'ALMAGRO', 'Almagro', 5),
   soon('villa-crespo', 'VILLA CRESPO', 'Villa Crespo', 15),
   soon('colegiales', 'COLEGIALES', 'Colegiales', 13),
-  soon('belgrano', 'BELGRANO', 'Belgrano', 13),
   soon('nunez', 'NÚÑEZ', 'Nuñez', 13),
   soon('saavedra', 'SAAVEDRA', 'Saavedra', 12),
   soon('coghlan', 'COGHLAN', 'Coghlan', 12),

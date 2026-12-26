@@ -37,7 +37,7 @@ export const BARRIO_MUSIC: Record<string, BarrioMusic> = {
   'villa-crespo': { style: 'tango', transpose: -3, bpm: 122 }, // el barrio de Pugliese
   palermo: { style: 'cachengue' }, // los boliches
   colegiales: { style: 'vals', transpose: 2 },
-  belgrano: { style: 'tango', transpose: 3, bpm: 116 }, // se baila en la glorieta de Barrancas
+  belgrano: { style: 'milonga', transpose: 3, bpm: 114 }, // la milonga de la glorieta de Barrancas
   nunez: { style: 'rock', transpose: -2, bpm: 138 }, // Obras, "el templo del rock"
   saavedra: { style: 'murga', transpose: -2 },
   coghlan: { style: 'vals', transpose: -2, bpm: 168 },

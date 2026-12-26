@@ -5,8 +5,8 @@ import type { BarrioDef } from './campaign';
  * Los niveles especiales: otra jugabilidad, como cierre de un barrio. Se
  * destraban al completarlo (alguien llama por teléfono), son optativos y se
  * repiten cuando se quiera desde la pantalla del barrio. Un barrio puede tener
- * más de uno: llaman en el orden de esta lista. El último barrio de la campaña
- * trae, además del suyo, la pelea final.
+ * más de uno: llaman en el orden de esta lista. El último de los suyos, en el
+ * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
   id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas';
@@ -122,7 +122,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'villa-lugano',
+    barrioId: 'belgrano',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',
