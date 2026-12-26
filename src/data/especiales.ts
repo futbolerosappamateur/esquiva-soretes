@@ -7,7 +7,7 @@ import type { BarrioDef } from './campaign';
  * repiten cuando se quiera desde la pantalla del barrio.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -19,6 +19,15 @@ export interface EspecialDef {
 }
 
 export const ESPECIALES: readonly EspecialDef[] = [
+  {
+    id: 'bote',
+    barrioId: 'la-boca',
+    scene: SCENES.BOTE,
+    name: 'EL BOTE',
+    art: 'bote',
+    caller: 'EL BOTERO DEL RIACHUELO',
+    call: '¡HOLA! HAY UN MONTÓN DE GENTE PARA CRUZAR Y YA SE VA EL SOL. ¿ME DAS UNA MANO CON LOS REMOS?',
+  },
   {
     id: 'paseaperros',
     barrioId: 'san-telmo',

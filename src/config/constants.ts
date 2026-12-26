@@ -41,6 +41,8 @@ export const SCENES = {
   PASEAPERROS: 'Paseaperros',
   /** Prueba del nivel de la carrera (?prueba=carrera). */
   CARRERA: 'Carrera',
+  /** Prueba del nivel del bote (?prueba=bote). */
+  BOTE: 'Bote',
   /** Alguien llama para pedir un nivel especial. */
   LLAMADA: 'Llamada',
 } as const;

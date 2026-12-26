@@ -427,6 +427,21 @@ llamada, `?prueba=llamada-carrera`.
   `src/scenes/CarreraScene.ts` y arte en `scripts/carrera` (`npm run carrera`). Los autos y los
   carteles son inventados: ni marcas ni modelos de verdad. Necesita WebGL, para dibujar la pista.
 
+## Nivel especial: el bote (26 de diciembre de 2026)
+
+El quinto especial, de La Boca: `?prueba=bote` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-bote`.
+
+- Cruzar a 12 vecinos por el Riachuelo, de La Boca a la otra orilla y al revés, en los 80 s que
+  quedan de sol. Hay seis muelles con su cartelito; cada uno pide el suyo, y entran tres en el bote.
+- El bote no frena: sigue de largo cuando se deja de remar, y la corriente lo lleva (más por el
+  medio). Con saltar se da una remada fuerte. En el muelle hay que llegar despacio.
+- Las boyas y la basura lo hacen rebotar, los camalotes lo frenan, los soretes flotando le sacan el
+  control, y un barco (avisa con la bocina) lo da vuelta: los pasajeros vuelven nadando a su muelle.
+- Estrellas: cruzarlos a todos, con 24 s de sol, y sin darse vuelta.
+- Mecánica en `src/bote`, escena en `src/scenes/BoteScene.ts` y arte en `scripts/bote`
+  (`npm run bote`). Las casas y los vecinos son los de La Boca.
+
 ## Lo que hace falta de afuera
 
 - **Versalles:** entre qué calles está cada cuadra del pasaje Aguaribay y de Madero (y por qué
@@ -472,7 +487,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Uno por barrio (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano. Para sumar
+- Uno por barrio (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -482,5 +497,6 @@ mano. Falta que la vea andando.
   (`ESPECIAL_TUNING`); puntaje y récord propios, con ranking entre los perfiles del dispositivo.
 - Pendiente, necesita trabajo en el servidor: ranking en línea y monedas para los perfiles en línea
   (su billetera la lleva el servidor, así que por ahora no cobran).
-- Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros` y `?prueba=llamada-carrera`, en desarrollo o con `?debug`.
+- Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera` y
+  `?prueba=llamada-bote`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

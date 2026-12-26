@@ -6,6 +6,7 @@ import { ball, box, join, model, poly, within } from '../plastilina/formas.mjs';
 import { hex } from '../plastilina/plastilina.mjs';
 import { CUADROS as MOTO } from '../moto/repartidor.mjs';
 import { CUADROS as LIMPIA } from '../limpiavidrios/limpiador.mjs';
+import { CUADROS as BOTE } from '../bote/bote.mjs';
 import { COLORES, cupecita } from '../carrera/autos.mjs';
 import { RETRATOS } from '../gente/jugables.mjs';
 import { muneco } from '../gente/muneco.mjs';
@@ -53,6 +54,7 @@ await generar({
       limpiavidrios: figura(LIMPIA.saluda),
       paseaperros: figura(PASEA),
       carrera: auto,
+      bote: () => sculpt(112, 78, BOTE.rema1(), { ground: 56, cx: 56, tilt: 0.3 }),
       telefono0: telefono(0, 0),
       telefono1: telefono(6, 0.12),
       telefono2: telefono(6, -0.12),
