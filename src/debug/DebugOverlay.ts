@@ -32,6 +32,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=comparsa   tocar el tambor en la comparsa de Monserrat (en desarrollo o con ?debug)
  *   ?prueba=caminito   pintar las chapas de Caminito (en desarrollo o con ?debug)
  *   ?prueba=bochas     el partido de bochas en el club de Versalles (en desarrollo o con ?debug)
+ *   ?prueba=dragon     la danza del dragón por Arribeños (en desarrollo o con ?debug)
  *   ?prueba=reina      la pelea final contra la Paloma Reina (en desarrollo o con ?debug)
  *   ?prueba=carrera    la carrera de autos de Villa Lugano (en desarrollo o con ?debug)
  *   ?prueba=paseaperros juntar a los perros que se soltaron en la plaza (en desarrollo o con ?debug)

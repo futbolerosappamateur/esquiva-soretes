@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -119,6 +119,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'bochas',
     caller: 'LA BUFETERA DEL CLUB',
     call: '¡HOLA! DON ROQUE HACE VEINTE AÑOS QUE NO PIERDE A LAS BOCHAS Y ESTÁ INSOPORTABLE. ¿VENÍS A BAJARLE EL COPETE?',
+  },
+  {
+    id: 'dragon',
+    barrioId: 'belgrano',
+    scene: SCENES.DRAGON,
+    name: 'LA DANZA DEL DRAGÓN',
+    art: 'dragon',
+    caller: 'LA MAESTRA DE LA DANZA DEL DRAGÓN',
+    call: '¡HOLA! ESTA NOCHE SALE EL DRAGÓN POR ARRIBEÑOS Y NOS FALTA QUIEN LLEVE LA CABEZA. ¿TE ANIMÁS A HACERLO BAILAR?',
   },
   {
     id: 'reina',

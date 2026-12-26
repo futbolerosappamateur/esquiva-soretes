@@ -379,7 +379,7 @@ El primer barrio después de los del lanzamiento. Falta que lo vea el dueño del
   inventadas, y nada copia marcas, murales ni el arco de verdad.
 - Suena una milonga, por la de la glorieta.
 - **La Paloma Reina se mudó acá** desde Villa Lugano, por ser el último barrio. A quien ya la jugó le
-  queda abierta. A Belgrano le falta un especial propio (idea: la danza del dragón).
+  queda abierta.
 - **Al publicarlo** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
@@ -491,7 +491,7 @@ El séptimo especial: `?prueba=reina` (en desarrollo o con `&debug`) o, con la l
 - Cada tanto pasa al ras por una franja marcada y queda cansada en el piso: es el momento de mojarla.
   Enojada, además llama a una bandada en fila, con un hueco para pasar.
 - Cuatro vidas. Estrellas: ganarle, en menos de 60 s, y que ensucie una vez como mucho.
-- Vive en Belgrano, el último barrio (hasta que se sumó, en Villa Lugano, con la carrera). Es una
+- Vive en Belgrano, el último barrio, junto con la danza del dragón (hasta que se sumó, en Villa Lugano, con la carrera). Es una
   decisión provisoria; si se suman barrios, conviene mudarla al último (la prueba de `tests/especiales.test.ts` lo recuerda).
 - Mecánica en `src/reina`, escena en `src/scenes/ReinaScene.ts` y arte en `scripts/reina` (`npm run reina`).
 
@@ -604,7 +604,7 @@ Se pueden probar en cualquier nivel con `?rasgos=<barrio>` (por ejemplo,
 | La Boca | Conventillos de chapa, turistas, vereda gastada, pocos árboles | Gente y vereda rota. Más adelante: turistas que se frenan a sacar fotos | Jugable, con sus esquinas de verdad: Del Valle Iberlucea, Necochea y Olavarría |
 | Palermo | Muchos paseadores con perros, palomas, vereda casi sana, casas recicladas y murales | Más adelante: la jauría deja soretes frescos | Jugable, con sus esquinas de verdad: Honduras, Thames y República Árabe Siria |
 | Villa Lugano | Sin árboles, la vereda toda rota, monoblocks, talleres y cumbia | Muchas baldosas flojas | Jugable, con sus esquinas de verdad: Murguiondo, Chilavert y Soldado de la Frontera |
-| Belgrano | El Barrio Chino y las Barrancas, mucha gente, vereda casi sana, palomas | Gente. Más adelante: la danza del dragón | Jugable, con sus esquinas de verdad: Arribeños, Juramento y 11 de Septiembre |
+| Belgrano | El Barrio Chino y las Barrancas, mucha gente, vereda casi sana, palomas | Gente | Jugable, con sus esquinas de verdad: Arribeños, Juramento y 11 de Septiembre |
 
 ## Ideas para la publicidad en el juego
 
@@ -612,6 +612,23 @@ Carteleras en los paredones, la parte de atrás de los kioscos de diarios, el pa
 refugios de colectivo, el costado de los colectivos que pasan en los cruces, pizarrones en la
 vereda, pantallas LED en el centro, el cartel de los taxis, y bancos y cestos de plaza. Fuera de
 la partida: la pantalla de carga y la de resultados ("esta cuadra te la trajo…").
+
+## Nivel especial: la danza del dragón (26 de diciembre de 2026)
+
+El especial propio de Belgrano: `?prueba=dragon` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-dragon`. Falta que lo vea el dueño del juego.
+
+- Un desfile de noche por Arribeños que no para. Se lleva la cabeza del dragón; una perla va adelante y deja
+  lucecitas que marcan el camino.
+- Todos pisan, y saltan, donde lo hizo la cabeza: el salto recorre el cuerpo como una ola.
+- Cada 14 lucecitas se suma alguien a la cola (sale con 4, el dragón entero es de 8). Cada choque suelta al
+  último, y con uno solo se desarma.
+- Soretes y tiras de petardos se saltan; los puestos se esquivan; los buscapiés vienen por una línea que se
+  avisa antes, y le pegan a cualquier parte del cuerpo.
+- Estrellas: llegar, con 6 o más, y con los 8 y tres choques como mucho.
+- Mecánica en `src/dragon`, escena en `src/scenes/DragonScene.ts` y arte en `scripts/dragon` (`npm run dragon`).
+- **El dragón es provisorio:** la idea es reemplazar la cabeza, los aros del cuerpo y la cola (atlas `bicho`) por
+  imágenes de ChatGPT, sin tocar la mecánica.
 
 ## Los objetos de la tienda
 
@@ -624,7 +641,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -636,5 +653,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito` y `?prueba=llamada-bochas`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas` y `?prueba=llamada-dragon`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.
