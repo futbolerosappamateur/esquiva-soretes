@@ -46,7 +46,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      máximo, así queda lugar para los barrios que se sumen. San Telmo va de 0 a 0,70,
      Monserrat de 0,35 a 0,78 y Versalles de 0,39 a 0,84 (antes los tres llegaban a 0,92–0,98).
      La Boca, desde el 25 de diciembre, de 0,42 a 0,89, Palermo, de 0,44 a 0,92, y
-     Villa Lugano, desde el 26, de 0,46 a 0,94. Belgrano, de 0,47 a 0,96, San Nicolás, de 0,48 a 0,97, Recoleta, de 0,48 a 0,98, Mataderos, de 0,49 a 0,98, y Puerto Madero, de 0,49 a 0,99.
+     Villa Lugano, desde el 26, de 0,46 a 0,94. Belgrano, de 0,47 a 0,96, San Nicolás, de 0,48 a 0,97, Recoleta, de 0,48 a 0,98, Mataderos, de 0,49 a 0,98, Puerto Madero, de 0,49 a 0,99, y Retiro, de 0,49 a 0,99.
      Un nivel puede fijar su propia dificultad en `src/data/campaign.ts`.
    - **Sube parejo dentro de cada nivel.** El generador lleva la cuenta de las "decisiones"
      (cada vez que hay que elegir por dónde pasar) y del esquive (cuánto hay que moverse en
@@ -129,14 +129,14 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - Las flores caídas son del color del árbol. Los niveles no cambiaron.
      - Ver "El piso" en `art/README.md`.
    - ✅ **Casas de plastilina** (25 de diciembre de 2026), también por programa
-     (`npm run fachadas`): 206 frentes a la escala realista, de día y de noche.
+     (`npm run fachadas`): 226 frentes a la escala realista, de día y de noche.
      - Cada barrio tiene los suyos: casonas, balcones y negocios en San Telmo; edificios, hotel y
        comercios en Monserrat; casas bajas con jardín, garages, ligustros y vecinos hinchas de
        Vélez en Versalles; conventillos de chapa, cantinas, tango y puerto en La Boca;
        casas recicladas, murales, plantas, cafecitos y negocios para perros en Palermo;
        monoblocks, casas a medio ampliar, talleres y cumbia en Villa Lugano;
        el Barrio Chino y las casas inglesas de las Barrancas en Belgrano; el Obelisco, los teatros,
-       los bancos y las pizzerías en San Nicolás; palacios, la feria y negocios paquetos en Recoleta; la feria criolla, el corral y la talabartería en Mataderos; los docks, las grúas y los veleros en Puerto Madero. Las esquinas se van turnando.
+       los bancos y las pizzerías en San Nicolás; palacios, la feria y negocios paquetos en Recoleta; la feria criolla, el corral y la talabartería en Mataderos; los docks, las grúas y los veleros en Puerto Madero; la estación, el andén y los negocios de viaje en Retiro. Las esquinas se van turnando.
      - Se ven en los niveles, en el menú y en la postal de cada barrio. Reemplazan a las
        pixeladas, que tenían puertas de la mitad del pibe.
      - Una casa no se repite hasta que pasan otras once. Los niveles no cambiaron.
@@ -151,7 +151,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
      colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
    - ✅ **La gente del barrio y los perros de plastilina** (25 de diciembre de 2026), también por
-     programa (`npm run gente`): 66 vecinos y 4 perros, con esqueleto. Seis sólo andan
+     programa (`npm run gente`): 72 vecinos y 4 perros, con esqueleto. Seis sólo andan
      por La Boca: hincha, pintor, tanguera, tanguero, pescador y turista con mapa. Y seis, por
      Palermo: corredora, barbudo con café, diseñadora con bolsas, la de yoga, el de las plantas y
      la del perrito a upa. Y seis, por Villa Lugano: mecánica, chipera, acordeonista, futbolera,
@@ -159,7 +159,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      taichí, estudiante, ajedrecista y florista. Y siete, por San Nicolás: acomodador, pizzera, abogada, mago,
      bailarina, librera y la estatua viviente. Y siete, por Recoleta: la señora del sombrero, botones, artesana,
      titiritero, coleccionista, modista y el de los copos de azúcar. Y seis, por Mataderos: gaucho, paisana, bombisto, asador, empanadera
-     y talabartero. Y seis, por Puerto Madero: capitán, marinera, gruista, remadora, la de los binoculares y el nene del barquito.
+     y talabartero. Y seis, por Puerto Madero: capitán, marinera, gruista, remadora, la de los binoculares y el nene del barquito. Y seis, por Retiro: guarda, maquinista, viajera, mochilero, diariero y cafetera.
      - Barren, saludan, riegan, caminan sin patinar y, si los chocás, se quejan con cara de enojo.
        Toby y los perros de los paseadores mueven la cola cuando están quietos.
      - Los adultos miden 1,7 m al lado del pibe, que mide 1,35.
@@ -383,7 +383,7 @@ El primer barrio después de los del lanzamiento. Falta que lo vea el dueño del
   inventadas, y nada copia marcas, murales ni el arco de verdad.
 - Suena una milonga, por la de la glorieta.
 - Sus especiales son la danza del dragón y la carrera de rulemanes. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive
-  en Puerto Madero.
+  en Retiro.
 - **Al publicarlo** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## San Nicolás (26 de diciembre de 2026)
@@ -399,7 +399,7 @@ El centro. Falta que lo vea el dueño del juego.
   boca de subte, galería y Tribunales; pizza al corte, libros usados, discos, instrumentos, churros,
   sombreros y disfraces. Menos el Obelisco, todo es inventado: ni marcas, ni salas, ni obras de verdad.
 - Suena un tango, el que ya tenía asignado.
-- Sus especiales son el mozo y el último subte. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Puerto Madero.
+- Sus especiales son el mozo y el último subte. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Retiro.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Recoleta (26 de diciembre de 2026)
@@ -415,7 +415,7 @@ El barrio de los palacios y los paseadores de perros. Falta que lo vea el dueño
   gomero con su puntal, la feria de artesanos y la Embajada Canina, con su guardia; bombones, joyas, perfumes, alta
   costura, valijas, galería de arte y spa para perros. Todo es inventado: ni marcas, ni hoteles, ni obras de verdad.
 - Suena un vals, el que ya tenía asignado.
-- Su especial es la exposición canina. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Puerto Madero.
+- Su especial es la exposición canina. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Retiro.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Mataderos (27 de diciembre de 2026)
@@ -432,7 +432,7 @@ El campo adentro de la ciudad. Falta que lo vea el dueño del juego.
   talabartería, parrilla, empanadas, ponchos, platería, alpargatas y dulces de campo; la pulpería y la peña. Todo es
   inventado: ni marcas, ni escudos, ni monumentos de verdad.
 - Suena una chacarera, la que ya tenía asignada.
-- Sus especiales son el sapo y la sortija. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Puerto Madero.
+- Sus especiales son el sapo y la sortija. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Retiro.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Puerto Madero (27 de diciembre de 2026)
@@ -447,8 +447,22 @@ Los diques y el río. Falta que lo vea el dueño del juego.
   torre de vidrio, el hotel y el mirador de la reserva; barcos en botella, sushi, rollers, gimnasio, anteojos, mapas y
   wafles; paredones con ballena, faro y contenedores. Todo es inventado: ni marcas, ni barcos, ni puentes de verdad.
 - Suena tango electrónico, el que ya tenía asignado.
-- Su especial propio es la grúa del puerto. **La Paloma Reina se mudó acá** desde Mataderos, por ser el último barrio
-  (la llamada sigue siendo del barrendero del Obelisco). A quien ya la jugó le queda abierta.
+- Su especial es la grúa del puerto. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Retiro.
+- **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
+
+## Retiro (27 de diciembre de 2026)
+
+Los trenes, los micros y la barranca. Falta que lo vea el dueño del juego.
+
+- **Va duodécimo en la campaña**, después de Puerto Madero.
+- **Tres recorridos con sus esquinas de verdad** (sacadas de OpenStreetMap): Av. del Libertador de Av. Maipú a
+  Cerrito, de día; Reconquista de Av. Córdoba a Av. L. N. Alem, de noche; y Esmeralda de Paraguay a Juncal, en otoño.
+- Las casas cuentan el barrio: la estación, el andén con la locomotora, la cabina de señales, la terminal de micros, la
+  barranca con el ombú, el rascacielos, el hotel y la galería; trencitos, revistas, alfajores, relojes, paraguas,
+  sánguches y mochilas; paredones con tren, valijas y durmientes. Todo es inventado: ni marcas, ni edificios copiados.
+- Suena cuarteto, el que ya tenía asignado: de Retiro sale el tren a Córdoba.
+- Su especial propio es la cabina de señales. **La Paloma Reina se mudó acá** desde Puerto Madero, por ser el último
+  barrio (la llamada sigue siendo del barrendero del Obelisco). A quien ya la jugó le queda abierta.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
@@ -560,7 +574,7 @@ El séptimo especial: `?prueba=reina` (en desarrollo o con `&debug`) o, con la l
 - Cada tanto pasa al ras por una franja marcada y queda cansada en el piso: es el momento de mojarla.
   Enojada, además llama a una bandada en fila, con un hueco para pasar.
 - Cuatro vidas. Estrellas: ganarle, en menos de 60 s, y que ensucie una vez como mucho.
-- Vive en Puerto Madero, el último barrio, aunque la pelea es al pie del Obelisco. Es una
+- Vive en Retiro, el último barrio, aunque la pelea es al pie del Obelisco. Es una
   decisión provisoria; si se suman barrios, conviene mudarla al último (la prueba de `tests/especiales.test.ts` lo recuerda).
 - Mecánica en `src/reina`, escena en `src/scenes/ReinaScene.ts` y arte en `scripts/reina` (`npm run reina`).
 
@@ -678,6 +692,7 @@ Se pueden probar en cualquier nivel con `?rasgos=<barrio>` (por ejemplo,
 | Recoleta | Palacios, plaza con feria, negocios paquetos, vereda casi sana, muchos paseadores, perros y gatos | La exposición canina | Jugable, con sus esquinas de verdad: Alvear, Quintana y Junín |
 | Mataderos | La feria criolla, caballos, parrillas y peñas; vereda de barrio, gorriones y perros sueltos | El sapo y la sortija | Jugable, con sus esquinas de verdad: Lisandro de la Torre, Alberdi y Murguiondo |
 | Puerto Madero | Docks, grúas, veleros y el río; gente que corre y pasea | La grúa del puerto | Jugable, con sus esquinas de verdad: Juana Manso, Olga Cossettini y Pierina Dealessi |
+| Retiro | La estación, los micros y la barranca; mucha gente apurada, palomas y autos | La cabina de señales | Jugable, con sus esquinas de verdad: Av. del Libertador, Reconquista y Esmeralda |
 
 ## Ideas para la publicidad en el juego
 
@@ -731,6 +746,18 @@ El especial propio de Recoleta: `?prueba=exposicion` (en desarrollo o con `&debu
 - Tres notas de 10: salto, conducta y poses. Se aprueba con 16 de 30; la segunda estrella, con 22, y la tercera, con 27.
 - Mecánica en `src/exposicion`, escena en `src/scenes/ExposicionScene.ts` y arte en `scripts/exposicion`
   (`npm run exposicion`). Al publicarlo con el modo en línea hay que aplicar la migración nueva de reglas.
+
+## Nivel especial: la cabina de señales (27 de diciembre de 2026)
+
+El especial propio de Retiro: `?prueba=senales` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-senales`. Falta que lo vea el dueño del juego.
+
+- Entran 24 trenes por una sola vía y hay que mandar cada uno al andén de su color y su dibujo, con tres cambios.
+  Izquierda, arriba y abajo eligen el cambio; ESPACIO lo mueve. Con un tren encima, no se puede.
+- Cada vez vienen más seguido. Hay expresos, que son rápidos y pagan doble, y cargueros, largos y lentos. Las palomas
+  se posan en un cambio y lo traban: el primer toque las espanta.
+- Tres errores y se termina. Sin errores, tres estrellas; con uno, dos (`src/senales/senalesTuning.ts`).
+- Mecánica en `src/senales`, escena en `src/scenes/SenalesScene.ts` y arte en `scripts/senales` (`npm run senales`).
 
 ## Nivel especial: la grúa del puerto (27 de diciembre de 2026)
 
@@ -838,7 +865,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta tres (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera y el correo aéreo en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la estatua viviente, en Mataderos, el sapo y la sortija, en Puerto Madero, la grúa del puerto y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta tres (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera y el correo aéreo en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la estatua viviente, en Mataderos, el sapo y la sortija, en Puerto Madero, la grúa del puerto, en Retiro, la cabina de señales y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -850,5 +877,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-correo`, `?prueba=llamada-sapo`, `?prueba=llamada-sortija`, `?prueba=llamada-estatua`, `?prueba=llamada-grua`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-correo`, `?prueba=llamada-sapo`, `?prueba=llamada-sortija`, `?prueba=llamada-estatua`, `?prueba=llamada-grua`, `?prueba=llamada-senales`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

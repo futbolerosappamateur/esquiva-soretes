@@ -1,5 +1,6 @@
 import { lapRun, MAX_COINS as EXPO_COINS, MAX_NOTE } from '../../exposicion/ExposicionRun';
 import { EXPO } from '../../exposicion/exposicionTuning';
+import { MAX_COINS as SENALES_COINS, MIN_TIME as SENALES_MIN, SENALES } from '../../senales/senalesTuning';
 import { GRUA, MAX_COINS as GRUA_COINS, MIN_TIME as GRUA_MIN } from '../../grua/gruaTuning';
 import { ESTATUA, MAX_COINS as ESTATUA_COINS, SHOW as ESTATUA_SHOW } from '../../estatua/estatuaTuning';
 import { LENGTH as SORTIJA_LENGTH, MAX_COINS as SORTIJA_COINS, SORTIJA } from '../../sortija/sortijaTuning';
@@ -192,6 +193,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: GRUA.points.second,
     maxCoins: GRUA_COINS,
     minTimeMs: Math.floor(GRUA_MIN * 1000),
+  }),
+  senales: () => ({
+    // Todos los trenes en su andén. El horario lo ponen ellos: no hay puntos por apurarse.
+    basePoints: SENALES.score.win + SENALES.trains * SENALES.score.train + SENALES.lives * SENALES.score.life,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: SENALES_COINS,
+    minTimeMs: Math.floor(SENALES_MIN * 1000),
   }),
   estatua: () => ({
     // Todos los aplausos y sin perder ninguna vida. La función dura siempre lo mismo.

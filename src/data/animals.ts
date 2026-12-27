@@ -298,6 +298,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.25,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.3 },
   },
+  // La estación: palomas a montones y alguna rata de las vías.
+  retiro: {
+    per1000: { gato: 1, perro: 1.3, gorrion: 0.9, paloma: 2.8, rata: 1, lagartija: 0.4 },
+    chaseChance: 0.3,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.4 },
+  },
 };
 
 export const DEFAULT_ANIMAL_MIX: AnimalMix = {
