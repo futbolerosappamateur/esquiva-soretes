@@ -532,6 +532,12 @@ llevan, la de la perla, la calle, los puestos, los petardos y el portal. Se ve c
 el pibe de mozo, la avenida con su senda, la barra del bar y lo que lleva la bandeja, suelto, que el juego apila
 e inclina. Los autos, los vecinos y las casas son los de siempre. Se ve con `?prueba=mozo`.
 
+### La exposición canina
+
+`npm run exposicion` (con `--rapido`, un borrador) modela con `scripts/exposicion` lo de ese nivel, en
+`public/assets/exposicion`: el caniche y quien lo presenta en todas sus poses, la pista, las vallas, los aros, la
+mesa de los jueces y el vallado. Las casas y la gente son las de Recoleta. Se ve con `?prueba=exposicion`.
+
 ### La Paloma Reina
 
 `npm run reina` (con `--rapido`, un borrador) modela con `scripts/reina` lo de la pelea final, en

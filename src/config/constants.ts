@@ -59,6 +59,8 @@ export const SCENES = {
   DRAGON: 'Dragon',
   /** Prueba del mozo que cruza Corrientes (?prueba=mozo). */
   MOZO: 'Mozo',
+  /** Prueba de la exposición canina (?prueba=exposicion). */
+  EXPOSICION: 'Exposicion',
   /** Prueba del partido de bochas (?prueba=bochas). */
   BOCHAS: 'Bochas',
   /** Alguien llama para pedir un nivel especial. */
