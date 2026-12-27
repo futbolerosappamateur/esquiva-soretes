@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -211,8 +211,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡AHOY! ZARPAMOS EN UN RATO Y LA GRÚA SE QUEDÓ SIN GRUISTA. ¿TENÉS BUEN PULSO? ¡REPARTÍ BIEN EL PESO, QUE ME HUNDO!',
   },
   {
+    id: 'senales',
+    barrioId: 'retiro',
+    scene: SCENES.SENALES,
+    name: 'LA CABINA DE SEÑALES',
+    art: 'senales',
+    caller: 'LA JEFA DE LA ESTACIÓN',
+    call: '¡HOLA! VIENEN TODOS LOS TRENES JUNTOS Y EL SEÑALERO SE QUEDÓ DORMIDO. ¿MOVÉS LOS CAMBIOS PARA QUE CADA UNO LLEGUE A SU ANDÉN?',
+  },
+  {
     id: 'reina',
-    barrioId: 'puerto-madero',
+    barrioId: 'retiro',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

@@ -555,6 +555,47 @@ const PUERTO_MADERO: BarrioDef = {
   ],
 };
 
+/** Trenes, micros y valijas: la estación, la barranca de la plaza y los bares de Reconquista. */
+const RETIRO: BarrioDef = {
+  id: 'retiro',
+  name: 'RETIRO',
+  geoName: 'Retiro',
+  comuna: 1,
+  theme: 'retiro',
+  traits: { crowd: 0.9, pigeons: 1.6, brokenSidewalk: 0.1, background: { walker: 3, lady: 1, tourist: 1.4 } },
+  levels: [
+    {
+      id: 'retiro-1',
+      number: 1,
+      name: 'SE VA EL TREN',
+      environment: 'day',
+      blocks: route('AV. DEL LIBERTADOR', ['AV. MAIPÚ', 'BASAVILBASO', 'ESMERALDA', 'SUIPACHA', 'CARLOS PELLEGRINI', 'CERRITO']),
+      traffic: 1.1,
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'retiro-2',
+      number: 2,
+      name: 'EL ÚLTIMO ANDÉN',
+      environment: 'night',
+      blocks: route('RECONQUISTA', ['AV. CÓRDOBA', 'TRES SARGENTOS', 'PARAGUAY', 'M. T. DE ALVEAR', 'DR. RICARDO ROJAS', 'AV. L. N. ALEM']),
+      traffic: 1.15,
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'retiro-3',
+      number: 3,
+      name: 'HOJAS EN LA BARRANCA',
+      environment: 'autumn',
+      blocks: route('ESMERALDA', ['PARAGUAY', 'M. T. DE ALVEAR', 'AV. SANTA FE', 'SARGENTO CABRAL', 'ARENALES', 'JUNCAL']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -584,7 +625,7 @@ export const BARRIOS: BarrioDef[] = [
   RECOLETA,
   MATADEROS,
   PUERTO_MADERO,
-  soon('retiro', 'RETIRO', 'Retiro', 1),
+  RETIRO,
   soon('balvanera', 'BALVANERA', 'Balvanera', 3),
   soon('san-cristobal', 'SAN CRISTÓBAL', 'San Cristobal', 3),
   soon('constitucion', 'CONSTITUCIÓN', 'Constitucion', 1),
