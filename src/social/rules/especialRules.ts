@@ -1,5 +1,6 @@
 import { lapRun, MAX_COINS as EXPO_COINS, MAX_NOTE } from '../../exposicion/ExposicionRun';
 import { EXPO } from '../../exposicion/exposicionTuning';
+import { CORREO } from '../../correo/correoTuning';
 import { RULE } from '../../rulemanes/rulemanesTuning';
 import { GOAL, MAX_COINS as SUBTE_COINS, SUBTE } from '../../subte/subteTuning';
 import { BOTE } from '../../bote/boteTuning';
@@ -171,6 +172,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: MOZO_COINS,
     // Cruzar cargado cinco veces y volver cuatro, sin frenar nunca.
     minTimeMs: Math.floor(((MOZO.bar.y - MOZO.doors.y) / MOZO.walker.vy) * (MOZO.orders.length + (MOZO.orders.length - 1) / MOZO.walker.empty) * 1000) - 100,
+  }),
+  correo: () => ({
+    // Todas las entregas, y todas en el medio. El recorrido es siempre el mismo: no hay puntos por apurarse.
+    basePoints: CORREO.points.arrive + CORREO.targets.count * (CORREO.points.parcel + CORREO.points.bullseye),
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: CORREO.coins,
+    minTimeMs: Math.floor(((CORREO.length - CORREO.start) / CORREO.speed.fast) * 1000) - 100,
   }),
   rulemanes: () => ({
     basePoints: RULE.points.arrive,

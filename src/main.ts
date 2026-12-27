@@ -20,6 +20,7 @@ import { CaminitoScene } from './scenes/CaminitoScene';
 import { BochasScene } from './scenes/BochasScene';
 import { DragonScene } from './scenes/DragonScene';
 import { MozoScene } from './scenes/MozoScene';
+import { CorreoScene } from './scenes/CorreoScene';
 import { RulemanesScene } from './scenes/RulemanesScene';
 import { SubteScene } from './scenes/SubteScene';
 import { ExposicionScene } from './scenes/ExposicionScene';
@@ -108,7 +109,7 @@ const game = new Phaser.Game({
     PaseaperrosScene,
     CarreraScene,
     BoteScene,
-    PicadoScene, ReinaScene, GatoScene, BarrileteScene, ComparsaScene, CaminitoScene, BochasScene, DragonScene, MozoScene, ExposicionScene, SubteScene, RulemanesScene,
+    PicadoScene, ReinaScene, GatoScene, BarrileteScene, ComparsaScene, CaminitoScene, BochasScene, DragonScene, MozoScene, ExposicionScene, SubteScene, RulemanesScene, CorreoScene,
     LlamadaScene,
     TreeTestScene,
     MusicTestScene,

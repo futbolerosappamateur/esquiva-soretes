@@ -697,6 +697,20 @@ El especial propio de Recoleta: `?prueba=exposicion` (en desarrollo o con `&debu
 - Mecánica en `src/exposicion`, escena en `src/scenes/ExposicionScene.ts` y arte en `scripts/exposicion`
   (`npm run exposicion`). Al publicarlo con el modo en línea hay que aplicar la migración nueva de reglas.
 
+## Nivel especial: el correo aéreo (27 de diciembre de 2026)
+
+El segundo especial de Villa Lugano, donde volaron los primeros aviones: `?prueba=correo` (en desarrollo o con
+`&debug`) o, con la llamada, `?prueba=llamada-correo`. Falta que lo vea el dueño del juego.
+
+- Se maneja un avioncito y se tiran encomiendas en paracaídas sobre 14 techos donde las esperan. Hay 20.
+- La encomienda sale con el envión del avión y después la lleva el viento, que cambia por sectores (lo muestra la
+  manga de arriba). Si se tira muy bajo, el paracaídas no llega a abrirse y se pierde. En las tres primeras, una marca muestra dónde caería.
+- Chocar un techo o una bandada de palomas hace perder una encomienda, pero no termina el nivel.
+- Estrellas: 7 entregas, 10 y 12. Caer justo en el medio suma puntos.
+- El avión, los edificios y el aeródromo son inventados.
+- Mecánica en `src/correo`, escena en `src/scenes/CorreoScene.ts` y arte en `scripts/correo` (`npm run correo`). Al
+  publicarlo con el modo en línea hay que aplicar la migración nueva de reglas.
+
 ## Nivel especial: la carrera de rulemanes (27 de diciembre de 2026)
 
 El segundo especial de Belgrano: `?prueba=rulemanes` (en desarrollo o con `&debug`) o, con la llamada,
@@ -739,7 +753,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera y el correo aéreo en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -751,5 +765,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-correo`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

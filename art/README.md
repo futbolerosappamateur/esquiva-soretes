@@ -532,6 +532,12 @@ llevan, la de la perla, la calle, los puestos, los petardos y el portal. Se ve c
 el pibe de mozo, la avenida con su senda, la barra del bar y lo que lleva la bandeja, suelto, que el juego apila
 e inclina. Los autos, los vecinos y las casas son los de siempre. Se ve con `?prueba=mozo`.
 
+### El correo aéreo
+
+`npm run correo` (con `--rapido`, un borrador) modela con `scripts/correo` lo de ese nivel, en `public/assets/correo`:
+el avioncito con quien lo pilotea, los edificios, las casitas, la calle, el fondo y las encomiendas. La gente de los
+techos es la de Villa Lugano. Se ve con `?prueba=correo`.
+
 ### La carrera de rulemanes
 
 `npm run rulemanes` (con `--rapido`, un borrador) modela con `scripts/rulemanes` lo de ese nivel, en
