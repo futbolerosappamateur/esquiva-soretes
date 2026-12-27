@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -238,8 +238,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡TE NECESITO! ESTA NOCHE SE MUDA LA MILONGA Y EL FLETE ES CHIQUITO. ¿ME ACOMODÁS TODO PARA QUE ENTRE? ¡OJO CON LO FRÁGIL!',
   },
   {
+    id: 'tortillas',
+    barrioId: 'constitucion',
+    scene: SCENES.TORTILLAS,
+    name: 'TORTILLAS A LA PARRILLA',
+    art: 'tortillas',
+    caller: 'LA TORTILLERA',
+    call: '¡HOLA! SALEN TODOS LOS TRENES JUNTOS Y TENGO MEDIA ESTACIÓN CON HAMBRE. ¿TE PONÉS EL DELANTAL? ¡OJO, QUE SE QUEMAN!',
+  },
+  {
     id: 'reina',
-    barrioId: 'san-cristobal',
+    barrioId: 'constitucion',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

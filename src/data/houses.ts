@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica', 'paredon-palmeras', 'paredon-olas', 'paredon-azulejos'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -203,6 +203,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-abrazo', 'paredon-engranajes'],
     billboardWall: 'paredon-fabrica',
     postcard: ['salon-milonga', 'soderia', 'casa-zaguan', 'cine-barrio'],
+  },
+  // La estación que va al mar, la bailanta y el andén de los colectivos; y negocios de paso.
+  constitucion: {
+    start: ['esquina-trocha', 'esquina-cafe'],
+    end: ['esquina-polo', 'esquina-bodegon'],
+    homes: ['estacion-sur', 'bailanta', 'pension', 'parada-colectivos', 'mercado-sur', 'vagon-bar', 'casa-mosaicos', 'pasaje-macetas'],
+    shops: ['tortilleria', 'todo-playa', 'percusion', 'licuados', 'camisas-fiesta', 'colchoneria', 'acuario'],
+    shopRatio: 1,
+    walls: ['paredon-palmeras', 'paredon-olas'],
+    billboardWall: 'paredon-azulejos',
+    postcard: ['bailanta', 'estacion-sur', 'casa-mosaicos', 'vagon-bar'],
   },
 };
 
