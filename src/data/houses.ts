@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -181,6 +181,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-tren', 'paredon-valijas'],
     billboardWall: 'paredon-durmientes',
     postcard: ['estacion-retiro', 'anden-locomotora', 'cabina-senales', 'barranca-ombu'],
+  },
+  // El palacio de la cúpula, el mercado, la casa fileteada y la calesita; y todos los negocios del Once.
+  balvanera: {
+    start: ['esquina-rima', 'esquina-cafe'],
+    end: ['esquina-granos', 'esquina-confiteria'],
+    homes: ['palacio-cupula', 'mercado-arcos', 'casa-filete', 'deposito-telas', 'patio-abasto', 'sala-ensayo', 'calesita-plaza', 'escuela-once'],
+    shops: ['telas', 'botones', 'cotillon', 'ovillos', 'cevicheria', 'pelucas', 'luces'],
+    shopRatio: 1.2,
+    walls: ['paredon-guitarra', 'paredon-retazos'],
+    billboardWall: 'paredon-persianas',
+    postcard: ['mercado-arcos', 'casa-filete', 'calesita-plaza', 'palacio-cupula'],
   },
 };
 

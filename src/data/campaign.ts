@@ -596,6 +596,49 @@ const RETIRO: BarrioDef = {
   ],
 };
 
+/** El Once y el Abasto: telas, botones y cotillón, el filete porteño y las canciones del bar de la esquina. */
+const BALVANERA: BarrioDef = {
+  id: 'balvanera',
+  name: 'BALVANERA',
+  geoName: 'Balvanera',
+  comuna: 3,
+  theme: 'balvanera',
+  traits: { crowd: 1, pigeons: 1.4, brokenSidewalk: 0.16, background: { walker: 3.4, lady: 1.2, tourist: 0.8 } },
+  levels: [
+    {
+      id: 'balvanera-1',
+      number: 1,
+      name: 'LIQUIDACIÓN TOTAL',
+      environment: 'day',
+      blocks: route('LAVALLE', ['AV. PUEYRREDÓN', 'PASO', 'LARREA', 'AZCUÉNAGA', 'PASTEUR', 'PTE. J. E. URIBURU']),
+      traffic: 1.1,
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'balvanera-2',
+      // Con la semilla de siempre entraba una cartelera menos: las casas del Once tienen poca pared lisa.
+      seed: 1304,
+      number: 2,
+      name: 'ROCK EN EL ABASTO',
+      environment: 'night',
+      blocks: route('AGÜERO', ['AV. CORRIENTES', 'HUMAHUACA', 'GUARDIA VIEJA', 'LAVALLE', 'ZELAYA', 'TUCUMÁN']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'balvanera-3',
+      number: 3,
+      name: 'OTOÑO EN EL CONGRESO',
+      environment: 'autumn',
+      blocks: route('HIPÓLITO YRIGOYEN', ['PICHINCHA', 'PASCO', 'RINCÓN', 'SARANDÍ', 'COMBATE DE LOS POZOS', 'AV. ENTRE RÍOS']),
+      traffic: 1.1,
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -626,7 +669,7 @@ export const BARRIOS: BarrioDef[] = [
   MATADEROS,
   PUERTO_MADERO,
   RETIRO,
-  soon('balvanera', 'BALVANERA', 'Balvanera', 3),
+  BALVANERA,
   soon('san-cristobal', 'SAN CRISTÓBAL', 'San Cristobal', 3),
   soon('constitucion', 'CONSTITUCIÓN', 'Constitucion', 1),
   soon('barracas', 'BARRACAS', 'Barracas', 4),

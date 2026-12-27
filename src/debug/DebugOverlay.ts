@@ -37,6 +37,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=estatua    la estatua viviente de la feria de Recoleta (en desarrollo o con ?debug)
  *   ?prueba=grua       la grúa del puerto, de Puerto Madero (en desarrollo o con ?debug)
  *   ?prueba=senales    los cambios de vía de Retiro (en desarrollo o con ?debug)
+ *   ?prueba=maniquies  los maniquíes de la galería del Once (en desarrollo o con ?debug)
  *   ?prueba=sortija    la carrera de sortija a caballo en Mataderos (en desarrollo o con ?debug)
  *   ?prueba=sapo       el juego del sapo en la pulpería de Mataderos (en desarrollo o con ?debug)
  *   ?prueba=correo     tirar encomiendas en paracaídas desde el avión (en desarrollo o con ?debug)

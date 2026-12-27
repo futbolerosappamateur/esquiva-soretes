@@ -1,5 +1,6 @@
 import { lapRun, MAX_COINS as EXPO_COINS, MAX_NOTE } from '../../exposicion/ExposicionRun';
 import { EXPO } from '../../exposicion/exposicionTuning';
+import { BUTTONS, MANIQUIES, MAX_COINS as MANIQUIES_COINS, MAX_DRESS, MIN_TIME as MANIQUIES_MIN } from '../../maniquies/maniquiesTuning';
 import { MAX_COINS as SENALES_COINS, MIN_TIME as SENALES_MIN, SENALES } from '../../senales/senalesTuning';
 import { GRUA, MAX_COINS as GRUA_COINS, MIN_TIME as GRUA_MIN } from '../../grua/gruaTuning';
 import { ESTATUA, MAX_COINS as ESTATUA_COINS, SHOW as ESTATUA_SHOW } from '../../estatua/estatuaTuning';
@@ -201,6 +202,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: SENALES_COINS,
     minTimeMs: Math.floor(SENALES_MIN * 1000),
+  }),
+  maniquies: () => ({
+    // Todos los botones, sin un susto, y vistiendo a los cuatro con cada percha.
+    basePoints: MANIQUIES.score.win + BUTTONS.length * MANIQUIES.score.button + MAX_DRESS + MANIQUIES.lives * MANIQUIES.score.life,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: MANIQUIES_COINS,
+    minTimeMs: Math.floor(MANIQUIES_MIN * 1000),
   }),
   estatua: () => ({
     // Todos los aplausos y sin perder ninguna vida. La función dura siempre lo mismo.

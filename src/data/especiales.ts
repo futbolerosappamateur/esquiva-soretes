@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -220,8 +220,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! VIENEN TODOS LOS TRENES JUNTOS Y EL SEÑALERO SE QUEDÓ DORMIDO. ¿MOVÉS LOS CAMBIOS PARA QUE CADA UNO LLEGUE A SU ANDÉN?',
   },
   {
+    id: 'maniquies',
+    barrioId: 'balvanera',
+    scene: SCENES.MANIQUIES,
+    name: 'LOS MANIQUÍES DEL ONCE',
+    art: 'maniquies',
+    caller: 'LA DUEÑA DE LA MERCERÍA',
+    call: '¡SOCORRO! SE CORTÓ LA LUZ EN LA GALERÍA, SE ME CAYERON TODOS LOS BOTONES Y LOS MANIQUÍES ANDAN SUELTOS. ¿ME LOS JUNTÁS?',
+  },
+  {
     id: 'reina',
-    barrioId: 'retiro',
+    barrioId: 'balvanera',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

@@ -21,9 +21,10 @@ import { RECOLETA } from './recoleta.mjs';
 import { MATADEROS } from './mataderos.mjs';
 import { MADERO } from './madero.mjs';
 import { RETIRO } from './retiro.mjs';
+import { BALVANERA } from './balvanera.mjs';
 
 /** Los de todos los barrios y los que sólo andan por el suyo. */
-const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO };
+const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO, ...BALVANERA };
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;
