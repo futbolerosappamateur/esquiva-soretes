@@ -639,6 +639,45 @@ const BALVANERA: BarrioDef = {
   ],
 };
 
+/** Zaguanes, talleres y milongas: el barrio donde se baila hasta tarde y todavía pasa el sodero. */
+const SAN_CRISTOBAL: BarrioDef = {
+  id: 'san-cristobal',
+  name: 'SAN CRISTÓBAL',
+  geoName: 'San Cristobal',
+  comuna: 3,
+  theme: 'san-cristobal',
+  traits: { crowd: 0.75, pigeons: 1.1, brokenSidewalk: 0.2, background: { walker: 3, lady: 1.6, tourist: 0.4 } },
+  levels: [
+    {
+      id: 'san-cristobal-1',
+      number: 1,
+      name: 'PASA EL SODERO',
+      environment: 'day',
+      blocks: route('HUMBERTO PRIMO', ['AV. ENTRE RÍOS', 'COMBATE DE LOS POZOS', 'SARANDÍ', 'RINCÓN', 'PASCO', 'PICHINCHA']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'san-cristobal-2',
+      number: 2,
+      name: 'LA ÚLTIMA MILONGA',
+      environment: 'night',
+      blocks: route('LA RIOJA', ['AV. INDEPENDENCIA', 'ESTADOS UNIDOS', 'CARLOS CALVO', 'HUMBERTO PRIMO', 'AV. SAN JUAN', 'COCHABAMBA']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'san-cristobal-3',
+      number: 3,
+      name: 'HOJAS EN EL ZAGUÁN',
+      environment: 'autumn',
+      blocks: route('CARLOS CALVO', ['AV. JUJUY', 'CATAMARCA', 'DEÁN FUNES', 'LA RIOJA', 'GRAL. URQUIZA', '24 DE NOVIEMBRE']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -670,7 +709,7 @@ export const BARRIOS: BarrioDef[] = [
   PUERTO_MADERO,
   RETIRO,
   BALVANERA,
-  soon('san-cristobal', 'SAN CRISTÓBAL', 'San Cristobal', 3),
+  SAN_CRISTOBAL,
   soon('constitucion', 'CONSTITUCIÓN', 'Constitucion', 1),
   soon('barracas', 'BARRACAS', 'Barracas', 4),
   soon('parque-patricios', 'PARQUE PATRICIOS', 'Parque Patricios', 4),
