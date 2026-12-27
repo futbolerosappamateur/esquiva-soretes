@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -128,6 +128,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'dragon',
     caller: 'LA MAESTRA DE LA DANZA DEL DRAGÓN',
     call: '¡HOLA! ESTA NOCHE SALE EL DRAGÓN POR ARRIBEÑOS Y NOS FALTA QUIEN LLEVE LA CABEZA. ¿TE ANIMÁS A HACERLO BAILAR?',
+  },
+  {
+    id: 'correo',
+    barrioId: 'villa-lugano',
+    scene: SCENES.CORREO,
+    name: 'EL CORREO AÉREO',
+    art: 'correo',
+    caller: 'LA AVIADORA DE LUGANO',
+    call: '¡HOLA! TENGO EL AVIÓN CARGADO DE ENCOMIENDAS Y MEDIO BARRIO ESPERANDO EN LOS TECHOS. ¿VOLÁS VOS Y SE LAS TIRÁS EN PARACAÍDAS?',
   },
   {
     id: 'rulemanes',
