@@ -199,6 +199,15 @@ describe('Migración del guardado', () => {
     expect(isBarrioUnlocked(s, 'balvanera')).toBe(true);
   });
 
+  it('después de Balvanera viene San Cristóbal', () => {
+    const s = createDefaultSave();
+    for (const id of ['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera']) {
+      expect(isBarrioUnlocked(s, 'san-cristobal')).toBe(false);
+      for (let i = 0; i < 3; i++) applyLevelResult(s, { barrioId: id, levelIndex: i }, { score: 1000, stars: 1 });
+    }
+    expect(isBarrioUnlocked(s, 'san-cristobal')).toBe(true);
+  });
+
   it('la campaña tiene San Telmo, Monserrat, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera y San Cristóbal jugables con 3 niveles de 5 cuadras', () => {
     for (const id of ['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera', 'san-cristobal']) {
       const b = getBarrio(id)!;
