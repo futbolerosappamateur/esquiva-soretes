@@ -716,6 +716,18 @@ El especial propio de Recoleta: `?prueba=exposicion` (en desarrollo o con `&debu
 - Mecánica en `src/exposicion`, escena en `src/scenes/ExposicionScene.ts` y arte en `scripts/exposicion`
   (`npm run exposicion`). Al publicarlo con el modo en línea hay que aplicar la migración nueva de reglas.
 
+## Nivel especial: la sortija (27 de diciembre de 2026)
+
+El tercer especial de Mataderos, a caballo: `?prueba=sortija` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-sortija`. Falta que lo vea el dueño del juego.
+
+- Diez arcos con una argolla colgando, cada una a otra altura; desde la quinta suben y bajan, y la última, de oro, es
+  más difícil y da más. Arriba y abajo mueven el palillo; derecha talonea e izquierda sujeta: despacio tiembla menos,
+  pero hay que llegar a tiempo. ESPACIO salta fardos, vallas y soretes.
+- Se gana con cinco argollas; con siete y nueve, dos y tres estrellas (`src/sortija/sortijaTuning.ts`).
+- Mecánica en `src/sortija`, escena en `src/scenes/SortijaScene.ts` y arte en `scripts/sortija` (`npm run sortija`).
+- Con éste, un barrio puede tener hasta tres especiales: las tarjetas se reparten el lugar y en el mapa va abajo.
+
 ## Nivel especial: el sapo (27 de diciembre de 2026)
 
 El especial propio de Mataderos: el juego del sapo contra Doña Pancha, campeona de la pulpería. `?prueba=sapo` (en
@@ -784,7 +796,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera y el correo aéreo en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina, en Mataderos, el sapo y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta tres (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera y el correo aéreo en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina, en Mataderos, el sapo, la sortija y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -796,5 +808,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-correo`, `?prueba=llamada-sapo`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-correo`, `?prueba=llamada-sapo`, `?prueba=llamada-sortija`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

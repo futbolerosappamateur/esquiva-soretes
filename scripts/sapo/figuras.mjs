@@ -12,7 +12,7 @@ export const tejo = (F, r, barro = false) => [
   ...(barro ? [] : [ring(F, [0, r * 0.16, 0], [r * 0.72, r * 0.72], r * 0.09, { color: '#fbdc8a', shine: 0.9, skin: 0 })]),
 ];
 
-const PIBE = {
+export const PIBE = {
   ...YO,
   k: 1.42,
   hat: { style: 'boina', color: '#3f6fa8' },

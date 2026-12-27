@@ -34,6 +34,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=bochas     el partido de bochas en el club de Versalles (en desarrollo o con ?debug)
  *   ?prueba=dragon     la danza del dragón por Arribeños (en desarrollo o con ?debug)
  *   ?prueba=exposicion presentar al caniche en la exposición canina (en desarrollo o con ?debug)
+ *   ?prueba=sortija    la carrera de sortija a caballo en Mataderos (en desarrollo o con ?debug)
  *   ?prueba=sapo       el juego del sapo en la pulpería de Mataderos (en desarrollo o con ?debug)
  *   ?prueba=correo     tirar encomiendas en paracaídas desde el avión (en desarrollo o con ?debug)
  *   ?prueba=rulemanes  la carrera de carritos de rulemanes (en desarrollo o con ?debug)

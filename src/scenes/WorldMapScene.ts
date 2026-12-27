@@ -49,7 +49,7 @@ const MIN_ICON = 0.6;
 const GRID = 2;
 /** El dibujo del nivel especial: su alto y cuánto se corre de la medalla. */
 const ESPECIAL_H = 26;
-const ESPECIAL_DX = 24;
+const ESPECIAL_AT = [{ dx: 24, dy: 0 }, { dx: -24, dy: 0 }, { dx: 0, dy: 24 }];
 const TOP_BAR = 20;
 const PANEL_H = 58;
 const VIEW_CY = TOP_BAR + (GAME_HEIGHT - TOP_BAR - PANEL_H) / 2;
@@ -260,13 +260,13 @@ export class WorldMapScene extends Phaser.Scene {
       m.setData({ barrio: i, scale: m.scaleX });
       this.markers.push(m);
     });
-    // El nivel especial, al lado de la medalla de su barrio (si hay otro, del otro lado).
+    // El nivel especial, al lado de la medalla de su barrio (el segundo, del otro lado, y el tercero, abajo).
     if (this.textures.exists(TEX.especiales)) {
       for (const def of ESPECIALES) {
         if (!isEspecialUnlocked(save, def.id)) continue;
         const m = fitToTexture(this.add.image(0, 0, TEX.especiales, def.art)).setDepth(5);
         m.setScale((m.scaleX * ESPECIAL_H) / m.displayHeight);
-        m.setData({ barrio: BARRIOS.findIndex((b) => b.id === def.barrioId), scale: m.scaleX, dx: especialesOf(def.barrioId).indexOf(def) % 2 ? -ESPECIAL_DX : ESPECIAL_DX });
+        m.setData({ barrio: BARRIOS.findIndex((b) => b.id === def.barrioId), scale: m.scaleX, ...ESPECIAL_AT[especialesOf(def.barrioId).indexOf(def)] });
         this.markers.push(m);
       }
     }
@@ -300,7 +300,7 @@ export class WorldMapScene extends Phaser.Scene {
     for (const m of this.markers) {
       const i = m.getData('barrio') as number;
       const s = this.screenOf(this.labelPoint(i));
-      m.setPosition(Math.round(s.x + ((m.getData('dx') as number | undefined) ?? 0) * size), Math.round(s.y)).setScale((m.getData('scale') as number) * size);
+      m.setPosition(Math.round(s.x + ((m.getData('dx') as number | undefined) ?? 0) * size), Math.round(s.y + ((m.getData('dy') as number | undefined) ?? 0) * size)).setScale((m.getData('scale') as number) * size);
     }
     this.token.setScale(size);
     this.placeToken();

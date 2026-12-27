@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -182,6 +182,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'sapo',
     caller: 'EL PULPERO DE MATADEROS',
     call: '¡HOLA! DOÑA PANCHA LE GANA A TODO EL MUNDO AL SAPO Y YA NADIE LE QUIERE JUGAR. ¿TENÉS PUNTERÍA? ¡VENÍ, QUE LOS TEJOS LOS PONGO YO!',
+  },
+  {
+    id: 'sortija',
+    barrioId: 'mataderos',
+    scene: SCENES.SORTIJA,
+    name: 'LA SORTIJA',
+    art: 'sortija',
+    caller: 'LA CAPATAZA DE LA FERIA',
+    call: '¡HOLA! ARRANCA LA CARRERA DE SORTIJA Y EL PALOMINO NO TIENE JINETE. ¿TE ANIMÁS A ENSARTAR LAS ARGOLLAS AL GALOPE?',
   },
   {
     id: 'reina',
