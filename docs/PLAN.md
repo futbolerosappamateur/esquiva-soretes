@@ -381,7 +381,7 @@ El primer barrio después de los del lanzamiento. Falta que lo vea el dueño del
   pescadería; y casas inglesas, casonas y la glorieta. Los carteles van en castellano, sin letras chinas
   inventadas, y nada copia marcas, murales ni el arco de verdad.
 - Suena una milonga, por la de la glorieta.
-- Su especial es la danza del dragón. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive
+- Sus especiales son la danza del dragón y la carrera de rulemanes. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive
   en Recoleta.
 - **Al publicarlo** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
@@ -697,6 +697,20 @@ El especial propio de Recoleta: `?prueba=exposicion` (en desarrollo o con `&debu
 - Mecánica en `src/exposicion`, escena en `src/scenes/ExposicionScene.ts` y arte en `scripts/exposicion`
   (`npm run exposicion`). Al publicarlo con el modo en línea hay que aplicar la migración nueva de reglas.
 
+## Nivel especial: la carrera de rulemanes (27 de diciembre de 2026)
+
+El segundo especial de Belgrano: `?prueba=rulemanes` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-rulemanes`. Falta que lo vea el dueño del juego.
+
+- Una carrera de carritos de madera por la barranca, contra tres rivales. Se juega con un solo botón (o un dedo).
+- Apretado, el carrito hace peso y agarra velocidad en las bajadas. Al soltar, salta: conviene en las subidas y antes
+  de los soretes. Caer en bajada conserva la velocidad; caer en subida, la frena.
+- Un sorete deja las ruedas pegajosas por un rato. Ni apretando siempre ni sin tocar nada se llega a tiempo.
+- Estrellas: tres por ganar, dos por el segundo puesto y una por el tercero. Los rivales llegan a los 42, 48 y 56 s.
+- La barranca, las monedas y los soretes cambian en cada carrera. Quienes corren llevan casco.
+- Mecánica en `src/rulemanes`, escena en `src/scenes/RulemanesScene.ts` y arte en `scripts/rulemanes`
+  (`npm run rulemanes`). Al publicarlo con el modo en línea hay que aplicar la migración nueva de reglas.
+
 ## Nivel especial: el último subte (26 de diciembre de 2026)
 
 El segundo especial de San Nicolás: `?prueba=subte` (en desarrollo o con `&debug`) o, con la llamada,
@@ -725,7 +739,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -737,5 +751,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

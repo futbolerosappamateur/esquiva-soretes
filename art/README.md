@@ -532,6 +532,12 @@ llevan, la de la perla, la calle, los puestos, los petardos y el portal. Se ve c
 el pibe de mozo, la avenida con su senda, la barra del bar y lo que lleva la bandeja, suelto, que el juego apila
 e inclina. Los autos, los vecinos y las casas son los de siempre. Se ve con `?prueba=mozo`.
 
+### La carrera de rulemanes
+
+`npm run rulemanes` (con `--rapido`, un borrador) modela con `scripts/rulemanes` lo de ese nivel, en
+`public/assets/rulemanes`: quienes corren con sus carritos, el pasto de la barranca, el fondo y lo que hay al costado.
+La gente que mira es la de Belgrano. Se ve con `?prueba=rulemanes`.
+
 ### El último subte
 
 `npm run subte` (con `--rapido`, un borrador) modela con `scripts/subte` lo de ese nivel, en `public/assets/subte`:
