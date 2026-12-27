@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -202,8 +202,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! ARRANCA LA CARRERA DE SORTIJA Y EL PALOMINO NO TIENE JINETE. ¿TE ANIMÁS A ENSARTAR LAS ARGOLLAS AL GALOPE?',
   },
   {
+    id: 'grua',
+    barrioId: 'puerto-madero',
+    scene: SCENES.GRUA,
+    name: 'LA GRÚA DEL PUERTO',
+    art: 'grua',
+    caller: 'EL CAPITÁN DE LA BARCAZA',
+    call: '¡AHOY! ZARPAMOS EN UN RATO Y LA GRÚA SE QUEDÓ SIN GRUISTA. ¿TENÉS BUEN PULSO? ¡REPARTÍ BIEN EL PESO, QUE ME HUNDO!',
+  },
+  {
     id: 'reina',
-    barrioId: 'mataderos',
+    barrioId: 'puerto-madero',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

@@ -1,5 +1,6 @@
 import { lapRun, MAX_COINS as EXPO_COINS, MAX_NOTE } from '../../exposicion/ExposicionRun';
 import { EXPO } from '../../exposicion/exposicionTuning';
+import { GRUA, MAX_COINS as GRUA_COINS, MIN_TIME as GRUA_MIN } from '../../grua/gruaTuning';
 import { ESTATUA, MAX_COINS as ESTATUA_COINS, SHOW as ESTATUA_SHOW } from '../../estatua/estatuaTuning';
 import { LENGTH as SORTIJA_LENGTH, MAX_COINS as SORTIJA_COINS, SORTIJA } from '../../sortija/sortijaTuning';
 import { MAX_COINS as SAPO_COINS, SAPO, THROWS as SAPO_THROWS } from '../../sapo/sapoTuning';
@@ -183,6 +184,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: SORTIJA.points.second,
     maxCoins: SORTIJA_COINS,
     minTimeMs: Math.floor((SORTIJA_LENGTH / SORTIJA.speed.fast) * 1000) - 100,
+  }),
+  grua: () => ({
+    // Todos perfectos, y lo que sobre de tiempo.
+    basePoints: GRUA.points.win + GRUA.goal * GRUA.points.perfect,
+    parMs: GRUA.time * 1000,
+    pointsPerSecond: GRUA.points.second,
+    maxCoins: GRUA_COINS,
+    minTimeMs: Math.floor(GRUA_MIN * 1000),
   }),
   estatua: () => ({
     // Todos los aplausos y sin perder ninguna vida. La función dura siempre lo mismo.

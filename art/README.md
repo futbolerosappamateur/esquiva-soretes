@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 186 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 206 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta y Mataderos, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos y Puerto Madero, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -75,6 +75,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `nicolas.mjs` | Las de San Nicolás: el Obelisco, teatro, banco, cúpula, subte, galería, Tribunales y los negocios de Corrientes |
 | `recoleta.mjs` | Las de Recoleta: palacio, embajada canina, gran hotel, museo, el gomero, la feria, la facultad gótica y los negocios paquetos |
 | `mataderos.mjs` | Las de Mataderos: la recova, la feria criolla, el escenario, el corral con caballos, el museo criollo, el club y los negocios de campo |
+| `madero.mjs` | Las de Puerto Madero: los docks, la grúa, el puente que gira, los veleros, el barco museo, la torre y los negocios del puerto |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -281,6 +282,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `nicolas.mjs` | Las 7 que sólo andan por San Nicolás |
 | `recoleta.mjs` | Las 7 que sólo andan por Recoleta |
 | `mataderos.mjs` | Las 6 que sólo andan por Mataderos |
+| `madero.mjs` | Las 6 que sólo andan por Puerto Madero |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -533,6 +535,11 @@ llevan, la de la perla, la calle, los puestos, los petardos y el portal. Se ve c
 `npm run mozo` (con `--rapido`, un borrador) modela con `scripts/mozo` lo de ese nivel, en `public/assets/mozo`:
 el pibe de mozo, la avenida con su senda, la barra del bar y lo que lleva la bandeja, suelto, que el juego apila
 e inclina. Los autos, los vecinos y las casas son los de siempre. Se ve con `?prueba=mozo`.
+
+### La grúa del puerto
+
+`npm run grua` (con `--rapido`, un borrador) modela con `scripts/grua` lo de ese nivel, en `public/assets/grua`:
+el puerto con la grúa, el muelle, el agua, la barcaza, los contenedores y quien maneja. Se ve con `?prueba=grua`.
 
 ### La estatua viviente
 

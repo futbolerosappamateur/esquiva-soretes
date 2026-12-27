@@ -65,6 +65,8 @@ export const SCENES = {
   CORREO: 'Correo',
   /** Prueba de la estatua viviente (?prueba=estatua). */
   ESTATUA: 'Estatua',
+  /** Prueba de la grúa del puerto (?prueba=grua). */
+  GRUA: 'Grua',
   /** Prueba de la carrera de sortija (?prueba=sortija). */
   SORTIJA: 'Sortija',
   /** Prueba del juego del sapo (?prueba=sapo). */

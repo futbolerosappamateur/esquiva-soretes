@@ -292,6 +292,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.35,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.3 },
   },
+  // Al lado de la reserva: pájaros por todos lados y pocas ratas.
+  'puerto-madero': {
+    per1000: { gato: 1.1, perro: 1.3, gorrion: 1.9, paloma: 1.8, rata: 0.4, lagartija: 0.6 },
+    chaseChance: 0.25,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.3 },
+  },
 };
 
 export const DEFAULT_ANIMAL_MIX: AnimalMix = {
