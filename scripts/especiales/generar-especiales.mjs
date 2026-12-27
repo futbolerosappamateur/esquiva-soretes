@@ -16,6 +16,7 @@ import { RETRATO as PINTORA } from '../caminito/figuras.mjs';
 import { RETRATO as ROQUE } from '../bochas/figuras.mjs';
 import { RETRATO as DRAGON } from '../dragon/figuras.mjs';
 import { RETRATO as MOZO } from '../mozo/figuras.mjs';
+import { RETRATO as CANICHE } from '../exposicion/figuras.mjs';
 import { reina } from '../reina/figuras.mjs';
 import { RETRATOS } from '../gente/jugables.mjs';
 import { muneco } from '../gente/muneco.mjs';
@@ -76,6 +77,7 @@ await generar({
       bochas: () => sculpt(62, 64, ROQUE(), { ground: 60, cx: 26 }),
       dragon: () => sculpt(88, 62, DRAGON(), { ground: 48, cx: 56, tilt: 0.12 }),
       mozo: () => sculpt(62, 74, MOZO(), { ground: 70, cx: 24 }),
+      exposicion: () => sculpt(64, 58, CANICHE(), { ground: 55, cx: 20 }),
       telefono0: telefono(0, 0),
       telefono1: telefono(6, 0.12),
       telefono2: telefono(6, -0.12),

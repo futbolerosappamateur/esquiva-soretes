@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -137,6 +137,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'mozo',
     caller: 'LA DUEÑA DEL BAR DE CORRIENTES',
     call: '¡HOLA! LOS DEL TEATRO DE ENFRENTE PIDIERON VEINTICINCO COSAS Y YA CASI SE LEVANTA EL TELÓN. ¿ME CRUZÁS LA BANDEJA?',
+  },
+  {
+    id: 'exposicion',
+    barrioId: 'recoleta',
+    scene: SCENES.EXPOSICION,
+    name: 'LA EXPOSICIÓN CANINA',
+    art: 'exposicion',
+    caller: 'LA SECRETARIA DE LA EMBAJADA CANINA',
+    call: '¡HOLA! HOY ES LA GRAN EXPOSICIÓN Y EL CANICHE DE LA EMBAJADA SE QUEDÓ SIN QUIEN LO PRESENTE. ¿LO LLEVÁS A LA PISTA?',
   },
   {
     id: 'reina',

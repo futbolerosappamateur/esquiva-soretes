@@ -415,7 +415,7 @@ El barrio de los palacios y los paseadores de perros. Falta que lo vea el dueño
   costura, valijas, galería de arte y spa para perros. Todo es inventado: ni marcas, ni hoteles, ni obras de verdad.
 - Suena un vals, el que ya tenía asignado.
 - **La Paloma Reina se mudó acá** desde San Nicolás, por ser el último barrio (la llamada sigue siendo del barrendero
-  del Obelisco). A quien ya la jugó le queda abierta. A Recoleta le falta un especial propio.
+  del Obelisco). A quien ya la jugó le queda abierta. Su especial propio es la exposición canina.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
@@ -642,7 +642,7 @@ Se pueden probar en cualquier nivel con `?rasgos=<barrio>` (por ejemplo,
 | Villa Lugano | Sin árboles, la vereda toda rota, monoblocks, talleres y cumbia | Muchas baldosas flojas | Jugable, con sus esquinas de verdad: Murguiondo, Chilavert y Soldado de la Frontera |
 | Belgrano | El Barrio Chino y las Barrancas, mucha gente, vereda casi sana, palomas | Gente | Jugable, con sus esquinas de verdad: Arribeños, Juramento y 11 de Septiembre |
 | San Nicolás | El Obelisco, teatros, bancos y Tribunales; mucha gente, autos y palomas | Gente y palomas | Jugable, con sus esquinas de verdad: San Martín, Corrientes y Talcahuano |
-| Recoleta | Palacios, plaza con feria, negocios paquetos, vereda casi sana, muchos paseadores, perros y gatos | Más adelante: algo propio con los perros | Jugable, con sus esquinas de verdad: Alvear, Quintana y Junín |
+| Recoleta | Palacios, plaza con feria, negocios paquetos, vereda casi sana, muchos paseadores, perros y gatos | La exposición canina | Jugable, con sus esquinas de verdad: Alvear, Quintana y Junín |
 
 ## Ideas para la publicidad en el juego
 
@@ -682,6 +682,21 @@ El especial propio de San Nicolás: `?prueba=mozo` (en desarrollo o con `&debug`
 - Estrellas: servir los cinco pedidos, con 17 cosas o más, y con 23 o más.
 - Mecánica en `src/mozo`, escena en `src/scenes/MozoScene.ts` y arte en `scripts/mozo` (`npm run mozo`).
 
+## Nivel especial: la exposición canina (26 de diciembre de 2026)
+
+El especial propio de Recoleta: `?prueba=exposicion` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-exposicion`. Falta que lo vea el dueño del juego.
+
+- Se presenta al caniche de la Embajada Canina: tres vueltas a la pista, cada una más rápida, con el perro
+  adelante, atado a la correa.
+- ESPACIO lo hace saltar vallas y aros (en el medio del salto vale doble). Arriba y abajo lo llevan: hay que
+  esquivar charcos (los pisa el caniche) y soretes (los pisa quien lo presenta, que viene atrás).
+- Los gatos lo tientan y tiran de la correa: hay que hacer fuerza para el otro lado o se va atrás.
+- Al final de cada vuelta los jueces muestran 3, 4 y 5 poses, y se repiten de memoria con las flechas.
+- Tres notas de 10: salto, conducta y poses. Se aprueba con 16 de 30; la segunda estrella, con 22, y la tercera, con 27.
+- Mecánica en `src/exposicion`, escena en `src/scenes/ExposicionScene.ts` y arte en `scripts/exposicion`
+  (`npm run exposicion`). Al publicarlo con el modo en línea hay que aplicar la migración nueva de reglas.
+
 ## Los objetos de la tienda
 
 La lata de espinaca, el alfajor, el broche para la nariz y las botas de lluvia ya están (paso 4).
@@ -693,7 +708,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón, en San Nicolás, el mozo, en Recoleta, la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón, en San Nicolás, el mozo, en Recoleta, la exposición canina y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -705,5 +720,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon` y `?prueba=llamada-mozo`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.
