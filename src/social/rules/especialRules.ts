@@ -14,6 +14,8 @@ import { CAMINITO, MAX_COINS, NEED } from '../../caminito/caminitoTuning';
 import { BOCHAS, MAX_HANDS } from '../../bochas/bochasTuning';
 import { BARRILETE } from '../../barrilete/barrileteTuning';
 import { DRAGON, MAX_LIGHTS } from '../../dragon/dragonTuning';
+import { MAX_COINS as MOZO_COINS } from '../../mozo/MozoRun';
+import { ALL_ITEMS, MOZO } from '../../mozo/mozoTuning';
 import { REINA } from '../../reina/reinaTuning';
 
 /**
@@ -157,6 +159,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: DRAGON.coins,
     // Todo el camino a la velocidad del final, y adelantándose lo que deja la pantalla.
     minTimeMs: Math.floor(((DRAGON.length - DRAGON.head.maxX) / DRAGON.speed[1]) * 1000),
+  }),
+  mozo: () => ({
+    basePoints: MOZO.points.arrive + ALL_ITEMS * MOZO.points.item,
+    parMs: MOZO.time * 1000,
+    pointsPerSecond: MOZO.points.second,
+    maxCoins: MOZO_COINS,
+    // Cruzar cargado cinco veces y volver cuatro, sin frenar nunca.
+    minTimeMs: Math.floor(((MOZO.bar.y - MOZO.doors.y) / MOZO.walker.vy) * (MOZO.orders.length + (MOZO.orders.length - 1) / MOZO.walker.empty) * 1000) - 100,
   }),
   reina: () => ({
     basePoints: 800 + REINA.hp * 100,

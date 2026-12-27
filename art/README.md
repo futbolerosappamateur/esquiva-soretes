@@ -524,6 +524,12 @@ dónde va la mano), las chapas, las ventanas, los tachos, el andamio y el micro.
 `public/assets/dragon`: el dragón en piezas (cabeza, aros del cuerpo y cola, que el juego acomoda), los que lo
 llevan, la de la perla, la calle, los puestos, los petardos y el portal. Se ve con `?prueba=dragon`.
 
+### El mozo
+
+`npm run mozo` (con `--rapido`, un borrador) modela con `scripts/mozo` lo de ese nivel, en `public/assets/mozo`:
+el pibe de mozo, la avenida con su senda, la barra del bar y lo que lleva la bandeja, suelto, que el juego apila
+e inclina. Los autos, los vecinos y las casas son los de siempre. Se ve con `?prueba=mozo`.
+
 ### La Paloma Reina
 
 `npm run reina` (con `--rapido`, un borrador) modela con `scripts/reina` lo de la pelea final, en

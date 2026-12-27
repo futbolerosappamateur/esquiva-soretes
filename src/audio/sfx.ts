@@ -5,6 +5,7 @@ export type SfxName =
   | 'jump'
   | 'land'
   | 'splat'
+  | 'plate'
   | 'bleh'
   | 'lifeLost'
   | 'dodge'
@@ -104,6 +105,12 @@ export const SFX: Record<SfxName, SfxFn> = {
     tone(s, { type: 'sine', freq: 230, to: 50, dur: 0.28, vol: 0.45 });
     tone(s, { type: 'square', freq: 95, to: 40, dur: 0.14, vol: 0.1, start: 0.02 });
     noise(s, { dur: 0.12, vol: 0.2, filter: 'bandpass', freq: 500, q: 8, start: 0.12 });
+  },
+  plate: (s) => {
+    // Loza que se rompe: el golpe y los cachitos que rebotan.
+    noise(s, { dur: 0.09, vol: 0.3, filter: 'highpass', freq: 2600 });
+    [2350, 3120, 2780, 3740].forEach((freq, i) => tone(s, { type: 'triangle', freq, to: freq * 0.93, dur: 0.09, vol: 0.13 - i * 0.025, start: 0.01 + i * 0.055 }));
+    noise(s, { dur: 0.05, vol: 0.12, filter: 'highpass', freq: 4000, start: 0.13 });
   },
   bleh: (s) => {
     // "¡Bleeeh!" con formante de voz y vibrato.

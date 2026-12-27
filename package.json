@@ -41,6 +41,7 @@
     "caminito": "node scripts/caminito/generar-caminito.mjs",
     "bochas": "node scripts/bochas/generar-bochas.mjs",
     "dragon": "node scripts/dragon/generar-dragon.mjs",
+    "mozo": "node scripts/mozo/generar-mozo.mjs",
     "reina": "node scripts/reina/generar-reina.mjs",
     "carrera": "node scripts/carrera/generar-carrera.mjs",
     "moto": "node scripts/moto/generar-moto.mjs",

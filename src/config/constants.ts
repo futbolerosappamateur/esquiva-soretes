@@ -57,6 +57,8 @@ export const SCENES = {
   CAMINITO: 'Caminito',
   /** Prueba de la danza del dragón (?prueba=dragon). */
   DRAGON: 'Dragon',
+  /** Prueba del mozo que cruza Corrientes (?prueba=mozo). */
+  MOZO: 'Mozo',
   /** Prueba del partido de bochas (?prueba=bochas). */
   BOCHAS: 'Bochas',
   /** Alguien llama para pedir un nivel especial. */
