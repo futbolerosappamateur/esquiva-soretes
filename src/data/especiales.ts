@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -173,6 +173,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'exposicion',
     caller: 'LA SECRETARIA DE LA EMBAJADA CANINA',
     call: '¡HOLA! HOY ES LA GRAN EXPOSICIÓN Y EL CANICHE DE LA EMBAJADA SE QUEDÓ SIN QUIEN LO PRESENTE. ¿LO LLEVÁS A LA PISTA?',
+  },
+  {
+    id: 'estatua',
+    barrioId: 'recoleta',
+    scene: SCENES.ESTATUA,
+    name: 'LA ESTATUA VIVIENTE',
+    art: 'estatua',
+    caller: 'LA ARTESANA DE LA FERIA',
+    call: '¡HOLA! SE ENFERMÓ LA ESTATUA VIVIENTE Y LA PLAZA ESTÁ LLENA. ¿TE PINTÁS DE PLATEADO Y TE QUEDÁS BIEN QUIETO? ¡OJO CON LAS PALOMAS!',
   },
   {
     id: 'sapo',
