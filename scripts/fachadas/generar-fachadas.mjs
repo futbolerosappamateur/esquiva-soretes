@@ -18,11 +18,12 @@ import { PALERMO } from './palermo.mjs';
 import { BELGRANO } from './belgrano.mjs';
 import { NICOLAS } from './nicolas.mjs';
 import { RECOLETA } from './recoleta.mjs';
+import { MATADEROS } from './mataderos.mjs';
 import { atNight } from './noche.mjs';
 import { H, Y } from './piezas.mjs';
 
 /** Todas. Las nuevas van al final: el lugar en la lista decide el amasado de cada una. */
-const CASAS = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA };
+const CASAS = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS };
 
 /** Las casas, apenas más apagadas que lo que pasa en la vereda: que resalten el pibe y los soretes. */
 const CALM = 0.88;
