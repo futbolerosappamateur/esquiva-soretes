@@ -28,6 +28,7 @@ const BELGRANO: readonly LocalLook[] = ['cocinero', 'sombrilla', 'dragoncito', '
 const SAN_NICOLAS: readonly LocalLook[] = ['acomodador', 'pizzera', 'abogada', 'mago', 'bailarina', 'librera', 'estatua'];
 const RECOLETA: readonly LocalLook[] = ['senorona', 'botones', 'artesana', 'titiritero', 'coleccionista', 'modista', 'copero'];
 const MATADEROS: readonly LocalLook[] = ['gaucho', 'paisana', 'bombisto', 'asador', 'empanadera', 'talabartero'];
+const PUERTO_MADERO: readonly LocalLook[] = ['capitan', 'marinera', 'gruista', 'remadora', 'pajarera', 'barquito'];
 const LOCAL: Record<string, { looks: readonly LocalLook[]; own: Partial<Own> }> = {
   'la-boca': { looks: LA_BOCA, own: { walker: LA_BOCA, lady: ['lady', 'vecina'], tourist: [...LA_BOCA, 'tourist'] } },
   palermo: { looks: PALERMO, own: { walker: PALERMO, lady: ['lady', 'vecina'], tourist: [...PALERMO, 'tourist'] } },
@@ -36,6 +37,7 @@ const LOCAL: Record<string, { looks: readonly LocalLook[]; own: Partial<Own> }> 
   'san-nicolas': { looks: SAN_NICOLAS, own: { walker: SAN_NICOLAS, lady: ['lady', 'vecina'], tourist: [...SAN_NICOLAS, 'tourist'] } },
   recoleta: { looks: RECOLETA, own: { walker: RECOLETA, lady: ['lady', 'vecina'], tourist: [...RECOLETA, 'tourist'] } },
   mataderos: { looks: MATADEROS, own: { walker: MATADEROS, lady: ['lady', 'vecina'], tourist: [...MATADEROS, 'tourist'] } },
+  'puerto-madero': { looks: PUERTO_MADERO, own: { walker: PUERTO_MADERO, lady: ['lady', 'vecina'], tourist: [...PUERTO_MADERO, 'tourist'] } },
 };
 
 const castOf = (barrioId = '') => {

@@ -40,7 +40,7 @@ const mascara = (x, u, s, alegre, color, tinta, seed) => [
 ];
 
 /** Una ventana de oficina de vidrio entero, cada una con su reflejo; algunas quedan prendidas. */
-const vidrios = (x0, x1, u0, u1, cols, rows, color, seed) => {
+export const vidrios = (x0, x1, u0, u1, cols, rows, color, seed) => {
   const [w, h] = [(x1 - x0) / cols, (u1 - u0) / rows];
   return Array.from({ length: cols * rows }, (_, k) => {
     const [i, j] = [k % cols, Math.floor(k / cols)];
@@ -51,7 +51,7 @@ const vidrios = (x0, x1, u0, u1, cols, rows, color, seed) => {
 };
 
 /** La bandera, flameando desde el mástil. */
-const bandera = (x, u, w = 30, h = 19) => {
+export const bandera = (x, u, w = 30, h = 19) => {
   const onda = (px) => 1.8 * Math.sin((px - x) * 0.24) * clamp((px - x) / 10);
   return [
     { d: blob(x + w * 0.5, u + h / 2 + onda(x + w * 0.5), 2.7), color: hex('#f2b52e'), tall: 3, bevel: 1.4, skin: 0.2 },

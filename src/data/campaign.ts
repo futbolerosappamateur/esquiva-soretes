@@ -514,6 +514,47 @@ const MATADEROS: BarrioDef = {
   ],
 };
 
+/** Los diques: docks de ladrillo, grúas, veleros, torres de vidrio y la reserva al lado. */
+const PUERTO_MADERO: BarrioDef = {
+  id: 'puerto-madero',
+  name: 'PUERTO MADERO',
+  geoName: 'Puerto Madero',
+  comuna: 1,
+  theme: 'puerto-madero',
+  traits: { crowd: 0.5, pigeons: 1, brokenSidewalk: 0.06, background: { walker: 2.4, lady: 1, tourist: 1.6 } },
+  // Las calles del barrio llevan nombres de mujeres.
+  levels: [
+    {
+      id: 'puerto-madero-1',
+      number: 1,
+      name: 'LA VUELTA AL DIQUE',
+      environment: 'day',
+      blocks: route('JUANA MANSO', ['ENCARNACIÓN EZCURRA', 'PETRONA EYLE', 'MARTHA SALOTTI', 'AZUCENA VILLAFLOR', 'AZUCENA MAIZANI', 'MARTA LYNCH']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'puerto-madero-2',
+      number: 2,
+      name: 'LUCES DEL PUERTO',
+      environment: 'night',
+      blocks: route('OLGA COSSETTINI', ['MARTA LYNCH', 'CAROLA LORENZINI', 'MANUELA SÁENZ', 'MACACHA GÜEMES', 'VICTORIA OCAMPO', 'EMMA DE LA BARRA']),
+      traffic: 1.15,
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'puerto-madero-3',
+      number: 3,
+      name: 'VIENTO DEL RÍO',
+      environment: 'autumn',
+      blocks: route('PIERINA DEALESSI', ['MANUELA SÁENZ', 'TRINIDAD GUEVARA', 'VICTORIA OCAMPO', 'EMMA DE LA BARRA', 'M. S. DE THOMPSON', 'CECILIA GRIERSON']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -542,7 +583,7 @@ export const BARRIOS: BarrioDef[] = [
   SAN_NICOLAS,
   RECOLETA,
   MATADEROS,
-  soon('puerto-madero', 'PUERTO MADERO', 'Puerto Madero', 1),
+  PUERTO_MADERO,
   soon('retiro', 'RETIRO', 'Retiro', 1),
   soon('balvanera', 'BALVANERA', 'Balvanera', 3),
   soon('san-cristobal', 'SAN CRISTÓBAL', 'San Cristobal', 3),
