@@ -474,6 +474,46 @@ const RECOLETA: BarrioDef = {
   ],
 };
 
+/** La feria criolla: caballos, chacarera, humo de parrilla y veredas de barrio. */
+const MATADEROS: BarrioDef = {
+  id: 'mataderos',
+  name: 'MATADEROS',
+  geoName: 'Mataderos',
+  comuna: 9,
+  theme: 'mataderos',
+  traits: { crowd: 0.5, pigeons: 1.1, brokenSidewalk: 0.3, background: { walker: 2.3, lady: 1.3, tourist: 0.9 } },
+  levels: [
+    {
+      id: 'mataderos-1',
+      number: 1,
+      name: 'DOMINGO DE FERIA',
+      environment: 'day',
+      blocks: route('L. DE LA TORRE', ['RODÓ', 'DIRECTORIO', 'TANDIL', 'DE LOS CORRALES', 'GARZÓN', 'SAN PEDRO']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'mataderos-2',
+      number: 2,
+      name: 'NOCHE DE PEÑA',
+      environment: 'night',
+      blocks: route('ALBERDI', ['CAFAYATE', 'LEGUIZAMÓN', 'MURGUIONDO', 'OLIDEN', 'PIERES', 'LARRAZÁBAL']),
+      traffic: 1.15,
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'mataderos-3',
+      number: 3,
+      name: 'OTOÑO CRIOLLO',
+      environment: 'autumn',
+      blocks: route('MURGUIONDO', ['ALBERDI', 'BRAGADO', 'TAPALQUÉ', 'RODÓ', 'CHASCOMÚS', 'DIRECTORIO']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -501,6 +541,7 @@ export const BARRIOS: BarrioDef[] = [
   BELGRANO,
   SAN_NICOLAS,
   RECOLETA,
+  MATADEROS,
   soon('puerto-madero', 'PUERTO MADERO', 'Puerto Madero', 1),
   soon('retiro', 'RETIRO', 'Retiro', 1),
   soon('balvanera', 'BALVANERA', 'Balvanera', 3),
@@ -532,7 +573,6 @@ export const BARRIOS: BarrioDef[] = [
   soon('monte-castro', 'MONTE CASTRO', 'Monte Castro', 10),
   soon('villa-real', 'VILLA REAL', 'Villa Real', 10),
   soon('liniers', 'LINIERS', 'Liniers', 9),
-  soon('mataderos', 'MATADEROS', 'Mataderos', 9),
   soon('parque-avellaneda', 'PARQUE AVELLANEDA', 'Parque Avellaneda', 9),
   soon('villa-riachuelo', 'VILLA RIACHUELO', 'Villa Riachuelo', 8),
   soon('villa-soldati', 'VILLA SOLDATI', 'Villa Soldati', 8),

@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 166 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 186 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás y Recoleta, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta y Mataderos, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -74,6 +74,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `belgrano.mjs` | Las de Belgrano: portal, tejados y faroles del Barrio Chino, casas inglesas y casonas de las Barrancas |
 | `nicolas.mjs` | Las de San Nicolás: el Obelisco, teatro, banco, cúpula, subte, galería, Tribunales y los negocios de Corrientes |
 | `recoleta.mjs` | Las de Recoleta: palacio, embajada canina, gran hotel, museo, el gomero, la feria, la facultad gótica y los negocios paquetos |
+| `mataderos.mjs` | Las de Mataderos: la recova, la feria criolla, el escenario, el corral con caballos, el museo criollo, el club y los negocios de campo |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -279,6 +280,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `belgrano.mjs` | Las 7 que sólo andan por Belgrano |
 | `nicolas.mjs` | Las 7 que sólo andan por San Nicolás |
 | `recoleta.mjs` | Las 7 que sólo andan por Recoleta |
+| `mataderos.mjs` | Las 6 que sólo andan por Mataderos |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |

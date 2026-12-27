@@ -286,6 +286,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.25,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.3 },
   },
+  // El campo adentro de la ciudad: gorriones que van detrás de las migas y perros sueltos de la feria.
+  mataderos: {
+    per1000: { gato: 1.2, perro: 1.8, gorrion: 1.8, paloma: 1.2, rata: 0.4, lagartija: 0.4 },
+    chaseChance: 0.35,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.3 },
+  },
 };
 
 export const DEFAULT_ANIMAL_MIX: AnimalMix = {

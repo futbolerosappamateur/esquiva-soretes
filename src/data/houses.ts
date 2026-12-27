@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -148,6 +148,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-gatos', 'paredon-correas'],
     billboardWall: 'paredon-piedra',
     postcard: ['palacio-alvear', 'plaza-gomero', 'embajada-canina', 'feria-artesanos'],
+  },
+  // La recova, la feria criolla de los domingos, los caballos del corral y los negocios de campo.
+  mataderos: {
+    start: ['esquina-pulperia', 'esquina-cafe'],
+    end: ['esquina-pena', 'esquina-confiteria'],
+    homes: ['recova-mercado', 'feria-criolla', 'escenario-chacarera', 'corral-caballos', 'museo-criollo', 'club-tranquera', 'casa-parra', 'galpon-lanas'],
+    shops: ['talabarteria', 'parrilla-fogon', 'empanadas-criollas', 'tejidos', 'plateria', 'alpargateria', 'dulces-campo'],
+    shopRatio: 1,
+    walls: ['paredon-galope', 'paredon-zamba'],
+    billboardWall: 'paredon-cal',
+    postcard: ['corral-caballos', 'feria-criolla', 'recova-mercado', 'parrilla-fogon'],
   },
 };
 
