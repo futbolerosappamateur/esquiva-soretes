@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -137,6 +137,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'mozo',
     caller: 'LA DUEÑA DEL BAR DE CORRIENTES',
     call: '¡HOLA! LOS DEL TEATRO DE ENFRENTE PIDIERON VEINTICINCO COSAS Y YA CASI SE LEVANTA EL TELÓN. ¿ME CRUZÁS LA BANDEJA?',
+  },
+  {
+    id: 'subte',
+    barrioId: 'san-nicolas',
+    scene: SCENES.SUBTE,
+    name: 'EL ÚLTIMO SUBTE',
+    art: 'subte',
+    caller: 'LA GUARDA DEL SUBTE',
+    call: '¡HOLA! AL MAQUINISTA DEL ÚLTIMO SUBTE LO AGARRÓ EL SUEÑO Y NADIE PUEDE ENTRAR A LA CABINA. ¿LLEGÁS POR ARRIBA ANTES DE LA TERMINAL?',
   },
   {
     id: 'exposicion',

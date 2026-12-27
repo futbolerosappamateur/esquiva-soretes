@@ -1,5 +1,6 @@
 import { lapRun, MAX_COINS as EXPO_COINS, MAX_NOTE } from '../../exposicion/ExposicionRun';
 import { EXPO } from '../../exposicion/exposicionTuning';
+import { GOAL, MAX_COINS as SUBTE_COINS, SUBTE } from '../../subte/subteTuning';
 import { BOTE } from '../../bote/boteTuning';
 import { CARRERA } from '../../carrera/carreraTuning';
 import { buildPista } from '../../carrera/pista';
@@ -169,6 +170,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: MOZO_COINS,
     // Cruzar cargado cinco veces y volver cuatro, sin frenar nunca.
     minTimeMs: Math.floor(((MOZO.bar.y - MOZO.doors.y) / MOZO.walker.vy) * (MOZO.orders.length + (MOZO.orders.length - 1) / MOZO.walker.empty) * 1000) - 100,
+  }),
+  subte: () => ({
+    basePoints: SUBTE.points.arrive,
+    parMs: SUBTE.time * 1000,
+    pointsPerSecond: SUBTE.points.second,
+    maxCoins: SUBTE_COINS,
+    // De la cola a la cabina, corriendo sin frenar nunca.
+    minTimeMs: Math.floor(((GOAL - SUBTE.start) / SUBTE.run) * 1000) - 100,
   }),
   exposicion: () => ({
     // Tres notas de diez. El paso lo marca el caniche.
