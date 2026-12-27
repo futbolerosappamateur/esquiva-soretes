@@ -43,6 +43,7 @@
     "dragon": "node scripts/dragon/generar-dragon.mjs",
     "exposicion": "node scripts/exposicion/generar-exposicion.mjs",
     "subte": "node scripts/subte/generar-subte.mjs",
+    "rulemanes": "node scripts/rulemanes/generar-rulemanes.mjs",
     "mozo": "node scripts/mozo/generar-mozo.mjs",
     "reina": "node scripts/reina/generar-reina.mjs",
     "carrera": "node scripts/carrera/generar-carrera.mjs",

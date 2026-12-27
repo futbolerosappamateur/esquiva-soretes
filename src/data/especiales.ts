@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -128,6 +128,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'dragon',
     caller: 'LA MAESTRA DE LA DANZA DEL DRAGÓN',
     call: '¡HOLA! ESTA NOCHE SALE EL DRAGÓN POR ARRIBEÑOS Y NOS FALTA QUIEN LLEVE LA CABEZA. ¿TE ANIMÁS A HACERLO BAILAR?',
+  },
+  {
+    id: 'rulemanes',
+    barrioId: 'belgrano',
+    scene: SCENES.RULEMANES,
+    name: 'CARRERA DE RULEMANES',
+    art: 'rulemanes',
+    caller: 'LA ABUELA QUE ARMA LOS CARRITOS',
+    call: '¡HOLA! HOY SE CORRE LA DE RULEMANES POR LA BARRANCA Y ME FALTA QUIEN MANEJE EL CARRITO ROJO. ¿TE PONÉS EL CASCO?',
   },
   {
     id: 'mozo',

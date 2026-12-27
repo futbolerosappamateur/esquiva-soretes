@@ -34,6 +34,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=bochas     el partido de bochas en el club de Versalles (en desarrollo o con ?debug)
  *   ?prueba=dragon     la danza del dragón por Arribeños (en desarrollo o con ?debug)
  *   ?prueba=exposicion presentar al caniche en la exposición canina (en desarrollo o con ?debug)
+ *   ?prueba=rulemanes  la carrera de carritos de rulemanes (en desarrollo o con ?debug)
  *   ?prueba=subte      llegar a la cabina del último subte por los techos (en desarrollo o con ?debug)
  *   ?prueba=mozo       cruzar Corrientes con la bandeja llena (en desarrollo o con ?debug)
  *   ?prueba=reina      la pelea final contra la Paloma Reina (en desarrollo o con ?debug)

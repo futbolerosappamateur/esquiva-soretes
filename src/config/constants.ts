@@ -61,6 +61,8 @@ export const SCENES = {
   MOZO: 'Mozo',
   /** Prueba de la exposición canina (?prueba=exposicion). */
   EXPOSICION: 'Exposicion',
+  /** Prueba de la carrera de rulemanes (?prueba=rulemanes). */
+  RULEMANES: 'Rulemanes',
   /** Prueba del último subte (?prueba=subte). */
   SUBTE: 'Subte',
   /** Prueba del partido de bochas (?prueba=bochas). */
