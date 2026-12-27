@@ -1,5 +1,6 @@
 import { lapRun, MAX_COINS as EXPO_COINS, MAX_NOTE } from '../../exposicion/ExposicionRun';
 import { EXPO } from '../../exposicion/exposicionTuning';
+import { ESTATUA, MAX_COINS as ESTATUA_COINS, SHOW as ESTATUA_SHOW } from '../../estatua/estatuaTuning';
 import { LENGTH as SORTIJA_LENGTH, MAX_COINS as SORTIJA_COINS, SORTIJA } from '../../sortija/sortijaTuning';
 import { MAX_COINS as SAPO_COINS, SAPO, THROWS as SAPO_THROWS } from '../../sapo/sapoTuning';
 import { CORREO } from '../../correo/correoTuning';
@@ -182,6 +183,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: SORTIJA.points.second,
     maxCoins: SORTIJA_COINS,
     minTimeMs: Math.floor((SORTIJA_LENGTH / SORTIJA.speed.fast) * 1000) - 100,
+  }),
+  estatua: () => ({
+    // Todos los aplausos y sin perder ninguna vida. La función dura siempre lo mismo.
+    basePoints: ESTATUA.points.win + ESTATUA.rounds * ESTATUA.points.clap + ESTATUA.gift.count * ESTATUA.points.thanks + ESTATUA.lives * ESTATUA.points.life,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: ESTATUA_COINS,
+    minTimeMs: Math.floor(ESTATUA_SHOW * 1000) - 100,
   }),
   sapo: () => ({
     // Todos los tejos en la boca del sapo. Es por turnos: no hay puntos por apurarse.

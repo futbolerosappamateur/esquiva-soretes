@@ -45,6 +45,7 @@
     "subte": "node scripts/subte/generar-subte.mjs",
     "rulemanes": "node scripts/rulemanes/generar-rulemanes.mjs",
     "sortija": "node scripts/sortija/generar-sortija.mjs",
+    "estatua": "node scripts/estatua/generar-estatua.mjs",
     "sapo": "node scripts/sapo/generar-sapo.mjs",
     "correo": "node scripts/correo/generar-correo.mjs",
     "mozo": "node scripts/mozo/generar-mozo.mjs",

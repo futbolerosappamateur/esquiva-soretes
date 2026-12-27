@@ -142,6 +142,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'mozo' && testing) return [SCENES.MOZO];
     // ?prueba=exposicion: a presentar al caniche en Recoleta (ídem).
     if (debugFlags.test === 'exposicion' && testing) return [SCENES.EXPOSICION];
+    // ?prueba=estatua: a quedarse como una estatua en la plaza (ídem).
+    if (debugFlags.test === 'estatua' && testing) return [SCENES.ESTATUA];
     // ?prueba=sortija: a ensartar argollas al galope (ídem).
     if (debugFlags.test === 'sortija' && testing) return [SCENES.SORTIJA];
     // ?prueba=sapo: a embocar tejos en la pulpería (ídem).

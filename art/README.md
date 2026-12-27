@@ -534,6 +534,12 @@ llevan, la de la perla, la calle, los puestos, los petardos y el portal. Se ve c
 el pibe de mozo, la avenida con su senda, la barra del bar y lo que lleva la bandeja, suelto, que el juego apila
 e inclina. Los autos, los vecinos y las casas son los de siempre. Se ve con `?prueba=mozo`.
 
+### La estatua viviente
+
+`npm run estatua` (con `--rapido`, un borrador) modela con `scripts/estatua` lo de ese nivel, en `public/assets/estatua`:
+la estatua plateada con sus poses, el pedestal, el ojo del público, el sombrero y la plaza con su gomero. La paloma es la
+del barrio. Se ve con `?prueba=estatua`.
+
 ### La sortija
 
 `npm run sortija` (con `--rapido`, un borrador) modela con `scripts/sortija` lo de ese nivel, en `public/assets/sortija`:
