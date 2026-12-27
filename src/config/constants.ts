@@ -71,6 +71,8 @@ export const SCENES = {
   SENALES: 'Senales',
   /** Prueba de los maniquíes del Once (?prueba=maniquies). */
   MANIQUIES: 'Maniquies',
+  /** Prueba de la mudanza de la milonga (?prueba=mudanza). */
+  MUDANZA: 'Mudanza',
   /** Prueba de la carrera de sortija (?prueba=sortija). */
   SORTIJA: 'Sortija',
   /** Prueba del juego del sapo (?prueba=sapo). */

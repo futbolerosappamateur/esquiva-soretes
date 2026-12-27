@@ -310,6 +310,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.3,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.5 },
   },
+  // Zaguanes y talleres: el barrio de los gatos.
+  'san-cristobal': {
+    per1000: { gato: 2.2, perro: 1.5, gorrion: 1.4, paloma: 1.6, rata: 0.6, lagartija: 0.5 },
+    chaseChance: 0.4,
+    night: { gorrion: 0, paloma: 0.2, lagartija: 0, rata: 1.5, gato: 2 },
+  },
 };
 
 export const DEFAULT_ANIMAL_MIX: AnimalMix = {

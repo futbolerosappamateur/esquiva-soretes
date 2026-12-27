@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -229,8 +229,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡SOCORRO! SE CORTÓ LA LUZ EN LA GALERÍA, SE ME CAYERON TODOS LOS BOTONES Y LOS MANIQUÍES ANDAN SUELTOS. ¿ME LOS JUNTÁS?',
   },
   {
+    id: 'mudanza',
+    barrioId: 'san-cristobal',
+    scene: SCENES.MUDANZA,
+    name: 'LA MUDANZA DE LA MILONGA',
+    art: 'mudanza',
+    caller: 'EL DUEÑO DEL SALÓN',
+    call: '¡TE NECESITO! ESTA NOCHE SE MUDA LA MILONGA Y EL FLETE ES CHIQUITO. ¿ME ACOMODÁS TODO PARA QUE ENTRE? ¡OJO CON LO FRÁGIL!',
+  },
+  {
     id: 'reina',
-    barrioId: 'balvanera',
+    barrioId: 'san-cristobal',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -192,6 +192,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-guitarra', 'paredon-retazos'],
     billboardWall: 'paredon-persianas',
     postcard: ['mercado-arcos', 'casa-filete', 'calesita-plaza', 'palacio-cupula'],
+  },
+  // El salón de la milonga, los talleres, el cine y los bomberos; y negocios de barrio.
+  'san-cristobal': {
+    start: ['esquina-fuelle', 'esquina-cafe'],
+    end: ['esquina-soda', 'esquina-confiteria'],
+    homes: ['salon-milonga', 'soderia', 'torneria', 'imprenta', 'cuartel-bomberos', 'cine-barrio', 'casa-zaguan', 'plaza-hamacas'],
+    shops: ['zapatos-baile', 'muebleria', 'tintoreria', 'pastas', 'radios', 'bandoneones', 'pintureria'],
+    shopRatio: 1,
+    walls: ['paredon-abrazo', 'paredon-engranajes'],
+    billboardWall: 'paredon-fabrica',
+    postcard: ['salon-milonga', 'soderia', 'casa-zaguan', 'cine-barrio'],
   },
 };
 
