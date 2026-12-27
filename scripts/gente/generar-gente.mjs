@@ -17,9 +17,10 @@ import { LUGANO } from './lugano.mjs';
 import { PALERMO } from './palermo.mjs';
 import { BELGRANO } from './belgrano.mjs';
 import { NICOLAS } from './nicolas.mjs';
+import { RECOLETA } from './recoleta.mjs';
 
 /** Los de todos los barrios y los que sólo andan por el suyo. */
-const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS };
+const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA };
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;

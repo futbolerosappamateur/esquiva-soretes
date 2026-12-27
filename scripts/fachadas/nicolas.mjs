@@ -18,16 +18,16 @@ const adentro = (...parts) => c.indoors(parts.flat(9));
 // ================================================================== lo que se repite
 
 /** Una hilera de lamparitas de teatro: de noche, prendidas. */
-const lamparas = (x0, x1, u, n, r = 1.5) => ({ d: join(0, ...Array.from({ length: n }, (_, i) => blob(lerp(x0, x1, n === 1 ? 0.5 : i / (n - 1)), u, r))), color: hex('#ffefc0'), tall: 4.6, bevel: 1.4, skin: 0, shine: 0.6, glow: 0.35, lit: hex('#fff3cc'), cast: 1 });
+export const lamparas = (x0, x1, u, n, r = 1.5) => ({ d: join(0, ...Array.from({ length: n }, (_, i) => blob(lerp(x0, x1, n === 1 ? 0.5 : i / (n - 1)), u, r))), color: hex('#ffefc0'), tall: 4.6, bevel: 1.4, skin: 0, shine: 0.6, glow: 0.35, lit: hex('#fff3cc'), cast: 1 });
 
 /** Columna de piedra con estrías, base y capitel. */
-const columna = (x, u0, u1, r, color, seed) => [
+export const columna = (x, u0, u1, r, color, seed) => [
   { d: join(0, rect(x - r - 2.6, u1 - 5, x + r + 2.6, u1, 1), rect(x - r - 1.4, u1 - 8, x + r + 1.4, u1 - 4.6, 0.8), rect(x - r - 2.6, u0, x + r + 2.6, u0 + 5, 1)), color: painted(color, seed, { damp: 0.1 }), tall: 4.6, bevel: 1.5, skin: 0.5, cast: 3 },
   { d: rect(x - r, u0 + 3, x + r, u1 - 4, 1), color: painted(color, seed + 1, { damp: 0.1 }), h: (px) => 3.6 * Math.sqrt(Math.max(0, 1 - ((px - x) / (r + 0.2)) ** 2)) + 0.35 * Math.sin((px - x) * 3), skin: 0.3, cast: 6 },
 ];
 
 /** Escalones que suben hacia la puerta. */
-const escalera = (x0, x1, n, h, color, seed) => Array.from({ length: n }, (_, i) => ({ d: rect(x0 + i * 4, i * h - 2, x1 - i * 4, (i + 1) * h, 0.7), color: painted(color, seed + i, { damp: 0.1 }), tall: 5 - i * 0.9, bevel: 1, skin: 0.5, cast: 2.4 }));
+export const escalera = (x0, x1, n, h, color, seed) => Array.from({ length: n }, (_, i) => ({ d: rect(x0 + i * 4, i * h - 2, x1 - i * 4, (i + 1) * h, 0.7), color: painted(color, seed + i, { damp: 0.1 }), tall: 5 - i * 0.9, bevel: 1, skin: 0.5, cast: 2.4 }));
 
 /** La cara de una máscara de teatro: contenta o llorona. */
 const mascara = (x, u, s, alegre, color, tinta, seed) => [

@@ -434,6 +434,46 @@ const SAN_NICOLAS: BarrioDef = {
   ],
 };
 
+/** Palacios, veredas cuidadas y más perros que en ningún otro lado. */
+const RECOLETA: BarrioDef = {
+  id: 'recoleta',
+  name: 'RECOLETA',
+  geoName: 'Recoleta',
+  comuna: 2,
+  theme: 'recoleta',
+  traits: { crowd: 0.5, pigeons: 1, brokenSidewalk: 0.12, background: { walker: 2.4, lady: 1.3, tourist: 1.2 } },
+  levels: [
+    {
+      id: 'recoleta-1',
+      number: 1,
+      name: 'PALACIOS Y PASEADORES',
+      environment: 'day',
+      blocks: route('ALVEAR', ['AYACUCHO', 'CALLAO', 'RODRÍGUEZ PEÑA', 'MONTEVIDEO', 'PARERA', 'LIBERTAD']),
+      missionBlock: 2,
+      missionId: 'lost-dog',
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'recoleta-2',
+      number: 2,
+      name: 'NOCHE DE GALA',
+      environment: 'night',
+      blocks: route('QUINTANA', ['AYACUCHO', 'CALLAO', 'RODRÍGUEZ PEÑA', 'MONTEVIDEO', 'PARERA', 'LIBERTAD']),
+      traffic: 1.1,
+      missionBlock: 3,
+    },
+    {
+      id: 'recoleta-3',
+      number: 3,
+      name: 'OTOÑO EN LA FERIA',
+      environment: 'autumn',
+      blocks: route('JUNÍN', ['FRENCH', 'PEÑA', 'PACHECO DE MELO', 'LAS HERAS', 'VICENTE LÓPEZ', 'GUIDO']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -460,9 +500,9 @@ export const BARRIOS: BarrioDef[] = [
   LUGANO,
   BELGRANO,
   SAN_NICOLAS,
+  RECOLETA,
   soon('puerto-madero', 'PUERTO MADERO', 'Puerto Madero', 1),
   soon('retiro', 'RETIRO', 'Retiro', 1),
-  soon('recoleta', 'RECOLETA', 'Recoleta', 2),
   soon('balvanera', 'BALVANERA', 'Balvanera', 3),
   soon('san-cristobal', 'SAN CRISTÓBAL', 'San Cristobal', 3),
   soon('constitucion', 'CONSTITUCIÓN', 'Constitucion', 1),
