@@ -36,7 +36,7 @@ const INFO_Y = 97;
 const BUTTONS_Y = 240;
 /** Cuánto se achica la cuadra de la postal (así la vereda y la ciudad se repiten cada un número entero de unidades). */
 const MINI = 27 / 64;
-/** Los niveles especiales van al lado de la postal, que se corre. Si son dos, cada uno en media tarjeta. */
+/** Los niveles especiales van al lado de la postal, que se corre. Si son varios, se reparten el lugar. */
 const ESPECIAL = { x: 405, y: 58, w: 124, h: 72, gap: 4, postcardX: 172 };
 
 interface EspecialCard {
@@ -231,8 +231,10 @@ export class BarrioScene extends Phaser.Scene {
       if (!unlocked) img.setTintFill(0x4a3657);
     }
     if (!small) parts.push(addText(this, 0, -h / 2 + 6, TEXTS2.especial.title, { color: unlocked ? UI_COLORS.orange : UI_COLORS.gray, origin: [0.5, 0] }));
-    if (unlocked) for (let s = 0; s < 3; s++) parts.push(addIcon(this, small ? (s - 1) * 16 : 34, small ? 25 : -8 + s * 16, s < mine.stars ? ICON_FRAMES.star : ICON_FRAMES.starEmpty));
-    else parts.push(small ? addIcon(this, 0, 24, ICON_FRAMES.lock) : addIcon(this, 34, 6, ICON_FRAMES.lock, 2));
+    if (unlocked) for (let s = 0; s < 3; s++) {
+      const star = addIcon(this, small ? (s - 1) * Math.min(16, (w - 6) / 3) : 34, small ? 25 : -8 + s * 16, s < mine.stars ? ICON_FRAMES.star : ICON_FRAMES.starEmpty);
+      parts.push(star.setScale(star.scaleX * (n > 2 ? 0.7 : 1)));
+    } else parts.push(small ? addIcon(this, 0, 24, ICON_FRAMES.lock) : addIcon(this, 34, 6, ICON_FRAMES.lock, 2));
     const container = this.add.container(x, y, parts);
     // Recién abierto y sin jugar, llama la atención.
     if (unlocked && mine.plays === 0) this.tweens.add({ targets: container, scale: 1.04, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

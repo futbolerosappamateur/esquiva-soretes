@@ -1,5 +1,6 @@
 import { lapRun, MAX_COINS as EXPO_COINS, MAX_NOTE } from '../../exposicion/ExposicionRun';
 import { EXPO } from '../../exposicion/exposicionTuning';
+import { LENGTH as SORTIJA_LENGTH, MAX_COINS as SORTIJA_COINS, SORTIJA } from '../../sortija/sortijaTuning';
 import { MAX_COINS as SAPO_COINS, SAPO, THROWS as SAPO_THROWS } from '../../sapo/sapoTuning';
 import { CORREO } from '../../correo/correoTuning';
 import { RULE } from '../../rulemanes/rulemanesTuning';
@@ -173,6 +174,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: MOZO_COINS,
     // Cruzar cargado cinco veces y volver cuatro, sin frenar nunca.
     minTimeMs: Math.floor(((MOZO.bar.y - MOZO.doors.y) / MOZO.walker.vy) * (MOZO.orders.length + (MOZO.orders.length - 1) / MOZO.walker.empty) * 1000) - 100,
+  }),
+  sortija: () => ({
+    // Todas las argollas, y lo que sobra del reloj.
+    basePoints: SORTIJA.points.ring * (SORTIJA.rings - 1) + SORTIJA.points.gold,
+    parMs: SORTIJA.limit * 1000,
+    pointsPerSecond: SORTIJA.points.second,
+    maxCoins: SORTIJA_COINS,
+    minTimeMs: Math.floor((SORTIJA_LENGTH / SORTIJA.speed.fast) * 1000) - 100,
   }),
   sapo: () => ({
     // Todos los tejos en la boca del sapo. Es por turnos: no hay puntos por apurarse.

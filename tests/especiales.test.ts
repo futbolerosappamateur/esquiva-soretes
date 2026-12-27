@@ -18,8 +18,8 @@ describe('los niveles especiales', () => {
   it('hay al menos uno por barrio de los que se juegan, y la pelea final va en el último', () => {
     const playable = BARRIOS.filter((b) => b.levels.length > 0);
     for (const b of playable) expect(especialesOf(b.id).length, b.id).toBeGreaterThan(0);
-    // La pantalla del barrio y el mapa muestran hasta dos.
-    for (const b of playable) expect(especialesOf(b.id).length, b.id).toBeLessThan(3);
+    // La pantalla del barrio y el mapa muestran hasta tres.
+    for (const b of playable) expect(especialesOf(b.id).length, b.id).toBeLessThan(4);
     expect(especialesOf(playable[playable.length - 1].id).slice(-1)[0]?.id).toBe('reina');
     for (const e of ESPECIALES) expect(getBarrio(e.barrioId)?.levels.length, e.id).toBeGreaterThan(0);
     expect(especialesOf('san-telmo').map((e) => e.id)).toEqual(['paseaperros', 'gato']);
@@ -28,7 +28,7 @@ describe('los niveles especiales', () => {
     expect(especialesOf('belgrano').map((e) => e.id)).toEqual(['dragon', 'rulemanes']);
     expect(especialesOf('san-nicolas').map((e) => e.id)).toEqual(['mozo', 'subte']);
     expect(especialesOf('recoleta').map((e) => e.id)).toEqual(['exposicion']);
-    expect(especialesOf('mataderos').map((e) => e.id)).toEqual(['sapo', 'reina']);
+    expect(especialesOf('mataderos').map((e) => e.id)).toEqual(['sapo', 'sortija', 'reina']);
     expect(especialesOf('palermo').map((e) => e.id)).toEqual(['moto', 'barrilete']);
     expect(especialesOf('monserrat').map((e) => e.id)).toEqual(['limpiavidrios', 'comparsa']);
     expect(especialesOf('versalles').map((e) => e.id)).toEqual(['picado', 'bochas']);

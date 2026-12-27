@@ -534,6 +534,12 @@ llevan, la de la perla, la calle, los puestos, los petardos y el portal. Se ve c
 el pibe de mozo, la avenida con su senda, la barra del bar y lo que lleva la bandeja, suelto, que el juego apila
 e inclina. Los autos, los vecinos y las casas son los de siempre. Se ve con `?prueba=mozo`.
 
+### La sortija
+
+`npm run sortija` (con `--rapido`, un borrador) modela con `scripts/sortija` lo de ese nivel, en `public/assets/sortija`:
+el palomino al galope y su jinete (dibujos aparte: el juego sienta a uno sobre el otro y el palillo va solo), los arcos
+con sus argollas, la pista, el cerco y la feria del fondo. Se ve con `?prueba=sortija`.
+
 ### El sapo
 
 `npm run sapo` (con `--rapido`, un borrador) modela con `scripts/sapo` lo de ese nivel, en `public/assets/sapo`: la
