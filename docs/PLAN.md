@@ -398,7 +398,7 @@ El centro. Falta que lo vea el dueño del juego.
   sombreros y disfraces. Menos el Obelisco, todo es inventado: ni marcas, ni salas, ni obras de verdad.
 - Suena un tango, el que ya tenía asignado.
 - **La Paloma Reina se mudó acá** desde Belgrano, por ser el último barrio: su pelea es al pie del
-  Obelisco. A quien ya la jugó le queda abierta. Le falta un especial propio.
+  Obelisco. A quien ya la jugó le queda abierta. Su especial propio es el mozo.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
@@ -650,6 +650,20 @@ El especial propio de Belgrano: `?prueba=dragon` (en desarrollo o con `&debug`) 
 - **El dragón es provisorio:** la idea es reemplazar la cabeza, los aros del cuerpo y la cola (atlas `bicho`) por
   imágenes de ChatGPT, sin tocar la mecánica.
 
+## Nivel especial: el mozo (26 de diciembre de 2026)
+
+El especial propio de San Nicolás: `?prueba=mozo` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-mozo`. Falta que lo vea el dueño del juego.
+
+- Hay que cruzar Corrientes, de noche, del bar al teatro: cinco pedidos (de 3 a 7 cosas, 25 en total) en 100
+  segundos, antes de que se levante el telón.
+- La torre se quiere caer: se endereza caminando para el lado al que se inclina. ESPACIO la afirma con las dos
+  manos (quieto, y cada tanto). Muy inclinada, pierde de a una lo de arriba.
+- Semáforo de verdad: con el rojo cruza la gente, que empuja; con el verde pasan los autos, y si uno lo toca
+  vuela todo y hay que volver por otra bandeja. En la senda hay soretes y monedas.
+- Estrellas: servir los cinco pedidos, con 17 cosas o más, y con 23 o más.
+- Mecánica en `src/mozo`, escena en `src/scenes/MozoScene.ts` y arte en `scripts/mozo` (`npm run mozo`).
+
 ## Los objetos de la tienda
 
 La lata de espinaca, el alfajor, el broche para la nariz y las botas de lluvia ya están (paso 4).
@@ -661,7 +675,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón, en San Nicolás, la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón, en San Nicolás, el mozo y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -673,5 +687,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas` y `?prueba=llamada-dragon`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon` y `?prueba=llamada-mozo`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

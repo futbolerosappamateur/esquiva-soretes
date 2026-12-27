@@ -138,6 +138,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'caminito' && testing) return [SCENES.CAMINITO];
     // ?prueba=dragon: a llevar el dragón por el Barrio Chino (ídem).
     if (debugFlags.test === 'dragon' && testing) return [SCENES.DRAGON];
+    // ?prueba=mozo: a cruzar Corrientes con la bandeja (ídem).
+    if (debugFlags.test === 'mozo' && testing) return [SCENES.MOZO];
     // ?prueba=bochas: a jugar a las bochas en Versalles (ídem).
     if (debugFlags.test === 'bochas' && testing) return [SCENES.BOCHAS];
     // ?prueba=reina: la pelea final, contra la Paloma Reina (ídem).
