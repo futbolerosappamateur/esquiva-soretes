@@ -49,6 +49,7 @@ export const LOCAL_WALKERS = {
   retiro: ['guarda', 'maquinista', 'viajera', 'mochilero', 'diariero', 'cafetera'],
   balvanera: ['telera', 'rockera', 'globero', 'changarin', 'fileteador', 'calesitera'],
   'san-cristobal': ['milonguera', 'bandoneonista', 'sodero', 'soldadora', 'bombera', 'pastero'],
+  constitucion: ['cumbiera', 'guirero', 'tortillera', 'veraneante', 'colectivera', 'heladero'],
 } as const;
 export type LocalLook = (typeof LOCAL_WALKERS)[keyof typeof LOCAL_WALKERS][number];
 export type WalkerLook = (typeof WALKERS)[number] | LocalLook;

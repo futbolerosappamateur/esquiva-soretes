@@ -678,6 +678,46 @@ const SAN_CRISTOBAL: BarrioDef = {
   ],
 };
 
+const CONSTITUCION: BarrioDef = {
+  id: 'constitucion',
+  name: 'CONSTITUCIÓN',
+  geoName: 'Constitucion',
+  comuna: 1,
+  theme: 'constitucion',
+  traits: { crowd: 0.8, pigeons: 1.4, brokenSidewalk: 0.24, background: { walker: 3.4, lady: 1, tourist: 0.4 } },
+  levels: [
+    {
+      id: 'constitucion-1',
+      number: 1,
+      name: 'CORRÉ, QUE SALE EL TREN',
+      environment: 'day',
+      blocks: route('BRASIL', ['VIRREY CEVALLOS', 'L. SÁENZ PEÑA', 'SAN JOSÉ', 'SANTIAGO DEL ESTERO', 'SALTA', 'LIMA OESTE']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'constitucion-2',
+      // Con la semilla de siempre entraban dos carteleras menos.
+      seed: 1504,
+      number: 2,
+      name: 'NOCHE DE BAILANTA',
+      environment: 'night',
+      blocks: route('SALTA', ['AV. SAN JUAN', 'COCHABAMBA', 'CONSTITUCIÓN', 'PAVÓN', 'AV. JUAN DE GARAY', 'BRASIL']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'constitucion-3',
+      number: 3,
+      name: 'HOJAS EN LA PLATAFORMA',
+      environment: 'autumn',
+      blocks: route('SANTIAGO DEL ESTERO', ['ESTADOS UNIDOS', 'CARLOS CALVO', 'HUMBERTO PRIMO', 'AV. SAN JUAN', 'COCHABAMBA', 'CONSTITUCIÓN']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -710,7 +750,7 @@ export const BARRIOS: BarrioDef[] = [
   RETIRO,
   BALVANERA,
   SAN_CRISTOBAL,
-  soon('constitucion', 'CONSTITUCIÓN', 'Constitucion', 1),
+  CONSTITUCION,
   soon('barracas', 'BARRACAS', 'Barracas', 4),
   soon('parque-patricios', 'PARQUE PATRICIOS', 'Parque Patricios', 4),
   soon('nueva-pompeya', 'NUEVA POMPEYA', 'Nueva Pompeya', 4),

@@ -23,11 +23,12 @@ import { MADERO } from './madero.mjs';
 import { RETIRO } from './retiro.mjs';
 import { BALVANERA } from './balvanera.mjs';
 import { CRISTOBAL } from './cristobal.mjs';
+import { CONSTITUCION } from './constitucion.mjs';
 import { atNight } from './noche.mjs';
 import { H, Y } from './piezas.mjs';
 
 /** Todas. Las nuevas van al final: el lugar en la lista decide el amasado de cada una. */
-const CASAS = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO, ...BALVANERA, ...CRISTOBAL };
+const CASAS = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO, ...BALVANERA, ...CRISTOBAL, ...CONSTITUCION };
 
 /** Las casas, apenas más apagadas que lo que pasa en la vereda: que resalten el pibe y los soretes. */
 const CALM = 0.88;

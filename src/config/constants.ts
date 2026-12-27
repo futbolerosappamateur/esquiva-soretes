@@ -73,6 +73,8 @@ export const SCENES = {
   MANIQUIES: 'Maniquies',
   /** Prueba de la mudanza de la milonga (?prueba=mudanza). */
   MUDANZA: 'Mudanza',
+  /** Prueba de las tortillas de la estación (?prueba=tortillas). */
+  TORTILLAS: 'Tortillas',
   /** Prueba de la carrera de sortija (?prueba=sortija). */
   SORTIJA: 'Sortija',
   /** Prueba del juego del sapo (?prueba=sapo). */

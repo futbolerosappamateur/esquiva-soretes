@@ -31,6 +31,7 @@ const MATADEROS: readonly LocalLook[] = ['gaucho', 'paisana', 'bombisto', 'asado
 const PUERTO_MADERO: readonly LocalLook[] = ['capitan', 'marinera', 'gruista', 'remadora', 'pajarera', 'barquito'];
 const RETIRO: readonly LocalLook[] = ['guarda', 'maquinista', 'viajera', 'mochilero', 'diariero', 'cafetera'];
 const BALVANERA: readonly LocalLook[] = ['telera', 'rockera', 'globero', 'changarin', 'fileteador', 'calesitera'];
+const CONSTITUCION: readonly LocalLook[] = ['cumbiera', 'guirero', 'tortillera', 'veraneante', 'colectivera', 'heladero'];
 const SAN_CRISTOBAL: readonly LocalLook[] = ['milonguera', 'bandoneonista', 'sodero', 'soldadora', 'bombera', 'pastero'];
 const LOCAL: Record<string, { looks: readonly LocalLook[]; own: Partial<Own> }> = {
   'la-boca': { looks: LA_BOCA, own: { walker: LA_BOCA, lady: ['lady', 'vecina'], tourist: [...LA_BOCA, 'tourist'] } },
@@ -43,6 +44,7 @@ const LOCAL: Record<string, { looks: readonly LocalLook[]; own: Partial<Own> }> 
   'puerto-madero': { looks: PUERTO_MADERO, own: { walker: PUERTO_MADERO, lady: ['lady', 'vecina'], tourist: [...PUERTO_MADERO, 'tourist'] } },
   retiro: { looks: RETIRO, own: { walker: RETIRO, lady: ['lady', 'vecina'], tourist: [...RETIRO, 'tourist'] } },
   balvanera: { looks: BALVANERA, own: { walker: BALVANERA, lady: ['lady', 'vecina'], tourist: [...BALVANERA, 'tourist'] } },
+  constitucion: { looks: CONSTITUCION, own: { walker: CONSTITUCION, lady: ['lady', 'vecina'], tourist: [...CONSTITUCION, 'tourist'] } },
   'san-cristobal': { looks: SAN_CRISTOBAL, own: { walker: SAN_CRISTOBAL, lady: ['lady', 'vecina'], tourist: [...SAN_CRISTOBAL, 'tourist'] } },
 };
 

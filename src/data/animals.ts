@@ -310,6 +310,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.3,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.5 },
   },
+  // La plaza de la estación: palomas por todos lados y perros que esperan una miga.
+  constitucion: {
+    per1000: { gato: 1.1, perro: 2.2, gorrion: 1.6, paloma: 2.8, rata: 0.8, lagartija: 0.3 },
+    chaseChance: 0.45,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.8 },
+  },
   // Zaguanes y talleres: el barrio de los gatos.
   'san-cristobal': {
     per1000: { gato: 2.2, perro: 1.5, gorrion: 1.4, paloma: 1.6, rata: 0.6, lagartija: 0.5 },
