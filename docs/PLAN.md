@@ -398,7 +398,7 @@ El centro. Falta que lo vea el dueño del juego.
   boca de subte, galería y Tribunales; pizza al corte, libros usados, discos, instrumentos, churros,
   sombreros y disfraces. Menos el Obelisco, todo es inventado: ni marcas, ni salas, ni obras de verdad.
 - Suena un tango, el que ya tenía asignado.
-- Su especial es el mozo. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Recoleta.
+- Sus especiales son el mozo y el último subte. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Recoleta.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Recoleta (26 de diciembre de 2026)
@@ -697,6 +697,23 @@ El especial propio de Recoleta: `?prueba=exposicion` (en desarrollo o con `&debu
 - Mecánica en `src/exposicion`, escena en `src/scenes/ExposicionScene.ts` y arte en `scripts/exposicion`
   (`npm run exposicion`). Al publicarlo con el modo en línea hay que aplicar la migración nueva de reglas.
 
+## Nivel especial: el último subte (26 de diciembre de 2026)
+
+El segundo especial de San Nicolás: `?prueba=subte` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-subte`. Falta que lo vea el dueño del juego.
+
+- El maquinista se durmió: hay que ir por los techos, con casco, de la cola a la cabina (12 vagones), en los 80
+  segundos que faltan para la terminal. El cartel del comienzo aclara que en la vida real se viaja siempre adentro.
+- Se corre y se salta de un vagón a otro. Las vigas y los ductos que vienen de frente se pasan cuerpo a tierra; los
+  topes bajos, saltando. Una flecha avisa antes de que se vean. El tren va cada vez más rápido.
+- En las curvas suena la baliza: quien no se tira al piso se va para atrás.
+- Caerse, chocar o pisar un sorete no termina el nivel: se pierde tiempo. Nadie se lastima; si no llega, el tren
+  frena contra unos colchones.
+- Estrellas: llegar; llegar con 11 segundos de sobra; y con 22.
+- Pasa por paradas con nombres de calles de verdad. Los trenes, la guarda de azulejos y los carteles son inventados.
+- Mecánica en `src/subte`, escena en `src/scenes/SubteScene.ts` y arte en `scripts/subte` (`npm run subte`). Al
+  publicarlo con el modo en línea hay que aplicar la migración nueva de reglas.
+
 ## Los objetos de la tienda
 
 La lata de espinaca, el alfajor, el broche para la nariz y las botas de lluvia ya están (paso 4).
@@ -708,7 +725,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón, en San Nicolás, el mozo, en Recoleta, la exposición canina y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta dos (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -720,5 +737,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

@@ -532,6 +532,12 @@ llevan, la de la perla, la calle, los puestos, los petardos y el portal. Se ve c
 el pibe de mozo, la avenida con su senda, la barra del bar y lo que lleva la bandeja, suelto, que el juego apila
 e inclina. Los autos, los vecinos y las casas son los de siempre. Se ve con `?prueba=mozo`.
 
+### El último subte
+
+`npm run subte` (con `--rapido`, un borrador) modela con `scripts/subte` lo de ese nivel, en `public/assets/subte`:
+quien corre por los techos, el maquinista, los vagones, el túnel, la estación y lo que viene de frente. La gente del
+andén es la de siempre. Se ve con `?prueba=subte`.
+
 ### La exposición canina
 
 `npm run exposicion` (con `--rapido`, un borrador) modela con `scripts/exposicion` lo de ese nivel, en
