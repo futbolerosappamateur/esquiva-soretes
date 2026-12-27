@@ -23,6 +23,7 @@ import { RETRATO as CORREO } from '../correo/figuras.mjs';
 import { RETRATO as ESTATUA } from '../estatua/figuras.mjs';
 import { RETRATO as GRUA } from '../grua/figuras.mjs';
 import { RETRATO as SENALES } from '../senales/figuras.mjs';
+import { RETRATO as MANIQUIES } from '../maniquies/figuras.mjs';
 import { RETRATO as SORTIJA } from '../sortija/figuras.mjs';
 import { RETRATO as SAPO } from '../sapo/figuras.mjs';
 import { reina } from '../reina/figuras.mjs';
@@ -90,6 +91,7 @@ await generar({
       estatua: () => sculpt(66, 112, ESTATUA(), { ground: 102, cx: 31 }),
       grua: () => sculpt(58, 64, GRUA(), { ground: 60, cx: 26 }),
       senales: () => sculpt(62, 64, SENALES(), { ground: 60, cx: 25 }),
+      maniquies: () => sculpt(62, 66, MANIQUIES(), { ground: 62, cx: 22 }),
       sortija: () => sculpt(88, 80, SORTIJA(), { ground: 74, cx: 38 }),
       sapo: () => sculpt(66, 52, SAPO(), { ground: 44, cx: 33, tilt: 0.16 }),
       rulemanes: () => sculpt(66, 66, RULEMANES(), { ground: 56, cx: 28 }),

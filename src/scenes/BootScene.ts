@@ -148,6 +148,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'grua' && testing) return [SCENES.GRUA];
     // ?prueba=senales: a mover los cambios de vía en Retiro (ídem).
     if (debugFlags.test === 'senales' && testing) return [SCENES.SENALES];
+    // ?prueba=maniquies: a juntar botones en la galería del Once (ídem).
+    if (debugFlags.test === 'maniquies' && testing) return [SCENES.MANIQUIES];
     // ?prueba=sortija: a ensartar argollas al galope (ídem).
     if (debugFlags.test === 'sortija' && testing) return [SCENES.SORTIJA];
     // ?prueba=sapo: a embocar tejos en la pulpería (ídem).
