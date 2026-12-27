@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo';
+  id: 'moto' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -173,6 +173,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     art: 'exposicion',
     caller: 'LA SECRETARIA DE LA EMBAJADA CANINA',
     call: '¡HOLA! HOY ES LA GRAN EXPOSICIÓN Y EL CANICHE DE LA EMBAJADA SE QUEDÓ SIN QUIEN LO PRESENTE. ¿LO LLEVÁS A LA PISTA?',
+  },
+  {
+    id: 'sapo',
+    barrioId: 'mataderos',
+    scene: SCENES.SAPO,
+    name: 'EL SAPO',
+    art: 'sapo',
+    caller: 'EL PULPERO DE MATADEROS',
+    call: '¡HOLA! DOÑA PANCHA LE GANA A TODO EL MUNDO AL SAPO Y YA NADIE LE QUIERE JUGAR. ¿TENÉS PUNTERÍA? ¡VENÍ, QUE LOS TEJOS LOS PONGO YO!',
   },
   {
     id: 'reina',

@@ -44,6 +44,7 @@
     "exposicion": "node scripts/exposicion/generar-exposicion.mjs",
     "subte": "node scripts/subte/generar-subte.mjs",
     "rulemanes": "node scripts/rulemanes/generar-rulemanes.mjs",
+    "sapo": "node scripts/sapo/generar-sapo.mjs",
     "correo": "node scripts/correo/generar-correo.mjs",
     "mozo": "node scripts/mozo/generar-mozo.mjs",
     "reina": "node scripts/reina/generar-reina.mjs",

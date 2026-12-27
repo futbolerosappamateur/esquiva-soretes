@@ -534,6 +534,12 @@ llevan, la de la perla, la calle, los puestos, los petardos y el portal. Se ve c
 el pibe de mozo, la avenida con su senda, la barra del bar y lo que lleva la bandeja, suelto, que el juego apila
 e inclina. Los autos, los vecinos y las casas son los de siempre. Se ve con `?prueba=mozo`.
 
+### El sapo
+
+`npm run sapo` (con `--rapido`, un borrador) modela con `scripts/sapo` lo de ese nivel, en `public/assets/sapo`: la
+pulpería, la mesa con sus agujeros (que salen de `src/sapo/sapoTuning.ts`: si se mueven, hay que volver a generarla), el
+sapo de bronce con sus caras, los tejos, el molinete y quienes juegan. El gato es el del barrio. Se ve con `?prueba=sapo`.
+
 ### El correo aéreo
 
 `npm run correo` (con `--rapido`, un borrador) modela con `scripts/correo` lo de ese nivel, en `public/assets/correo`:

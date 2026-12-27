@@ -63,6 +63,8 @@ export const SCENES = {
   EXPOSICION: 'Exposicion',
   /** Prueba del correo aéreo (?prueba=correo). */
   CORREO: 'Correo',
+  /** Prueba del juego del sapo (?prueba=sapo). */
+  SAPO: 'Sapo',
   /** Prueba de la carrera de rulemanes (?prueba=rulemanes). */
   RULEMANES: 'Rulemanes',
   /** Prueba del último subte (?prueba=subte). */
