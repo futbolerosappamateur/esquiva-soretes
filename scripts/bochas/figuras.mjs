@@ -20,7 +20,7 @@ export const bocha = (r, [base, raya], i = 0, barro = false) => {
 };
 
 const franja = (x, y, z) => (Math.abs((((z + 20) % 4.4) + 4.4) % 4.4 - 2.2) < 1.1 ? rgb('#ffffff') : rgb('#2fa866'));
-const YO = {
+export const YO = {
   ...PIBE,
   brows: { y: 3.4 },
   cheeks: 0.6,
@@ -45,7 +45,7 @@ const ROQUE = {
 
 const brazo = (x, y, z, s) => ({ hand: [x, y, z], pole: [-0.4, -1, 0.6 * s] });
 /** Con una rodilla flexionada, la bocha adelante, midiendo. */
-const apunta = {
+export const apunta = {
   hip: { yaw: 0.5, lean: 0.3, high: 14 },
   chest: { yaw: 0.04, lean: 0.26 },
   head: { yaw: 0.86, lean: 0 },

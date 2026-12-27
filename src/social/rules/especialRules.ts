@@ -1,5 +1,6 @@
 import { lapRun, MAX_COINS as EXPO_COINS, MAX_NOTE } from '../../exposicion/ExposicionRun';
 import { EXPO } from '../../exposicion/exposicionTuning';
+import { MAX_COINS as SAPO_COINS, SAPO, THROWS as SAPO_THROWS } from '../../sapo/sapoTuning';
 import { CORREO } from '../../correo/correoTuning';
 import { RULE } from '../../rulemanes/rulemanesTuning';
 import { GOAL, MAX_COINS as SUBTE_COINS, SUBTE } from '../../subte/subteTuning';
@@ -172,6 +173,15 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     maxCoins: MOZO_COINS,
     // Cruzar cargado cinco veces y volver cuatro, sin frenar nunca.
     minTimeMs: Math.floor(((MOZO.bar.y - MOZO.doors.y) / MOZO.walker.vy) * (MOZO.orders.length + (MOZO.orders.length - 1) / MOZO.walker.empty) * 1000) - 100,
+  }),
+  sapo: () => ({
+    // Todos los tejos en la boca del sapo. Es por turnos: no hay puntos por apurarse.
+    basePoints: SAPO.points.win + SAPO_THROWS * 100 * SAPO.points.each,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: SAPO_COINS,
+    // Los tejos de los dos, con su brazo, su vuelo y su rato quieto.
+    minTimeMs: Math.floor(SAPO_THROWS * 2 * (SAPO.swing + SAPO.fly + SAPO.rest) * 1000),
   }),
   correo: () => ({
     // Todas las entregas, y todas en el medio. El recorrido es siempre el mismo: no hay puntos por apurarse.
