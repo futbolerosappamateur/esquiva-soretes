@@ -280,6 +280,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.15,
     night: { gorrion: 0, paloma: 0.4, lagartija: 0, rata: 2 },
   },
+  // El barrio con más perros por cuadra, y los gatos que son dueños de los paredones.
+  recoleta: {
+    per1000: { gato: 1.7, perro: 2, gorrion: 1.2, paloma: 1, rata: 0.2, lagartija: 0.15 },
+    chaseChance: 0.25,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.3 },
+  },
 };
 
 export const DEFAULT_ANIMAL_MIX: AnimalMix = {
