@@ -39,6 +39,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=senales    los cambios de vía de Retiro (en desarrollo o con ?debug)
  *   ?prueba=maniquies  los maniquíes de la galería del Once (en desarrollo o con ?debug)
  *   ?prueba=tortillas  las tortillas a la parrilla de Constitución (en desarrollo o con ?debug)
+ *   ?prueba=milonga    la milonga a oscuras de Parque Patricios (en desarrollo o con ?debug)
  *   ?prueba=galletitas la fábrica de galletitas de Barracas (en desarrollo o con ?debug)
  *   ?prueba=mudanza    la mudanza de la milonga de San Cristóbal (en desarrollo o con ?debug)
  *   ?prueba=sortija    la carrera de sortija a caballo en Mataderos (en desarrollo o con ?debug)

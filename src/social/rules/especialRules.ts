@@ -3,6 +3,7 @@ import { EXPO } from '../../exposicion/exposicionTuning';
 import { BUTTONS, MANIQUIES, MAX_COINS as MANIQUIES_COINS, MAX_DRESS, MIN_TIME as MANIQUIES_MIN } from '../../maniquies/maniquiesTuning';
 import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN, PEOPLE, TORTILLAS } from '../../tortillas/tortillasTuning';
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
+import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { FRAGILES, MAX_COINS as MUDANZA_COINS, MIN_TIME as MUDANZA_MIN, MUDANZA, TOTAL as MUDANZA_TOTAL } from '../../mudanza/mudanzaTuning';
 import { MAX_COINS as SENALES_COINS, MIN_TIME as SENALES_MIN, SENALES } from '../../senales/senalesTuning';
 import { GRUA, MAX_COINS as GRUA_COINS, MIN_TIME as GRUA_MIN } from '../../grua/gruaTuning';
@@ -229,6 +230,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: GALLETITAS_COINS,
     minTimeMs: Math.floor(GALLETITAS_MIN * 1000) - 100,
+  }),
+  milonga: () => ({
+    // Todos los temas limpios y al toque, con todas las vidas y las luces.
+    basePoints: MILONGA.score.win + MAX_SONG_POINTS + MILONGA.lives * MILONGA.score.life + MILONGA.lights * MILONGA.score.light,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: MILONGA_COINS,
+    minTimeMs: Math.floor(MILONGA_MIN * 1000) - 100,
   }),
   mudanza: () => ({
     // Todo cargado, sin romper nada.

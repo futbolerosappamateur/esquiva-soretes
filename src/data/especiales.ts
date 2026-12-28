@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -256,8 +256,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! LAS CINTAS SE VOLVIERON LOCAS Y ME FALTAN MANOS PARA CARGAR EL CAMIÓN. ¿ATAJÁS LAS LATAS? ¡OJO, QUE ENTRARON PALOMAS!',
   },
   {
+    id: 'milonga',
+    barrioId: 'parque-patricios',
+    scene: SCENES.MILONGA,
+    name: 'LA MILONGA A OSCURAS',
+    art: 'milonga',
+    caller: 'EL MAESTRO DE LA MILONGA',
+    call: '¡HOLA! SE CORTA LA LUZ A CADA RATO Y LA PISTA ESTÁ LLENA DE SORETES. MIRÁ BIEN NUESTROS PASOS Y REPETILOS. ¿TE ANIMÁS?',
+  },
+  {
     id: 'reina',
-    barrioId: 'barracas',
+    barrioId: 'parque-patricios',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',
