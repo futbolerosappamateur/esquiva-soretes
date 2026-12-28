@@ -29,7 +29,7 @@ function zapatos(S, sway = 0) {
 }
 
 /** El bandoneón, que respira: las dos cajas y el fuelle a rayas. */
-function bandoneon(S, sway = 0) {
+export function bandoneon(S, sway = 0) {
   const F = joint(S.chest, [7, 3.6, 0], { yaw: 0 });
   const open = 5 + 1.1 * sway;
   const caja = (s) => {
@@ -95,7 +95,7 @@ function ravioles(S) {
 // ---------------------------------------------------------------------------
 
 /** La milonguera: vestido de vuelo y una flor en el rodete. */
-const MILONGUERA = {
+export const MILONGUERA = {
   k: 1, skin: '#d89a70', cheeks: 1.1,
   hair: { style: 'rodete', color: '#24181c' }, brows: { color: '#24181c', r: 0.5, y: 3.9 }, lashes: true, lips: '#d8243a', nose: { r: 1.2 },
   body: { bust: 0.9, wide: 0.98 },
@@ -104,7 +104,7 @@ const MILONGUERA = {
   details: (S) => [ROPA.cinto(S, 0.8, '#ffd84f', '#ffffff'), ...[0, 1, 2, 3, 4].map((i) => ball(S.head, [-2 + 1.3 * Math.cos(i * 1.257), 6 + 1.3 * Math.sin(i * 1.257), 5.4], [0.9, 0.9, 0.7], { color: '#ff5a6a', skin: 0.2 })), ball(S.head, [-2, 6, 6], [0.7, 0.7, 0.5], { color: '#ffd84f', skin: 0 })],
 };
 /** El bandoneonista: chaleco, camisa blanca y moñito. */
-const BANDONEONISTA = {
+export const BANDONEONISTA = {
   k: 1.02, skin: '#f0c4a4', cheeks: 0.9,
   hair: { style: 'corto', color: '#4a4652' }, brows: { color: '#3a3642', r: 0.7, y: 3.7 }, mustache: { color: '#4a4652', w: 3.4, r: 0.7 }, nose: { r: 1.5 },
   hat: { style: 'ala', color: '#3a3a52', band: ROJO, brim: 3.6, tall: 4.6, weave: false },

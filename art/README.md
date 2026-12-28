@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 306 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 326 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución y Barracas, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas y Parque Patricios, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -81,6 +81,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `cristobal.mjs` | Las de San Cristóbal: el salón de la milonga, la sodería, la tornería, la imprenta, los bomberos, el cine y los negocios de barrio |
 | `constitucion.mjs` | Las de Constitución: la estación al mar, la bailanta, la pensión, los colectivos, el mercado, el vagón y los negocios de paso |
 | `barracas.mjs` | Las de Barracas: la fábrica de galletitas, el viaducto, la iglesia, los leones, el pasaje pintado, las flores, el candombe, los talleres y los negocios |
+| `patricios.mjs` | Las de Parque Patricios: el taller de globos, la escuela, el museo de bichos, los juguetes, los robots, el gimnasio, las casitas, el salón y los negocios |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -293,6 +294,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `cristobal.mjs` | Las 6 que sólo andan por San Cristóbal |
 | `constitucion.mjs` | Las 6 que sólo andan por Constitución |
 | `barracas.mjs` | Las 6 que sólo andan por Barracas |
+| `patricios.mjs` | Las 6 que sólo andan por Parque Patricios |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -563,6 +565,12 @@ Los pasajeros son los vecinos de siempre. Se ve con `?prueba=tortillas`.
 `npm run galletitas` (con `--rapido`, un borrador) modela con `scripts/galletitas` lo de ese nivel, en
 `public/assets/galletitas`: la fábrica con sus pasarelas, las cintas, el camión, quien trabaja, las latas y la paloma. Los pisos y las
 escaleras están donde los usa `src/scenes/GalletitasScene.ts`. Se ve con `?prueba=galletitas`.
+
+### La milonga a oscuras
+
+`npm run milonga` (con `--rapido`, un borrador) modela con `scripts/milonga` lo de ese nivel, en
+`public/assets/milonga`: el salón con su pista, los maestros, el bandoneonista, quien aprende con la escoba, las huellas y los
+soretes. Las baldosas están donde las usa `src/scenes/MilongaScene.ts`. Se ve con `?prueba=milonga`.
 
 ### Los maniquíes del Once
 

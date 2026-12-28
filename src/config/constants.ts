@@ -77,6 +77,8 @@ export const SCENES = {
   TORTILLAS: 'Tortillas',
   /** Prueba de la fábrica de galletitas (?prueba=galletitas). */
   GALLETITAS: 'Galletitas',
+  /** Prueba de la milonga a oscuras (?prueba=milonga). */
+  MILONGA: 'Milonga',
   /** Prueba de la carrera de sortija (?prueba=sortija). */
   SORTIJA: 'Sortija',
   /** Prueba del juego del sapo (?prueba=sapo). */
