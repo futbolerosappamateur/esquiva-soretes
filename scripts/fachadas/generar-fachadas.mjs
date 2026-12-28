@@ -28,11 +28,12 @@ import { BARRACAS } from './barracas.mjs';
 import { PATRICIOS } from './patricios.mjs';
 import { POMPEYA } from './pompeya.mjs';
 import { BOEDO } from './boedo.mjs';
+import { CHACABUCO } from './chacabuco.mjs';
 import { atNight } from './noche.mjs';
 import { H, Y } from './piezas.mjs';
 
 /** Todas. Las nuevas van al final: el lugar en la lista decide el amasado de cada una. */
-const CASAS = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO, ...BALVANERA, ...CRISTOBAL, ...CONSTITUCION, ...BARRACAS, ...PATRICIOS, ...POMPEYA, ...BOEDO };
+const CASAS = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO, ...BALVANERA, ...CRISTOBAL, ...CONSTITUCION, ...BARRACAS, ...PATRICIOS, ...POMPEYA, ...BOEDO, ...CHACABUCO };
 
 /** Las casas, apenas más apagadas que lo que pasa en la vereda: que resalten el pibe y los soretes. */
 const CALM = 0.88;

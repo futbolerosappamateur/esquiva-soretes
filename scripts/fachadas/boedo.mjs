@@ -15,17 +15,17 @@ const FULL = 140;
 const TAU = Math.PI * 2;
 const [ORO, CREMA, NEGRO] = ['#e0ad45', '#f7ecd2', '#2b2730'];
 const VIVOS = ['#d8432f', '#3f8fc0', '#f2b62e', '#4fae6a', '#8a5fc0', '#e8703a', '#e8567a', '#3fa8a0'];
-const casa = (w, color, top, parts, more = {}) => ({ w, wall: color, top, parts: parts.flat(9), lamps: [], ...more });
-const adentro = (...parts) => c.indoors(parts.flat(9));
-const firme = (p) => ({ ...p, soft: false });
-const cielo = (W, seed) => wall(0, W, FULL, '#a8d8ec', { seed, damp: 0 });
+export const casa = (w, color, top, parts, more = {}) => ({ w, wall: color, top, parts: parts.flat(9), lamps: [], ...more });
+export const adentro = (...parts) => c.indoors(parts.flat(9));
+export const firme = (p) => ({ ...p, soft: false });
+export const cielo = (W, seed) => wall(0, W, FULL, '#a8d8ec', { seed, damp: 0 });
 /** El fondo de un ambiente: más claro arriba. */
-const fondo = (d, a, b, u0 = 6, u1 = 66) => ({ d, color: (x, y) => mixColor(hex(a), hex(b), smooth(u0, u1, H - y)), h: () => -2, flat: true, skin: 0.2 });
-const liso = (d, color, tall, seed, more = {}) => ({ d, color: painted(color, seed, { damp: 0 }), tall, bevel: 1.6, skin: 0.3, cast: 2, ...more });
+export const fondo = (d, a, b, u0 = 6, u1 = 66) => ({ d, color: (x, y) => mixColor(hex(a), hex(b), smooth(u0, u1, H - y)), h: () => -2, flat: true, skin: 0.2 });
+export const liso = (d, color, tall, seed, more = {}) => ({ d, color: painted(color, seed, { damp: 0 }), tall, bevel: 1.6, skin: 0.3, cast: 2, ...more });
 /** Un color parejo, sin luces de pintura. */
-const pieza = (d, color, tall, more = {}) => ({ d, color: hex(color), tall, bevel: 0.9, skin: 0.1, ...more });
+export const pieza = (d, color, tall, more = {}) => ({ d, color: hex(color), tall, bevel: 0.9, skin: 0.1, ...more });
 /** El marco de una vidriera grande. */
-const marco = (x0, u0, x1, u1, color, seed, b = 5) => ({ d: ring(rect(x0 - b, u0 - b, x1 + b, u1 + b, 1.6), rect(x0, u0, x1, u1, 0.6)), color: painted(color, seed, { damp: 0 }), tall: 5, bevel: 1.5, skin: 0.4, cast: 4 });
+export const marco = (x0, u0, x1, u1, color, seed, b = 5) => ({ d: ring(rect(x0 - b, u0 - b, x1 + b, u1 + b, 1.6), rect(x0, u0, x1, u1, 0.6)), color: painted(color, seed, { damp: 0 }), tall: 5, bevel: 1.5, skin: 0.4, cast: 4 });
 
 // ================================================================== lo que se repite
 
@@ -48,7 +48,7 @@ const levita = (x, u, s, color, vivo, i) => [
   liso(join(0.8 * s, pts([x - 7 * s, u + 38 * s], [x + 7 * s, u + 38 * s], [x + 10.4 * s, u], [x + 1 * s, u + 5 * s], [x - 1 * s, u + 5 * s], [x - 10.4 * s, u]), rod(x - 6 * s, u + 35 * s, x - 14 * s, u + 17 * s, 3 * s), rod(x + 6 * s, u + 35 * s, x + 14 * s, u + 17 * s, 3 * s)), color, 7, 20060 + i, { bevel: 2, shine: 0.4, cast: 3 }), pieza(rod(x, u + 38 * s, x, u + 45 * s, 0.6), '#8a5a34', 5),
 ];
 /** Banderines en una soga que cae entre dos puntos. */
-const banderines = (x0, u0, x1, u1, n, i, sag = 9, k = 1) => {
+export const banderines = (x0, u0, x1, u1, n, i, sag = 9, k = 1) => {
   const p = (t) => [lerp(x0, x1, t), lerp(u0, u1, t) - sag * 4 * t * (1 - t)];
   return [
     ...Array.from({ length: n }, (_, j) => { const [x, u] = p((j + 0.5) / n); return pieza(pts([x - 4 * k, u], [x + 4 * k, u], [x, u - 8.6 * k]), VIVOS[(j * 3 + i) % 8], 8, { cast: 2, bevel: 0.8 }); }),

@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -283,8 +283,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! ¡LOS SORETES SE METIERON EN EL CORSO Y VIENEN MARCHANDO! AGARRÁ EL POMO DE ESPUMA Y CORRÉ PARA BOEDO. ¡QUE NO LLEGUEN AL CORDÓN!',
   },
   {
+    id: 'minigolf',
+    barrioId: 'parque-chacabuco',
+    scene: SCENES.MINIGOLF,
+    name: 'EL MINIGOLF DEL PARQUE',
+    art: 'minigolf',
+    caller: 'EL GUARDAPARQUE',
+    call: '¡HOLA! HOY ES EL TORNEO DE MINIGOLF Y LA CANCHA AMANECIÓ LLENA DE SORETES. ¿TENÉS BUEN PULSO? ¡TE GUARDÉ EL PALO DE LA SUERTE!',
+  },
+  {
     id: 'reina',
-    barrioId: 'boedo',
+    barrioId: 'parque-chacabuco',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',
