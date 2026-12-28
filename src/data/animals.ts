@@ -316,6 +316,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.45,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.8 },
   },
+  // Galpones y adoquines: gatos de depósito, y gorriones por las migas de la fábrica.
+  barracas: {
+    per1000: { gato: 2, perro: 1.7, gorrion: 2.4, paloma: 1.8, rata: 0.8, lagartija: 0.4 },
+    chaseChance: 0.4,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 1.8 },
+  },
   // Zaguanes y talleres: el barrio de los gatos.
   'san-cristobal': {
     per1000: { gato: 2.2, perro: 1.5, gorrion: 1.4, paloma: 1.6, rata: 0.6, lagartija: 0.5 },

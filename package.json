@@ -48,6 +48,7 @@
     "grua": "node scripts/grua/generar-grua.mjs",
     "senales": "node scripts/senales/generar-senales.mjs",
     "maniquies": "node scripts/maniquies/generar-maniquies.mjs",
+    "galletitas": "node scripts/galletitas/generar-galletitas.mjs",
     "tortillas": "node scripts/tortillas/generar-tortillas.mjs",
     "mudanza": "node scripts/mudanza/generar-mudanza.mjs",
     "estatua": "node scripts/estatua/generar-estatua.mjs",

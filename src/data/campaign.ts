@@ -718,6 +718,48 @@ const CONSTITUCION: BarrioDef = {
   ],
 };
 
+const BARRACAS: BarrioDef = {
+  id: 'barracas',
+  name: 'BARRACAS',
+  geoName: 'Barracas',
+  comuna: 4,
+  theme: 'barracas',
+  traits: { crowd: 0.8, pigeons: 1.3, brokenSidewalk: 0.28, background: { walker: 3.2, lady: 1, tourist: 0.5 } },
+  levels: [
+    {
+      id: 'barracas-1',
+      number: 1,
+      name: 'OLOR A GALLETITAS',
+      environment: 'day',
+      // Con esta semilla las casas dejan lugar para las carteleras.
+      seed: 1606,
+      blocks: route('MONTES DE OCA', ['BRANDSEN', 'AV. SUÁREZ', 'OLAVARRÍA', 'LAMADRID', 'MAGALLANES', 'ROCHA']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'barracas-2',
+      number: 2,
+      name: 'NOCHE DE TAMBORES',
+      environment: 'night',
+      // Con esta semilla las casas dejan lugar para las carteleras.
+      seed: 1618,
+      blocks: route('AV. IRIARTE', ['VIEYTES', 'HERRERA', 'GRAL. HORNOS', 'MONTES DE OCA', 'ISABEL LA CATÓLICA', 'JOVELLANOS']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'barracas-3',
+      number: 3,
+      name: 'HOJAS EN EL ADOQUÍN',
+      environment: 'autumn',
+      blocks: route('CALIFORNIA', ['AV. VÉLEZ SARSFIELD', 'LUZURIAGA', 'RÍO LIMAY', 'PERDRIEL', 'SANTA ELENA', 'S. M. DEL BUEN AIRE']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -751,7 +793,7 @@ export const BARRIOS: BarrioDef[] = [
   BALVANERA,
   SAN_CRISTOBAL,
   CONSTITUCION,
-  soon('barracas', 'BARRACAS', 'Barracas', 4),
+  BARRACAS,
   soon('parque-patricios', 'PARQUE PATRICIOS', 'Parque Patricios', 4),
   soon('nueva-pompeya', 'NUEVA POMPEYA', 'Nueva Pompeya', 4),
   soon('boedo', 'BOEDO', 'Boedo', 5),

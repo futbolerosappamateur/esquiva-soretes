@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica', 'paredon-palmeras', 'paredon-olas', 'paredon-azulejos'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica', 'paredon-palmeras', 'paredon-olas', 'paredon-azulejos', 'paredon-tambores', 'paredon-galletitas', 'paredon-deposito'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -214,6 +214,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-palmeras', 'paredon-olas'],
     billboardWall: 'paredon-azulejos',
     postcard: ['bailanta', 'estacion-sur', 'casa-mosaicos', 'vagon-bar'],
+  },
+  // La fábrica, el viaducto y los tambores; y negocios de los de antes.
+  barracas: {
+    start: ['esquina-repique', 'esquina-cafe'],
+    end: ['esquina-molino', 'esquina-bodegon'],
+    homes: ['fabrica-galletitas', 'viaducto', 'iglesia-agujas', 'casa-leones', 'pasaje-pintado', 'mercado-flores', 'casa-tambores', 'talleres-vidrio'],
+    shops: ['galletitas-sueltas', 'vitrales', 'bulonera', 'trofeos', 'fiambreria', 'barriletes', 'banaderas'],
+    shopRatio: 1,
+    walls: ['paredon-tambores', 'paredon-galletitas'],
+    billboardWall: 'paredon-deposito',
+    postcard: ['fabrica-galletitas', 'viaducto', 'pasaje-pintado', 'casa-tambores'],
   },
 };
 

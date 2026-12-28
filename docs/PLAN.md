@@ -129,14 +129,14 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - Las flores caídas son del color del árbol. Los niveles no cambiaron.
      - Ver "El piso" en `art/README.md`.
    - ✅ **Casas de plastilina** (25 de diciembre de 2026), también por programa
-     (`npm run fachadas`): 286 frentes a la escala realista, de día y de noche.
+     (`npm run fachadas`): 306 frentes a la escala realista, de día y de noche.
      - Cada barrio tiene los suyos: casonas, balcones y negocios en San Telmo; edificios, hotel y
        comercios en Monserrat; casas bajas con jardín, garages, ligustros y vecinos hinchas de
        Vélez en Versalles; conventillos de chapa, cantinas, tango y puerto en La Boca;
        casas recicladas, murales, plantas, cafecitos y negocios para perros en Palermo;
        monoblocks, casas a medio ampliar, talleres y cumbia en Villa Lugano;
        el Barrio Chino y las casas inglesas de las Barrancas en Belgrano; el Obelisco, los teatros,
-       los bancos y las pizzerías en San Nicolás; palacios, la feria y negocios paquetos en Recoleta; la feria criolla, el corral y la talabartería en Mataderos; los docks, las grúas y los veleros en Puerto Madero; la estación, el andén y los negocios de viaje en Retiro; las telas, los botones, el mercado de los arcos y la sala de ensayo en Balvanera; el salón de la milonga, la sodería, los talleres y el cine en San Cristóbal; la estación al mar, la bailanta, los colectivos y las tortillas en Constitución. Las esquinas se van turnando.
+       los bancos y las pizzerías en San Nicolás; palacios, la feria y negocios paquetos en Recoleta; la feria criolla, el corral y la talabartería en Mataderos; los docks, las grúas y los veleros en Puerto Madero; la estación, el andén y los negocios de viaje en Retiro; las telas, los botones, el mercado de los arcos y la sala de ensayo en Balvanera; el salón de la milonga, la sodería, los talleres y el cine en San Cristóbal; la estación al mar, la bailanta, los colectivos y las tortillas en Constitución; la fábrica de galletitas, el viaducto, el pasaje pintado y los tambores en Barracas. Las esquinas se van turnando.
      - Se ven en los niveles, en el menú y en la postal de cada barrio. Reemplazan a las
        pixeladas, que tenían puertas de la mitad del pibe.
      - Una casa no se repite hasta que pasan otras once. Los niveles no cambiaron.
@@ -151,7 +151,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
      colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
    - ✅ **La gente del barrio y los perros de plastilina** (25 de diciembre de 2026), también por
-     programa (`npm run gente`): 90 vecinos y 4 perros, con esqueleto. Seis sólo andan
+     programa (`npm run gente`): 96 vecinos y 4 perros, con esqueleto. Seis sólo andan
      por La Boca: hincha, pintor, tanguera, tanguero, pescador y turista con mapa. Y seis, por
      Palermo: corredora, barbudo con café, diseñadora con bolsas, la de yoga, el de las plantas y
      la del perrito a upa. Y seis, por Villa Lugano: mecánica, chipera, acordeonista, futbolera,
@@ -159,7 +159,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      taichí, estudiante, ajedrecista y florista. Y siete, por San Nicolás: acomodador, pizzera, abogada, mago,
      bailarina, librera y la estatua viviente. Y siete, por Recoleta: la señora del sombrero, botones, artesana,
      titiritero, coleccionista, modista y el de los copos de azúcar. Y seis, por Mataderos: gaucho, paisana, bombisto, asador, empanadera
-     y talabartero. Y seis, por Puerto Madero: capitán, marinera, gruista, remadora, la de los binoculares y el nene del barquito. Y seis, por Retiro: guarda, maquinista, viajera, mochilero, diariero y cafetera. Y seis, por Balvanera: telera, rockera, globero, changarín, fileteador y calesitera. Y seis, por San Cristóbal: milonguera, bandoneonista, sodero, soldadora, bombera y pastero. Y seis, por Constitución: cumbiera, el del güiro, tortillera, veraneante, colectivera y heladero.
+     y talabartero. Y seis, por Puerto Madero: capitán, marinera, gruista, remadora, la de los binoculares y el nene del barquito. Y seis, por Retiro: guarda, maquinista, viajera, mochilero, diariero y cafetera. Y seis, por Balvanera: telera, rockera, globero, changarín, fileteador y calesitera. Y seis, por San Cristóbal: milonguera, bandoneonista, sodero, soldadora, bombera y pastero. Y seis, por Constitución: cumbiera, el del güiro, tortillera, veraneante, colectivera y heladero. Y seis, por Barracas: galletitera, mosaiquista, mama vieja, escobero, arquera y el de la oveja.
      - Barren, saludan, riegan, caminan sin patinar y, si los chocás, se quejan con cara de enojo.
        Toby y los perros de los paseadores mueven la cola cuando están quietos.
      - Los adultos miden 1,7 m al lado del pibe, que mide 1,35.
@@ -383,7 +383,7 @@ El primer barrio después de los del lanzamiento. Falta que lo vea el dueño del
   inventadas, y nada copia marcas, murales ni el arco de verdad.
 - Suena una milonga, por la de la glorieta.
 - Sus especiales son la danza del dragón y la carrera de rulemanes. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive
-  en Constitución.
+  en Barracas.
 - **Al publicarlo** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## San Nicolás (26 de diciembre de 2026)
@@ -399,7 +399,7 @@ El centro. Falta que lo vea el dueño del juego.
   boca de subte, galería y Tribunales; pizza al corte, libros usados, discos, instrumentos, churros,
   sombreros y disfraces. Menos el Obelisco, todo es inventado: ni marcas, ni salas, ni obras de verdad.
 - Suena un tango, el que ya tenía asignado.
-- Sus especiales son el mozo y el último subte. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Constitución.
+- Sus especiales son el mozo y el último subte. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Barracas.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Recoleta (26 de diciembre de 2026)
@@ -415,7 +415,7 @@ El barrio de los palacios y los paseadores de perros. Falta que lo vea el dueño
   gomero con su puntal, la feria de artesanos y la Embajada Canina, con su guardia; bombones, joyas, perfumes, alta
   costura, valijas, galería de arte y spa para perros. Todo es inventado: ni marcas, ni hoteles, ni obras de verdad.
 - Suena un vals, el que ya tenía asignado.
-- Su especial es la exposición canina. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Constitución.
+- Su especial es la exposición canina. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Barracas.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Mataderos (27 de diciembre de 2026)
@@ -432,7 +432,7 @@ El campo adentro de la ciudad. Falta que lo vea el dueño del juego.
   talabartería, parrilla, empanadas, ponchos, platería, alpargatas y dulces de campo; la pulpería y la peña. Todo es
   inventado: ni marcas, ni escudos, ni monumentos de verdad.
 - Suena una chacarera, la que ya tenía asignada.
-- Sus especiales son el sapo y la sortija. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Constitución.
+- Sus especiales son el sapo y la sortija. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Barracas.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Puerto Madero (27 de diciembre de 2026)
@@ -447,7 +447,7 @@ Los diques y el río. Falta que lo vea el dueño del juego.
   torre de vidrio, el hotel y el mirador de la reserva; barcos en botella, sushi, rollers, gimnasio, anteojos, mapas y
   wafles; paredones con ballena, faro y contenedores. Todo es inventado: ni marcas, ni barcos, ni puentes de verdad.
 - Suena tango electrónico, el que ya tenía asignado.
-- Su especial es la grúa del puerto. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Constitución.
+- Su especial es la grúa del puerto. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Barracas.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Retiro (27 de diciembre de 2026)
@@ -461,7 +461,7 @@ Los trenes, los micros y la barranca. Falta que lo vea el dueño del juego.
   barranca con el ombú, el rascacielos, el hotel y la galería; trencitos, revistas, alfajores, relojes, paraguas,
   sánguches y mochilas; paredones con tren, valijas y durmientes. Todo es inventado: ni marcas, ni edificios copiados.
 - Suena cuarteto, el que ya tenía asignado: de Retiro sale el tren a Córdoba.
-- Su especial es la cabina de señales. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Constitución.
+- Su especial es la cabina de señales. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Barracas.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Balvanera (27 de diciembre de 2026)
@@ -475,7 +475,7 @@ El Once, el Abasto y el Congreso: telas, rock y fileteado. Falta que lo vea el d
   telas, el patio, la sala de ensayo, la calesita y la escuela; telas, botones, cotillón, ovillos, cevichería, pelucas y
   luces; paredones con guitarra, retazos y persianas. Todo es inventado: ni marcas, ni edificios copiados.
 - Suena rock, el que ya tenía asignado.
-- Su especial es el de los maniquíes. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Constitución.
+- Su especial es el de los maniquíes. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Barracas.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## San Cristóbal (27 de diciembre de 2026)
@@ -490,7 +490,7 @@ Milongas, talleres y zaguanes. Falta que lo vea el dueño del juego.
   cine, la casa con zaguán y la plaza de las hamacas; zapatos de baile, muebles, tintorería, pastas, radios, bandoneones
   y pinturería; paredones con el abrazo, los engranajes y la fábrica. Todo es inventado: ni marcas, ni edificios copiados.
 - Suena una milonga, la que ya tenía asignada.
-- Su especial es la mudanza de la milonga. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Constitución.
+- Su especial es la mudanza de la milonga. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Barracas.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Constitución (27 de diciembre de 2026)
@@ -505,8 +505,23 @@ La estación de los trenes al mar, la cumbia y las tortillas. Falta que lo vea e
   percusión, licuados, pilchas de fiesta, colchones y acuario; paredones con las palmeras y el tren al mar, y el de los
   azulejos. Todo es inventado: ni marcas, ni edificios copiados.
 - Suena una cumbia, la que ya tenía asignada. Hay más tránsito y más palomas que en los demás.
-- Su especial propio son las tortillas a la parrilla. **La Paloma Reina se mudó acá** desde San Cristóbal, por ser el
-  último barrio (la llamada sigue siendo del barrendero del Obelisco). A quien ya la jugó le queda abierta.
+- Su especial son las tortillas a la parrilla. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Barracas.
+- **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
+
+## Barracas (28 de diciembre de 2026)
+
+La fábrica de galletitas, el viaducto y los tambores. Falta que lo vea el dueño del juego.
+
+- **Va decimosexto en la campaña**, después de Constitución.
+- **Tres recorridos con sus esquinas de verdad** (sacadas de OpenStreetMap): Montes de Oca de Brandsen a Rocha, de día;
+  Av. Iriarte de Vieytes a Jovellanos, de noche; y California de Vélez Sarsfield a Santa María del Buen Aire, en otoño.
+- Las casas cuentan el barrio: la fábrica con sus chimeneas, el viaducto con el tren, la iglesia de las dos agujas, la casa
+  de los leones, el pasaje pintado, el mercado de flores, la casa del candombe y los talleres; galletitas sueltas, vitrales,
+  bulones, trofeos, fiambres, barriletes y bañaderas; paredones con los tambores y la taza, y el de ladrillo del depósito.
+  Todo es inventado: ni marcas, ni edificios ni obras copiados.
+- Suena un candombe, el que ya tenía asignado. Hay más gorriones que en los demás, por las migas.
+- Su especial propio es la fábrica de galletitas. **La Paloma Reina se mudó acá** desde Constitución, por ser el último
+  barrio (la llamada sigue siendo del barrendero del Obelisco). A quien ya la jugó le queda abierta.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
@@ -618,7 +633,7 @@ El séptimo especial: `?prueba=reina` (en desarrollo o con `&debug`) o, con la l
 - Cada tanto pasa al ras por una franja marcada y queda cansada en el piso: es el momento de mojarla.
   Enojada, además llama a una bandada en fila, con un hueco para pasar.
 - Cuatro vidas. Estrellas: ganarle, en menos de 60 s, y que ensucie una vez como mucho.
-- Vive en Constitución, el último barrio, aunque la pelea es al pie del Obelisco. Es una
+- Vive en Barracas, el último barrio, aunque la pelea es al pie del Obelisco. Es una
   decisión provisoria; si se suman barrios, conviene mudarla al último (la prueba de `tests/especiales.test.ts` lo recuerda).
 - Mecánica en `src/reina`, escena en `src/scenes/ReinaScene.ts` y arte en `scripts/reina` (`npm run reina`).
 
@@ -740,6 +755,7 @@ Se pueden probar en cualquier nivel con `?rasgos=<barrio>` (por ejemplo,
 | Balvanera | Las telas del Once, el rock del Abasto y el Congreso; mucha gente con bultos | Los maniquíes del Once | Jugable, con sus esquinas de verdad: Lavalle, Agüero e Hipólito Yrigoyen |
 | San Cristóbal | Milongas, talleres, sodería y zaguanes; barrio de gatos | La mudanza de la milonga | Jugable, con sus esquinas de verdad: Humberto Primo, La Rioja y Carlos Calvo |
 | Constitución | La estación al mar, la bailanta y las tortillas; muchos colectivos y palomas | Tortillas a la parrilla | Jugable, con sus esquinas de verdad: Brasil, Salta y Santiago del Estero |
+| Barracas | La fábrica de galletitas, el viaducto y el candombe; galpones, adoquines y gorriones | La fábrica de galletitas | Jugable, con sus esquinas de verdad: Montes de Oca, Av. Iriarte y California |
 
 ## Ideas para la publicidad en el juego
 
@@ -821,6 +837,19 @@ El especial propio de Constitución: `?prueba=tortillas` (en desarrollo o con `&
   que nadie pidió queda en la bandeja, hasta tres.
 - Si nadie se va sin comer y se arruina una como mucho, tres estrellas (`src/tortillas/tortillasTuning.ts`).
 - Mecánica en `src/tortillas`, escena en `src/scenes/TortillasScene.ts` y arte en `scripts/tortillas` (`npm run tortillas`).
+
+## Nivel especial: la fábrica de galletitas (28 de diciembre de 2026)
+
+El especial propio de Barracas: `?prueba=galletitas` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-galletitas`. Falta que lo vea el dueño del juego.
+
+- Tres cintas suben en zigzag. Hay que estar parado en la punta de cada una para pasar la lata a la de arriba y, de la
+  última, al camión. Si no hay nadie, la lata tambalea unos dos segundos y se cae: cuesta una vida, de cuatro.
+- Se sube y se baja por las escaleras y se cruza por las pasarelas. Son tres turnos, de 8, 10 y 12 latas, cada vez más seguidas.
+- Desde el segundo turno entran palomas que ensucian lo que pasa por abajo: se las espanta con ESPACIO o el botón,
+  desde su piso. Una lata sucia se carga igual, pero no paga. Las doradas pagan triple.
+- Sin roturas y con una sucia como mucho, tres estrellas (`src/galletitas/galletitasTuning.ts`).
+- Mecánica en `src/galletitas`, escena en `src/scenes/GalletitasScene.ts` y arte en `scripts/galletitas` (`npm run galletitas`).
 
 ## Nivel especial: los maniquíes del Once (27 de diciembre de 2026)
 
@@ -952,7 +981,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta tres (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera y el correo aéreo en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la estatua viviente, en Mataderos, el sapo y la sortija, en Puerto Madero, la grúa del puerto, en Retiro, la cabina de señales, en Balvanera, los maniquíes del Once, en San Cristóbal, la mudanza de la milonga, en Constitución, las tortillas a la parrilla y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta tres (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera y el correo aéreo en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la estatua viviente, en Mataderos, el sapo y la sortija, en Puerto Madero, la grúa del puerto, en Retiro, la cabina de señales, en Balvanera, los maniquíes del Once, en San Cristóbal, la mudanza de la milonga, en Constitución, las tortillas a la parrilla, en Barracas, la fábrica de galletitas y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -964,5 +993,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-correo`, `?prueba=llamada-sapo`, `?prueba=llamada-sortija`, `?prueba=llamada-estatua`, `?prueba=llamada-grua`, `?prueba=llamada-senales`, `?prueba=llamada-maniquies`, `?prueba=llamada-mudanza`, `?prueba=llamada-tortillas`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-correo`, `?prueba=llamada-sapo`, `?prueba=llamada-sortija`, `?prueba=llamada-estatua`, `?prueba=llamada-grua`, `?prueba=llamada-senales`, `?prueba=llamada-maniquies`, `?prueba=llamada-mudanza`, `?prueba=llamada-tortillas`, `?prueba=llamada-galletitas`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.

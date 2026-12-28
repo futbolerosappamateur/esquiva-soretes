@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -247,8 +247,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! SALEN TODOS LOS TRENES JUNTOS Y TENGO MEDIA ESTACIÓN CON HAMBRE. ¿TE PONÉS EL DELANTAL? ¡OJO, QUE SE QUEMAN!',
   },
   {
+    id: 'galletitas',
+    barrioId: 'barracas',
+    scene: SCENES.GALLETITAS,
+    name: 'LA FÁBRICA DE GALLETITAS',
+    art: 'galletitas',
+    caller: 'LA CAPATAZA DE LA FÁBRICA',
+    call: '¡HOLA! LAS CINTAS SE VOLVIERON LOCAS Y ME FALTAN MANOS PARA CARGAR EL CAMIÓN. ¿ATAJÁS LAS LATAS? ¡OJO, QUE ENTRARON PALOMAS!',
+  },
+  {
     id: 'reina',
-    barrioId: 'constitucion',
+    barrioId: 'barracas',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',
