@@ -2,6 +2,7 @@ import { lapRun, MAX_COINS as EXPO_COINS, MAX_NOTE } from '../../exposicion/Expo
 import { EXPO } from '../../exposicion/exposicionTuning';
 import { BUTTONS, MANIQUIES, MAX_COINS as MANIQUIES_COINS, MAX_DRESS, MIN_TIME as MANIQUIES_MIN } from '../../maniquies/maniquiesTuning';
 import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN, PEOPLE, TORTILLAS } from '../../tortillas/tortillasTuning';
+import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { FRAGILES, MAX_COINS as MUDANZA_COINS, MIN_TIME as MUDANZA_MIN, MUDANZA, TOTAL as MUDANZA_TOTAL } from '../../mudanza/mudanzaTuning';
 import { MAX_COINS as SENALES_COINS, MIN_TIME as SENALES_MIN, SENALES } from '../../senales/senalesTuning';
 import { GRUA, MAX_COINS as GRUA_COINS, MIN_TIME as GRUA_MIN } from '../../grua/gruaTuning';
@@ -220,6 +221,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: TORTILLAS_COINS,
     minTimeMs: Math.floor(TORTILLAS_MIN * 1000) - 100,
+  }),
+  galletitas: () => ({
+    // Todas las latas al camión, sin que tambaleen, y todas las palomas afuera.
+    basePoints: GALLETITAS.score.win + TINS * (GALLETITAS.score.tin + GALLETITAS.score.neat) + PIGEONS * GALLETITAS.score.shoo + GALLETITAS.lives * GALLETITAS.score.life,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: GALLETITAS_COINS,
+    minTimeMs: Math.floor(GALLETITAS_MIN * 1000) - 100,
   }),
   mudanza: () => ({
     // Todo cargado, sin romper nada.
