@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -274,8 +274,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! SE LARGA A LLOVER Y LOS CAÑOS QUEDARON TODOS TORCIDOS. ¿ME AYUDÁS A LLEVAR EL AGUA AL RIACHUELO? ¡TRAÉ BOTAS!',
   },
   {
+    id: 'espuma',
+    barrioId: 'boedo',
+    scene: SCENES.ESPUMA,
+    name: 'GUERRA DE ESPUMA',
+    art: 'espuma',
+    caller: 'EL DIRECTOR DE LA MURGA',
+    call: '¡HOLA! ¡LOS SORETES SE METIERON EN EL CORSO Y VIENEN MARCHANDO! AGARRÁ EL POMO DE ESPUMA Y CORRÉ PARA BOEDO. ¡QUE NO LLEGUEN AL CORDÓN!',
+  },
+  {
     id: 'reina',
-    barrioId: 'nueva-pompeya',
+    barrioId: 'boedo',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

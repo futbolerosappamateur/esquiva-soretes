@@ -328,6 +328,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.42,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 1.8, gato: 2 },
   },
+  // Cafés con las mesas afuera: el gato de cada bar, y palomas a la pesca de miguitas.
+  boedo: {
+    per1000: { gato: 2.2, perro: 1.7, gorrion: 2.2, paloma: 2.4, rata: 0.6, lagartija: 0.4 },
+    chaseChance: 0.35,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 1.8, gato: 2 },
+  },
   // Cerca del río y con las puertas abiertas: el barrio de los pájaros.
   'nueva-pompeya': {
     per1000: { gato: 1.7, perro: 1.8, gorrion: 3, paloma: 2, rata: 0.8, lagartija: 0.5 },
