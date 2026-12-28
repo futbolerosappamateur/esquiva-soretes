@@ -836,6 +836,44 @@ const NUEVA_POMPEYA: BarrioDef = {
   ],
 };
 
+const BOEDO: BarrioDef = {
+  id: 'boedo',
+  name: 'BOEDO',
+  geoName: 'Boedo',
+  comuna: 5,
+  theme: 'boedo',
+  traits: { crowd: 0.95, pigeons: 1.3, brokenSidewalk: 0.25, background: { walker: 3.4, lady: 1, tourist: 0.7 } },
+  levels: [
+    {
+      id: 'boedo-1',
+      number: 1,
+      name: 'CAFÉ, LIBROS Y MURGA',
+      environment: 'day',
+      blocks: route('AV. BOEDO', ['ESTADOS UNIDOS', 'CARLOS CALVO', 'HUMBERTO I', 'AV. SAN JUAN', 'COCHABAMBA', 'CONSTITUCIÓN']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'boedo-2',
+      number: 2,
+      name: 'NOCHE DE CORSO',
+      environment: 'night',
+      blocks: route('AV. SAN JUAN', ['VIRREY LINIERS', 'MAZA', 'AV. BOEDO', 'COLOMBRES', 'CASTRO BARROS', 'CASTRO']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'boedo-3',
+      number: 3,
+      name: 'HOJAS Y MÁS HOJAS',
+      environment: 'autumn',
+      blocks: route('COLOMBRES', ['TARIJA', 'AV. PAVÓN', 'AV. JUAN DE GARAY', 'INCLÁN', 'SALCEDO', 'LAS CASAS']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -872,7 +910,7 @@ export const BARRIOS: BarrioDef[] = [
   BARRACAS,
   PARQUE_PATRICIOS,
   NUEVA_POMPEYA,
-  soon('boedo', 'BOEDO', 'Boedo', 5),
+  BOEDO,
   soon('parque-chacabuco', 'PARQUE CHACABUCO', 'Parque Chacabuco', 7),
   soon('caballito', 'CABALLITO', 'Caballito', 6),
   soon('almagro', 'ALMAGRO', 'Almagro', 5),
