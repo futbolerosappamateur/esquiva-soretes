@@ -34,6 +34,7 @@ const BALVANERA: readonly LocalLook[] = ['telera', 'rockera', 'globero', 'changa
 const CONSTITUCION: readonly LocalLook[] = ['cumbiera', 'guirero', 'tortillera', 'veraneante', 'colectivera', 'heladero'];
 const BARRACAS: readonly LocalLook[] = ['galletitera', 'mosaiquista', 'mamavieja', 'escobero', 'arquera', 'ovejero'];
 const PATRICIOS: readonly LocalLook[] = ['aeronauta', 'inventora', 'boxeadora', 'maestro', 'milonguero', 'patinadora'];
+const POMPEYA: readonly LocalLook[] = ['farolera', 'lechero', 'jilguera', 'marionetista', 'plomera', 'caramelero'];
 const SAN_CRISTOBAL: readonly LocalLook[] = ['milonguera', 'bandoneonista', 'sodero', 'soldadora', 'bombera', 'pastero'];
 const LOCAL: Record<string, { looks: readonly LocalLook[]; own: Partial<Own> }> = {
   'la-boca': { looks: LA_BOCA, own: { walker: LA_BOCA, lady: ['lady', 'vecina'], tourist: [...LA_BOCA, 'tourist'] } },
@@ -49,6 +50,7 @@ const LOCAL: Record<string, { looks: readonly LocalLook[]; own: Partial<Own> }> 
   constitucion: { looks: CONSTITUCION, own: { walker: CONSTITUCION, lady: ['lady', 'vecina'], tourist: [...CONSTITUCION, 'tourist'] } },
   barracas: { looks: BARRACAS, own: { walker: BARRACAS, lady: ['lady', 'vecina'], tourist: [...BARRACAS, 'tourist'] } },
   'parque-patricios': { looks: PATRICIOS, own: { walker: PATRICIOS, lady: ['lady', 'vecina'], tourist: [...PATRICIOS, 'tourist'] } },
+  'nueva-pompeya': { looks: POMPEYA, own: { walker: POMPEYA, lady: ['lady', 'vecina'], tourist: [...POMPEYA, 'tourist'] } },
   'san-cristobal': { looks: SAN_CRISTOBAL, own: { walker: SAN_CRISTOBAL, lady: ['lady', 'vecina'], tourist: [...SAN_CRISTOBAL, 'tourist'] } },
 };
 

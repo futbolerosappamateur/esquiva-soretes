@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -265,8 +265,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! SE CORTA LA LUZ A CADA RATO Y LA PISTA ESTÁ LLENA DE SORETES. MIRÁ BIEN NUESTROS PASOS Y REPETILOS. ¿TE ANIMÁS?',
   },
   {
+    id: 'inundacion',
+    barrioId: 'nueva-pompeya',
+    scene: SCENES.INUNDACION,
+    name: 'SE VIENE EL AGUA',
+    art: 'inundacion',
+    caller: 'LA PLOMERA DEL BARRIO',
+    call: '¡HOLA! SE LARGA A LLOVER Y LOS CAÑOS QUEDARON TODOS TORCIDOS. ¿ME AYUDÁS A LLEVAR EL AGUA AL RIACHUELO? ¡TRAÉ BOTAS!',
+  },
+  {
     id: 'reina',
-    barrioId: 'parque-patricios',
+    barrioId: 'nueva-pompeya',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

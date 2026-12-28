@@ -26,9 +26,10 @@ import { CRISTOBAL } from './cristobal.mjs';
 import { CONSTITUCION } from './constitucion.mjs';
 import { BARRACAS } from './barracas.mjs';
 import { PATRICIOS } from './patricios.mjs';
+import { POMPEYA } from './pompeya.mjs';
 
 /** Los de todos los barrios y los que sólo andan por el suyo. */
-const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO, ...BALVANERA, ...CRISTOBAL, ...CONSTITUCION, ...BARRACAS, ...PATRICIOS };
+const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO, ...BALVANERA, ...CRISTOBAL, ...CONSTITUCION, ...BARRACAS, ...PATRICIOS, ...POMPEYA };
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;
