@@ -4,6 +4,7 @@ import { BUTTONS, MANIQUIES, MAX_COINS as MANIQUIES_COINS, MAX_DRESS, MIN_TIME a
 import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN, PEOPLE, TORTILLAS } from '../../tortillas/tortillasTuning';
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
+import { INUNDACION, MAX_COINS as INUNDACION_COINS, MAX_RAIN_POINTS, MIN_TIME as INUNDACION_MIN } from '../../inundacion/inundacionTuning';
 import { FRAGILES, MAX_COINS as MUDANZA_COINS, MIN_TIME as MUDANZA_MIN, MUDANZA, TOTAL as MUDANZA_TOTAL } from '../../mudanza/mudanzaTuning';
 import { MAX_COINS as SENALES_COINS, MIN_TIME as SENALES_MIN, SENALES } from '../../senales/senalesTuning';
 import { GRUA, MAX_COINS as GRUA_COINS, MIN_TIME as GRUA_MIN } from '../../grua/gruaTuning';
@@ -238,6 +239,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: MILONGA_COINS,
     minTimeMs: Math.floor(MILONGA_MIN * 1000) - 100,
+  }),
+  inundacion: () => ({
+    // Todos los aguaceros secos y con ventaja, con el agua por toda la grilla y todas las vidas.
+    basePoints: INUNDACION.score.win + MAX_RAIN_POINTS + INUNDACION.lives * INUNDACION.score.life,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: INUNDACION_COINS,
+    minTimeMs: Math.floor(INUNDACION_MIN * 1000) - 100,
   }),
   mudanza: () => ({
     // Todo cargado, sin romper nada.

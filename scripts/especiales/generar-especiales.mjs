@@ -28,6 +28,7 @@ import { RETRATO as MUDANZA } from '../mudanza/figuras.mjs';
 import { RETRATO as TORTILLAS } from '../tortillas/figuras.mjs';
 import { RETRATO as GALLETITAS } from '../galletitas/figuras.mjs';
 import { RETRATO as MILONGA } from '../milonga/figuras.mjs';
+import { RETRATO as INUNDACION } from '../inundacion/figuras.mjs';
 import { RETRATO as SORTIJA } from '../sortija/figuras.mjs';
 import { RETRATO as SAPO } from '../sapo/figuras.mjs';
 import { reina } from '../reina/figuras.mjs';
@@ -100,6 +101,7 @@ await generar({
       tortillas: () => sculpt(62, 66, TORTILLAS(), { ground: 62, cx: 22 }),
       galletitas: () => sculpt(62, 66, GALLETITAS(), { ground: 62, cx: 22 }),
       milonga: () => sculpt(62, 66, MILONGA(), { ground: 62, cx: 28 }),
+      inundacion: () => sculpt(62, 66, INUNDACION(), { ground: 62, cx: 28 }),
       sortija: () => sculpt(88, 80, SORTIJA(), { ground: 74, cx: 38 }),
       sapo: () => sculpt(66, 52, SAPO(), { ground: 44, cx: 33, tilt: 0.16 }),
       rulemanes: () => sculpt(66, 66, RULEMANES(), { ground: 56, cx: 28 }),

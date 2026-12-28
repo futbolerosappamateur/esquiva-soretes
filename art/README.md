@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 326 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 346 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas y Parque Patricios, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios y Nueva Pompeya, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -82,6 +82,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `constitucion.mjs` | Las de Constitución: la estación al mar, la bailanta, la pensión, los colectivos, el mercado, el vagón y los negocios de paso |
 | `barracas.mjs` | Las de Barracas: la fábrica de galletitas, el viaducto, la iglesia, los leones, el pasaje pintado, las flores, el candombe, los talleres y los negocios |
 | `patricios.mjs` | Las de Parque Patricios: el taller de globos, la escuela, el museo de bichos, los juguetes, los robots, el gimnasio, las casitas, el salón y los negocios |
+| `pompeya.mjs` | Las de Nueva Pompeya: el puente, el campanario, el corralón, la fábrica de lápices, la casa en pilotes, el aljibe, el conservatorio y los negocios |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -295,6 +296,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `constitucion.mjs` | Las 6 que sólo andan por Constitución |
 | `barracas.mjs` | Las 6 que sólo andan por Barracas |
 | `patricios.mjs` | Las 6 que sólo andan por Parque Patricios |
+| `pompeya.mjs` | Las 6 que sólo andan por Nueva Pompeya |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -565,6 +567,12 @@ Los pasajeros son los vecinos de siempre. Se ve con `?prueba=tortillas`.
 `npm run galletitas` (con `--rapido`, un borrador) modela con `scripts/galletitas` lo de ese nivel, en
 `public/assets/galletitas`: la fábrica con sus pasarelas, las cintas, el camión, quien trabaja, las latas y la paloma. Los pisos y las
 escaleras están donde los usa `src/scenes/GalletitasScene.ts`. Se ve con `?prueba=galletitas`.
+
+### Se viene el agua
+
+`npm run inundacion` (con `--rapido`, un borrador) modela con `scripts/inundacion` lo de ese nivel, en
+`public/assets/inundacion`: el corte de la calle con el río, los caños secos y con agua, quien juega con su piloto, la plomera y
+el sorete que tapa. La grilla está donde la usa `src/scenes/InundacionScene.ts`. Se ve con `?prueba=inundacion`.
 
 ### La milonga a oscuras
 
