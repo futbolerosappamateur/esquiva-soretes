@@ -83,6 +83,8 @@ export const SCENES = {
   INUNDACION: 'Inundacion',
   /** Prueba de la guerra de espuma (?prueba=espuma). */
   ESPUMA: 'Espuma',
+  /** Prueba del minigolf (?prueba=minigolf). */
+  MINIGOLF: 'Minigolf',
   /** Prueba de la carrera de sortija (?prueba=sortija). */
   SORTIJA: 'Sortija',
   /** Prueba del juego del sapo (?prueba=sapo). */

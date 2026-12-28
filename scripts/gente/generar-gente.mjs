@@ -28,9 +28,10 @@ import { BARRACAS } from './barracas.mjs';
 import { PATRICIOS } from './patricios.mjs';
 import { POMPEYA } from './pompeya.mjs';
 import { BOEDO } from './boedo.mjs';
+import { CHACABUCO } from './chacabuco.mjs';
 
 /** Los de todos los barrios y los que sólo andan por el suyo. */
-const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO, ...BALVANERA, ...CRISTOBAL, ...CONSTITUCION, ...BARRACAS, ...PATRICIOS, ...POMPEYA, ...BOEDO };
+const GENTE = { ...COMUNES, ...BOCA, ...PALERMO, ...LUGANO, ...BELGRANO, ...NICOLAS, ...RECOLETA, ...MATADEROS, ...MADERO, ...RETIRO, ...BALVANERA, ...CRISTOBAL, ...CONSTITUCION, ...BARRACAS, ...PATRICIOS, ...POMPEYA, ...BOEDO, ...CHACABUCO };
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;

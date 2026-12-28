@@ -874,6 +874,44 @@ const BOEDO: BarrioDef = {
   ],
 };
 
+const PARQUE_CHACABUCO: BarrioDef = {
+  id: 'parque-chacabuco',
+  name: 'PARQUE CHACABUCO',
+  geoName: 'Parque Chacabuco',
+  comuna: 7,
+  theme: 'parque-chacabuco',
+  traits: { crowd: 0.95, pigeons: 1.4, brokenSidewalk: 0.22, background: { walker: 3.4, lady: 1, tourist: 0.7 } },
+  levels: [
+    {
+      id: 'parque-chacabuco-1',
+      number: 1,
+      name: 'UN DÍA DE PARQUE',
+      environment: 'day',
+      blocks: route('AV. ASAMBLEA', ['RIGLOS', 'AV. JOSÉ MARÍA MORENO', 'BEAUCHEF', 'VIEL', 'DOBLAS', 'SENILLOSA']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'parque-chacabuco-2',
+      number: 2,
+      name: 'ABAJO DE LA AUTOPISTA',
+      environment: 'night',
+      blocks: route('AV. DIRECTORIO', ['PUAN', 'HORTIGUERA', 'EMILIO MITRE', 'CACHIMAYO', 'DEL BARCO CENTENERA', 'THOMPSON']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'parque-chacabuco-3',
+      number: 3,
+      name: 'PICNIC DE OTOÑO',
+      environment: 'autumn',
+      blocks: route('BEAUCHEF', ['AV. ASAMBLEA', 'SALAS', 'ESTRADA', 'TEJEDOR', 'ZUVIRÍA', 'AV. DIRECTORIO']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 /** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
 const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
   id,
@@ -911,7 +949,7 @@ export const BARRIOS: BarrioDef[] = [
   PARQUE_PATRICIOS,
   NUEVA_POMPEYA,
   BOEDO,
-  soon('parque-chacabuco', 'PARQUE CHACABUCO', 'Parque Chacabuco', 7),
+  PARQUE_CHACABUCO,
   soon('caballito', 'CABALLITO', 'Caballito', 6),
   soon('almagro', 'ALMAGRO', 'Almagro', 5),
   soon('villa-crespo', 'VILLA CRESPO', 'Villa Crespo', 15),

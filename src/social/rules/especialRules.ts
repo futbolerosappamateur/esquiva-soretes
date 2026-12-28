@@ -4,6 +4,7 @@ import { BUTTONS, MANIQUIES, MAX_COINS as MANIQUIES_COINS, MAX_DRESS, MIN_TIME a
 import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN, PEOPLE, TORTILLAS } from '../../tortillas/tortillasTuning';
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
+import { GOLF, MAX_COINS as GOLF_COINS, MAX_HOLE_POINTS, MIN_TIME as GOLF_MIN } from '../../minigolf/minigolfTuning';
 import { ESPUMA, MAX_COINS as ESPUMA_COINS, MAX_WAVE_POINTS, MIN_TIME as ESPUMA_MIN } from '../../espuma/espumaTuning';
 import { INUNDACION, MAX_COINS as INUNDACION_COINS, MAX_RAIN_POINTS, MIN_TIME as INUNDACION_MIN } from '../../inundacion/inundacionTuning';
 import { FRAGILES, MAX_COINS as MUDANZA_COINS, MIN_TIME as MUDANZA_MIN, MUDANZA, TOTAL as MUDANZA_TOTAL } from '../../mudanza/mudanzaTuning';
@@ -240,6 +241,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: MILONGA_COINS,
     minTimeMs: Math.floor(MILONGA_MIN * 1000) - 100,
+  }),
+  minigolf: () => ({
+    // Los nueve hoyos de un golpe y con todas las vidas.
+    basePoints: GOLF.score.win + MAX_HOLE_POINTS + GOLF.lives * GOLF.score.life,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: GOLF_COINS,
+    minTimeMs: Math.floor(GOLF_MIN * 1000) - 100,
   }),
   espuma: () => ({
     // Todos los soretes y las carrozas, sin una salpicadura y con todas las vidas.

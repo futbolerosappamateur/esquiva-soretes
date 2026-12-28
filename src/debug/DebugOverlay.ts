@@ -39,6 +39,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=senales    los cambios de vía de Retiro (en desarrollo o con ?debug)
  *   ?prueba=maniquies  los maniquíes de la galería del Once (en desarrollo o con ?debug)
  *   ?prueba=tortillas  las tortillas a la parrilla de Constitución (en desarrollo o con ?debug)
+ *   ?prueba=minigolf   el minigolf de Parque Chacabuco (en desarrollo o con ?debug)
  *   ?prueba=espuma     la guerra de espuma de Boedo (en desarrollo o con ?debug)
  *   ?prueba=inundacion los caños de Nueva Pompeya (en desarrollo o con ?debug)
  *   ?prueba=milonga    la milonga a oscuras de Parque Patricios (en desarrollo o con ?debug)

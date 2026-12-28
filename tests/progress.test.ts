@@ -253,13 +253,22 @@ describe('Migración del guardado', () => {
     expect(isBarrioUnlocked(s, 'boedo')).toBe(true);
   });
 
-  it('la campaña tiene San Telmo, Monserrat, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya y Boedo jugables con 3 niveles de 5 cuadras', () => {
+  it('después de Boedo viene Parque Chacabuco', () => {
+    const s = createDefaultSave();
     for (const id of ['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera', 'san-cristobal', 'constitucion', 'barracas', 'parque-patricios', 'nueva-pompeya', 'boedo']) {
+      expect(isBarrioUnlocked(s, 'parque-chacabuco')).toBe(false);
+      for (let i = 0; i < 3; i++) applyLevelResult(s, { barrioId: id, levelIndex: i }, { score: 1000, stars: 1 });
+    }
+    expect(isBarrioUnlocked(s, 'parque-chacabuco')).toBe(true);
+  });
+
+  it('la campaña tiene San Telmo, Monserrat, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo y Parque Chacabuco jugables con 3 niveles de 5 cuadras', () => {
+    for (const id of ['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera', 'san-cristobal', 'constitucion', 'barracas', 'parque-patricios', 'nueva-pompeya', 'boedo', 'parque-chacabuco']) {
       const b = getBarrio(id)!;
       expect(b.levels).toHaveLength(3);
       for (const l of b.levels) expect(l.blocks).toHaveLength(5);
     }
-    expect(BARRIOS.filter((b) => b.levels.length > 0).map((b) => b.id)).toEqual(['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera', 'san-cristobal', 'constitucion', 'barracas', 'parque-patricios', 'nueva-pompeya', 'boedo']);
+    expect(BARRIOS.filter((b) => b.levels.length > 0).map((b) => b.id)).toEqual(['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera', 'san-cristobal', 'constitucion', 'barracas', 'parque-patricios', 'nueva-pompeya', 'boedo', 'parque-chacabuco']);
   });
 });
 
