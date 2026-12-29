@@ -874,6 +874,44 @@ const BOEDO: BarrioDef = {
   ],
 };
 
+const ALMAGRO: BarrioDef = {
+  id: 'almagro',
+  name: 'ALMAGRO',
+  geoName: 'Almagro',
+  comuna: 5,
+  theme: 'almagro',
+  traits: { crowd: 1.15, pigeons: 1.5, brokenSidewalk: 0.22, background: { walker: 3.2, lady: 1.1, tourist: 0.7 } },
+  levels: [
+    {
+      id: 'almagro-1',
+      number: 1,
+      name: 'LA VACA EN LA PUERTA',
+      environment: 'day',
+      blocks: route('AV. CORRIENTES', ['YATAY', 'PRINGLES', 'EST. DE PALESTINA', 'GASCÓN', 'ACUÑA DE FIGUEROA', 'AV. MEDRANO']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'almagro-2',
+      number: 2,
+      name: 'NOCHE DE TEATRITO',
+      environment: 'night',
+      blocks: route('GUARDIA VIEJA', ['AV. MEDRANO', 'SALGUERO', 'BULNES', 'MARIO BRAVO', 'BILLINGHURST', 'S. DE BUSTAMANTE']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'almagro-3',
+      number: 3,
+      name: 'PELOTA CONTRA LA PARED',
+      environment: 'autumn',
+      blocks: route('DON BOSCO', ['TREINTA Y TRES', 'QUINTINO BOCAYUVA', 'YAPEYÚ', 'AV. CASTRO BARROS', 'COLOMBRES', 'BOEDO']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const CABALLITO: BarrioDef = {
   id: 'caballito',
   name: 'CABALLITO',
@@ -993,7 +1031,7 @@ export const BARRIOS: BarrioDef[] = [
   BOEDO,
   PARQUE_CHACABUCO,
   CABALLITO,
-  soon('almagro', 'ALMAGRO', 'Almagro', 5),
+  ALMAGRO,
   soon('villa-crespo', 'VILLA CRESPO', 'Villa Crespo', 15),
   soon('colegiales', 'COLEGIALES', 'Colegiales', 13),
   soon('nunez', 'NÚÑEZ', 'Nuñez', 13),

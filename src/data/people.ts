@@ -54,6 +54,7 @@ export const LOCAL_WALKERS = {
   'parque-patricios': ['aeronauta', 'inventora', 'boxeadora', 'maestro', 'milonguero', 'patinadora'],
   'nueva-pompeya': ['farolera', 'lechero', 'jilguera', 'marionetista', 'plomera', 'caramelero'],
   boedo: ['murguero', 'escritora', 'escultora', 'locutor', 'fotografo', 'billarista'],
+  almagro: ['paletera', 'tambera', 'trapecista', 'trompista', 'almohadonera', 'actor'],
   caballito: ['tranviaria', 'filatelista', 'frutera', 'relojera', 'violinista', 'gatero'],
   'parque-chacabuco': ['jardinera', 'nadador', 'tenista', 'golfista', 'guardaparque', 'picniquera'],
 } as const;
