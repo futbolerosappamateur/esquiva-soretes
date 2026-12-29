@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -292,8 +292,17 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! HOY ES EL TORNEO DE MINIGOLF Y LA CANCHA AMANECIÓ LLENA DE SORETES. ¿TENÉS BUEN PULSO? ¡TE GUARDÉ EL PALO DE LA SUERTE!',
   },
   {
+    id: 'tranvia',
+    barrioId: 'caballito',
+    scene: SCENES.TRANVIA,
+    name: 'EL TRANVÍA DEL BARRIO',
+    art: 'tranvia',
+    caller: 'LA DEL TRANVÍA',
+    call: '¡TILÍN, TILÍN! HOY SALE EL TRANVÍA VIEJO Y ME QUEDÉ SIN QUIEN LO MANEJE. ¿TE ANIMÁS? ¡OJO CON LOS SORETES EN LOS RIELES!',
+  },
+  {
     id: 'reina',
-    barrioId: 'parque-chacabuco',
+    barrioId: 'caballito',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

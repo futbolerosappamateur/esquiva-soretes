@@ -152,6 +152,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'maniquies' && testing) return [SCENES.MANIQUIES];
     // ?prueba=tortillas: a atender el puesto de la estación (ídem).
     if (debugFlags.test === 'tortillas' && testing) return [SCENES.TORTILLAS];
+    // ?prueba=tranvia: a la cabina (ídem).
+    if (debugFlags.test === 'tranvia' && testing) return [SCENES.TRANVIA];
     // ?prueba=minigolf: al hoyo (ídem).
     if (debugFlags.test === 'minigolf' && testing) return [SCENES.MINIGOLF];
     // ?prueba=espuma: a llenarlos de espuma (ídem).
