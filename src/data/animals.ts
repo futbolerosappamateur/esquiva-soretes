@@ -334,6 +334,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.35,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 1.8, gato: 2 },
   },
+  // Los gatos de los talleres, que duermen arriba de los capós.
+  'villa-crespo': {
+    per1000: { gato: 2.8, paloma: 2.4, perro: 1.8, gorrion: 1.6, rata: 0.8, lagartija: 0.4 },
+    chaseChance: 0.35,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 3 },
+  },
   // Las palomas del frontón, y los perros que van atrás de la pelota.
   almagro: {
     per1000: { paloma: 2.8, perro: 2.4, gato: 1.8, gorrion: 1.6, rata: 0.6, lagartija: 0.4 },

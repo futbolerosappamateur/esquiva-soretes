@@ -1,6 +1,10 @@
 // Letras para modelar: el texto se dibuja con la tipografía del juego (Geologica, licencia OFL)
 // y se convierte en una forma como las de formas.mjs (a qué distancia está el borde).
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { within } from './formas.mjs';
 
@@ -86,14 +90,31 @@ export function readField(f, x, y) {
   return (f.d[i] * (1 - u) + f.d[i + 1] * u) * (1 - v) + (f.d[i + f.w] * (1 - u) + f.d[i + f.w + 1] * u) * v;
 }
 
+/** Las máscaras ya dibujadas, en la carpeta temporal: abrir Python por cada cartel tarda, y son cientos. */
+const CACHE = path.join(os.tmpdir(), 'esquiva-letras');
+let base = null;
+function mask(text) {
+  base ??= createHash('sha1').update(PY).update(`${CAP} ${PAD}`).update(fs.readFileSync(FONT)).digest('hex');
+  const file = path.join(CACHE, `${createHash('sha1').update(base).update(text).digest('hex')}.bin`);
+  if (fs.existsSync(file)) return fs.readFileSync(file);
+  const run = spawnSync('python', ['-c', PY, FONT, String(CAP), String(PAD), text], { maxBuffer: 1 << 28 });
+  if (run.status !== 0) throw new Error(`No se pudieron dibujar las letras (¿está Python con Pillow?): ${run.stderr}`);
+  // Entera o nada: puede haber otros procesos dibujando a la vez.
+  fs.mkdirSync(CACHE, { recursive: true });
+  fs.writeFileSync(`${file}.${process.pid}`, run.stdout);
+  try {
+    fs.renameSync(`${file}.${process.pid}`, file);
+  } catch {
+    fs.rmSync(`${file}.${process.pid}`, { force: true });
+  }
+  return run.stdout;
+}
+
 const texts = new Map();
 function textField(text) {
   if (!texts.has(text)) {
-    const run = spawnSync('python', ['-c', PY, FONT, String(CAP), String(PAD), text], { maxBuffer: 1 << 28 });
-    if (run.status !== 0) throw new Error(`No se pudieron dibujar las letras (¿está Python con Pillow?): ${run.stderr}`);
-    const w = run.stdout.readUInt32LE(0);
-    const h = run.stdout.readUInt32LE(4);
-    texts.set(text, field(w, h, run.stdout.subarray(8)));
+    const raw = mask(text);
+    texts.set(text, field(raw.readUInt32LE(0), raw.readUInt32LE(4), raw.subarray(8)));
   }
   return texts.get(text);
 }

@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -292,6 +292,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! HOY ES EL TORNEO DE MINIGOLF Y LA CANCHA AMANECIÓ LLENA DE SORETES. ¿TENÉS BUEN PULSO? ¡TE GUARDÉ EL PALO DE LA SUERTE!',
   },
   {
+    id: 'atasco',
+    barrioId: 'villa-crespo',
+    scene: SCENES.ATASCO,
+    name: 'ATASCO EN WARNES',
+    art: 'atasco',
+    caller: 'LA DE LA GRÚA',
+    call: '¡TENGO QUE LEVANTAR UN SORETE GIGANTE Y ESTOY ENCERRADA EN WARNES! ¿ME CORRÉS LOS AUTOS PARA QUE PUEDA SALIR? ¡OJO CON LAS PALOMAS!',
+  },
+  {
     id: 'fronton',
     barrioId: 'almagro',
     scene: SCENES.FRONTON,
@@ -311,7 +320,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'almagro',
+    barrioId: 'villa-crespo',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',
