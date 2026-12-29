@@ -93,6 +93,8 @@ export const SCENES = {
   PULGAS: 'Pulgas',
   /** Prueba de la pesca con imán (?prueba=iman). */
   IMAN: 'Iman',
+  /** Prueba del árbol de las pelotas (?prueba=pelotas). */
+  PELOTAS: 'Pelotas',
   /** Prueba del tranvía (?prueba=tranvia). */
   TRANVIA: 'Tranvia',
   /** Prueba de la carrera de sortija (?prueba=sortija). */

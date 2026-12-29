@@ -51,7 +51,7 @@ export interface AnimDef {
  *  - 'especiales': cómo se presentan los niveles especiales (el mapa, el barrio y la llamada).
  *  - 'people-…':  los vecinos que sólo andan por ese barrio (ver localPeople).
  */
-export const ART_GROUPS = ['menu', 'portraits', 'people', 'level', 'especiales', 'people-la-boca', 'people-palermo', 'people-villa-lugano', 'people-belgrano', 'people-san-nicolas', 'people-recoleta', 'people-mataderos', 'people-puerto-madero', 'people-retiro', 'people-balvanera', 'people-san-cristobal', 'people-constitucion', 'people-barracas', 'people-parque-patricios', 'people-nueva-pompeya', 'people-boedo', 'people-parque-chacabuco', 'people-caballito', 'people-almagro', 'people-villa-crespo', 'people-colegiales', 'people-nunez'] as const;
+export const ART_GROUPS = ['menu', 'portraits', 'people', 'level', 'especiales', 'people-la-boca', 'people-palermo', 'people-villa-lugano', 'people-belgrano', 'people-san-nicolas', 'people-recoleta', 'people-mataderos', 'people-puerto-madero', 'people-retiro', 'people-balvanera', 'people-san-cristobal', 'people-constitucion', 'people-barracas', 'people-parque-patricios', 'people-nueva-pompeya', 'people-boedo', 'people-parque-chacabuco', 'people-caballito', 'people-almagro', 'people-villa-crespo', 'people-colegiales', 'people-nunez', 'people-saavedra'] as const;
 export type ArtGroup = (typeof ART_GROUPS)[number];
 
 /** El grupo de los vecinos propios de un barrio (ninguno, si no tiene). */

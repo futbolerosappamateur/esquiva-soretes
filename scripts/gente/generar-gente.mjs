@@ -34,10 +34,11 @@ import { ALMAGRO } from './almagro.mjs';
 import { CRESPO } from './crespo.mjs';
 import { COLEGIALES } from './colegiales.mjs';
 import { NUNEZ } from './nunez.mjs';
+import { SAAVEDRA } from './saavedra.mjs';
 import { juntar } from '../plastilina/juntar.mjs';
 
 /** Los de todos los barrios y los que sólo andan por el suyo. */
-const GENTE = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ);
+const GENTE = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA);
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;
