@@ -237,7 +237,7 @@ export const TRAFFIC_TUNING = {
     busy: { factor: 1.75, duration: [4, 10] as [number, number] },
   },
   /** Cantidad de autos por barrio (multiplica baseRate; también la ambientación: de noche, menos). Los que no están, 1. */
-  barrio: { versalles: 0.75, 'san-telmo': 1, monserrat: 1.35, 'la-boca': 0.9, palermo: 1.15, 'villa-lugano': 0.85, belgrano: 1.1, 'san-nicolas': 1.35, recoleta: 1.15, mataderos: 0.9, 'puerto-madero': 1.05, retiro: 1.3, balvanera: 1.3, 'san-cristobal': 1.1, constitucion: 1.35, barracas: 1.15, 'parque-patricios': 1.05, 'nueva-pompeya': 1.15, boedo: 1.15, 'parque-chacabuco': 1.1, caballito: 1.2 } as Record<string, number>,
+  barrio: { versalles: 0.75, 'san-telmo': 1, monserrat: 1.35, 'la-boca': 0.9, palermo: 1.15, 'villa-lugano': 0.85, belgrano: 1.1, 'san-nicolas': 1.35, recoleta: 1.15, mataderos: 0.9, 'puerto-madero': 1.05, retiro: 1.3, balvanera: 1.3, 'san-cristobal': 1.1, constitucion: 1.35, barracas: 1.15, 'parque-patricios': 1.05, 'nueva-pompeya': 1.15, boedo: 1.15, 'parque-chacabuco': 1.1, caballito: 1.2, almagro: 1.2 } as Record<string, number>,
   /** Modelos distintos por nivel (se bajan sólo esos): los animados casi siempre están. */
   modelsPerLevel: 14,
   animatedPerLevel: 5,

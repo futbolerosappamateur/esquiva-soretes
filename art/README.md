@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 406 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 426 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco y Caballito, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito y Almagro, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -86,6 +86,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `boedo.mjs` | Las de Boedo: el taller de la murga, el radioteatro, los billares, la biblioteca, la fábrica de bombos, el cotillón, los cafés y los demás negocios |
 | `chacabuco.mjs` | Las de Parque Chacabuco: la canchita bajo la autopista, el natatorio, la fuente del pato, el palomar, la casa del árbol, el merendero y los negocios para una tarde al sol |
 | `caballito.mjs` | Las de Caballito: la cochera del tranvía, el mercado, el puente del trencito, los puestos del parque, la casa de los gatos y los negocios de colección |
+| `almagro.mjs` | Las de Almagro: el frontón, el tambo, el teatrito, la escuela de circo, las casas del abanico y las mariposas, y los negocios de cosas lindas |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -303,6 +304,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `boedo.mjs` | Las 6 que sólo andan por Boedo |
 | `chacabuco.mjs` | Las 6 que sólo andan por Parque Chacabuco |
 | `caballito.mjs` | Las 6 que sólo andan por Caballito |
+| `almagro.mjs` | Las 6 que sólo andan por Almagro |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -573,6 +575,12 @@ Los pasajeros son los vecinos de siempre. Se ve con `?prueba=tortillas`.
 `npm run galletitas` (con `--rapido`, un borrador) modela con `scripts/galletitas` lo de ese nivel, en
 `public/assets/galletitas`: la fábrica con sus pasarelas, las cintas, el camión, quien trabaja, las latas y la paloma. Los pisos y las
 escaleras están donde los usa `src/scenes/GalletitasScene.ts`. Se ve con `?prueba=galletitas`.
+
+### El frontón
+
+`npm run fronton` (con `--rapido`, un borrador) modela con `scripts/fronton` lo de ese nivel, en
+`public/assets/fronton`: la cancha entera, quien juega con su paleta, la pelota con su estela y los soretes pegados, frescos
+y secos. La paloma es la del barrio. Se ve con `?prueba=fronton`.
 
 ### El tranvía del barrio
 

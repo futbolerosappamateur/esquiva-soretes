@@ -85,6 +85,8 @@ export const SCENES = {
   ESPUMA: 'Espuma',
   /** Prueba del minigolf (?prueba=minigolf). */
   MINIGOLF: 'Minigolf',
+  /** Prueba del frontón (?prueba=fronton). */
+  FRONTON: 'Fronton',
   /** Prueba del tranvía (?prueba=tranvia). */
   TRANVIA: 'Tranvia',
   /** Prueba de la carrera de sortija (?prueba=sortija). */
