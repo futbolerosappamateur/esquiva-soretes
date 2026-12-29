@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 466 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 486 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo y Colegiales, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales y Núñez, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -89,6 +89,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `almagro.mjs` | Las de Almagro: el frontón, el tambo, el teatrito, la escuela de circo, las casas del abanico y las mariposas, y los negocios de cosas lindas |
 | `crespo.mjs` | Las de Villa Crespo: el taller, la campera gigante, el piano con claveles, la nube, el cohete, el elefante y los negocios |
 | `colegiales.mjs` | Las de Colegiales: el mercado de pulgas, el estudio de cine, los silos, la cámara, la tetera, el dinosaurio, el pulpo, los cubos y los negocios de cosas viejas |
+| `nunez.mjs` | Las de Núñez: el club de remo, el parlante gigante, el sumergible, la pecera, el cangrejo, la ola, el robot, el caracol y los negocios de agua y de música |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -311,6 +312,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `almagro.mjs` | Las 6 que sólo andan por Almagro |
 | `crespo.mjs` | Las 6 que sólo andan por Villa Crespo |
 | `colegiales.mjs` | Las 6 que sólo andan por Colegiales |
+| `nunez.mjs` | Las 6 que sólo andan por Núñez |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -593,6 +595,11 @@ venga siempre del mismo lado), la avenida y el sorete gigante. Se ve con `?prueb
 `npm run pulgas` (con `--rapido`, un borrador) modela con `scripts/pulgas` lo de ese nivel, en
 `public/assets/pulgas`: el puesto con su toldo, los catorce cachivaches en cuatro colores, la pulga, la mano y el sorete.
 Se ve con `?prueba=pulgas`.
+
+### La pesca con imán
+
+`npm run iman` (con `--rapido`, un borrador) modela con `scripts/iman` lo de ese nivel, en `public/assets/iman`: la costa
+con el muelle, el agua que se repite, el lecho, el imán, la chatarra, los peces y la del imán. Se ve con `?prueba=iman`.
 
 ### El frontón
 

@@ -33,6 +33,7 @@ import { RETRATO as ESPUMA } from '../espuma/figuras.mjs';
 import { RETRATO as MINIGOLF } from '../minigolf/figuras.mjs';
 import { RETRATO as ATASCO } from '../atasco/figuras.mjs';
 import { RETRATO as PULGAS } from '../pulgas/figuras.mjs';
+import { RETRATO as IMAN } from '../iman/figuras.mjs';
 import { RETRATO as FRONTON } from '../fronton/figuras.mjs';
 import { RETRATO as TRANVIA } from '../tranvia/figuras.mjs';
 import { RETRATO as SORTIJA } from '../sortija/figuras.mjs';
@@ -112,6 +113,7 @@ await generar({
       minigolf: () => sculpt(62, 66, MINIGOLF(), { ground: 62, cx: 28 }),
       atasco: () => sculpt(62, 66, ATASCO(), { ground: 62, cx: 26 }),
       pulgas: () => sculpt(62, 66, PULGAS(), { ground: 62, cx: 26 }),
+      iman: () => sculpt(62, 66, IMAN(), { ground: 62, cx: 26 }),
       fronton: () => sculpt(62, 66, FRONTON(), { ground: 62, cx: 24 }),
       tranvia: () => sculpt(62, 66, TRANVIA(), { ground: 62, cx: 26 }),
       sortija: () => sculpt(88, 80, SORTIJA(), { ground: 74, cx: 38 }),
