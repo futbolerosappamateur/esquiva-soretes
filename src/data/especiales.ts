@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -292,6 +292,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! HOY ES EL TORNEO DE MINIGOLF Y LA CANCHA AMANECIÓ LLENA DE SORETES. ¿TENÉS BUEN PULSO? ¡TE GUARDÉ EL PALO DE LA SUERTE!',
   },
   {
+    id: 'pulgas',
+    barrioId: 'colegiales',
+    scene: SCENES.PULGAS,
+    name: 'EL MERCADO DE PULGAS',
+    art: 'pulgas',
+    caller: 'LA DEL MERCADO',
+    call: '¡HOY VIENE MEDIO BARRIO Y TENGO TODO REVUELTO! ¿ME AYUDÁS A ENCONTRAR LO QUE PIDEN? ¡OJO, QUE EN EL MERCADO DE PULGAS HAY PULGAS EN SERIO!',
+  },
+  {
     id: 'atasco',
     barrioId: 'villa-crespo',
     scene: SCENES.ATASCO,
@@ -320,7 +329,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'villa-crespo',
+    barrioId: 'colegiales',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

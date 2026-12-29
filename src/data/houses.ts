@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica', 'paredon-palmeras', 'paredon-olas', 'paredon-azulejos', 'paredon-tambores', 'paredon-galletitas', 'paredon-deposito', 'paredon-globos', 'paredon-pasos', 'paredon-parque', 'paredon-pajaros', 'paredon-farol', 'paredon-corralon', 'paredon-murga', 'paredon-libros', 'paredon-ensayo', 'paredon-hornero', 'paredon-picnic', 'paredon-vivero', 'paredon-tranvia', 'paredon-calesita', 'paredon-yedra', 'paredon-vaca', 'paredon-paleta', 'paredon-jazmin', 'paredon-autos', 'paredon-clavel', 'paredon-glicina'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica', 'paredon-palmeras', 'paredon-olas', 'paredon-azulejos', 'paredon-tambores', 'paredon-galletitas', 'paredon-deposito', 'paredon-globos', 'paredon-pasos', 'paredon-parque', 'paredon-pajaros', 'paredon-farol', 'paredon-corralon', 'paredon-murga', 'paredon-libros', 'paredon-ensayo', 'paredon-hornero', 'paredon-picnic', 'paredon-vivero', 'paredon-tranvia', 'paredon-calesita', 'paredon-yedra', 'paredon-vaca', 'paredon-paleta', 'paredon-jazmin', 'paredon-autos', 'paredon-clavel', 'paredon-glicina', 'paredon-cinta', 'paredon-pulga', 'paredon-flores'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -258,6 +258,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-murga', 'paredon-libros'],
     billboardWall: 'paredon-ensayo',
     postcard: ['radioteatro', 'taller-murga', 'casa-libro', 'fabrica-bombos'],
+  },
+  // El mercado de pulgas, el estudio de cine y las casas con dinosaurio, pulpo y pico de tetera.
+  colegiales: {
+    start: ['esquina-budines', 'esquina-cafe'],
+    end: ['esquina-limonada', 'esquina-bodegon'],
+    homes: ['mercado-pulgas', 'casa-tetera', 'estudio-cine', 'casa-dinosaurio', 'silos-loft', 'casa-pulpo', 'casa-camara', 'casa-cubos'],
+    shops: ['lamparas', 'sillas', 'tocadiscos', 'patitos', 'mamushkas', 'terraqueos', 'lupas'],
+    shopRatio: 1,
+    walls: ['paredon-cinta', 'paredon-pulga'],
+    billboardWall: 'paredon-flores',
+    postcard: ['casa-dinosaurio', 'mercado-pulgas', 'casa-tetera', 'casa-pulpo'],
   },
   // El taller, las camperas, los claveles y el cohete.
   'villa-crespo': {

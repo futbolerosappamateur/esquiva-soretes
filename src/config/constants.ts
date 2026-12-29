@@ -89,6 +89,8 @@ export const SCENES = {
   FRONTON: 'Fronton',
   /** Prueba del atasco (?prueba=atasco). */
   ATASCO: 'Atasco',
+  /** Prueba del mercado de pulgas (?prueba=pulgas). */
+  PULGAS: 'Pulgas',
   /** Prueba del tranvía (?prueba=tranvia). */
   TRANVIA: 'Tranvia',
   /** Prueba de la carrera de sortija (?prueba=sortija). */

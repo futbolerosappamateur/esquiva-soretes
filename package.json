@@ -50,6 +50,7 @@
     "maniquies": "node scripts/maniquies/generar-maniquies.mjs",
     "minigolf": "node scripts/minigolf/generar-minigolf.mjs",
     "atasco": "node scripts/atasco/generar-atasco.mjs",
+    "pulgas": "node scripts/pulgas/generar-pulgas.mjs",
     "fronton": "node scripts/fronton/generar-fronton.mjs",
     "tranvia": "node scripts/tranvia/generar-tranvia.mjs",
     "espuma": "node scripts/espuma/generar-espuma.mjs",
