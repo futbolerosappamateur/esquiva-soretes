@@ -55,6 +55,7 @@ export const LOCAL_WALKERS = {
   'nueva-pompeya': ['farolera', 'lechero', 'jilguera', 'marionetista', 'plomera', 'caramelero'],
   boedo: ['murguero', 'escritora', 'escultora', 'locutor', 'fotografo', 'billarista'],
   'villa-crespo': ['tallerista', 'camperera', 'pianista', 'pepinera', 'yoyoista', 'gruera'],
+  colegiales: ['pulguera', 'camarografo', 'directora', 'patero', 'mamushkera', 'sillero'],
   almagro: ['paletera', 'tambera', 'trapecista', 'trompista', 'almohadonera', 'actor'],
   caballito: ['tranviaria', 'filatelista', 'frutera', 'relojera', 'violinista', 'gatero'],
   'parque-chacabuco': ['jardinera', 'nadador', 'tenista', 'golfista', 'guardaparque', 'picniquera'],

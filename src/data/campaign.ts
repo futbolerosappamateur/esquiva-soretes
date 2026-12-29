@@ -912,6 +912,44 @@ const ALMAGRO: BarrioDef = {
   ],
 };
 
+const COLEGIALES: BarrioDef = {
+  id: 'colegiales',
+  name: 'COLEGIALES',
+  geoName: 'Colegiales',
+  comuna: 13,
+  theme: 'colegiales',
+  traits: { crowd: 1.05, pigeons: 1.1, brokenSidewalk: 0.3, background: { walker: 3, lady: 1.3, tourist: 1 } },
+  levels: [
+    {
+      id: 'colegiales-1',
+      number: 1,
+      name: 'COSAS DE OTRA ÉPOCA',
+      environment: 'day',
+      blocks: route('TEODORO GARCÍA', ['AV. ÁLVAREZ THOMAS', 'DELGADO', 'MARTÍNEZ', 'CONDE', 'FREIRE', 'ZAPIOLA']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'colegiales-2',
+      number: 2,
+      name: 'LUCES, CÁMARA, ¡PUAJ!',
+      environment: 'night',
+      blocks: route('CONDE', ['AV. FEDERICO LACROZE', 'OLLEROS', 'MAURE', 'JORGE NEWBERY', 'MATIENZO', 'SANTOS DUMONT']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'colegiales-3',
+      number: 3,
+      name: 'OTOÑO DE ADOQUINES',
+      environment: 'autumn',
+      blocks: route('ZAPIOLA', ['VIRREY LORETO', 'ZABALA', 'CÉSPEDES', 'PALPA', 'TEODORO GARCÍA', 'AV. FEDERICO LACROZE']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1077,7 +1115,7 @@ export const BARRIOS: BarrioDef[] = [
   CABALLITO,
   ALMAGRO,
   VILLA_CRESPO,
-  soon('colegiales', 'COLEGIALES', 'Colegiales', 13),
+  COLEGIALES,
   soon('nunez', 'NÚÑEZ', 'Nuñez', 13),
   soon('saavedra', 'SAAVEDRA', 'Saavedra', 12),
   soon('coghlan', 'COGHLAN', 'Coghlan', 12),

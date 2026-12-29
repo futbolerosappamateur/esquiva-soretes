@@ -111,6 +111,8 @@ export class TouchControls {
       touchState.queuePause();
       return;
     }
+    // Sólo la pausa: lo demás lo toca el nivel, y acá no tiene que contar como joystick ni como salto.
+    if (this.stick === 'pausa') return;
     const sx = pt.x - SPECIAL_POS.x;
     const sy = pt.y - SPECIAL_POS.y;
     if (this.hasSpecial && sx * sx + sy * sy < (SPECIAL_RADIUS + 4) * (SPECIAL_RADIUS + 4)) {

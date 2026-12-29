@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 446 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 466 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro y Villa Crespo, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo y Colegiales, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -88,6 +88,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `caballito.mjs` | Las de Caballito: la cochera del tranvía, el mercado, el puente del trencito, los puestos del parque, la casa de los gatos y los negocios de colección |
 | `almagro.mjs` | Las de Almagro: el frontón, el tambo, el teatrito, la escuela de circo, las casas del abanico y las mariposas, y los negocios de cosas lindas |
 | `crespo.mjs` | Las de Villa Crespo: el taller, la campera gigante, el piano con claveles, la nube, el cohete, el elefante y los negocios |
+| `colegiales.mjs` | Las de Colegiales: el mercado de pulgas, el estudio de cine, los silos, la cámara, la tetera, el dinosaurio, el pulpo, los cubos y los negocios de cosas viejas |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -309,6 +310,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `caballito.mjs` | Las 6 que sólo andan por Caballito |
 | `almagro.mjs` | Las 6 que sólo andan por Almagro |
 | `crespo.mjs` | Las 6 que sólo andan por Villa Crespo |
+| `colegiales.mjs` | Las 6 que sólo andan por Colegiales |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -585,6 +587,12 @@ escaleras están donde los usa `src/scenes/GalletitasScene.ts`. Se ve con `?prue
 `npm run atasco` (con `--rapido`, un borrador) modela con `scripts/atasco` lo de ese nivel, en
 `public/assets/atasco`: los autos, los camiones y la grúa vistos desde arriba (cada uno acostado y parado, para que la luz
 venga siempre del mismo lado), la avenida y el sorete gigante. Se ve con `?prueba=atasco`.
+
+### El mercado de pulgas
+
+`npm run pulgas` (con `--rapido`, un borrador) modela con `scripts/pulgas` lo de ese nivel, en
+`public/assets/pulgas`: el puesto con su toldo, los catorce cachivaches en cuatro colores, la pulga, la mano y el sorete.
+Se ve con `?prueba=pulgas`.
 
 ### El frontón
 

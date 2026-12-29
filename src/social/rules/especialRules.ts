@@ -4,6 +4,8 @@ import { BUTTONS, MANIQUIES, MAX_COINS as MANIQUIES_COINS, MAX_DRESS, MIN_TIME a
 import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN, PEOPLE, TORTILLAS } from '../../tortillas/tortillasTuning';
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
+import { MAX_POINTS as PULGAS_POINTS } from '../../pulgas/PulgasRun';
+import { MAX_COINS as PULGAS_COINS, MIN_TIME as PULGAS_MIN, PULGAS } from '../../pulgas/pulgasTuning';
 import { ATASCO, BOARDS as ATASCOS, MAX_COINS as ATASCO_COINS, MIN_TIME as ATASCO_MIN } from '../../atasco/atascoTuning';
 import { FRONTON, MAX_COINS as FRONTON_COINS, MIN_TIME as FRONTON_MIN, PIECES } from '../../fronton/frontonTuning';
 import { MAX_COINS as TRAM_COINS, MAX_STOP_POINTS, MIN_TIME as TRAM_MIN, TRAM } from '../../tranvia/tranviaTuning';
@@ -244,6 +246,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: MILONGA_COINS,
     minTimeMs: Math.floor(MILONGA_MIN * 1000) - 100,
+  }),
+  pulgas: () => ({
+    // Todo encontrado al toque y las pulgas que pagan; lo que sobra del turno, aparte.
+    basePoints: PULGAS_POINTS,
+    parMs: PULGAS.time * 1000,
+    pointsPerSecond: PULGAS.score.second,
+    maxCoins: PULGAS_COINS,
+    minTimeMs: Math.floor(PULGAS_MIN * 1000) - 100,
   }),
   atasco: () => ({
     // Los tres atascos, sin una corrida de más; lo que sobra del turno, aparte.
