@@ -4,6 +4,7 @@ import { BUTTONS, MANIQUIES, MAX_COINS as MANIQUIES_COINS, MAX_DRESS, MIN_TIME a
 import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN, PEOPLE, TORTILLAS } from '../../tortillas/tortillasTuning';
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
+import { MAX_COINS as TRAM_COINS, MAX_STOP_POINTS, MIN_TIME as TRAM_MIN, TRAM } from '../../tranvia/tranviaTuning';
 import { GOLF, MAX_COINS as GOLF_COINS, MAX_HOLE_POINTS, MIN_TIME as GOLF_MIN } from '../../minigolf/minigolfTuning';
 import { ESPUMA, MAX_COINS as ESPUMA_COINS, MAX_WAVE_POINTS, MIN_TIME as ESPUMA_MIN } from '../../espuma/espumaTuning';
 import { INUNDACION, MAX_COINS as INUNDACION_COINS, MAX_RAIN_POINTS, MIN_TIME as INUNDACION_MIN } from '../../inundacion/inundacionTuning';
@@ -241,6 +242,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: MILONGA_COINS,
     minTimeMs: Math.floor(MILONGA_MIN * 1000) - 100,
+  }),
+  tranvia: () => ({
+    // Las ocho paradas clavadas y con todas las vidas; lo que sobra del horario, aparte.
+    basePoints: TRAM.score.win + MAX_STOP_POINTS + TRAM.lives * TRAM.score.life,
+    parMs: TRAM.time * 1000,
+    pointsPerSecond: TRAM.score.second,
+    maxCoins: TRAM_COINS,
+    minTimeMs: Math.floor(TRAM_MIN * 1000) - 100,
   }),
   minigolf: () => ({
     // Los nueve hoyos de un golpe y con todas las vidas.

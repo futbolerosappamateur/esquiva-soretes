@@ -874,6 +874,48 @@ const BOEDO: BarrioDef = {
   ],
 };
 
+const CABALLITO: BarrioDef = {
+  id: 'caballito',
+  name: 'CABALLITO',
+  geoName: 'Caballito',
+  comuna: 6,
+  theme: 'caballito',
+  traits: { crowd: 1.1, pigeons: 1.1, brokenSidewalk: 0.2, background: { walker: 3, lady: 1.2, tourist: 0.7 } },
+  levels: [
+    {
+      id: 'caballito-1',
+      number: 1,
+      name: 'JUSTO EN EL MEDIO',
+      environment: 'day',
+      blocks: route('AV. RIVADAVIA', ['ROJAS', 'COLPAYO', 'PARRAL', 'HIDALGO', 'AV. ACOYTE', 'AMBROSETTI']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'caballito-2',
+      number: 2,
+      name: 'GATOS EN LA VENTANA',
+      environment: 'night',
+      // Con esta semilla las casas dejan lugar para las carteleras.
+      seed: 1612,
+      blocks: route('AV. PEDRO GOYENA', ['AV. J. M. MORENO', 'BEAUCHEF', 'VIEL', 'DOBLAS', 'SENILLOSA', 'AV. LA PLATA']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'caballito-3',
+      number: 3,
+      name: 'EL TRANVÍA DE LAS HOJAS',
+      environment: 'autumn',
+      // Con esta semilla las casas dejan lugar para las carteleras.
+      seed: 1623,
+      blocks: route('EMILIO MITRE', ['AV. RIVADAVIA', 'AV. ALBERDI', 'VALLE', 'AV. PEDRO GOYENA', 'JOSÉ BONIFACIO', 'AV. DIRECTORIO']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const PARQUE_CHACABUCO: BarrioDef = {
   id: 'parque-chacabuco',
   name: 'PARQUE CHACABUCO',
@@ -950,7 +992,7 @@ export const BARRIOS: BarrioDef[] = [
   NUEVA_POMPEYA,
   BOEDO,
   PARQUE_CHACABUCO,
-  soon('caballito', 'CABALLITO', 'Caballito', 6),
+  CABALLITO,
   soon('almagro', 'ALMAGRO', 'Almagro', 5),
   soon('villa-crespo', 'VILLA CRESPO', 'Villa Crespo', 15),
   soon('colegiales', 'COLEGIALES', 'Colegiales', 13),

@@ -334,6 +334,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     chaseChance: 0.35,
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 1.8, gato: 2 },
   },
+  // Casas con jardín y muchos gatos en las ventanas.
+  caballito: {
+    per1000: { gato: 2.8, perro: 2, gorrion: 2.2, paloma: 1.6, rata: 0.5, lagartija: 0.6 },
+    chaseChance: 0.36,
+    night: { gorrion: 0, paloma: 0.2, lagartija: 0, rata: 1.6, gato: 3 },
+  },
   // Un parque enorme: perros de paseo, gorriones y muchas palomas.
   'parque-chacabuco': {
     per1000: { gato: 1.5, perro: 2.5, gorrion: 2.8, paloma: 2.4, rata: 0.5, lagartija: 0.7 },

@@ -6,6 +6,7 @@ export type SfxName =
   | 'land'
   | 'splat'
   | 'plate'
+  | 'tramBell'
   | 'bleh'
   | 'lifeLost'
   | 'dodge'
@@ -111,6 +112,13 @@ export const SFX: Record<SfxName, SfxFn> = {
     noise(s, { dur: 0.09, vol: 0.3, filter: 'highpass', freq: 2600 });
     [2350, 3120, 2780, 3740].forEach((freq, i) => tone(s, { type: 'triangle', freq, to: freq * 0.93, dur: 0.09, vol: 0.13 - i * 0.025, start: 0.01 + i * 0.055 }));
     noise(s, { dur: 0.05, vol: 0.12, filter: 'highpass', freq: 4000, start: 0.13 });
+  },
+  tramBell: (s) => {
+    // «¡Tilín, tilín!»: dos golpes de bronce, cada uno con sus armónicos.
+    for (const start of [0, 0.16]) {
+      [[1320, 0.16, 0.5], [2640, 0.07, 0.3], [3565, 0.05, 0.18]].forEach(([freq, vol, dur]) => tone(s, { type: 'sine', freq, dur, vol, start }));
+      noise(s, { dur: 0.02, vol: 0.08, filter: 'highpass', freq: 5000, start });
+    }
   },
   bleh: (s) => {
     // "¡Bleeeh!" con formante de voz y vibrato.
