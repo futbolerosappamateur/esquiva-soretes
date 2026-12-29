@@ -4,6 +4,7 @@ import { BUTTONS, MANIQUIES, MAX_COINS as MANIQUIES_COINS, MAX_DRESS, MIN_TIME a
 import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN, PEOPLE, TORTILLAS } from '../../tortillas/tortillasTuning';
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
+import { MAX_COINS as IMAN_COINS, MAX_POINTS as IMAN_POINTS, MIN_TIME as IMAN_MIN } from '../../iman/imanTuning';
 import { MAX_POINTS as PULGAS_POINTS } from '../../pulgas/PulgasRun';
 import { MAX_COINS as PULGAS_COINS, MIN_TIME as PULGAS_MIN, PULGAS } from '../../pulgas/pulgasTuning';
 import { ATASCO, BOARDS as ATASCOS, MAX_COINS as ATASCO_COINS, MIN_TIME as ATASCO_MIN } from '../../atasco/atascoTuning';
@@ -246,6 +247,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: MILONGA_COINS,
     minTimeMs: Math.floor(MILONGA_MIN * 1000) - 100,
+  }),
+  iman: () => ({
+    // El imán lleno las tres veces, con lo grande de cada lecho. El tiempo no suma.
+    basePoints: IMAN_POINTS,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: IMAN_COINS,
+    minTimeMs: Math.floor(IMAN_MIN * 1000) - 100,
   }),
   pulgas: () => ({
     // Todo encontrado al toque y las pulgas que pagan; lo que sobra del turno, aparte.

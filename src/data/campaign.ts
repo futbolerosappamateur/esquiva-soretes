@@ -950,6 +950,44 @@ const COLEGIALES: BarrioDef = {
   ],
 };
 
+const NUNEZ: BarrioDef = {
+  id: 'nunez',
+  name: 'NÚÑEZ',
+  geoName: 'Nuñez',
+  comuna: 13,
+  theme: 'nunez',
+  traits: { crowd: 1.1, pigeons: 1.15, brokenSidewalk: 0.28, background: { walker: 3, lady: 1.2, tourist: 1.2 } },
+  levels: [
+    {
+      id: 'nunez-1',
+      number: 1,
+      name: 'CON OJOTAS NO',
+      environment: 'day',
+      blocks: route('MANUELA PEDRAZA', ['ARCOS', "O'HIGGINS", 'GRECIA', '3 DE FEBRERO', '11 DE SEPTIEMBRE', 'ARRIBEÑOS']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+    },
+    {
+      id: 'nunez-2',
+      number: 2,
+      name: 'NOCHE DE RECITAL',
+      environment: 'night',
+      blocks: route('CUBA', ['C. LARRALDE', 'NÚÑEZ', 'JUANA AZURDUY', 'MANUELA PEDRAZA', 'CAMPOS SALLES', 'GUAYRA']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'nunez-3',
+      number: 3,
+      name: 'VIENTO DEL RÍO',
+      environment: 'autumn',
+      blocks: route('3 DE FEBRERO', ['PICO', 'DEHEZA', 'ARIAS', 'RAMALLO', 'CORREA', 'RUIZ HUIDOBRO']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1116,7 +1154,7 @@ export const BARRIOS: BarrioDef[] = [
   ALMAGRO,
   VILLA_CRESPO,
   COLEGIALES,
-  soon('nunez', 'NÚÑEZ', 'Nuñez', 13),
+  NUNEZ,
   soon('saavedra', 'SAAVEDRA', 'Saavedra', 12),
   soon('coghlan', 'COGHLAN', 'Coghlan', 12),
   soon('villa-urquiza', 'VILLA URQUIZA', 'Villa Urquiza', 12),
