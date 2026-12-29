@@ -912,6 +912,50 @@ const ALMAGRO: BarrioDef = {
   ],
 };
 
+const VILLA_CRESPO: BarrioDef = {
+  id: 'villa-crespo',
+  name: 'VILLA CRESPO',
+  geoName: 'Villa Crespo',
+  comuna: 15,
+  theme: 'villa-crespo',
+  traits: { crowd: 1.15, pigeons: 1.3, brokenSidewalk: 0.25, background: { walker: 3.2, lady: 1.1, tourist: 0.8 } },
+  levels: [
+    {
+      id: 'villa-crespo-1',
+      number: 1,
+      name: 'CAMPERAS Y MOTORES',
+      environment: 'day',
+      blocks: route('MURILLO', ['THAMES', 'SERRANO', 'GURRUCHAGA', 'ACEVEDO', 'MALABIA', 'AV. SCALABRINI ORTIZ']),
+      missionBlock: 2,
+      waterBlocks: [1, 3],
+      // Con esta semilla las casas dejan lugar para las carteleras.
+      seed: 1734,
+    },
+    {
+      id: 'villa-crespo-2',
+      number: 2,
+      name: 'UN CLAVEL EN EL PIANO',
+      environment: 'night',
+      blocks: route('AV. CORRIENTES', ['AV. JUAN B. JUSTO', 'THAMES', 'SERRANO', 'GURRUCHAGA', 'ACEVEDO', 'MALABIA']),
+      missionBlock: 3,
+      missionId: 'lost-dog',
+      // Con esta semilla las casas dejan lugar para las carteleras.
+      seed: 1908,
+    },
+    {
+      id: 'villa-crespo-3',
+      number: 3,
+      name: 'OTOÑO EN DOBLE FILA',
+      environment: 'autumn',
+      blocks: route('AGUIRRE', ['ARÁOZ', 'AV. SCALABRINI ORTIZ', 'MALABIA', 'ACEVEDO', 'GURRUCHAGA', 'SERRANO']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+      // Con esta semilla las casas dejan lugar para las carteleras.
+      seed: 2157,
+    },
+  ],
+};
+
 const CABALLITO: BarrioDef = {
   id: 'caballito',
   name: 'CABALLITO',
@@ -1032,7 +1076,7 @@ export const BARRIOS: BarrioDef[] = [
   PARQUE_CHACABUCO,
   CABALLITO,
   ALMAGRO,
-  soon('villa-crespo', 'VILLA CRESPO', 'Villa Crespo', 15),
+  VILLA_CRESPO,
   soon('colegiales', 'COLEGIALES', 'Colegiales', 13),
   soon('nunez', 'NÚÑEZ', 'Nuñez', 13),
   soon('saavedra', 'SAAVEDRA', 'Saavedra', 12),

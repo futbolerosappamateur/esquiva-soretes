@@ -39,6 +39,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=senales    los cambios de vía de Retiro (en desarrollo o con ?debug)
  *   ?prueba=maniquies  los maniquíes de la galería del Once (en desarrollo o con ?debug)
  *   ?prueba=tortillas  las tortillas a la parrilla de Constitución (en desarrollo o con ?debug)
+ *   ?prueba=atasco     el atasco de Villa Crespo (en desarrollo o con ?debug)
  *   ?prueba=fronton    el frontón de Almagro (en desarrollo o con ?debug)
  *   ?prueba=tranvia    el tranvía de Caballito (en desarrollo o con ?debug)
  *   ?prueba=minigolf   el minigolf de Parque Chacabuco (en desarrollo o con ?debug)

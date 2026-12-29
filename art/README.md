@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 426 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 446 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito y Almagro, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro y Villa Crespo, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -87,6 +87,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `chacabuco.mjs` | Las de Parque Chacabuco: la canchita bajo la autopista, el natatorio, la fuente del pato, el palomar, la casa del árbol, el merendero y los negocios para una tarde al sol |
 | `caballito.mjs` | Las de Caballito: la cochera del tranvía, el mercado, el puente del trencito, los puestos del parque, la casa de los gatos y los negocios de colección |
 | `almagro.mjs` | Las de Almagro: el frontón, el tambo, el teatrito, la escuela de circo, las casas del abanico y las mariposas, y los negocios de cosas lindas |
+| `crespo.mjs` | Las de Villa Crespo: el taller, la campera gigante, el piano con claveles, la nube, el cohete, el elefante y los negocios |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -249,7 +250,9 @@ Las carteleras y los avisos de la casa salen igual, con `npm run carteleras`
 
 - **Para sumar o cambiar una pieza:** cada una es una lista de partes, de adelante hacia
   atrás, armada con bolas, cajas redondeadas y choricitos (`scripts/plastilina/formas.mjs`).
-  Las letras en relieve salen de `scripts/plastilina/letras.mjs`, con la tipografía del juego.
+  Las letras en relieve salen de `scripts/plastilina/letras.mjs`, con la tipografía del juego. Cada
+  cartel se dibuja una sola vez y queda guardado en la carpeta temporal (`esquiva-letras`), que se puede borrar tranquilamente.
+  Si dos barrios usan el mismo nombre de casa o de vecino, el generador frena y avisa (`scripts/plastilina/juntar.mjs`).
 - `npm run objetos -- cruces` hace un solo atlas y `-- --rapido`, todos con menos detalle.
 - **Nada de marcas ni de diseños conocidos** en etiquetas, tapas de revistas y carteles.
 - `tests/objects.test.ts` revisa que esté cada cuadro que usa el juego, de su tamaño.
@@ -305,6 +308,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `chacabuco.mjs` | Las 6 que sólo andan por Parque Chacabuco |
 | `caballito.mjs` | Las 6 que sólo andan por Caballito |
 | `almagro.mjs` | Las 6 que sólo andan por Almagro |
+| `crespo.mjs` | Las 6 que sólo andan por Villa Crespo |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -575,6 +579,12 @@ Los pasajeros son los vecinos de siempre. Se ve con `?prueba=tortillas`.
 `npm run galletitas` (con `--rapido`, un borrador) modela con `scripts/galletitas` lo de ese nivel, en
 `public/assets/galletitas`: la fábrica con sus pasarelas, las cintas, el camión, quien trabaja, las latas y la paloma. Los pisos y las
 escaleras están donde los usa `src/scenes/GalletitasScene.ts`. Se ve con `?prueba=galletitas`.
+
+### El atasco de Warnes
+
+`npm run atasco` (con `--rapido`, un borrador) modela con `scripts/atasco` lo de ese nivel, en
+`public/assets/atasco`: los autos, los camiones y la grúa vistos desde arriba (cada uno acostado y parado, para que la luz
+venga siempre del mismo lado), la avenida y el sorete gigante. Se ve con `?prueba=atasco`.
 
 ### El frontón
 
