@@ -1026,6 +1026,44 @@ const SAAVEDRA: BarrioDef = {
   ],
 };
 
+const COGHLAN: BarrioDef = {
+  id: 'coghlan',
+  name: 'COGHLAN',
+  geoName: 'Coghlan',
+  comuna: 12,
+  theme: 'coghlan',
+  traits: { crowd: 0.9, pigeons: 1, brokenSidewalk: 0.36, background: { walker: 3, lady: 2, tourist: 0.5 } },
+  levels: [
+    {
+      id: 'coghlan-1',
+      number: 1,
+      name: 'A LA HORA DEL TÉ',
+      environment: 'day',
+      blocks: route('PEDRO I. RIVERA', ['TRONADOR', 'ESTOMBA', 'RÓMULO NAÓN', 'WASHINGTON', 'AV. MELIÁN', 'ROQUE PÉREZ']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+    {
+      id: 'coghlan-2',
+      number: 2,
+      name: 'EL ÚLTIMO TREN',
+      environment: 'night',
+      blocks: route('WASHINGTON', ['MANUELA PEDRAZA', 'J. P. TAMBORINI', 'IBERÁ', 'QUESADA', 'AV. CONGRESO', 'MANUEL UGARTE']),
+      missionBlock: 2,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'coghlan-3',
+      number: 3,
+      name: 'JARDINES DE OTOÑO',
+      environment: 'autumn',
+      blocks: route('ESTOMBA', ['NÚÑEZ', 'MANUELA PEDRAZA', 'VALDERRAMA', 'J. P. TAMBORINI', 'IBERÁ', 'QUESADA']),
+      missionBlock: 3,
+      waterBlocks: [1, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1194,7 +1232,7 @@ export const BARRIOS: BarrioDef[] = [
   COLEGIALES,
   NUNEZ,
   SAAVEDRA,
-  soon('coghlan', 'COGHLAN', 'Coghlan', 12),
+  COGHLAN,
   soon('villa-urquiza', 'VILLA URQUIZA', 'Villa Urquiza', 12),
   soon('villa-pueyrredon', 'VILLA PUEYRREDÓN', 'Villa Pueyrredon', 12),
   soon('agronomia', 'AGRONOMÍA', 'Agronomia', 15),

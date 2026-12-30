@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica', 'paredon-palmeras', 'paredon-olas', 'paredon-azulejos', 'paredon-tambores', 'paredon-galletitas', 'paredon-deposito', 'paredon-globos', 'paredon-pasos', 'paredon-parque', 'paredon-pajaros', 'paredon-farol', 'paredon-corralon', 'paredon-murga', 'paredon-libros', 'paredon-ensayo', 'paredon-hornero', 'paredon-picnic', 'paredon-vivero', 'paredon-tranvia', 'paredon-calesita', 'paredon-yedra', 'paredon-vaca', 'paredon-paleta', 'paredon-jazmin', 'paredon-autos', 'paredon-clavel', 'paredon-glicina', 'paredon-cinta', 'paredon-pulga', 'paredon-flores', 'paredon-nadadora', 'paredon-peces', 'paredon-juncos', 'paredon-topos', 'paredon-hinchada', 'paredon-glorieta'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica', 'paredon-palmeras', 'paredon-olas', 'paredon-azulejos', 'paredon-tambores', 'paredon-galletitas', 'paredon-deposito', 'paredon-globos', 'paredon-pasos', 'paredon-parque', 'paredon-pajaros', 'paredon-farol', 'paredon-corralon', 'paredon-murga', 'paredon-libros', 'paredon-ensayo', 'paredon-hornero', 'paredon-picnic', 'paredon-vivero', 'paredon-tranvia', 'paredon-calesita', 'paredon-yedra', 'paredon-vaca', 'paredon-paleta', 'paredon-jazmin', 'paredon-autos', 'paredon-clavel', 'paredon-glicina', 'paredon-cinta', 'paredon-pulga', 'paredon-flores', 'paredon-nadadora', 'paredon-peces', 'paredon-juncos', 'paredon-topos', 'paredon-hinchada', 'paredon-glorieta', 'paredon-zorros', 'paredon-vagones', 'paredon-rosal'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -291,6 +291,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-topos', 'paredon-hinchada'],
     billboardWall: 'paredon-glorieta',
     postcard: ['casa-topo', 'casa-hongo', 'casa-zapatilla', 'casa-buho'],
+  },
+  // La estación y sus jardines: la locomotora, la jirafa podada, la galera, el invernadero, el erizo, el piano y la tortuga.
+  coghlan: {
+    start: ['esquina-crumble', 'esquina-cafe'],
+    end: ['esquina-te-helado', 'esquina-bodegon'],
+    homes: ['estacion-inglesa', 'casa-locomotora', 'casa-galera', 'casa-jirafa', 'casa-erizo', 'casa-piano', 'casa-invernadero', 'casa-tortuga'],
+    shops: ['scones', 'postales', 'regaderas', 'flautas', 'enanitos', 'bonsais', 'campanas'],
+    shopRatio: 1,
+    walls: ['paredon-zorros', 'paredon-vagones'],
+    billboardWall: 'paredon-rosal',
+    postcard: ['casa-locomotora', 'estacion-inglesa', 'casa-galera', 'casa-erizo'],
   },
   // El taller, las camperas, los claveles y el cohete.
   'villa-crespo': {

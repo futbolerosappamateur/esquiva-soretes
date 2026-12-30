@@ -4,6 +4,7 @@ import { BUTTONS, MANIQUIES, MAX_COINS as MANIQUIES_COINS, MAX_DRESS, MIN_TIME a
 import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN, PEOPLE, TORTILLAS } from '../../tortillas/tortillasTuning';
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
+import { MAX_COINS as FLIPPER_COINS, MAX_POINTS as FLIPPER_POINTS, MIN_TIME as FLIPPER_MIN } from '../../flipper/flipperTuning';
 import { MAX_COINS as PELOTAS_COINS, MAX_POINTS as PELOTAS_POINTS, MIN_TIME as PELOTAS_MIN } from '../../pelotas/pelotasTuning';
 import { MAX_COINS as IMAN_COINS, MAX_POINTS as IMAN_POINTS, MIN_TIME as IMAN_MIN } from '../../iman/imanTuning';
 import { MAX_POINTS as PULGAS_POINTS } from '../../pulgas/PulgasRun';
@@ -248,6 +249,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: MILONGA_COINS,
     minTimeMs: Math.floor(MILONGA_MIN * 1000) - 100,
+  }),
+  flipper: () => ({
+    // Los tres trenes con todas sus letras, los soretes, las campanadas que suman y las bolitas que sobraron.
+    basePoints: FLIPPER_POINTS,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: FLIPPER_COINS,
+    minTimeMs: Math.floor(FLIPPER_MIN * 1000) - 100,
   }),
   pelotas: () => ({
     // Todas las pelotas y los soretes de las tres copas, caídos de colgados. El tiempo no suma.

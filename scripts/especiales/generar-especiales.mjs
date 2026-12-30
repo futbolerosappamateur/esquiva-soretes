@@ -35,6 +35,7 @@ import { RETRATO as ATASCO } from '../atasco/figuras.mjs';
 import { RETRATO as PULGAS } from '../pulgas/figuras.mjs';
 import { RETRATO as IMAN } from '../iman/figuras.mjs';
 import { RETRATO as PELOTAS } from '../pelotas/figuras.mjs';
+import { RETRATO as FLIPPER } from '../flipper/figuras.mjs';
 import { RETRATO as FRONTON } from '../fronton/figuras.mjs';
 import { RETRATO as TRANVIA } from '../tranvia/figuras.mjs';
 import { RETRATO as SORTIJA } from '../sortija/figuras.mjs';
@@ -116,6 +117,7 @@ await generar({
       pulgas: () => sculpt(62, 66, PULGAS(), { ground: 62, cx: 26 }),
       iman: () => sculpt(62, 66, IMAN(), { ground: 62, cx: 26 }),
       pelotas: () => sculpt(62, 66, PELOTAS(), { ground: 62, cx: 28 }),
+      flipper: () => sculpt(62, 66, FLIPPER(), { ground: 62, cx: 28 }),
       fronton: () => sculpt(62, 66, FRONTON(), { ground: 62, cx: 24 }),
       tranvia: () => sculpt(62, 66, TRANVIA(), { ground: 62, cx: 26 }),
       sortija: () => sculpt(88, 80, SORTIJA(), { ground: 74, cx: 38 }),

@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -319,6 +319,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡TODAS LAS PELOTAS PERDIDAS DEL PARQUE ESTÁN COLGADAS EN EL MISMO ÁRBOL! ¿ME AYUDÁS A BAJARLAS A PELOTAZOS? ¡APURATE, QUE SE DOBLA LA RAMA!',
   },
   {
+    id: 'flipper',
+    barrioId: 'coghlan',
+    scene: SCENES.FLIPPER,
+    name: 'EL FLIPPER DE LA ESTACIÓN',
+    art: 'flipper',
+    caller: 'LA DEL FLIPPER',
+    call: '¡HOLA! EN EL BAR DE LA ESTACIÓN HAY UN FLIPPER MÁGICO: SI JUGÁS BIEN, SALEN LOS TRENES. ¡Y HOY NO SALIÓ NINGUNO! ¿VENÍS A DARLE A LOS BOTONES?',
+  },
+  {
     id: 'atasco',
     barrioId: 'villa-crespo',
     scene: SCENES.ATASCO,
@@ -347,7 +356,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'saavedra',
+    barrioId: 'coghlan',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

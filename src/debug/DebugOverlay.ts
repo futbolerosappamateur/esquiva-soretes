@@ -43,6 +43,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=pulgas     el mercado de pulgas de Colegiales (en desarrollo o con ?debug)
  *   ?prueba=iman       la pesca con imán de Núñez (en desarrollo o con ?debug)
  *   ?prueba=pelotas    el árbol de las pelotas de Saavedra (en desarrollo o con ?debug)
+ *   ?prueba=flipper    el flipper de la estación de Coghlan (en desarrollo o con ?debug)
  *   ?prueba=fronton    el frontón de Almagro (en desarrollo o con ?debug)
  *   ?prueba=tranvia    el tranvía de Caballito (en desarrollo o con ?debug)
  *   ?prueba=minigolf   el minigolf de Parque Chacabuco (en desarrollo o con ?debug)

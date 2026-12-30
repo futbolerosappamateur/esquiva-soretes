@@ -95,6 +95,8 @@ export const SCENES = {
   IMAN: 'Iman',
   /** Prueba del árbol de las pelotas (?prueba=pelotas). */
   PELOTAS: 'Pelotas',
+  /** Prueba del flipper de la estación (?prueba=flipper). */
+  FLIPPER: 'Flipper',
   /** Prueba del tranvía (?prueba=tranvia). */
   TRANVIA: 'Tranvia',
   /** Prueba de la carrera de sortija (?prueba=sortija). */

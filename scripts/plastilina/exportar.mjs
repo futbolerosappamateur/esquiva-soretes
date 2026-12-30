@@ -17,6 +17,8 @@ const FAST = process.argv.includes('--rapido');
 const SCALES = FAST ? [4] : [4, 6];
 /** Muestras por unidad: 12 se dividen justo en ×4 y ×6. */
 const SAMPLES = FAST ? 4 : 12;
+/** El lado más largo de una hoja de dibujos: lo que aguanta cualquier placa de video. */
+const MAX_SIDE = 4096;
 
 /** Un lienzo de plastilina con el detalle de esta corrida (`zoom`: el de una pieza que se muestra agrandada). */
 export const clayOf = (w, h, { zoom = 1, ...opts } = {}) => new Clay(w, h, { samples: SAMPLES * zoom, ...opts });
@@ -59,6 +61,7 @@ export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft
   const save = (name, img, quality) => jobs.push({ img, out: path.join(OUT, `${name}.webp`), quality });
   const flush = () => {
     escribirWebp(jobs);
+    for (const { out } of jobs) if (!fs.statSync(out).size) throw new Error(`Salió vacío: ${path.relative(ROOT, out)}`);
     for (const { out } of jobs) console.log(`  ${path.relative(ROOT, out)}: ${Math.round(fs.statSync(out).size / 1024)} KB`);
   };
   /** Dónde hay dibujo en un cuadro: [x, y, ancho, alto], con un píxel de margen. */
@@ -112,7 +115,13 @@ export async function generar({ script, carpeta, pieces = {}, atlases = {}, soft
   const atlas = (file, rendered, version) => {
     const scale = version * (zoom[file] ?? 1) * (grow[file] ?? 1);
     const pad = 2;
-    const sheetW = Math.max(...Object.values(rendered).map((c) => c.w), 40) * scale + pad * 2;
+    const clays = Object.values(rendered);
+    // Una columna con el dibujo más ancho; si queda más larga de lo que aguanta la placa de video
+    // de un celular (y más de 16.383 píxeles no entran en un .webp), una hoja más o menos cuadrada.
+    const column = Math.max(...clays.map((c) => c.w), 40) * scale + pad * 2;
+    const area = clays.reduce((sum, c) => sum + (c.w * scale + pad * 2) * (c.h * scale + pad * 2), 0);
+    const long = clays.reduce((sum, c) => sum + c.h * scale + pad * 2, 0) > MAX_SIDE;
+    const sheetW = long ? Math.max(column, Math.ceil(Math.sqrt(area * 1.15))) : column;
     let x = pad;
     let y = pad;
     let rowH = 0;
