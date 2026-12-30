@@ -333,6 +333,20 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x98d4ee,
   },
+  'villa-urquiza': {
+    id: 'villa-urquiza',
+    name: 'VILLA URQUIZA',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 2 },
+      { variant: 1, weight: 1 },
+      { variant: 2, weight: 2 },
+    ],
+    skyColor: 0x90d2f4,
+  },
   'villa-crespo': {
     id: 'villa-crespo',
     name: 'VILLA CRESPO',

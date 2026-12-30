@@ -97,6 +97,8 @@ export const SCENES = {
   PELOTAS: 'Pelotas',
   /** Prueba del flipper de la estación (?prueba=flipper). */
   FLIPPER: 'Flipper',
+  /** Prueba de la torre de helado (?prueba=helado). */
+  HELADO: 'Helado',
   /** Prueba del tranvía (?prueba=tranvia). */
   TRANVIA: 'Tranvia',
   /** Prueba de la carrera de sortija (?prueba=sortija). */

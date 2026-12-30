@@ -1064,6 +1064,46 @@ const COGHLAN: BarrioDef = {
   ],
 };
 
+const VILLA_URQUIZA: BarrioDef = {
+  id: 'villa-urquiza',
+  name: 'VILLA URQUIZA',
+  geoName: 'Villa Urquiza',
+  comuna: 12,
+  theme: 'villa-urquiza',
+  traits: { crowd: 1.1, pigeons: 1.15, brokenSidewalk: 0.38, background: { walker: 3, lady: 2, tourist: 0.5 } },
+  levels: [
+    {
+      id: 'villa-urquiza-1',
+      // Con la semilla de siempre, una cuadra se quedaba sin el paredón de la cartelera: las casas son muy anchas.
+      seed: 1801,
+      number: 1,
+      name: 'DOS BOCHAS Y CEREZA',
+      environment: 'day',
+      blocks: route('BAUNESS', ['PEDRO I. RIVERA', 'CULLEN', 'AV. F. D. ROOSEVELT', 'MONROE', 'BLANCO ENCALADA', 'AV. OLAZÁBAL']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+    {
+      id: 'villa-urquiza-2',
+      number: 2,
+      name: 'LA NOCHE DE LA PISTA',
+      environment: 'night',
+      blocks: route('AV. OLAZÁBAL', ['ANDONAEGUI', 'BUCARELLI', 'BAUNESS', 'ÁVALOS', 'AV. TRIUNVIRATO', 'PACHECO']),
+      missionBlock: 2,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'villa-urquiza-3',
+      number: 3,
+      name: 'SOPA DE ZAPALLO',
+      environment: 'autumn',
+      blocks: route('DÍAZ COLODRERO', ['IBERÁ', 'QUESADA', 'AV. CONGRESO', 'LE BRETON', 'NAHUEL HUAPI', 'PEDRO I. RIVERA']),
+      missionBlock: 3,
+      waterBlocks: [1, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1233,7 +1273,7 @@ export const BARRIOS: BarrioDef[] = [
   NUNEZ,
   SAAVEDRA,
   COGHLAN,
-  soon('villa-urquiza', 'VILLA URQUIZA', 'Villa Urquiza', 12),
+  VILLA_URQUIZA,
   soon('villa-pueyrredon', 'VILLA PUEYRREDÓN', 'Villa Pueyrredon', 12),
   soon('agronomia', 'AGRONOMÍA', 'Agronomia', 15),
   soon('parque-chas', 'PARQUE CHAS', 'Parque Chas', 15),
