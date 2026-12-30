@@ -45,6 +45,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=pelotas    el árbol de las pelotas de Saavedra (en desarrollo o con ?debug)
  *   ?prueba=flipper    el flipper de la estación de Coghlan (en desarrollo o con ?debug)
  *   ?prueba=helado     la torre de helado de Villa Urquiza (en desarrollo o con ?debug)
+ *   ?prueba=metegol    el metegol del club de Villa Pueyrredón (en desarrollo o con ?debug)
  *   ?prueba=fronton    el frontón de Almagro (en desarrollo o con ?debug)
  *   ?prueba=tranvia    el tranvía de Caballito (en desarrollo o con ?debug)
  *   ?prueba=minigolf   el minigolf de Parque Chacabuco (en desarrollo o con ?debug)

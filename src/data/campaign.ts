@@ -1104,6 +1104,48 @@ const VILLA_URQUIZA: BarrioDef = {
   ],
 };
 
+const VILLA_PUEYRREDON: BarrioDef = {
+  id: 'villa-pueyrredon',
+  name: 'VILLA PUEYRREDÓN',
+  geoName: 'Villa Pueyrredon',
+  comuna: 12,
+  theme: 'villa-pueyrredon',
+  traits: { crowd: 1.05, pigeons: 1, brokenSidewalk: 0.42, background: { walker: 3, lady: 2.4, tourist: 0.3 } },
+  levels: [
+    {
+      id: 'villa-pueyrredon-1',
+      // Semillas elegidas: con las casas tan anchas, las de siempre dejaban una cuadra con una cartelera menos.
+      seed: 2903,
+      number: 1,
+      name: 'SILENCIO, SIESTA',
+      environment: 'day',
+      blocks: route('GRIVEO', ['NAZCA', 'TERRADA', 'CONDARCO', 'BOLIVIA', 'GRAL. ARTIGAS', 'ZAMUDIO']),
+      missionBlock: 1,
+      waterBlocks: [2, 4],
+    },
+    {
+      id: 'villa-pueyrredon-2',
+      seed: 2901,
+      number: 2,
+      name: 'CONTANDO OVEJAS',
+      environment: 'night',
+      blocks: route('AV. MOSCONI', ['CONDARCO', 'BOLIVIA', 'GRAL. ARTIGAS', 'ZAMUDIO', 'CARACAS', 'GAVILÁN']),
+      missionBlock: 2,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'villa-pueyrredon-3',
+      seed: 2905,
+      number: 3,
+      name: 'EL PULÓVER GIGANTE',
+      environment: 'autumn',
+      blocks: route('ARGERICH', ['PAREJA', 'HABANA', 'JOSÉ CUBAS', 'ANDRÉS VALLEJOS', 'GABRIELA MISTRAL', 'AV. MOSCONI']),
+      missionBlock: 3,
+      waterBlocks: [1, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1274,7 +1316,7 @@ export const BARRIOS: BarrioDef[] = [
   SAAVEDRA,
   COGHLAN,
   VILLA_URQUIZA,
-  soon('villa-pueyrredon', 'VILLA PUEYRREDÓN', 'Villa Pueyrredon', 12),
+  VILLA_PUEYRREDON,
   soon('agronomia', 'AGRONOMÍA', 'Agronomia', 15),
   soon('parque-chas', 'PARQUE CHAS', 'Parque Chas', 15),
   soon('villa-ortuzar', 'VILLA ORTÚZAR', 'Villa Ortuzar', 15),

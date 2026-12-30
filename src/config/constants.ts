@@ -99,6 +99,8 @@ export const SCENES = {
   FLIPPER: 'Flipper',
   /** Prueba de la torre de helado (?prueba=helado). */
   HELADO: 'Helado',
+  /** Prueba del metegol del club (?prueba=metegol). */
+  METEGOL: 'Metegol',
   /** Prueba del tranvía (?prueba=tranvia). */
   TRANVIA: 'Tranvia',
   /** Prueba de la carrera de sortija (?prueba=sortija). */
