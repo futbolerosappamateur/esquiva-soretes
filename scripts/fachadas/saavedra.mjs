@@ -14,17 +14,17 @@ import { arch, blob, brickWall, bush, door, flowerBox, H, molding, plinth, pot, 
 const TAU = Math.PI * 2;
 const [ORO, NEGRO, BLANCO, CREMA, PLATA, MADERA] = ['#e0ad45', '#2b2730', '#ffffff', '#fff3d4', '#c4d0de', '#a8683a'];
 const VIVOS = ['#e8432f', '#3f8fc0', '#ffcf3a', '#4fae6a', '#8a5fc0', '#ff8a3a', '#e8567a', '#3fa8a0'];
-const copa = (x, u, rx, ry, seed, more = {}) => bush(x, u, rx, ry, seed, { leaves: Math.round(rx * ry * 0.16) + 40, size: 5, ...more });
-const polar = (x, u, r, a) => [x + r * Math.cos(a), u + r * Math.sin(a)];
-const curva = (puntos, r) => join(0, ...puntos.slice(1).map((p, i) => rod(...puntos[i], ...p, r)));
-const texto = (t, cap, x, u, color, tall) => pieza(letters(t, cap, x, Y(u) - cap / 2), color, tall, { bevel: 0.6 });
+export const copa = (x, u, rx, ry, seed, more = {}) => bush(x, u, rx, ry, seed, { leaves: Math.round(rx * ry * 0.16) + 40, size: 5, ...more });
+export const polar = (x, u, r, a) => [x + r * Math.cos(a), u + r * Math.sin(a)];
+export const curva = (puntos, r) => join(0, ...puntos.slice(1).map((p, i) => rod(...puntos[i], ...p, r)));
+export const texto = (t, cap, x, u, color, tall) => pieza(letters(t, cap, x, Y(u) - cap / 2), color, tall, { bevel: 0.6 });
 /** Todo lo de una lista, más adelante. */
-const alto = (parts, k) => [parts].flat(9).map((p) => ({ ...p, tall: (p.tall ?? 1) + k }));
+export const alto = (parts, k) => [parts].flat(9).map((p) => ({ ...p, tall: (p.tall ?? 1) + k }));
 
 // ================================================================== lo que se repite
 
 /** Una ventana redonda, con su marco y su cruz. */
-const ojoDeBuey = (x, u, r, color, seed, tall = 7) => [
+export const ojoDeBuey = (x, u, r, color, seed, tall = 7) => [
   pieza(join(0, rod(x - r, u, x + r, u, 0.9), rod(x, u - r, x, u + r, 0.9)), color, tall + 2), liso(ring(blob(x, u, r + 3.6), blob(x, u, r - 0.6)), color, tall, seed, { bevel: 2, cast: 4 }),
   { d: blob(x, u, r + 1), color: (px, y) => mixColor(hex('#4a6ab0'), hex('#a8d8f8'), Math.min(1, Math.max(0, (H - y - u + r) / (2 * r)))), tall: tall - 4, bevel: 0.6, skin: 0, shine: 0.8, lit: hex('#ffd98c') },
 ];

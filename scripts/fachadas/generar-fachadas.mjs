@@ -35,12 +35,13 @@ import { CRESPO } from './crespo.mjs';
 import { COLEGIALES } from './colegiales.mjs';
 import { NUNEZ } from './nunez.mjs';
 import { SAAVEDRA } from './saavedra.mjs';
+import { COGHLAN } from './coghlan.mjs';
 import { atNight } from './noche.mjs';
 import { H, Y } from './piezas.mjs';
 import { juntar } from '../plastilina/juntar.mjs';
 
 /** Todas. Las nuevas van al final: el lugar en la lista decide el amasado de cada una. */
-const CASAS = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA);
+const CASAS = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA, COGHLAN);
 
 /** Las casas, apenas más apagadas que lo que pasa en la vereda: que resalten el pibe y los soretes. */
 const CALM = 0.88;
