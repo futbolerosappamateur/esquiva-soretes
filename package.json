@@ -54,6 +54,7 @@
     "iman": "node scripts/iman/generar-iman.mjs",
     "pelotas": "node scripts/pelotas/generar-pelotas.mjs",
     "flipper": "node scripts/flipper/generar-flipper.mjs",
+    "helado": "node scripts/helado/generar-helado.mjs",
     "fronton": "node scripts/fronton/generar-fronton.mjs",
     "tranvia": "node scripts/tranvia/generar-tranvia.mjs",
     "espuma": "node scripts/espuma/generar-espuma.mjs",
