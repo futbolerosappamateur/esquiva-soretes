@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 546 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 566 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan y Villa Urquiza, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza y Villa Pueyrredón, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -93,6 +93,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `saavedra.mjs` | Las de Saavedra: el tronco, el topo, el hongo, la zapatilla, el búho, el cucú, la de la pelota en el techo, el polideportivo y los negocios de parque |
 | `coghlan.mjs` | Las de Coghlan: la estación, la locomotora, la jirafa podada, la galera, el invernadero, el erizo, el piano, la tortuga y los negocios de jardín y de merienda |
 | `urquiza.mjs` | Las de Villa Urquiza: el bandoneón, el salchicha, el cucurucho, la de ajedrez, el zapallo, el barquito de papel, la gallina, el club de la pista y sus negocios |
+| `pueyrredon.mjs` | Las de Villa Pueyrredón: el ovillo, la oveja, la cama, la luna con gorro, la máquina de coser, el pulóver, el mate, el club del metegol y sus negocios |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -319,6 +320,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `saavedra.mjs` | Las 6 que sólo andan por Saavedra |
 | `coghlan.mjs` | Las 6 que sólo andan por Coghlan |
 | `urquiza.mjs` | Las 6 que sólo andan por Villa Urquiza |
+| `pueyrredon.mjs` | Las 6 que sólo andan por Villa Pueyrredón |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -607,6 +609,12 @@ Se ve con `?prueba=pulgas`.
 `npm run helado` (con `--rapido`, un borrador) modela con `scripts/helado` lo de ese nivel, en `public/assets/helado`:
 el local, las bochas de siete gustos, la cereza, el sorete disfrazado, el cucurucho con su pie, la cuchara, la de los
 cucuruchos y los tres clientes. Se ve con `?prueba=helado`.
+
+### El metegol del club
+
+`npm run metegol` (con `--rapido`, un borrador) modela con `scripts/metegol` lo de ese nivel, en `public/assets/metegol`:
+el salón con su mesa, los jugadores de los dos equipos, las varillas, la pelota limpia y embarrada, el sorete, la paloma,
+la campeona, el rival y los que miran. Se ve con `?prueba=metegol`.
 
 ### El flipper de la estación
 
