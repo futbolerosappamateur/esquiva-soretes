@@ -21,7 +21,7 @@ const polar = (x, u, r, a) => [x + r * Math.cos(a), u + r * Math.sin(a)];
 // ================================================================== lo que se repite
 
 /** Una vaca de frente, asomada: `u` es el mentón. */
-const vaca = (x, u, s = 1) => [
+export const vaca = (x, u, s = 1) => [
   ...[-5.4, 5.4].flatMap((d) => [pieza(blob(x + (d + 0.8) * s, u + 24.6 * s, 0.7 * s), BLANCO, 18, { bevel: 0.2 }), pieza(blob(x + d * s, u + 23.6 * s, 2 * s, 2.6 * s), NEGRO, 17, { shine: 0.9 })]),
   ...[-3.6, 3.6].map((d) => pieza(blob(x + d * s, u + 9 * s, 1.5 * s, 2 * s), '#a84a6a', 18)), pieza(rod(x - 4 * s, u + 4 * s, x + 4 * s, u + 4 * s, 0.7 * s), '#a84a6a', 18),
   liso(blob(x, u + 7 * s, 11 * s, 7.4 * s), '#ffb0bc', 14, 25101, { bevel: 4, shine: 0.3 }), pieza(blob(x - 7 * s, u + 24 * s, 5.4 * s, 7 * s), '#4a3a44', 13, { bevel: 1.6 }), liso(join(3 * s, blob(x, u + 24 * s, 11 * s, 11 * s), blob(x, u + 11 * s, 9 * s, 9 * s)), '#fffaf2', 11, 25103, { bevel: 5, cast: 4 }),
