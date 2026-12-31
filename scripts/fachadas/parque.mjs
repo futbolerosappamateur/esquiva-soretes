@@ -14,24 +14,24 @@ import { alto, copa, curva, ojoDeBuey, polar } from './saavedra.mjs';
 const TAU = Math.PI * 2;
 const [ORO, NEGRO, BLANCO, CREMA, ROJO] = ['#e8b040', '#2b2730', '#ffffff', '#fff3d4', '#e8432f'];
 const PASTO = ['#6fc04a', '#4f9f3a', '#8ad860'];
-const mod = (a, b) => ((a % b) + b) % b;
+export const mod = (a, b) => ((a % b) + b) % b;
 /** Una carita de ojos grandes, siempre curiosa. */
-const ojos = (x, u, d, r, tall, i) => [-1, 1].flatMap((k) => [pieza(blob(x + k * d, u - r * 0.1, r * 0.48, r * 0.6), NEGRO, tall + 5), pieza(blob(x + k * d - r * 0.16, u + r * 0.24, r * 0.17), BLANCO, tall + 8), liso(blob(x + k * d, u, r, r * 1.1), BLANCO, tall, 47800 + i + k, { bevel: r * 0.4 })]);
-const sonrisa = (x, u, w, col, tall, r = 1.6) => pieza(curva([[x - w, u + w * 0.22], [x - w * 0.5, u - w * 0.06], [x, u - w * 0.16], [x + w * 0.5, u - w * 0.06], [x + w, u + w * 0.22]], r), col, tall);
-const cachetes = (x, u, d, col, tall, i) => [-1, 1].map((k) => liso(blob(x + k * d, u, 6.4, 4.2), col, tall, 47820 + i + k, { bevel: 2 }));
+export const ojos = (x, u, d, r, tall, i) => [-1, 1].flatMap((k) => [pieza(blob(x + k * d, u - r * 0.1, r * 0.48, r * 0.6), NEGRO, tall + 5), pieza(blob(x + k * d - r * 0.16, u + r * 0.24, r * 0.17), BLANCO, tall + 8), liso(blob(x + k * d, u, r, r * 1.1), BLANCO, tall, 47800 + i + k, { bevel: r * 0.4 })]);
+export const sonrisa = (x, u, w, col, tall, r = 1.6) => pieza(curva([[x - w, u + w * 0.22], [x - w * 0.5, u - w * 0.06], [x, u - w * 0.16], [x + w * 0.5, u - w * 0.06], [x + w, u + w * 0.22]], r), col, tall);
+export const cachetes = (x, u, d, col, tall, i) => [-1, 1].map((k) => liso(blob(x + k * d, u, 6.4, 4.2), col, tall, 47820 + i + k, { bevel: 2 }));
 /** Un moño de dos vueltas. */
-const mono = (x, u, s, col, tall, i) => [liso(blob(x, u, 5 * s, 4.6 * s), col, tall + 4, 47900 + i, { bevel: 2 * s, shine: 0.6 }), ...[-1, 1].map((d) => liso(ring(blob(x + d * 12 * s, u + 3 * s, 11 * s, 7.6 * s), blob(x + d * 13 * s, u + 3 * s, 5 * s, 2.6 * s)), col, tall, 47903 + i + d, { bevel: 2.6 * s, shine: 0.6, cast: 4 })), ...[-1, 1].map((d) => liso(pts([x, u], [x + d * 15 * s, u - 13 * s], [x + d * 8 * s, u - 15 * s]), col, tall - 2, 47906 + i + d, { bevel: 1.6 * s }))];
+export const mono = (x, u, s, col, tall, i) => [liso(blob(x, u, 5 * s, 4.6 * s), col, tall + 4, 47900 + i, { bevel: 2 * s, shine: 0.6 }), ...[-1, 1].map((d) => liso(ring(blob(x + d * 12 * s, u + 3 * s, 11 * s, 7.6 * s), blob(x + d * 13 * s, u + 3 * s, 5 * s, 2.6 * s)), col, tall, 47903 + i + d, { bevel: 2.6 * s, shine: 0.6, cast: 4 })), ...[-1, 1].map((d) => liso(pts([x, u], [x + d * 15 * s, u - 13 * s], [x + d * 8 * s, u - 15 * s]), col, tall - 2, 47906 + i + d, { bevel: 1.6 * s }))];
 
 /** Dos antenas con su bolita. */
 const antenas = (x, u, dx, du, r, col, tall, i, punta = col) => [-1, 1].flatMap((k) => [liso(blob(x + k * dx, u + du, r * 2), punta, tall + 3, 47940 + i + k, { bevel: r, shine: 0.6 }), pieza(curva([[x + k * dx * 0.3, u], [x + k * dx * 0.5, u + du * 0.62], [x + k * dx, u + du]], r), col, tall)]);
 /** Lo que asoma del piso para arriba. */
-const media = (d, x, r) => both(d, rect(x - r - 4, -4, x + r + 4, 140, 0));
+export const media = (d, x, r) => both(d, rect(x - r - 4, -4, x + r + 4, 140, 0));
 /** Una mata de pasto, para que los bichos se sientan en casa. */
 const pasto = (x, n, i, k = 1) => Array.from({ length: n }, (_, j) => liso(curva([[x + j * 5, -2], [x + j * 5 + 1, 8 * k], [x + j * 5 + (j % 2 ? 6 : -4), (15 + 5 * mod(j * 0.62, 1)) * k]], 1.8), PASTO[j % 3], 36, 47960 + i + j, { bevel: 1.2, cast: 2 }));
 const hoja = (x, u, s, g, col, tall, i) => { const p = (a, b) => [x + (a * Math.cos(g) - b * Math.sin(g)) * s, u + (a * Math.sin(g) + b * Math.cos(g)) * s]; return [pieza(curva([p(-12, 0), p(0, 1), p(11, 0)], 0.8 * s), '#e0f8b0', tall + 3), liso(pts(p(-14, 0), p(-8, 6), p(1, 7.6), p(9, 5), p(15, 0), p(9, -5), p(1, -7.6), p(-8, -6)), col, tall, 47980 + i, { bevel: 2 * s, cast: 3 })]; };
 /** Una hormiga de costado, con lo que lleve arriba. */
 const hormiga = (x, u, s, d, col, tall) => [pieza(blob(x + d * 7.6 * s, u + 7 * s, 0.9 * s), BLANCO, tall + 3), pieza(join(0.4, blob(x + d * 7 * s, u + 6 * s, 3 * s), blob(x, u + 5 * s, 2.6 * s, 2.2 * s), blob(x - d * 7 * s, u + 6 * s, 4.4 * s, 3.2 * s), ...[-4, 0, 4].map((k) => rod(x + k * 0.5 * s, u + 4 * s, x + k * s, u, 0.6 * s)), rod(x + d * 8 * s, u + 8 * s, x + d * 11 * s, u + 12 * s, 0.5 * s)), col, tall)];
-const cierre = (W, u, zoc, pared, i, cap = BLANCO) => [molding(0, W, [[u, u + 8, 4]], cap, { seed: 47920 + i, cast: 5 }), plinth(0, W, 9, zoc, { seed: 47921 + i }), wall(0, W, u + 6, pared, { seed: 47922 + i, damp: 0.1 }), cielo(W, 47923 + i)];
+export const cierre = (W, u, zoc, pared, i, cap = BLANCO) => [molding(0, W, [[u, u + 8, 4]], cap, { seed: 47920 + i, cast: 5 }), plinth(0, W, 9, zoc, { seed: 47921 + i }), wall(0, W, u + 6, pared, { seed: 47922 + i, damp: 0.1 }), cielo(W, 47923 + i)];
 const ventana = (x, marco, flores, i) => [windowAt(x, 28, 32, 38, { trim: BLANCO, frame: marco, arch: 10, seed: 47000 + i }), flowerBox(x, 18, 38, 47002 + i, { flowers: flores })];
 
 // ================================================================== casas
