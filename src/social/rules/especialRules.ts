@@ -5,6 +5,7 @@ import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN,
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { MAX_COINS as HELADO_COINS, MAX_POINTS as HELADO_POINTS, MIN_TIME as HELADO_MIN } from '../../helado/heladoTuning';
+import { MAX_COINS as COLADOS_COINS, MAX_POINTS as COLADOS_POINTS, MIN_TIME as COLADOS_MIN } from '../../colados/coladosTuning';
 import { MAX_COINS as ALUNIZAJE_COINS, MAX_POINTS as ALUNIZAJE_POINTS, MIN_TIME as ALUNIZAJE_MIN } from '../../alunizaje/alunizajeTuning';
 import { MAX_COINS as POCIMA_COINS, MAX_POINTS as POCIMA_POINTS, MIN_TIME as POCIMA_MIN } from '../../pocima/pocimaTuning';
 import { MAX_COINS as CASTILLO_COINS, MAX_POINTS as CASTILLO_POINTS, MIN_TIME as CASTILLO_MIN } from '../../castillo/castilloTuning';
@@ -265,6 +266,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: HELADO_COINS,
     minTimeMs: Math.floor(HELADO_MIN * 1000) - 100,
+  }),
+  colados: () => ({
+    // Todos afuera a la primera, y la torta entera.
+    basePoints: COLADOS_POINTS,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: COLADOS_COINS,
+    minTimeMs: Math.floor(COLADOS_MIN * 1000) - 100,
   }),
   alunizaje: () => ({
     // Los tres viajes sin un golpe y posándose siempre suavecito.

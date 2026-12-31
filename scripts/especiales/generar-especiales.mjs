@@ -38,6 +38,7 @@ import { RETRATO as PELOTAS } from '../pelotas/figuras.mjs';
 import { RETRATO as FLIPPER } from '../flipper/figuras.mjs';
 import { RETRATO as HELADO } from '../helado/figuras.mjs';
 import { RETRATO as METEGOL } from '../metegol/figuras.mjs';
+import { RETRATO as COLADOS } from '../colados/figuras.mjs';
 import { RETRATO as ALUNIZAJE } from '../alunizaje/figuras.mjs';
 import { RETRATO as POCIMA } from '../pocima/figuras.mjs';
 import { RETRATO as CASTILLO } from '../castillo/figuras.mjs';
@@ -128,6 +129,7 @@ await generar({
       flipper: () => sculpt(62, 66, FLIPPER(), { ground: 62, cx: 28 }),
       helado: () => sculpt(62, 66, HELADO(), { ground: 62, cx: 26 }),
       metegol: () => sculpt(62, 66, METEGOL(), { ground: 62, cx: 26 }),
+      colados: () => sculpt(62, 66, COLADOS(), { ground: 63, cx: 28 }),
       alunizaje: () => sculpt(62, 66, ALUNIZAJE(), { ground: 62, cx: 30 }),
       pocima: () => sculpt(62, 66, POCIMA(), { ground: 63, cx: 28 }),
       castillo: () => sculpt(62, 66, CASTILLO(), { ground: 62, cx: 26 }),

@@ -30,7 +30,7 @@ export const MENU_HOUSES: readonly string[] = ['esquina-cafe', 'panaderia', 'kio
 export const HOUSE_HEIGHT = 132;
 
 /** Paredones, medianeras y cercos: nunca dos juntos. */
-export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica', 'paredon-palmeras', 'paredon-olas', 'paredon-azulejos', 'paredon-tambores', 'paredon-galletitas', 'paredon-deposito', 'paredon-globos', 'paredon-pasos', 'paredon-parque', 'paredon-pajaros', 'paredon-farol', 'paredon-corralon', 'paredon-murga', 'paredon-libros', 'paredon-ensayo', 'paredon-hornero', 'paredon-picnic', 'paredon-vivero', 'paredon-tranvia', 'paredon-calesita', 'paredon-yedra', 'paredon-vaca', 'paredon-paleta', 'paredon-jazmin', 'paredon-autos', 'paredon-clavel', 'paredon-glicina', 'paredon-cinta', 'paredon-pulga', 'paredon-flores', 'paredon-nadadora', 'paredon-peces', 'paredon-juncos', 'paredon-topos', 'paredon-hinchada', 'paredon-glorieta', 'paredon-zorros', 'paredon-vagones', 'paredon-rosal', 'paredon-helados', 'paredon-bailarines', 'paredon-santa-rita', 'paredon-siesta', 'paredon-ovejas', 'paredon-madreselva', 'paredon-tractor', 'paredon-cosecha', 'paredon-campanillas', 'paredon-ciudades', 'paredon-espiral', 'paredon-lavanda', 'paredon-kraken', 'paredon-abordaje', 'paredon-ceibo', 'paredon-justa', 'paredon-pompas', 'paredon-malvon', 'paredon-vuelo', 'paredon-monstruos', 'paredon-violetas', 'paredon-planetas', 'paredon-caminata', 'paredon-retamas'];
+export const WALLS: readonly string[] = ['paredon', 'paredon-pelota', 'paredon-fortinero', 'paredon-ladrillo', 'ligustro', 'paredon-puerto', 'paredon-azul-oro', 'paredon-chapas', 'paredon-salchicha', 'paredon-colibri', 'paredon-hormigon', 'paredon-carrera', 'paredon-avion', 'paredon-bloques', 'paredon-dragon', 'paredon-panda', 'paredon-tejas', 'paredon-mascaras', 'paredon-bandoneon', 'paredon-obra', 'paredon-gatos', 'paredon-correas', 'paredon-piedra', 'paredon-galope', 'paredon-zamba', 'paredon-cal', 'paredon-ballena', 'paredon-faro', 'paredon-contenedores', 'paredon-tren', 'paredon-valijas', 'paredon-durmientes', 'paredon-guitarra', 'paredon-retazos', 'paredon-persianas', 'paredon-abrazo', 'paredon-engranajes', 'paredon-fabrica', 'paredon-palmeras', 'paredon-olas', 'paredon-azulejos', 'paredon-tambores', 'paredon-galletitas', 'paredon-deposito', 'paredon-globos', 'paredon-pasos', 'paredon-parque', 'paredon-pajaros', 'paredon-farol', 'paredon-corralon', 'paredon-murga', 'paredon-libros', 'paredon-ensayo', 'paredon-hornero', 'paredon-picnic', 'paredon-vivero', 'paredon-tranvia', 'paredon-calesita', 'paredon-yedra', 'paredon-vaca', 'paredon-paleta', 'paredon-jazmin', 'paredon-autos', 'paredon-clavel', 'paredon-glicina', 'paredon-cinta', 'paredon-pulga', 'paredon-flores', 'paredon-nadadora', 'paredon-peces', 'paredon-juncos', 'paredon-topos', 'paredon-hinchada', 'paredon-glorieta', 'paredon-zorros', 'paredon-vagones', 'paredon-rosal', 'paredon-helados', 'paredon-bailarines', 'paredon-santa-rita', 'paredon-siesta', 'paredon-ovejas', 'paredon-madreselva', 'paredon-tractor', 'paredon-cosecha', 'paredon-campanillas', 'paredon-ciudades', 'paredon-espiral', 'paredon-lavanda', 'paredon-kraken', 'paredon-abordaje', 'paredon-ceibo', 'paredon-justa', 'paredon-pompas', 'paredon-malvon', 'paredon-vuelo', 'paredon-monstruos', 'paredon-violetas', 'paredon-planetas', 'paredon-caminata', 'paredon-retamas', 'paredon-cumple', 'paredon-animales-globo', 'paredon-buganvillas'];
 
 export interface HouseSet {
   /** Edificios de esquina con los que empieza y termina una cuadra: se van turnando. */
@@ -313,6 +313,17 @@ export const HOUSE_SETS: Record<string, HouseSet> = {
     walls: ['paredon-helados', 'paredon-bailarines'],
     billboardWall: 'paredon-santa-rita',
     postcard: ['casa-cucurucho', 'casa-salchicha', 'club-pista', 'casa-gallina'],
+  },
+  // El barrio de los cumpleaños: la torta, el regalo, la piñata, el bonete, el perro de globos, el oso, el muffin y la caja sorpresa.
+  'villa-santa-rita': {
+    start: ['esquina-pizzetas', 'esquina-cafe'],
+    end: ['esquina-postres', 'esquina-bodegon'],
+    homes: ['casa-torta', 'casa-regalo', 'casa-pinata', 'casa-bonete', 'casa-perro-globo', 'casa-oso', 'casa-muffin', 'casa-sorpresa'],
+    shops: ['bonetes', 'pinatas', 'velitas', 'cornetas', 'guirnaldas', 'sorpresitas', 'confites'],
+    shopRatio: 1,
+    walls: ['paredon-cumple', 'paredon-animales-globo'],
+    billboardWall: 'paredon-buganvillas',
+    postcard: ['casa-torta', 'casa-oso', 'casa-perro-globo', 'casa-regalo'],
   },
   // El barrio espacial: el marciano, Saturno, el astronauta, el satélite, el observatorio, el sol, el cometa y el módulo lunar.
   'villa-gral-mitre': {

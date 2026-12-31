@@ -51,6 +51,7 @@ export type SfxName =
   | 'squeak'
   | 'rustle'
   | 'rocket'
+  | 'bop'
   | 'drumHand'
   | 'drumStick'
   | 'drumCall'
@@ -287,6 +288,12 @@ export const SFX: Record<SfxName, SfxFn> = {
   /** El motor de la nave: un soplido corto, que se repite mientras empuja. */
   rocket: (s) => {
     noise(s, { dur: 0.17, vol: 0.13, filter: 'lowpass', freq: 520, to: 340 });
+  },
+  /** El martillo de cotillón: un golpecito y el chifle que se aplasta. */
+  bop: (s) => {
+    tone(s, { type: 'sine', freq: 230, to: 90, dur: 0.09, vol: 0.2 });
+    tone(s, { type: 'triangle', freq: 1250, to: 620, dur: 0.1, start: 0.02, vol: 0.09 });
+    tone(s, { type: 'triangle', freq: 700, to: 1080, dur: 0.07, start: 0.13, vol: 0.045 });
   },
   sprint: (s) => {
     melody(s, [['E5', 0.06], ['A5', 0.06], ['E6', 0.12]], 'square', 0.08);
