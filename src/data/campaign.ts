@@ -1260,6 +1260,44 @@ const VILLA_ORTUZAR: BarrioDef = {
   ],
 };
 
+const CHACARITA: BarrioDef = {
+  id: 'chacarita',
+  name: 'CHACARITA',
+  geoName: 'Chacarita',
+  comuna: 15,
+  theme: 'chacarita',
+  traits: { crowd: 1.15, pigeons: 1.05, brokenSidewalk: 0.5, background: { walker: 3, lady: 2, tourist: 1.2 } },
+  levels: [
+    {
+      id: 'chacarita-1',
+      number: 1,
+      name: '¡BAJEN EL PUENTE!',
+      environment: 'day',
+      blocks: route('AV. F. LACROZE', ['AV. CORRIENTES', 'AV. FOREST', 'FRAGA', 'ROSETI', 'CHARLONE', 'AV. CÓRDOBA']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'chacarita-2',
+      number: 2,
+      name: 'NOCHE DE DRAGONES',
+      environment: 'night',
+      blocks: route('AV. JORGE NEWBERY', ['GIRARDOT', 'CALDAS', 'ITURRI', 'OTERO', 'RODNEY', 'GUZMÁN']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'chacarita-3',
+      number: 3,
+      name: 'EL TORNEO DEL OTOÑO',
+      environment: 'autumn',
+      blocks: route('AV. DORREGO', ['AV. CORRIENTES', 'BONPLAND', 'GUEVARA', 'FRAGA', 'ROSETI', 'CHARLONE']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1434,7 +1472,7 @@ export const BARRIOS: BarrioDef[] = [
   AGRONOMIA,
   PARQUE_CHAS,
   VILLA_ORTUZAR,
-  soon('chacarita', 'CHACARITA', 'Chacarita', 15),
+  CHACARITA,
   soon('la-paternal', 'LA PATERNAL', 'Paternal', 15),
   soon('villa-gral-mitre', 'VILLA GRAL. MITRE', 'Villa Gral. Mitre', 11),
   soon('villa-santa-rita', 'VILLA SANTA RITA', 'Villa Santa Rita', 11),

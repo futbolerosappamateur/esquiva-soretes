@@ -347,6 +347,20 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x90d2f4,
   },
+  chacarita: {
+    id: 'chacarita',
+    name: 'CHACARITA',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 2 },
+      { variant: 1, weight: 1 },
+      { variant: 2, weight: 2 },
+    ],
+    skyColor: 0x8ed0f2,
+  },
   'villa-ortuzar': {
     id: 'villa-ortuzar',
     name: 'VILLA ORTÚZAR',
