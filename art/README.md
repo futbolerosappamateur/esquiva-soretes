@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 746 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 766 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre, Villa Santa Rita, Villa del Parque y Villa Devoto, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre, Villa Santa Rita, Villa del Parque, Villa Devoto y Monte Castro, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -103,6 +103,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `rita.mjs` | Las de Villa Santa Rita: la torta, el regalo, la piñata, el bonete, el perrito de globo, el oso, el muffin, la caja sorpresa y sus negocios de cotillón |
 | `parque.mjs` | Las de Villa del Parque: la vaquita, la oruga, el abejorro, el bicho bolita, el hormiguero, la luciérnaga, el grillo, el escarabajo y sus negocios para bichos |
 | `devoto.mjs` | Las de Villa Devoto: el iglú, el pingüino, el muñeco de nieve, el oso polar, la morsa, la bola de cristal, el gorro de lana, el patín y sus negocios de invierno |
+| `castro.mjs` | Las de Monte Castro: los dinosaurios, el mamut, el cascarón, el volcán, la cueva y sus negocios de la prehistoria |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -339,6 +340,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `rita.mjs` | Las 6 que sólo andan por Villa Santa Rita |
 | `parque.mjs` | Las 6 que sólo andan por Villa del Parque |
 | `devoto.mjs` | Las 6 que sólo andan por Villa Devoto |
+| `castro.mjs` | Las 6 que sólo andan por Monte Castro |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -657,6 +659,12 @@ lados y la bichóloga. Se ve con `?prueba=pelotero`.
 `npm run pinguino` (con `--rapido`, un borrador) modela con `scripts/pinguino` lo de ese nivel, en
 `public/assets/pinguino`: el lago de arriba, los hexágonos de hielo, los soretes congelados, los montones de nieve, el
 pingüino y su dueña. Se ve con `?prueba=pinguino`.
+
+### Los pichones saltarines
+
+`npm run pichones` (con `--rapido`, un borrador) modela con `scripts/pichones` lo de ese nivel, en
+`public/assets/pichones`: el valle del volcán, la cama elástica, el nido, la mamá, los pichones y los dos que llevan la
+cama. Se ve con `?prueba=pichones`.
 
 ### La defensa del castillo
 

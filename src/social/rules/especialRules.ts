@@ -5,6 +5,7 @@ import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN,
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { MAX_COINS as HELADO_COINS, MAX_POINTS as HELADO_POINTS, MIN_TIME as HELADO_MIN } from '../../helado/heladoTuning';
+import { MAX_COINS as PICHONES_COINS, MAX_POINTS as PICHONES_POINTS, MIN_TIME as PICHONES_MIN } from '../../pichones/pichonesTuning';
 import { MAX_COINS as PINGUINO_COINS, MIN_TIME as PINGUINO_MIN, PINGUINO, PISTAS } from '../../pinguino/pinguinoTuning';
 import { JARDINES, MAX_COINS as PELOTERO_COINS, MIN_TIME as PELOTERO_MIN, PELOTERO } from '../../pelotero/peloteroTuning';
 import { MAX_COINS as COLADOS_COINS, MAX_POINTS as COLADOS_POINTS, MIN_TIME as COLADOS_MIN } from '../../colados/coladosTuning';
@@ -268,6 +269,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: HELADO_COINS,
     minTimeMs: Math.floor(HELADO_MIN * 1000) - 100,
+  }),
+  pichones: () => ({
+    // Todos al nido, con cada rebote justo en el medio, y ni un tropiezo.
+    basePoints: PICHONES_POINTS,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: PICHONES_COINS,
+    minTimeMs: Math.floor(PICHONES_MIN * 1000) - 100,
   }),
   pinguino: () => ({
     // Las cuatro pistas, sin gastar nieve; lo que falta para la noche, aparte.
