@@ -5,6 +5,7 @@ import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN,
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { MAX_COINS as HELADO_COINS, MAX_POINTS as HELADO_POINTS, MIN_TIME as HELADO_MIN } from '../../helado/heladoTuning';
+import { MAX_COINS as ARREO_COINS, MAX_POINTS as ARREO_POINTS, MIN_TIME as ARREO_MIN } from '../../arreo/arreoTuning';
 import { MAX_COINS as METEGOL_COINS, MAX_POINTS as METEGOL_POINTS, MIN_TIME as METEGOL_MIN } from '../../metegol/metegolTuning';
 import { MAX_COINS as FLIPPER_COINS, MAX_POINTS as FLIPPER_POINTS, MIN_TIME as FLIPPER_MIN } from '../../flipper/flipperTuning';
 import { MAX_COINS as PELOTAS_COINS, MAX_POINTS as PELOTAS_POINTS, MIN_TIME as PELOTAS_MIN } from '../../pelotas/pelotasTuning';
@@ -259,6 +260,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: HELADO_COINS,
     minTimeMs: Math.floor(HELADO_MIN * 1000) - 100,
+  }),
+  arreo: () => ({
+    // Todas las vacas al corral, con sus monedas y sin pisar ni un sorete.
+    basePoints: ARREO_POINTS,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: ARREO_COINS,
+    minTimeMs: Math.floor(ARREO_MIN * 1000) - 100,
   }),
   metegol: () => ({
     // Los cuatro goles sin que te hagan ninguno, con todas las monedas de la mesa.

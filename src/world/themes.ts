@@ -347,6 +347,20 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x90d2f4,
   },
+  agronomia: {
+    id: 'agronomia',
+    name: 'AGRONOMÍA',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 2 },
+      { variant: 1, weight: 2 },
+      { variant: 2, weight: 1 },
+    ],
+    skyColor: 0x9cd6f0,
+  },
   'villa-pueyrredon': {
     id: 'villa-pueyrredon',
     name: 'VILLA PUEYRREDÓN',

@@ -101,6 +101,8 @@ export const SCENES = {
   HELADO: 'Helado',
   /** Prueba del metegol del club (?prueba=metegol). */
   METEGOL: 'Metegol',
+  /** Prueba del arreo de la facultad (?prueba=arreo). */
+  ARREO: 'Arreo',
   /** Prueba del tranvía (?prueba=tranvia). */
   TRANVIA: 'Tranvia',
   /** Prueba de la carrera de sortija (?prueba=sortija). */

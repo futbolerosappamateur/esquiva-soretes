@@ -1146,6 +1146,44 @@ const VILLA_PUEYRREDON: BarrioDef = {
   ],
 };
 
+const AGRONOMIA: BarrioDef = {
+  id: 'agronomia',
+  name: 'AGRONOMÍA',
+  geoName: 'Agronomia',
+  comuna: 15,
+  theme: 'agronomia',
+  traits: { crowd: 1, pigeons: 0.9, brokenSidewalk: 0.44, background: { walker: 3, lady: 2, tourist: 0.4 } },
+  levels: [
+    {
+      id: 'agronomia-1',
+      number: 1,
+      name: 'EL CAMPO EN LA CIUDAD',
+      environment: 'day',
+      blocks: route('JULIO CORTÁZAR', ['TINOGASTA', 'F. DE UZAL', 'BOLIVIA', 'ZALDÍVAR', 'GRAL. ARTIGAS', 'ZAMUDIO']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'agronomia-2',
+      number: 2,
+      name: 'NOCHE DE GRILLOS',
+      environment: 'night',
+      blocks: route('AV. BEIRÓ', ['NAZCA', 'TERRADA', 'CONDARCO', 'GRAL. ARTIGAS', 'ZAMUDIO', 'CARACAS']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'agronomia-3',
+      number: 3,
+      name: 'LA GRAN COSECHA',
+      environment: 'autumn',
+      blocks: route('ASUNCIÓN', ['CUENCA', 'HELGUERA', 'ARGERICH', 'NAZCA', 'TERRADA', 'CONDARCO']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1317,7 +1355,7 @@ export const BARRIOS: BarrioDef[] = [
   COGHLAN,
   VILLA_URQUIZA,
   VILLA_PUEYRREDON,
-  soon('agronomia', 'AGRONOMÍA', 'Agronomia', 15),
+  AGRONOMIA,
   soon('parque-chas', 'PARQUE CHAS', 'Parque Chas', 15),
   soon('villa-ortuzar', 'VILLA ORTÚZAR', 'Villa Ortuzar', 15),
   soon('chacarita', 'CHACARITA', 'Chacarita', 15),

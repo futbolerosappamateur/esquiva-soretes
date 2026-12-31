@@ -129,14 +129,14 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      - Las flores caídas son del color del árbol. Los niveles no cambiaron.
      - Ver "El piso" en `art/README.md`.
    - ✅ **Casas de plastilina** (25 de diciembre de 2026), también por programa
-     (`npm run fachadas`): 566 frentes a la escala realista, de día y de noche.
+     (`npm run fachadas`): 586 frentes a la escala realista, de día y de noche.
      - Cada barrio tiene los suyos: casonas, balcones y negocios en San Telmo; edificios, hotel y
        comercios en Monserrat; casas bajas con jardín, garages, ligustros y vecinos hinchas de
        Vélez en Versalles; conventillos de chapa, cantinas, tango y puerto en La Boca;
        casas recicladas, murales, plantas, cafecitos y negocios para perros en Palermo;
        monoblocks, casas a medio ampliar, talleres y cumbia en Villa Lugano;
        el Barrio Chino y las casas inglesas de las Barrancas en Belgrano; el Obelisco, los teatros,
-       los bancos y las pizzerías en San Nicolás; palacios, la feria y negocios paquetos en Recoleta; la feria criolla, el corral y la talabartería en Mataderos; los docks, las grúas y los veleros en Puerto Madero; la estación, el andén y los negocios de viaje en Retiro; las telas, los botones, el mercado de los arcos y la sala de ensayo en Balvanera; el salón de la milonga, la sodería, los talleres y el cine en San Cristóbal; la estación al mar, la bailanta, los colectivos y las tortillas en Constitución; la fábrica de galletitas, el viaducto, el pasaje pintado y los tambores en Barracas; el taller de globos, la escuela con torre, las casitas con jardín y la milonga en Parque Patricios; el puente de las torres, el corralón, la casa en pilotes y los negocios para un día de lluvia en Nueva Pompeya; el taller de la murga, la radio, los billares, los libros y el cotillón en Boedo; la canchita bajo la autopista, el natatorio, la fuente del pato, el palomar y las semillas en Parque Chacabuco; la cochera del tranvía, el mercado, los puestos del parque, la casa de los gatos y los cucúes en Caballito; el frontón, el tambo, el teatrito, la escuela de circo y los trompos en Almagro; el taller del elevador, la campera gigante, el cohete, el elefante y los yoyós en Villa Crespo; el mercado de pulgas, el estudio de cine, los silos, el dinosaurio y las lámparas en Colegiales; el club de remo, el parlante gigante, el sumergible, el cangrejo y las tablas en Núñez; el topo, el hongo, la zapatilla, el búho y las pelotas en Saavedra; la estación, la locomotora, la jirafa podada, el piano y los scones en Coghlan; el cucurucho, el salchicha, el zapallo, la gallina y el club de la pista en Villa Urquiza; el ovillo, la oveja, la cama, la luna y el club del metegol en Villa Pueyrredón. Las esquinas se van turnando.
+       los bancos y las pizzerías en San Nicolás; palacios, la feria y negocios paquetos en Recoleta; la feria criolla, el corral y la talabartería en Mataderos; los docks, las grúas y los veleros en Puerto Madero; la estación, el andén y los negocios de viaje en Retiro; las telas, los botones, el mercado de los arcos y la sala de ensayo en Balvanera; el salón de la milonga, la sodería, los talleres y el cine en San Cristóbal; la estación al mar, la bailanta, los colectivos y las tortillas en Constitución; la fábrica de galletitas, el viaducto, el pasaje pintado y los tambores en Barracas; el taller de globos, la escuela con torre, las casitas con jardín y la milonga en Parque Patricios; el puente de las torres, el corralón, la casa en pilotes y los negocios para un día de lluvia en Nueva Pompeya; el taller de la murga, la radio, los billares, los libros y el cotillón en Boedo; la canchita bajo la autopista, el natatorio, la fuente del pato, el palomar y las semillas en Parque Chacabuco; la cochera del tranvía, el mercado, los puestos del parque, la casa de los gatos y los cucúes en Caballito; el frontón, el tambo, el teatrito, la escuela de circo y los trompos en Almagro; el taller del elevador, la campera gigante, el cohete, el elefante y los yoyós en Villa Crespo; el mercado de pulgas, el estudio de cine, los silos, el dinosaurio y las lámparas en Colegiales; el club de remo, el parlante gigante, el sumergible, el cangrejo y las tablas en Núñez; el topo, el hongo, la zapatilla, el búho y las pelotas en Saavedra; la estación, la locomotora, la jirafa podada, el piano y los scones en Coghlan; el cucurucho, el salchicha, el zapallo, la gallina y el club de la pista en Villa Urquiza; el ovillo, la oveja, la cama, la luna y el club del metegol en Villa Pueyrredón; la colmena, el tractor, el silo, la frutilla y el tambo en Agronomía. Las esquinas se van turnando.
      - Se ven en los niveles, en el menú y en la postal de cada barrio. Reemplazan a las
        pixeladas, que tenían puertas de la mitad del pibe.
      - Una casa no se repite hasta que pasan otras once. Los niveles no cambiaron.
@@ -151,7 +151,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      la misión, bolsas, parada, kiosco, carteles de esquina, semáforos y los autos, el taxi y el
      colectivo de las calles que cruzan. Ver "Los objetos simples" en `art/README.md`.
    - ✅ **La gente del barrio y los perros de plastilina** (25 de diciembre de 2026), también por
-     programa (`npm run gente`): 174 vecinos y 4 perros, con esqueleto. Seis sólo andan
+     programa (`npm run gente`): 180 vecinos y 4 perros, con esqueleto. Seis sólo andan
      por La Boca: hincha, pintor, tanguera, tanguero, pescador y turista con mapa. Y seis, por
      Palermo: corredora, barbudo con café, diseñadora con bolsas, la de yoga, el de las plantas y
      la del perrito a upa. Y seis, por Villa Lugano: mecánica, chipera, acordeonista, futbolera,
@@ -159,7 +159,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      taichí, estudiante, ajedrecista y florista. Y siete, por San Nicolás: acomodador, pizzera, abogada, mago,
      bailarina, librera y la estatua viviente. Y siete, por Recoleta: la señora del sombrero, botones, artesana,
      titiritero, coleccionista, modista y el de los copos de azúcar. Y seis, por Mataderos: gaucho, paisana, bombisto, asador, empanadera
-     y talabartero. Y seis, por Puerto Madero: capitán, marinera, gruista, remadora, la de los binoculares y el nene del barquito. Y seis, por Retiro: guarda, maquinista, viajera, mochilero, diariero y cafetera. Y seis, por Balvanera: telera, rockera, globero, changarín, fileteador y calesitera. Y seis, por San Cristóbal: milonguera, bandoneonista, sodero, soldadora, bombera y pastero. Y seis, por Constitución: cumbiera, el del güiro, tortillera, veraneante, colectivera y heladero. Y seis, por Barracas: galletitera, mosaiquista, mama vieja, escobero, arquera y el de la oveja. Y seis, por Parque Patricios: aeronauta, inventora, boxeadora, maestro, milonguero y patinadora. Y seis, por Nueva Pompeya: farolera, lechero, jilguera, marionetista, plomera y caramelero. Y seis, por Boedo: murguero, escritora, escultora, locutor, fotógrafo y billarista. Y seis, por Parque Chacabuco: jardinera, nadador, tenista, golfista, guardaparque y picniquera. Y seis, por Caballito: tranviaria, filatelista, frutera, relojera, violinista y gatero. Y seis, por Almagro: paletera, tambera, trapecista, trompista, almohadonera y actor. Y seis, por Villa Crespo: mecánica, camperera, pianista, pepinera, yoyoísta y gruera. Y seis, por Colegiales: pulguera, camarógrafo, directora, patero, mamushkera y sillero. Y seis, por Núñez: la del imán, el de la tabla, guitarrista, nadadora, maratonista y baterista. Y seis, por Saavedra: la de las pelotas, árbitro, malabarista, basquetbolista, chupetinero y el de la radio. Y seis, por Coghlan: la del flipper, podador, cartero, flautista, apicultora y la del té. Y seis, por Villa Urquiza: la de los cucuruchos, bailarín, velera, la de la gallina, el de las pantuflas y la del rompecabezas. Y seis, por Villa Pueyrredón: la campeona de metegol, el de la siesta, la tejedora, el del mate, el plumerero y la panchera.
+     y talabartero. Y seis, por Puerto Madero: capitán, marinera, gruista, remadora, la de los binoculares y el nene del barquito. Y seis, por Retiro: guarda, maquinista, viajera, mochilero, diariero y cafetera. Y seis, por Balvanera: telera, rockera, globero, changarín, fileteador y calesitera. Y seis, por San Cristóbal: milonguera, bandoneonista, sodero, soldadora, bombera y pastero. Y seis, por Constitución: cumbiera, el del güiro, tortillera, veraneante, colectivera y heladero. Y seis, por Barracas: galletitera, mosaiquista, mama vieja, escobero, arquera y el de la oveja. Y seis, por Parque Patricios: aeronauta, inventora, boxeadora, maestro, milonguero y patinadora. Y seis, por Nueva Pompeya: farolera, lechero, jilguera, marionetista, plomera y caramelero. Y seis, por Boedo: murguero, escritora, escultora, locutor, fotógrafo y billarista. Y seis, por Parque Chacabuco: jardinera, nadador, tenista, golfista, guardaparque y picniquera. Y seis, por Caballito: tranviaria, filatelista, frutera, relojera, violinista y gatero. Y seis, por Almagro: paletera, tambera, trapecista, trompista, almohadonera y actor. Y seis, por Villa Crespo: mecánica, camperera, pianista, pepinera, yoyoísta y gruera. Y seis, por Colegiales: pulguera, camarógrafo, directora, patero, mamushkera y sillero. Y seis, por Núñez: la del imán, el de la tabla, guitarrista, nadadora, maratonista y baterista. Y seis, por Saavedra: la de las pelotas, árbitro, malabarista, basquetbolista, chupetinero y el de la radio. Y seis, por Coghlan: la del flipper, podador, cartero, flautista, apicultora y la del té. Y seis, por Villa Urquiza: la de los cucuruchos, bailarín, velera, la de la gallina, el de las pantuflas y la del rompecabezas. Y seis, por Villa Pueyrredón: la campeona de metegol, el de la siesta, la tejedora, el del mate, el plumerero y la panchera. Y seis, por Agronomía: la arriera, el agrónomo, el tractorista, la de la zanahoria, el huevero y el de la sandía.
      - Barren, saludan, riegan, caminan sin patinar y, si los chocás, se quejan con cara de enojo.
        Toby y los perros de los paseadores mueven la cola cuando están quietos.
      - Los adultos miden 1,7 m al lado del pibe, que mide 1,35.
@@ -399,7 +399,7 @@ El centro. Falta que lo vea el dueño del juego.
   boca de subte, galería y Tribunales; pizza al corte, libros usados, discos, instrumentos, churros,
   sombreros y disfraces. Menos el Obelisco, todo es inventado: ni marcas, ni salas, ni obras de verdad.
 - Suena un tango, el que ya tenía asignado.
-- Sus especiales son el mozo y el último subte. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Sus especiales son el mozo y el último subte. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Recoleta (26 de diciembre de 2026)
@@ -415,7 +415,7 @@ El barrio de los palacios y los paseadores de perros. Falta que lo vea el dueño
   gomero con su puntal, la feria de artesanos y la Embajada Canina, con su guardia; bombones, joyas, perfumes, alta
   costura, valijas, galería de arte y spa para perros. Todo es inventado: ni marcas, ni hoteles, ni obras de verdad.
 - Suena un vals, el que ya tenía asignado.
-- Su especial es la exposición canina. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es la exposición canina. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Mataderos (27 de diciembre de 2026)
@@ -432,7 +432,7 @@ El campo adentro de la ciudad. Falta que lo vea el dueño del juego.
   talabartería, parrilla, empanadas, ponchos, platería, alpargatas y dulces de campo; la pulpería y la peña. Todo es
   inventado: ni marcas, ni escudos, ni monumentos de verdad.
 - Suena una chacarera, la que ya tenía asignada.
-- Sus especiales son el sapo y la sortija. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Sus especiales son el sapo y la sortija. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Puerto Madero (27 de diciembre de 2026)
@@ -447,7 +447,7 @@ Los diques y el río. Falta que lo vea el dueño del juego.
   torre de vidrio, el hotel y el mirador de la reserva; barcos en botella, sushi, rollers, gimnasio, anteojos, mapas y
   wafles; paredones con ballena, faro y contenedores. Todo es inventado: ni marcas, ni barcos, ni puentes de verdad.
 - Suena tango electrónico, el que ya tenía asignado.
-- Su especial es la grúa del puerto. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es la grúa del puerto. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Retiro (27 de diciembre de 2026)
@@ -461,7 +461,7 @@ Los trenes, los micros y la barranca. Falta que lo vea el dueño del juego.
   barranca con el ombú, el rascacielos, el hotel y la galería; trencitos, revistas, alfajores, relojes, paraguas,
   sánguches y mochilas; paredones con tren, valijas y durmientes. Todo es inventado: ni marcas, ni edificios copiados.
 - Suena cuarteto, el que ya tenía asignado: de Retiro sale el tren a Córdoba.
-- Su especial es la cabina de señales. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es la cabina de señales. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Balvanera (27 de diciembre de 2026)
@@ -475,7 +475,7 @@ El Once, el Abasto y el Congreso: telas, rock y fileteado. Falta que lo vea el d
   telas, el patio, la sala de ensayo, la calesita y la escuela; telas, botones, cotillón, ovillos, cevichería, pelucas y
   luces; paredones con guitarra, retazos y persianas. Todo es inventado: ni marcas, ni edificios copiados.
 - Suena rock, el que ya tenía asignado.
-- Su especial es el de los maniquíes. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es el de los maniquíes. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## San Cristóbal (27 de diciembre de 2026)
@@ -490,7 +490,7 @@ Milongas, talleres y zaguanes. Falta que lo vea el dueño del juego.
   cine, la casa con zaguán y la plaza de las hamacas; zapatos de baile, muebles, tintorería, pastas, radios, bandoneones
   y pinturería; paredones con el abrazo, los engranajes y la fábrica. Todo es inventado: ni marcas, ni edificios copiados.
 - Suena una milonga, la que ya tenía asignada.
-- Su especial es la mudanza de la milonga. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es la mudanza de la milonga. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Constitución (27 de diciembre de 2026)
@@ -505,7 +505,7 @@ La estación de los trenes al mar, la cumbia y las tortillas. Falta que lo vea e
   percusión, licuados, pilchas de fiesta, colchones y acuario; paredones con las palmeras y el tren al mar, y el de los
   azulejos. Todo es inventado: ni marcas, ni edificios copiados.
 - Suena una cumbia, la que ya tenía asignada. Hay más tránsito y más palomas que en los demás.
-- Su especial son las tortillas a la parrilla. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial son las tortillas a la parrilla. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Barracas (28 de diciembre de 2026)
@@ -520,7 +520,7 @@ La fábrica de galletitas, el viaducto y los tambores. Falta que lo vea el dueñ
   bulones, trofeos, fiambres, barriletes y bañaderas; paredones con los tambores y la taza, y el de ladrillo del depósito.
   Todo es inventado: ni marcas, ni edificios ni obras copiados.
 - Suena un candombe, el que ya tenía asignado. Hay más gorriones que en los demás, por las migas.
-- Su especial es la fábrica de galletitas. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es la fábrica de galletitas. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Parque Patricios (28 de diciembre de 2026)
@@ -535,7 +535,7 @@ El parque, los globos y la milonga. Falta que lo vea el dueño del juego.
   patines, telescopios, la huerta, tortas y juegos de mesa; paredones con los globos y los pasos de baile, y el del parque.
   Todo es inventado: ni marcas, ni clubes, ni edificios ni obras copiados.
 - Suena una milonga, la que ya tenía asignada.
-- Su especial es la milonga a oscuras. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es la milonga a oscuras. La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Nueva Pompeya (28 de diciembre de 2026)
@@ -551,7 +551,7 @@ El puente, los corralones y la lluvia. Falta que lo vea el dueño del juego.
   clubes, ni edificios ni obras copiados.
 - Es donde más gorriones y palomas hay, y las veredas están un poco más rotas.
 - Suena un tango, el que ya tenía asignado.
-- Su especial es «Se viene el agua». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «Se viene el agua». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Boedo (28 de diciembre de 2026)
@@ -566,7 +566,7 @@ Café, libros y murga. Falta que lo vea el dueño del juego.
   fotos, marcos, cactus y yuyos; paredones con la murga y con los libros, y el del ensayo; y los cafés de las esquinas. Todo es
   inventado: ni marcas, ni clubes, ni edificios ni obras copiados.
 - Suena una murga, la que ya tenía asignada.
-- Su especial es «Guerra de espuma». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «Guerra de espuma». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Parque Chacabuco (28 de diciembre de 2026)
@@ -581,7 +581,7 @@ El parque, la autopista y las tardes al sol. Falta que lo vea el dueño del jueg
   historietas, panqueques y gorras; paredones con el hornero y con el picnic, y el del vivero; y el merendero y el copetín
   en las esquinas. Todo es inventado: ni marcas, ni clubes, ni edificios ni obras copiados.
 - Suena un carnavalito, el que ya tenía asignado.
-- Su especial es «El minigolf del parque». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «El minigolf del parque». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Caballito (29 de diciembre de 2026)
@@ -596,7 +596,7 @@ El centro de la ciudad, el tranvía viejo y los puestos del parque. Falta que lo
   bufandas, pianos y linternas; paredones con el tranvía y con la calesita, y el de la yedra; y los tostados y el submarino
   en las esquinas. Todo es inventado: ni marcas, ni clubes, ni edificios ni obras copiados.
 - Suena rock, el que ya tenía asignado.
-- Su especial es «El tranvía del barrio». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «El tranvía del barrio». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Almagro (29 de diciembre de 2026)
@@ -611,7 +611,7 @@ El barrio de los tambos, los teatros chicos y el frontón. Falta que lo vea el d
   turrones; paredones con la vaca que salta la luna y con las paletas, y el del jazmín; y los flanes y la cremona en las
   esquinas. Todo es inventado: ni marcas, ni clubes, ni edificios ni obras copiados.
 - Suena una milonga, la que ya tenía asignada.
-- Su especial es «El frontón». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «El frontón». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Villa Crespo (29 de diciembre de 2026)
@@ -627,7 +627,7 @@ Las camperas de cuero, los talleres de Warnes y un piano con un clavel. Falta qu
   glicina; y el strudel y las malteadas en las esquinas. Todo es inventado: ni marcas, ni clubes, ni edificios ni obras
   copiados.
 - Suena un tango, el que ya tenía asignado.
-- Su especial es «Atasco en Warnes». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «Atasco en Warnes». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Colegiales (29 de diciembre de 2026)
@@ -643,7 +643,7 @@ El mercado de pulgas, los estudios de cine y los adoquines. Falta que lo vea el 
   lupas; paredones con la cinta de película y con la pulga, y el de las flores; y los budines y la limonada en las
   esquinas. Todo es inventado: ni marcas, ni edificios ni obras copiados.
 - Suena un vals, el que ya tenía asignado.
-- Su especial es «El mercado de pulgas». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «El mercado de pulgas». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Núñez (29 de diciembre de 2026)
@@ -658,7 +658,7 @@ El río, los recitales y los clubes. Falta que lo vea el dueño del juego.
   y los peces, y el de los juncos; y las rabas y las sandías en las esquinas. Todo es inventado: ni marcas, ni clubes ni
   edificios copiados.
 - Suena un rock, el que ya tenía asignado.
-- Su especial es «La pesca con imán». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «La pesca con imán». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Saavedra (29 de diciembre de 2026)
@@ -673,7 +673,7 @@ El parque grande y sus inventos. Falta que lo vea el dueño del juego.
   hinchada, y el de la glorieta; y los pastelitos y la naranjada en las esquinas. Todo es inventado: ni marcas, ni clubes
   ni edificios copiados.
 - Suena una murga, la que ya tenía asignada.
-- Su especial es «El árbol de las pelotas». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «El árbol de las pelotas». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Coghlan (29 de diciembre de 2026)
@@ -688,7 +688,7 @@ La estación a la inglesa, los jardines y la hora del té. Falta que lo vea el d
   zorros y los vagones, y el del rosal; y el crumble y el té helado en las esquinas. Todo es inventado: ni marcas ni
   edificios copiados.
 - Suena un vals, el que ya tenía asignado.
-- Su especial es «El flipper de la estación». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «El flipper de la estación». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Villa Urquiza (30 de diciembre de 2026)
@@ -703,7 +703,7 @@ Heladerías, pistas de baile y veredas anchas. Falta que lo vea el dueño del ju
   dominó; paredones con el helado larguísimo y con los zapatos que bailan, y el de la santa rita; y el granizado y los
   barquillos en las esquinas. Todo es inventado: ni marcas, ni clubes ni edificios copiados.
 - Suena una milonga, la que ya tenía asignada.
-- Su especial es «La torre de helado». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Villa Pueyrredón.
+- Su especial es «La torre de helado». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Villa Pueyrredón (30 de diciembre de 2026)
@@ -718,8 +718,23 @@ Siesta, lanas y mate. Falta que lo vea el dueño del juego.
   panchos y plumeros; paredones con la siesta de la cuadra y con las ovejas que saltan, y el de la madreselva; y el mate
   cocido y los bizcochitos en las esquinas. Todo es inventado: ni marcas, ni clubes ni edificios copiados.
 - Suena un cuarteto, el que ya tenía asignado.
-- Su especial propio es «El metegol del club». **La Paloma Reina se mudó acá** desde Villa Urquiza, por ser el último
-  barrio de la campaña.
+- Su especial es «El metegol del club». La Paloma Reina estuvo acá mientras fue el último barrio: ahora vive en Agronomía.
+- **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
+
+## Agronomía (30 de diciembre de 2026)
+
+El campo adentro de la ciudad. Falta que lo vea el dueño del juego.
+
+- **Va trigésimo en la campaña**, después de Villa Pueyrredón. Es de la Comuna 15.
+- **Tres recorridos con sus esquinas de verdad** (sacadas de OpenStreetMap): Julio Cortázar de Tinogasta a Zamudio, de
+  día; Av. Beiró de Nazca a Caracas, de noche; y Asunción de Cuenca a Condarco, en otoño.
+- Las casas: la colmena, el tractor, el galpón con sus silos, el choclo, la bota de goma, la frutilla, el espantapájaros
+  y el tambo de la facultad; huevos, mieles, plantines, sombreros de paja, dulce de leche, veletas y lombrices;
+  paredones con el tractor en el surco y con la cosecha, y el de las campanillas; y las tortas fritas y la chocolatada
+  en las esquinas. Todo es inventado: ni marcas, ni facultades ni edificios copiados.
+- Suena una chacarera, la que ya tenía asignada.
+- Su especial propio es «El arreo de la facultad». **La Paloma Reina se mudó acá** desde Villa Pueyrredón, por ser el
+  último barrio de la campaña.
 - **Al publicarlo con el modo en línea** hay que aplicar la migración nueva de reglas, como en los anteriores.
 
 ## Nivel especial de prueba: la entrega en moto (25 de diciembre de 2026)
@@ -831,7 +846,7 @@ El séptimo especial: `?prueba=reina` (en desarrollo o con `&debug`) o, con la l
 - Cada tanto pasa al ras por una franja marcada y queda cansada en el piso: es el momento de mojarla.
   Enojada, además llama a una bandada en fila, con un hueco para pasar.
 - Cuatro vidas. Estrellas: ganarle, en menos de 60 s, y que ensucie una vez como mucho.
-- Vive en Villa Pueyrredón, el último barrio, aunque la pelea es al pie del Obelisco. Es una
+- Vive en Agronomía, el último barrio, aunque la pelea es al pie del Obelisco. Es una
   decisión provisoria; si se suman barrios, conviene mudarla al último (la prueba de `tests/especiales.test.ts` lo recuerda).
 - Mecánica en `src/reina`, escena en `src/scenes/ReinaScene.ts` y arte en `scripts/reina` (`npm run reina`).
 
@@ -967,6 +982,7 @@ Se pueden probar en cualquier nivel con `?rasgos=<barrio>` (por ejemplo,
 | Coghlan | La estación inglesa y los jardines | El flipper de la estación | Jugable, con sus esquinas de verdad: Pedro I. Rivera, Washington y Estomba |
 | Villa Urquiza | Heladerías, bailes y casas con forma de cualquier cosa | La torre de helado | Jugable, con sus esquinas de verdad: Bauness, Olazábal y Díaz Colodrero |
 | Villa Pueyrredón | Siesta, lanas, mate y un club de barrio | El metegol del club | Jugable, con sus esquinas de verdad: Griveo, Mosconi y Argerich |
+| Agronomía | El campo adentro de la ciudad: tambo, huerta y colmenas | El arreo de la facultad | Jugable, con sus esquinas de verdad: Julio Cortázar, Beiró y Asunción |
 
 ## Ideas para la publicidad en el juego
 
@@ -1105,6 +1121,20 @@ El especial propio de Villa Urquiza: `?prueba=helado` (en desarrollo o con `&deb
 - **Se juega** con un solo botón: espacio, clic o tocando la pantalla.
 - Se gana entregando los tres; dos estrellas, perdiendo hasta tres vidas; tres, hasta una (`src/helado/heladoTuning.ts`).
 - Mecánica en `src/helado`, escena en `src/scenes/HeladoScene.ts` y arte en `scripts/helado` (`npm run helado`).
+
+## Nivel especial: el arreo de la facultad (30 de diciembre de 2026)
+
+El especial propio de Agronomía: `?prueba=arreo` (en desarrollo o con `&debug`) o, con la llamada,
+`?prueba=llamada-arreo`. Falta que lo vea el dueño del juego.
+
+- Sos la **perra ovejera**: las vacas escapan para el lado contrario, así que hay que darles la vuelta y empujarlas por
+  la manga hasta el corral. El botón ladra y las de cerca salen corriendo.
+- Tres tandas, de tres, cuatro y cinco animales, cada una con su reloj. La marrón es mañera y hay que arrimarse; los
+  terneros disparan enseguida.
+- **Van dejando soretes por todo el potrero**: la perra que pisa uno patina un rato. Hay una moneda por vaca guardada.
+- **Se juega** con flechas o mouse y espacio o clic, o con el joystick y el botón en el celular.
+- Tres estrellas, pisando hasta uno; dos, hasta cuatro (`src/arreo/arreoTuning.ts`).
+- Mecánica en `src/arreo`, escena en `src/scenes/ArreoScene.ts` y arte en `scripts/arreo` (`npm run arreo`).
 
 ## Nivel especial: el metegol del club (30 de diciembre de 2026)
 
@@ -1380,7 +1410,7 @@ Para sumar otro: su renglón en `src/data/shop.ts`, sus números en `ITEM_TUNING
 Idea aprobada por el dueño del juego: al completar un barrio suena el teléfono y alguien pide una
 mano. Falta que la vea andando.
 
-- Al menos uno por barrio, hasta tres (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera y el correo aéreo en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la estatua viviente, en Mataderos, el sapo y la sortija, en Puerto Madero, la grúa del puerto, en Retiro, la cabina de señales, en Balvanera, los maniquíes del Once, en San Cristóbal, la mudanza de la milonga, en Constitución, las tortillas a la parrilla, en Barracas, la fábrica de galletitas, en Parque Patricios, la milonga a oscuras, en Nueva Pompeya, se viene el agua, en Boedo, la guerra de espuma, en Parque Chacabuco, el minigolf del parque, en Caballito, el tranvía del barrio, en Almagro, el frontón, en Villa Crespo, el atasco de Warnes, en Colegiales, el mercado de pulgas, en Núñez, la pesca con imán, en Saavedra, el árbol de las pelotas, en Coghlan, el flipper de la estación, en Villa Urquiza, la torre de helado, en Villa Pueyrredón, el metegol del club y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
+- Al menos uno por barrio, hasta tres (`src/data/especiales.ts`): la jauría en San Telmo, limpiavidrios en Monserrat, moto en Palermo, la carrera y el correo aéreo en Villa Lugano, el bote en La Boca y el picado en Versalles; en Belgrano, la danza del dragón y la carrera de rulemanes, en San Nicolás, el mozo y el último subte, en Recoleta, la exposición canina y la estatua viviente, en Mataderos, el sapo y la sortija, en Puerto Madero, la grúa del puerto, en Retiro, la cabina de señales, en Balvanera, los maniquíes del Once, en San Cristóbal, la mudanza de la milonga, en Constitución, las tortillas a la parrilla, en Barracas, la fábrica de galletitas, en Parque Patricios, la milonga a oscuras, en Nueva Pompeya, se viene el agua, en Boedo, la guerra de espuma, en Parque Chacabuco, el minigolf del parque, en Caballito, el tranvía del barrio, en Almagro, el frontón, en Villa Crespo, el atasco de Warnes, en Colegiales, el mercado de pulgas, en Núñez, la pesca con imán, en Saavedra, el árbol de las pelotas, en Coghlan, el flipper de la estación, en Villa Urquiza, la torre de helado, en Villa Pueyrredón, el metegol del club, en Agronomía, el arreo de la facultad y la pelea final, en San Telmo, el gato de la azotea, en Palermo, el barrilete, en Monserrat, la comparsa, en La Boca, pintar Caminito, y en Versalles, las bochas. Para sumar
   otro: una escena que extienda `EspecialScene`, su renglón en esa lista y su dibujo.
 - Recorrido: barrio completo → llamada (`LlamadaScene`: aceptar o «ahora no») → especial → mapa. Queda
   en la pantalla del barrio (flecha arriba) y al lado de la medalla en el mapa, para repetirlo.
@@ -1392,5 +1422,5 @@ mano. Falta que la vea andando.
   validados por el servidor ([ONLINE.md](ONLINE.md#los-niveles-especiales)). Al crear el proyecto de
   Supabase hay que aplicar también las migraciones `…_especiales.sql`, `…_historial_especiales.sql` y la última de reglas.
 - Para probar: `?prueba=llamada` (moto), `?prueba=llamada-limpiavidrios`, `?prueba=llamada-paseaperros`, `?prueba=llamada-carrera`,
-  `?prueba=llamada-bote`, `?prueba=llamada-inundacion`, `?prueba=llamada-espuma`, `?prueba=llamada-minigolf`, `?prueba=llamada-tranvia`, `?prueba=llamada-fronton`, `?prueba=llamada-atasco`, `?prueba=llamada-pulgas`, `?prueba=llamada-iman`, `?prueba=llamada-pelotas`, `?prueba=llamada-flipper`, `?prueba=llamada-helado`, `?prueba=llamada-metegol`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-correo`, `?prueba=llamada-sapo`, `?prueba=llamada-sortija`, `?prueba=llamada-estatua`, `?prueba=llamada-grua`, `?prueba=llamada-senales`, `?prueba=llamada-maniquies`, `?prueba=llamada-mudanza`, `?prueba=llamada-tortillas`, `?prueba=llamada-galletitas`, `?prueba=llamada-milonga`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
+  `?prueba=llamada-bote`, `?prueba=llamada-inundacion`, `?prueba=llamada-espuma`, `?prueba=llamada-minigolf`, `?prueba=llamada-tranvia`, `?prueba=llamada-fronton`, `?prueba=llamada-atasco`, `?prueba=llamada-pulgas`, `?prueba=llamada-iman`, `?prueba=llamada-pelotas`, `?prueba=llamada-flipper`, `?prueba=llamada-helado`, `?prueba=llamada-metegol`, `?prueba=llamada-arreo`, `?prueba=llamada-picado` `?prueba=llamada-reina`, `?prueba=llamada-gato`, `?prueba=llamada-barrilete`, `?prueba=llamada-comparsa`, `?prueba=llamada-caminito`, `?prueba=llamada-bochas`, `?prueba=llamada-dragon`, `?prueba=llamada-mozo`, `?prueba=llamada-rulemanes`, `?prueba=llamada-correo`, `?prueba=llamada-sapo`, `?prueba=llamada-sortija`, `?prueba=llamada-estatua`, `?prueba=llamada-grua`, `?prueba=llamada-senales`, `?prueba=llamada-maniquies`, `?prueba=llamada-mudanza`, `?prueba=llamada-tortillas`, `?prueba=llamada-galletitas`, `?prueba=llamada-milonga`, `?prueba=llamada-subte` y `?prueba=llamada-exposicion`, en desarrollo o con `?debug`.
   A diferencia de `?prueba=moto`, guardan lo logrado.
