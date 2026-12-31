@@ -40,10 +40,11 @@ import { URQUIZA } from './urquiza.mjs';
 import { PUEYRREDON } from './pueyrredon.mjs';
 import { AGRONOMIA } from './agronomia.mjs';
 import { CHAS } from './chas.mjs';
+import { ORTUZAR } from './ortuzar.mjs';
 import { juntar } from '../plastilina/juntar.mjs';
 
 /** Los de todos los barrios y los que sólo andan por el suyo. */
-const GENTE = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA, COGHLAN, URQUIZA, PUEYRREDON, AGRONOMIA, CHAS);
+const GENTE = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA, COGHLAN, URQUIZA, PUEYRREDON, AGRONOMIA, CHAS, ORTUZAR);
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;

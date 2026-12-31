@@ -1222,6 +1222,44 @@ const PARQUE_CHAS: BarrioDef = {
   ],
 };
 
+const VILLA_ORTUZAR: BarrioDef = {
+  id: 'villa-ortuzar',
+  name: 'VILLA ORTÚZAR',
+  geoName: 'Villa Ortuzar',
+  comuna: 15,
+  theme: 'villa-ortuzar',
+  traits: { crowd: 1.05, pigeons: 1.15, brokenSidewalk: 0.45, background: { walker: 3, lady: 2, tourist: 1.2 } },
+  levels: [
+    {
+      id: 'villa-ortuzar-1',
+      number: 1,
+      name: '¡AL ABORDAJE!',
+      environment: 'day',
+      blocks: route('CHARLONE', ['14 DE JULIO', 'HEREDIA', 'ESTOMBA', 'TRONADOR', 'PLAZA', 'HOLMBERG']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'villa-ortuzar-2',
+      number: 2,
+      name: 'NOCHE DE PIRATAS',
+      environment: 'night',
+      blocks: route('AV. ÁLVAREZ THOMAS', ['AV. ELCANO', '14 DE JULIO', 'HEREDIA', 'ESTOMBA', 'TRONADOR', 'PLAZA']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'villa-ortuzar-3',
+      number: 3,
+      name: 'LA X MARCA EL LUGAR',
+      environment: 'autumn',
+      blocks: route('HEREDIA', ['AV. ÁLVAREZ THOMAS', 'GIRIBONE', 'CHARLONE', 'ROSETI', 'FRAGA', 'GUEVARA']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1395,7 +1433,7 @@ export const BARRIOS: BarrioDef[] = [
   VILLA_PUEYRREDON,
   AGRONOMIA,
   PARQUE_CHAS,
-  soon('villa-ortuzar', 'VILLA ORTÚZAR', 'Villa Ortuzar', 15),
+  VILLA_ORTUZAR,
   soon('chacarita', 'CHACARITA', 'Chacarita', 15),
   soon('la-paternal', 'LA PATERNAL', 'Paternal', 15),
   soon('villa-gral-mitre', 'VILLA GRAL. MITRE', 'Villa Gral. Mitre', 11),

@@ -365,6 +365,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 1.4, gato: 2.7 },
   },
   // Barrio de siesta: muchos gatos al sol, gorriones en los árboles y pocas palomas.
+  // Piratas sin mar: muchas palomas (que se creen gaviotas), gatos de barco y alguna rata de bodega.
+  'villa-ortuzar': {
+    per1000: { paloma: 3.4, gorrion: 2.2, perro: 2.2, gato: 2.4, lagartija: 1, rata: 0.7 },
+    chaseChance: 0.36,
+    night: { gorrion: 0, paloma: 0.4, lagartija: 0, rata: 1.8, gato: 2.6 },
+  },
   // Calles que dan la vuelta: palomas desorientadas, gatos en los portones y algún perro paseando en redondo.
   'parque-chas': {
     per1000: { paloma: 2.6, gorrion: 2.8, perro: 2.4, gato: 2.2, lagartija: 1, rata: 0.5 },

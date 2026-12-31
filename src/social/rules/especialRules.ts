@@ -5,6 +5,7 @@ import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN,
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { MAX_COINS as HELADO_COINS, MAX_POINTS as HELADO_POINTS, MIN_TIME as HELADO_MIN } from '../../helado/heladoTuning';
+import { MAX_COINS as TESORO_COINS, MAX_POINTS as TESORO_POINTS, MIN_TIME as TESORO_MIN } from '../../tesoro/tesoroTuning';
 import { MAX_COINS as BARREDORA_COINS, MAX_POINTS as BARREDORA_POINTS, MIN_TIME as BARREDORA_MIN } from '../../barredora/barredoraTuning';
 import { MAX_COINS as ARREO_COINS, MAX_POINTS as ARREO_POINTS, MIN_TIME as ARREO_MIN } from '../../arreo/arreoTuning';
 import { MAX_COINS as METEGOL_COINS, MAX_POINTS as METEGOL_POINTS, MIN_TIME as METEGOL_MIN } from '../../metegol/metegolTuning';
@@ -261,6 +262,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: HELADO_COINS,
     minTimeMs: Math.floor(HELADO_MIN * 1000) - 100,
+  }),
+  tesoro: () => ({
+    // Los tres terrenos destapados, con todas las monedas y sin un solo sorete.
+    basePoints: TESORO_POINTS,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: TESORO_COINS,
+    minTimeMs: Math.floor(TESORO_MIN * 1000) - 100,
   }),
   barredora: () => ({
     // Las tres vueltas limpias, con todas las monedas y sin un solo choque.
