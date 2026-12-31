@@ -50,6 +50,7 @@ export type SfxName =
   | 'chirp'
   | 'squeak'
   | 'rustle'
+  | 'rocket'
   | 'drumHand'
   | 'drumStick'
   | 'drumCall'
@@ -282,6 +283,10 @@ export const SFX: Record<SfxName, SfxFn> = {
   turbo: (s) => {
     tone(s, { type: 'sawtooth', freq: 140, to: 620, dur: 0.45, vol: 0.12, filter: { type: 'lowpass', freq: 1800 } });
     noise(s, { dur: 0.4, vol: 0.08, filter: 'bandpass', freq: 800, to: 3000, q: 1.2 });
+  },
+  /** El motor de la nave: un soplido corto, que se repite mientras empuja. */
+  rocket: (s) => {
+    noise(s, { dur: 0.17, vol: 0.13, filter: 'lowpass', freq: 520, to: 340 });
   },
   sprint: (s) => {
     melody(s, [['E5', 0.06], ['A5', 0.06], ['E6', 0.12]], 'square', 0.08);
