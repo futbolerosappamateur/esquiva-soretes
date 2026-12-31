@@ -103,6 +103,8 @@ export const SCENES = {
   METEGOL: 'Metegol',
   /** Prueba del arreo de la facultad (?prueba=arreo). */
   ARREO: 'Arreo',
+  /** Prueba de la defensa del castillo (?prueba=castillo). */
+  CASTILLO: 'Castillo',
   /** Prueba del tesoro del baldío (?prueba=tesoro). */
   TESORO: 'Tesoro',
   /** Prueba de la barredora redonda (?prueba=barredora). */
