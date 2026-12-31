@@ -1374,6 +1374,44 @@ const VILLA_GRAL_MITRE: BarrioDef = {
   ],
 };
 
+const VILLA_SANTA_RITA: BarrioDef = {
+  id: 'villa-santa-rita',
+  name: 'VILLA SANTA RITA',
+  geoName: 'Villa Santa Rita',
+  comuna: 11,
+  theme: 'villa-santa-rita',
+  traits: { crowd: 1.15, pigeons: 1.1, brokenSidewalk: 0.45, background: { walker: 3, lady: 2, tourist: 1.1 } },
+  levels: [
+    {
+      id: 'villa-santa-rita-1',
+      number: 1,
+      name: 'SANTA RITA, SANTA RITA',
+      environment: 'day',
+      blocks: route('CUENCA', ['EL DOMADOR', 'LOS ANDES', 'EL PEREGRINO', 'JUAN A. GARCÍA', 'SAN BLAS', 'CAMARONES']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'villa-santa-rita-2',
+      number: 2,
+      name: 'LA TORTA DE MEDIANOCHE',
+      environment: 'night',
+      blocks: route('SAN BLAS', ['EMILIO LAMARCA', 'CONCORDIA', 'VILARDEBÓ', 'E. DE VEDIA', 'LLAVALLOL', 'CALINGASTA']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'villa-santa-rita-3',
+      number: 3,
+      name: 'LO QUE SE DA, SE JUNTA',
+      environment: 'autumn',
+      blocks: route('GRAL. CÉSAR DÍAZ', ['J. V. GONZÁLEZ', 'SAN NICOLÁS', 'EMILIO LAMARCA', 'CONCORDIA', 'LLAVALLOL', 'CAMPANA']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1551,7 +1589,7 @@ export const BARRIOS: BarrioDef[] = [
   CHACARITA,
   LA_PATERNAL,
   VILLA_GRAL_MITRE,
-  soon('villa-santa-rita', 'VILLA SANTA RITA', 'Villa Santa Rita', 11),
+  VILLA_SANTA_RITA,
   soon('villa-del-parque', 'VILLA DEL PARQUE', 'Villa Del Parque', 11),
   soon('villa-devoto', 'VILLA DEVOTO', 'Villa Devoto', 11),
   soon('monte-castro', 'MONTE CASTRO', 'Monte Castro', 10),

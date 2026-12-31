@@ -347,6 +347,20 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x90d2f4,
   },
+  'villa-santa-rita': {
+    id: 'villa-santa-rita',
+    name: 'VILLA SANTA RITA',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 1 },
+      { variant: 1, weight: 2 },
+      { variant: 2, weight: 2 },
+    ],
+    skyColor: 0x94d6f4,
+  },
   'villa-gral-mitre': {
     id: 'villa-gral-mitre',
     name: 'VILLA GRAL. MITRE',

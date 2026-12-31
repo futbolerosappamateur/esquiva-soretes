@@ -136,7 +136,7 @@ describe('la barredora redonda', () => {
       expect(run.coins).toBeLessThanOrEqual(MAX_COINS);
       expectInLimits('barredora', run);
     }
-  });
+  }, 60000); // Juega 20 partidas pensando cada esquina: sola ya tarda unos 14 s.
 
   it('quien recién empieza gana más de la mitad, pero le cuesta la tercera estrella', () => {
     const all = seeds(20).map((s) => play(s, 0.4, 1.2, 0.25, false));
