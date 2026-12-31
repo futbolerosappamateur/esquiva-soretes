@@ -347,6 +347,20 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x90d2f4,
   },
+  'la-paternal': {
+    id: 'la-paternal',
+    name: 'LA PATERNAL',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 1 },
+      { variant: 1, weight: 2 },
+      { variant: 2, weight: 1 },
+    ],
+    skyColor: 0x8ed0f2,
+  },
   chacarita: {
     id: 'chacarita',
     name: 'CHACARITA',

@@ -42,12 +42,13 @@ import { AGRONOMIA } from './agronomia.mjs';
 import { CHAS } from './chas.mjs';
 import { ORTUZAR } from './ortuzar.mjs';
 import { CHACARITA } from './chacarita.mjs';
+import { PATERNAL } from './paternal.mjs';
 import { atNight } from './noche.mjs';
 import { H, Y } from './piezas.mjs';
 import { juntar } from '../plastilina/juntar.mjs';
 
 /** Todas. Las nuevas van al final: el lugar en la lista decide el amasado de cada una. */
-const CASAS = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA, COGHLAN, URQUIZA, PUEYRREDON, AGRONOMIA, CHAS, ORTUZAR, CHACARITA);
+const CASAS = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA, COGHLAN, URQUIZA, PUEYRREDON, AGRONOMIA, CHAS, ORTUZAR, CHACARITA, PATERNAL);
 
 /** Las casas, apenas más apagadas que lo que pasa en la vereda: que resalten el pibe y los soretes. */
 const CALM = 0.88;

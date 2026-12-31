@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'pocima' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -337,6 +337,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! ME PIDIERON LOS HELADOS MÁS ALTOS DEL BARRIO Y ME TIEMBLA EL PULSO. ¿LOS ARMÁS VOS? ¡OJO, QUE HAY UN SORETE DISFRAZADO DE CHOCOLATE!',
   },
   {
+    id: 'pocima',
+    barrioId: 'la-paternal',
+    scene: SCENES.POCIMA,
+    name: 'LA PÓCIMA DE LA BRUJA',
+    art: 'pocima',
+    caller: 'LA BRUJA DE ESPINOSA',
+    call: '¡AY, NENE! SE ME MEZCLARON TODAS LAS PÓCIMAS, Y ENCIMA SE COLÓ LA APESTOSA. HAY QUE SEPARARLAS ANTES DE QUE HIERVA EL CALDERO. ¿VENÍS?',
+  },
+  {
     id: 'castillo',
     barrioId: 'chacarita',
     scene: SCENES.CASTILLO,
@@ -410,7 +419,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'chacarita',
+    barrioId: 'la-paternal',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

@@ -45,6 +45,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=pelotas    el árbol de las pelotas de Saavedra (en desarrollo o con ?debug)
  *   ?prueba=flipper    el flipper de la estación de Coghlan (en desarrollo o con ?debug)
  *   ?prueba=helado     la torre de helado de Villa Urquiza (en desarrollo o con ?debug)
+ *   ?prueba=pocima     la pócima de la bruja de La Paternal (en desarrollo o con ?debug)
  *   ?prueba=castillo   la defensa del castillo de Chacarita (en desarrollo o con ?debug)
  *   ?prueba=tesoro     el tesoro del baldío de Villa Ortúzar (en desarrollo o con ?debug)
  *   ?prueba=barredora  la barredora redonda de Parque Chas (en desarrollo o con ?debug)

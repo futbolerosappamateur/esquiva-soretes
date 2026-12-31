@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 646 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 666 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar y Chacarita, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita y La Paternal, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -98,6 +98,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `chas.mjs` | Las de Parque Chas: la brújula, el mundo, el molino, la rosquilla, la valija, el platillo volador, la torre torcida, el laberinto y sus negocios para viajeros |
 | `ortuzar.mjs` | Las de Villa Ortúzar: el galeón, el cofre, el loro, la isla, el tiburón, la botella, el cañón, el timón y sus negocios de piratas |
 | `chacarita.mjs` | Las de Chacarita: el castillo, la dragona, el yelmo, la corona, el unicornio, el príncipe sapo, el escudo, la catapulta y sus negocios de caballeros |
+| `paternal.mjs` | Las de La Paternal: la bruja, el caldero, el fantasma, el murciélago, la mansión torcida, la araña, la momia, la bola de cristal y sus negocios de magia |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -329,6 +330,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `chas.mjs` | Las 6 que sólo andan por Parque Chas |
 | `ortuzar.mjs` | Las 6 que sólo andan por Villa Ortúzar |
 | `chacarita.mjs` | Las 6 que sólo andan por Chacarita |
+| `paternal.mjs` | Las 6 que sólo andan por La Paternal |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -617,6 +619,12 @@ Se ve con `?prueba=pulgas`.
 `npm run helado` (con `--rapido`, un borrador) modela con `scripts/helado` lo de ese nivel, en `public/assets/helado`:
 el local, las bochas de siete gustos, la cereza, el sorete disfrazado, el cucurucho con su pie, la cuchara, la de los
 cucuruchos y los tres clientes. Se ve con `?prueba=helado`.
+
+### La pócima de la bruja
+
+`npm run pocima` (con `--rapido`, un borrador) modela con `scripts/pocima` lo de ese nivel, en `public/assets/pocima`: la
+cocina con los dos estantes y el caldero, los frascos, las siete pócimas con su dibujito, los corchos, el gato y la bruja.
+Se ve con `?prueba=pocima`.
 
 ### La defensa del castillo
 

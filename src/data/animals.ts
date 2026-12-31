@@ -365,6 +365,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 1.4, gato: 2.7 },
   },
   // Barrio de siesta: muchos gatos al sol, gorriones en los árboles y pocas palomas.
+  // Barrio embrujado: el que más gatos tiene, y ratas de noche (los murciélagos son de adorno).
+  'la-paternal': {
+    per1000: { paloma: 2, gorrion: 2.2, perro: 2, gato: 4, lagartija: 1.1, rata: 0.9 },
+    chaseChance: 0.34,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 2, gato: 5 },
+  },
   // El reino de Chacarita: muchos perros (los caballos de la justa), gatos de torre y ratas de mazmorra.
   chacarita: {
     per1000: { paloma: 2.8, gorrion: 2.4, perro: 3, gato: 2.2, lagartija: 1.1, rata: 0.8 },

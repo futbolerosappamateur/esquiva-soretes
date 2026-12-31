@@ -123,8 +123,8 @@ describe('Reparto parejo de la dificultad', () => {
         expect(harder, `${barrio.id} nivel ${i + 1}: ${JSON.stringify(cur)} contra ${JSON.stringify(prev)}`).toBe(true);
       }
     }
-    // Arma 36 niveles: con todas las pruebas corriendo a la vez puede tardar más de los 5 s de siempre.
-  }, 60_000);
+    // Arma cuatro veces cada nivel de la campaña (ya son más de cien): con todas las pruebas corriendo a la vez pasa el minuto.
+  }, 240_000);
 
   it('el reporte de la campaña tiene todos los niveles', () => {
     const report = campaignReport();

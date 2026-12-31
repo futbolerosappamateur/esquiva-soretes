@@ -1298,6 +1298,44 @@ const CHACARITA: BarrioDef = {
   ],
 };
 
+const LA_PATERNAL: BarrioDef = {
+  id: 'la-paternal',
+  name: 'LA PATERNAL',
+  geoName: 'Paternal',
+  comuna: 15,
+  theme: 'la-paternal',
+  traits: { crowd: 1.1, pigeons: 0.9, brokenSidewalk: 0.6, background: { walker: 3, lady: 2, tourist: 1.1 } },
+  levels: [
+    {
+      id: 'la-paternal-1',
+      number: 1,
+      name: 'SE ESCAPÓ LA ESCOBA',
+      environment: 'day',
+      blocks: route('AV. SAN MARTÍN', ['LASCANO', 'BIARRITZ', 'LINNEO', 'PUNTA ARENAS', 'MIGUEL ÁNGEL', 'ÁLVAREZ JONTE']),
+      missionBlock: 3,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'la-paternal-2',
+      number: 2,
+      name: 'NOCHE DE BRUJAS',
+      environment: 'night',
+      blocks: route('ESPINOSA', ['BIARRITZ', 'LINNEO', 'PUNTA ARENAS', '12 DE OCTUBRE', 'ÁLVAREZ JONTE', 'AV. TRELLES']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'la-paternal-3',
+      number: 3,
+      name: 'EL OTOÑO EMBRUJADO',
+      environment: 'autumn',
+      blocks: route('MATURÍN', ['AÑASCO', 'AV. DONATO ÁLVAREZ', 'JUAN A. GARCÍA', 'DR. A. DICKMAN', 'ALTE. F. J. SEGUÍ', 'NICASIO OROÑO']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1473,7 +1511,7 @@ export const BARRIOS: BarrioDef[] = [
   PARQUE_CHAS,
   VILLA_ORTUZAR,
   CHACARITA,
-  soon('la-paternal', 'LA PATERNAL', 'Paternal', 15),
+  LA_PATERNAL,
   soon('villa-gral-mitre', 'VILLA GRAL. MITRE', 'Villa Gral. Mitre', 11),
   soon('villa-santa-rita', 'VILLA SANTA RITA', 'Villa Santa Rita', 11),
   soon('villa-del-parque', 'VILLA DEL PARQUE', 'Villa Del Parque', 11),
