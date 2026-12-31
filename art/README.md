@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 586 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 606 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón y Agronomía, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía y Parque Chas, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -95,6 +95,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `urquiza.mjs` | Las de Villa Urquiza: el bandoneón, el salchicha, el cucurucho, la de ajedrez, el zapallo, el barquito de papel, la gallina, el club de la pista y sus negocios |
 | `pueyrredon.mjs` | Las de Villa Pueyrredón: el ovillo, la oveja, la cama, la luna con gorro, la máquina de coser, el pulóver, el mate, el club del metegol y sus negocios |
 | `agronomia.mjs` | Las de Agronomía: la colmena, el tractor, el silo, el choclo, la bota, la frutilla, el espantapájaros, el tambo de la facultad y sus negocios de granja |
+| `chas.mjs` | Las de Parque Chas: la brújula, el mundo, el molino, la rosquilla, la valija, el platillo volador, la torre torcida, el laberinto y sus negocios para viajeros |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -323,6 +324,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `urquiza.mjs` | Las 6 que sólo andan por Villa Urquiza |
 | `pueyrredon.mjs` | Las 6 que sólo andan por Villa Pueyrredón |
 | `agronomia.mjs` | Las 6 que sólo andan por Agronomía |
+| `chas.mjs` | Las 6 que sólo andan por Parque Chas |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -611,6 +613,12 @@ Se ve con `?prueba=pulgas`.
 `npm run helado` (con `--rapido`, un borrador) modela con `scripts/helado` lo de ese nivel, en `public/assets/helado`:
 el local, las bochas de siete gustos, la cereza, el sorete disfrazado, el cucurucho con su pie, la cuchara, la de los
 cucuruchos y los tres clientes. Se ve con `?prueba=helado`.
+
+### La barredora redonda
+
+`npm run barredora` (con `--rapido`, un borrador) modela con `scripts/barredora` lo de ese nivel, en
+`public/assets/barredora`: el barrio visto desde arriba, la barredora y el taxi perdido mirando para 24 lados, el
+perrito, la de la escoba y los soretes. Se ve con `?prueba=barredora`.
 
 ### El arreo de la facultad
 
