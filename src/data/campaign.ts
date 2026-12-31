@@ -1412,6 +1412,46 @@ const VILLA_SANTA_RITA: BarrioDef = {
   ],
 };
 
+const VILLA_DEL_PARQUE: BarrioDef = {
+  id: 'villa-del-parque',
+  name: 'VILLA DEL PARQUE',
+  geoName: 'Villa Del Parque',
+  comuna: 11,
+  theme: 'villa-del-parque',
+  traits: { crowd: 1.1, pigeons: 0.9, brokenSidewalk: 0.5, background: { walker: 3, lady: 2, tourist: 1.1 } },
+  levels: [
+    {
+      id: 'villa-del-parque-1',
+      number: 1,
+      name: 'EL BARRIO DE LOS BICHOS',
+      environment: 'day',
+      blocks: route('NOGOYÁ', ['CONCORDIA', 'VILARDEBÓ', 'LLAVALLOL', 'CAMPANA', 'CUENCA', 'HELGUERA']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'villa-del-parque-2',
+      number: 2,
+      name: 'NOCHE DE LUCIÉRNAGAS',
+      environment: 'night',
+      // Con esta semilla las casas dejan lugar para las carteleras.
+      seed: 3703,
+      blocks: route('PEDRO LOZANO', ['SAN NICOLÁS', 'EMILIO LAMARCA', 'CONCORDIA', 'VILARDEBÓ', 'LLAVALLOL', 'CAMPANA']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'villa-del-parque-3',
+      number: 3,
+      name: 'A PASO DE HORMIGA',
+      environment: 'autumn',
+      blocks: route('SANTO TOMÉ', ['LLAVALLOL', 'CAMPANA', 'CUENCA', 'HELGUERA', 'ARGERICH', 'AV. NAZCA']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1590,7 +1630,7 @@ export const BARRIOS: BarrioDef[] = [
   LA_PATERNAL,
   VILLA_GRAL_MITRE,
   VILLA_SANTA_RITA,
-  soon('villa-del-parque', 'VILLA DEL PARQUE', 'Villa Del Parque', 11),
+  VILLA_DEL_PARQUE,
   soon('villa-devoto', 'VILLA DEVOTO', 'Villa Devoto', 11),
   soon('monte-castro', 'MONTE CASTRO', 'Monte Castro', 10),
   soon('villa-real', 'VILLA REAL', 'Villa Real', 10),

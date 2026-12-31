@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 706 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 726 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre y Villa Santa Rita, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre, Villa Santa Rita y Villa del Parque, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -101,6 +101,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `paternal.mjs` | Las de La Paternal: la bruja, el caldero, el fantasma, el murciélago, la mansión torcida, la araña, la momia, la bola de cristal y sus negocios de magia |
 | `mitre.mjs` | Las de Villa General Mitre: el marciano, Saturno, el astronauta, el satélite, el observatorio, el sol, el cometa, el módulo lunar y sus negocios espaciales |
 | `rita.mjs` | Las de Villa Santa Rita: la torta, el regalo, la piñata, el bonete, el perrito de globo, el oso, el muffin, la caja sorpresa y sus negocios de cotillón |
+| `parque.mjs` | Las de Villa del Parque: la vaquita, la oruga, el abejorro, el bicho bolita, el hormiguero, la luciérnaga, el grillo, el escarabajo y sus negocios para bichos |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -335,6 +336,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `paternal.mjs` | Las 6 que sólo andan por La Paternal |
 | `mitre.mjs` | Las 6 que sólo andan por Villa General Mitre |
 | `rita.mjs` | Las 6 que sólo andan por Villa Santa Rita |
+| `parque.mjs` | Las 6 que sólo andan por Villa del Parque |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -641,6 +643,12 @@ chorros, los soretes que flotan, las banderas y la astronauta. Se ve con `?prueb
 `npm run colados` (con `--rapido`, un borrador) modela con `scripts/colados` lo de ese nivel, en
 `public/assets/colados`: el salón, las cajas de regalo, los soretes y los invitados que se asoman, el martillo, la
 torta de ocho porciones a ninguna y la cumpleañera. Se ve con `?prueba=colados`.
+
+### El escarabajo pelotero
+
+`npm run pelotero` (con `--rapido`, un borrador) modela con `scripts/pelotero` lo de ese nivel, en
+`public/assets/pelotero`: la plaza de arriba, la tierra, las plantas, las cuevas, las bolas, el escarabajo para los cuatro
+lados y la bichóloga. Se ve con `?prueba=pelotero`.
 
 ### La defensa del castillo
 
