@@ -5,6 +5,7 @@ import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN,
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { MAX_COINS as HELADO_COINS, MAX_POINTS as HELADO_POINTS, MIN_TIME as HELADO_MIN } from '../../helado/heladoTuning';
+import { JARDINES, MAX_COINS as PELOTERO_COINS, MIN_TIME as PELOTERO_MIN, PELOTERO } from '../../pelotero/peloteroTuning';
 import { MAX_COINS as COLADOS_COINS, MAX_POINTS as COLADOS_POINTS, MIN_TIME as COLADOS_MIN } from '../../colados/coladosTuning';
 import { MAX_COINS as ALUNIZAJE_COINS, MAX_POINTS as ALUNIZAJE_POINTS, MIN_TIME as ALUNIZAJE_MIN } from '../../alunizaje/alunizajeTuning';
 import { MAX_COINS as POCIMA_COINS, MAX_POINTS as POCIMA_POINTS, MIN_TIME as POCIMA_MIN } from '../../pocima/pocimaTuning';
@@ -266,6 +267,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: HELADO_COINS,
     minTimeMs: Math.floor(HELADO_MIN * 1000) - 100,
+  }),
+  pelotero: () => ({
+    // Los cuatro jardines, sin un empujón de más; lo que falta para la noche, aparte.
+    basePoints: PELOTERO.score.win + JARDINES.length * (PELOTERO.score.garden + PELOTERO.score.neat),
+    parMs: PELOTERO.time * 1000,
+    pointsPerSecond: PELOTERO.score.second,
+    maxCoins: PELOTERO_COINS,
+    minTimeMs: Math.floor(PELOTERO_MIN * 1000) - 100,
   }),
   colados: () => ({
     // Todos afuera a la primera, y la torta entera.
