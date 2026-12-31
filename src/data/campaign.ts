@@ -1490,6 +1490,44 @@ const VILLA_DEVOTO: BarrioDef = {
   ],
 };
 
+const MONTE_CASTRO: BarrioDef = {
+  id: 'monte-castro',
+  name: 'MONTE CASTRO',
+  geoName: 'Monte Castro',
+  comuna: 10,
+  theme: 'monte-castro',
+  traits: { crowd: 1.1, pigeons: 0.9, brokenSidewalk: 0.5, background: { walker: 3, lady: 2, tourist: 1.1 } },
+  levels: [
+    {
+      id: 'monte-castro-1',
+      number: 1,
+      name: 'EL BARRIO MÁS ANTIGUO',
+      environment: 'day',
+      blocks: route('LASCANO', ['EDUARDO WILDE', 'SANABRIA', 'GUALEGUAYCHÚ', 'MERCEDES', 'CHIVILCOY', 'BAHÍA BLANCA']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'monte-castro-2',
+      number: 2,
+      name: 'NOCHE DE FOGATAS',
+      environment: 'night',
+      blocks: route('MIRANDA', ['BERMÚDEZ', 'ALLENDE', 'BENITO JUÁREZ', 'MARCOS PAZ', 'BALTASAR DE UNQUERA', 'BERNALDES']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'monte-castro-3',
+      number: 3,
+      name: 'HUELLAS EN LAS HOJAS',
+      environment: 'autumn',
+      blocks: route('ARREGUI', ['IRIGOYEN', 'CORTINA', 'VÍCTOR HUGO', 'MOLIERE', 'VIRGILIO', 'AV. LOPE DE VEGA']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1670,7 +1708,7 @@ export const BARRIOS: BarrioDef[] = [
   VILLA_SANTA_RITA,
   VILLA_DEL_PARQUE,
   VILLA_DEVOTO,
-  soon('monte-castro', 'MONTE CASTRO', 'Monte Castro', 10),
+  MONTE_CASTRO,
   soon('villa-real', 'VILLA REAL', 'Villa Real', 10),
   soon('liniers', 'LINIERS', 'Liniers', 9),
   soon('parque-avellaneda', 'PARQUE AVELLANEDA', 'Parque Avellaneda', 9),

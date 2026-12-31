@@ -45,6 +45,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=pelotas    el árbol de las pelotas de Saavedra (en desarrollo o con ?debug)
  *   ?prueba=flipper    el flipper de la estación de Coghlan (en desarrollo o con ?debug)
  *   ?prueba=helado     la torre de helado de Villa Urquiza (en desarrollo o con ?debug)
+ *   ?prueba=pichones   la cama elástica de Monte Castro (en desarrollo o con ?debug)
  *   ?prueba=pinguino   el pingüino escapista de Villa Devoto (en desarrollo o con ?debug)
  *   ?prueba=pelotero   el escarabajo pelotero de Villa del Parque (en desarrollo o con ?debug)
  *   ?prueba=colados    los colados del cumple de Villa Santa Rita (en desarrollo o con ?debug)

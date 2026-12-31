@@ -347,6 +347,20 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x90d2f4,
   },
+  'monte-castro': {
+    id: 'monte-castro',
+    name: 'MONTE CASTRO',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 2 },
+      { variant: 1, weight: 2 },
+      { variant: 2, weight: 1 },
+    ],
+    skyColor: 0xa8dcf0,
+  },
   'villa-devoto': {
     id: 'villa-devoto',
     name: 'VILLA DEVOTO',
