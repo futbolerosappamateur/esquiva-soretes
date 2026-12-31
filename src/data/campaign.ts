@@ -1336,6 +1336,44 @@ const LA_PATERNAL: BarrioDef = {
   ],
 };
 
+const VILLA_GRAL_MITRE: BarrioDef = {
+  id: 'villa-gral-mitre',
+  name: 'VILLA GRAL. MITRE',
+  geoName: 'Villa Gral. Mitre',
+  comuna: 11,
+  theme: 'villa-gral-mitre',
+  traits: { crowd: 1.1, pigeons: 1.15, brokenSidewalk: 0.5, background: { walker: 3, lady: 2, tourist: 1.1 } },
+  levels: [
+    {
+      id: 'villa-gral-mitre-1',
+      number: 1,
+      name: 'CUENTA REGRESIVA',
+      environment: 'day',
+      blocks: route('CAMARONES', ['BOLIVIA', 'GRAL. ARTIGAS', 'BUFANO', 'CARACAS', 'GAVILÁN', 'BOYACÁ']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'villa-gral-mitre-2',
+      number: 2,
+      name: 'NOCHE DE MARCIANOS',
+      environment: 'night',
+      blocks: route('LUIS VIALE', ['GRAL. ARTIGAS', 'BUFANO', 'CARACAS', 'GAVILÁN', 'BOYACÁ', 'ANDRÉS LAMAS']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'villa-gral-mitre-3',
+      number: 3,
+      name: 'OTOÑO EN ÓRBITA',
+      environment: 'autumn',
+      blocks: route('TERRERO', ['JUAN A. GARCÍA', 'SAN BLAS', 'CAMARONES', 'MAGARIÑOS CERVANTES', 'GRAL. CÉSAR DÍAZ', 'AV. JUAN B. JUSTO']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_CRESPO: BarrioDef = {
   id: 'villa-crespo',
   name: 'VILLA CRESPO',
@@ -1512,7 +1550,7 @@ export const BARRIOS: BarrioDef[] = [
   VILLA_ORTUZAR,
   CHACARITA,
   LA_PATERNAL,
-  soon('villa-gral-mitre', 'VILLA GRAL. MITRE', 'Villa Gral. Mitre', 11),
+  VILLA_GRAL_MITRE,
   soon('villa-santa-rita', 'VILLA SANTA RITA', 'Villa Santa Rita', 11),
   soon('villa-del-parque', 'VILLA DEL PARQUE', 'Villa Del Parque', 11),
   soon('villa-devoto', 'VILLA DEVOTO', 'Villa Devoto', 11),

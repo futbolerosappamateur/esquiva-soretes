@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 666 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 686 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita y La Paternal, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal y Villa General Mitre, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -99,6 +99,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `ortuzar.mjs` | Las de Villa Ortúzar: el galeón, el cofre, el loro, la isla, el tiburón, la botella, el cañón, el timón y sus negocios de piratas |
 | `chacarita.mjs` | Las de Chacarita: el castillo, la dragona, el yelmo, la corona, el unicornio, el príncipe sapo, el escudo, la catapulta y sus negocios de caballeros |
 | `paternal.mjs` | Las de La Paternal: la bruja, el caldero, el fantasma, el murciélago, la mansión torcida, la araña, la momia, la bola de cristal y sus negocios de magia |
+| `mitre.mjs` | Las de Villa General Mitre: el marciano, Saturno, el astronauta, el satélite, el observatorio, el sol, el cometa, el módulo lunar y sus negocios espaciales |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -331,6 +332,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `ortuzar.mjs` | Las 6 que sólo andan por Villa Ortúzar |
 | `chacarita.mjs` | Las 6 que sólo andan por Chacarita |
 | `paternal.mjs` | Las 6 que sólo andan por La Paternal |
+| `mitre.mjs` | Las 6 que sólo andan por Villa General Mitre |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -625,6 +627,12 @@ cucuruchos y los tres clientes. Se ve con `?prueba=helado`.
 `npm run pocima` (con `--rapido`, un borrador) modela con `scripts/pocima` lo de ese nivel, en `public/assets/pocima`: la
 cocina con los dos estantes y el caldero, los frascos, las siete pócimas con su dibujito, los corchos, el gato y la bruja.
 Se ve con `?prueba=pocima`.
+
+### El alunizaje
+
+`npm run alunizaje` (con `--rapido`, un borrador) modela con `scripts/alunizaje` lo de ese nivel, en
+`public/assets/alunizaje`: las tres lunas (con el suelo de `src/alunizaje/terrenos.json`), la nave con sus caras, los
+chorros, los soretes que flotan, las banderas y la astronauta. Se ve con `?prueba=alunizaje`.
 
 ### La defensa del castillo
 
