@@ -52,6 +52,7 @@ import { PinguinoScene } from './scenes/PinguinoScene';
 import { PichonesScene } from './scenes/PichonesScene';
 import { EspejosScene } from './scenes/EspejosScene';
 import { CajonScene } from './scenes/CajonScene';
+import { TazasScene } from './scenes/TazasScene';
 import { FrontonScene } from './scenes/FrontonScene';
 import { TranviaScene } from './scenes/TranviaScene';
 import { SapoScene } from './scenes/SapoScene';
@@ -143,7 +144,7 @@ const game = new Phaser.Game({
     PaseaperrosScene,
     CarreraScene,
     BoteScene,
-    PicadoScene, ReinaScene, GatoScene, BarrileteScene, ComparsaScene, CaminitoScene, BochasScene, DragonScene, MozoScene, ExposicionScene, SubteScene, RulemanesScene, CorreoScene, SapoScene, SortijaScene, EstatuaScene, GruaScene, SenalesScene, ManiquiesScene, MudanzaScene, TortillasScene, GalletitasScene, MilongaScene, InundacionScene, EspumaScene, MinigolfScene, TranviaScene, FrontonScene, AtascoScene, PulgasScene, ImanScene, PelotasScene, FlipperScene, HeladoScene, MetegolScene, ArreoScene, BarredoraScene, TesoroScene, CastilloScene, PocimaScene, AlunizajeScene, ColadosScene, PeloteroScene, PinguinoScene, PichonesScene, EspejosScene, CajonScene,
+    PicadoScene, ReinaScene, GatoScene, BarrileteScene, ComparsaScene, CaminitoScene, BochasScene, DragonScene, MozoScene, ExposicionScene, SubteScene, RulemanesScene, CorreoScene, SapoScene, SortijaScene, EstatuaScene, GruaScene, SenalesScene, ManiquiesScene, MudanzaScene, TortillasScene, GalletitasScene, MilongaScene, InundacionScene, EspumaScene, MinigolfScene, TranviaScene, FrontonScene, AtascoScene, PulgasScene, ImanScene, PelotasScene, FlipperScene, HeladoScene, MetegolScene, ArreoScene, BarredoraScene, TesoroScene, CastilloScene, PocimaScene, AlunizajeScene, ColadosScene, PeloteroScene, PinguinoScene, PichonesScene, EspejosScene, CajonScene, TazasScene,
     LlamadaScene,
     TreeTestScene,
     MusicTestScene,

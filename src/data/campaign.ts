@@ -1528,6 +1528,44 @@ const MONTE_CASTRO: BarrioDef = {
   ],
 };
 
+const PARQUE_AVELLANEDA: BarrioDef = {
+  id: 'parque-avellaneda',
+  name: 'PARQUE AVELLANEDA',
+  geoName: 'Parque Avellaneda',
+  comuna: 9,
+  theme: 'parque-avellaneda',
+  traits: { crowd: 1.1, pigeons: 1.1, brokenSidewalk: 0.6, background: { walker: 3, lady: 2, tourist: 1.2 } },
+  levels: [
+    {
+      id: 'parque-avellaneda-1',
+      number: 1,
+      name: 'UNA VUELTA MÁS',
+      environment: 'day',
+      blocks: route('LAGUNA', ['TANDIL', 'REMEDIOS', 'GARZÓN', 'SAN PEDRO', 'AV. BILBAO', 'LAFERRERE']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'parque-avellaneda-2',
+      number: 2,
+      name: 'LAS LUCES DE LA KERMÉS',
+      environment: 'night',
+      blocks: route('MARTÍNEZ CASTRO', ['AV. ALBERDI', 'JOSÉ BONIFACIO', 'RODÓ', 'AV. DIRECTORIO', 'TANDIL', 'REMEDIOS']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'parque-avellaneda-3',
+      number: 3,
+      name: 'HOJAS EN LA CALESITA',
+      environment: 'autumn',
+      blocks: route('PRIMERA JUNTA', ['MORETO', 'AMEGHINO', 'MEDINA', 'LA FACULTAD', 'ZINNY', 'AV. BRUIX']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const LINIERS: BarrioDef = {
   id: 'liniers',
   name: 'LINIERS',
@@ -1787,7 +1825,7 @@ export const BARRIOS: BarrioDef[] = [
   MONTE_CASTRO,
   VILLA_REAL,
   LINIERS,
-  soon('parque-avellaneda', 'PARQUE AVELLANEDA', 'Parque Avellaneda', 9),
+  PARQUE_AVELLANEDA,
   soon('villa-riachuelo', 'VILLA RIACHUELO', 'Villa Riachuelo', 8),
   soon('villa-soldati', 'VILLA SOLDATI', 'Villa Soldati', 8),
   soon('flores', 'FLORES', 'Flores', 7),

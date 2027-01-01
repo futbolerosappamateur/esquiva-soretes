@@ -5,6 +5,7 @@ import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN,
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { MAX_COINS as HELADO_COINS, MAX_POINTS as HELADO_POINTS, MIN_TIME as HELADO_MIN } from '../../helado/heladoTuning';
+import { MAX_COINS as TAZAS_COINS, MAX_POINTS as TAZAS_POINTS, MIN_TIME as TAZAS_MIN } from '../../tazas/tazasTuning';
 import { MAX_COINS as CAJON_COINS, MAX_POINTS as CAJON_POINTS, MIN_TIME as CAJON_MIN } from '../../cajon/cajonTuning';
 import { ESPEJOS, MAX_COINS as ESPEJOS_COINS, MAX_POINTS as ESPEJOS_POINTS, MIN_TIME as ESPEJOS_MIN } from '../../espejos/espejosTuning';
 import { MAX_COINS as PICHONES_COINS, MAX_POINTS as PICHONES_POINTS, MIN_TIME as PICHONES_MIN } from '../../pichones/pichonesTuning';
@@ -271,6 +272,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: HELADO_COINS,
     minTimeMs: Math.floor(HELADO_MIN * 1000) - 100,
+  }),
+  tazas: () => ({
+    // Las ocho rondas sin errar. El paso lo marcan las tazas: no hay puntos por apurarse.
+    basePoints: TAZAS_POINTS,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: TAZAS_COINS,
+    minTimeMs: Math.floor(TAZAS_MIN * 1000) - 100,
   }),
   cajon: () => ({
     // Los cuatro pedidos, con todos los movimientos de sobra. No hay puntos por apurarse.
