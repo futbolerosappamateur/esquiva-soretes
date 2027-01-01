@@ -45,13 +45,14 @@ import { CHACARITA } from './chacarita.mjs';
 import { PATERNAL } from './paternal.mjs';
 import { MITRE } from './mitre.mjs';
 import { CASTRO } from './castro.mjs';
+import { REAL } from './real.mjs';
 import { DEVOTO } from './devoto.mjs';
 import { PARQUE } from './parque.mjs';
 import { RITA } from './rita.mjs';
 import { juntar } from '../plastilina/juntar.mjs';
 
 /** Los de todos los barrios y los que sólo andan por el suyo. */
-const GENTE = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA, COGHLAN, URQUIZA, PUEYRREDON, AGRONOMIA, CHAS, ORTUZAR, CHACARITA, PATERNAL, MITRE, RITA, PARQUE, DEVOTO, CASTRO);
+const GENTE = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA, COGHLAN, URQUIZA, PUEYRREDON, AGRONOMIA, CHAS, ORTUZAR, CHACARITA, PATERNAL, MITRE, RITA, PARQUE, DEVOTO, CASTRO, REAL);
 
 /** Aire debajo de los pies (u). */
 const FLOOR_GAP = 2;

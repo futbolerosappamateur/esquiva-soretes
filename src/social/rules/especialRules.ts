@@ -5,6 +5,7 @@ import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN,
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { MAX_COINS as HELADO_COINS, MAX_POINTS as HELADO_POINTS, MIN_TIME as HELADO_MIN } from '../../helado/heladoTuning';
+import { ESPEJOS, MAX_COINS as ESPEJOS_COINS, MAX_POINTS as ESPEJOS_POINTS, MIN_TIME as ESPEJOS_MIN } from '../../espejos/espejosTuning';
 import { MAX_COINS as PICHONES_COINS, MAX_POINTS as PICHONES_POINTS, MIN_TIME as PICHONES_MIN } from '../../pichones/pichonesTuning';
 import { MAX_COINS as PINGUINO_COINS, MIN_TIME as PINGUINO_MIN, PINGUINO, PISTAS } from '../../pinguino/pinguinoTuning';
 import { JARDINES, MAX_COINS as PELOTERO_COINS, MIN_TIME as PELOTERO_MIN, PELOTERO } from '../../pelotero/peloteroTuning';
@@ -269,6 +270,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: HELADO_COINS,
     minTimeMs: Math.floor(HELADO_MIN * 1000) - 100,
+  }),
+  espejos: () => ({
+    // Todo prendido con los giros justos; el resto, lo que falte para que se ponga el sol.
+    basePoints: ESPEJOS_POINTS,
+    parMs: ESPEJOS.time * 1000,
+    pointsPerSecond: ESPEJOS.score.second,
+    maxCoins: ESPEJOS_COINS,
+    minTimeMs: Math.floor(ESPEJOS_MIN * 1000) - 100,
   }),
   pichones: () => ({
     // Todos al nido, con cada rebote justo en el medio, y ni un tropiezo.
