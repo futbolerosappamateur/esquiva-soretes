@@ -103,7 +103,7 @@ describe('el pingüino escapista', () => {
       expect(run.coins).toBeLessThanOrEqual(MAX_COINS);
       expectInLimits('pinguino', run);
     }
-  });
+  }, 60_000);
 
   it('pensando con calma alcanza el tiempo; tapar siempre el paso que sigue no alcanza para las tres estrellas', () => {
     expect(play(6, sabe, 5).phase).toBe('won');

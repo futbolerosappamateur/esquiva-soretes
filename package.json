@@ -56,6 +56,7 @@
     "flipper": "node scripts/flipper/generar-flipper.mjs",
     "helado": "node scripts/helado/generar-helado.mjs",
     "metegol": "node scripts/metegol/generar-metegol.mjs",
+    "cajon": "node scripts/cajon/generar-cajon.mjs",
     "espejos": "node scripts/espejos/generar-espejos.mjs",
     "pichones": "node scripts/pichones/generar-pichones.mjs",
     "pinguino": "node scripts/pinguino/generar-pinguino.mjs",
