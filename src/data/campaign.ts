@@ -1528,6 +1528,44 @@ const MONTE_CASTRO: BarrioDef = {
   ],
 };
 
+const VILLA_RIACHUELO: BarrioDef = {
+  id: 'villa-riachuelo',
+  name: 'VILLA RIACHUELO',
+  geoName: 'Villa Riachuelo',
+  comuna: 8,
+  theme: 'villa-riachuelo',
+  traits: { crowd: 1, pigeons: 1, brokenSidewalk: 0.8, background: { walker: 3, lady: 2, tourist: 1 } },
+  levels: [
+    {
+      id: 'villa-riachuelo-1',
+      number: 1,
+      name: 'PRIMERA A FONDO',
+      environment: 'day',
+      blocks: route('MADARIAGA', ['AV. GRAL. PAZ', 'SALADILLO', 'J. L. SUÁREZ', 'MONTIEL', 'GUAMINÍ', 'AV. PIEDRA BUENA']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'villa-riachuelo-2',
+      number: 2,
+      name: 'CARRERA NOCTURNA',
+      environment: 'night',
+      blocks: route('COSQUÍN', ['BARROS PAZOS', 'CHILAVERT', 'AV. F. DE LA CRUZ', 'ITAQUI', 'RIVERA', 'CORRALES']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'villa-riachuelo-3',
+      number: 3,
+      name: 'ÚLTIMA VUELTA DE OTOÑO',
+      environment: 'autumn',
+      blocks: route('GUAMINÍ', ['CORRALES', 'TABARÉ', 'MADARIAGA', 'BERÓN DE ASTRADA', 'FERRÉ', 'AV. ROCA']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const PARQUE_AVELLANEDA: BarrioDef = {
   id: 'parque-avellaneda',
   name: 'PARQUE AVELLANEDA',
@@ -1826,7 +1864,7 @@ export const BARRIOS: BarrioDef[] = [
   VILLA_REAL,
   LINIERS,
   PARQUE_AVELLANEDA,
-  soon('villa-riachuelo', 'VILLA RIACHUELO', 'Villa Riachuelo', 8),
+  VILLA_RIACHUELO,
   soon('villa-soldati', 'VILLA SOLDATI', 'Villa Soldati', 8),
   soon('flores', 'FLORES', 'Flores', 7),
   soon('floresta', 'FLORESTA', 'Floresta', 10),

@@ -51,6 +51,7 @@ export type SfxName =
   | 'squeak'
   | 'rustle'
   | 'rocket'
+  | 'autito'
   | 'bop'
   | 'drumHand'
   | 'drumStick'
@@ -288,6 +289,10 @@ export const SFX: Record<SfxName, SfxFn> = {
   /** El motor de la nave: un soplido corto, que se repite mientras empuja. */
   rocket: (s) => {
     noise(s, { dur: 0.17, vol: 0.13, filter: 'lowpass', freq: 520, to: 340 });
+  },
+  /** El zumbido del autito de pista, más agudo cuanto más rápido va (`n`, de 0 a 10). */
+  autito: (s, n) => {
+    tone(s, { type: 'triangle', freq: 150 + n * 34, to: 158 + n * 36, dur: 0.1, vol: 0.05, filter: { type: 'lowpass', freq: 1400 } });
   },
   /** El martillo de cotillón: un golpecito y el chifle que se aplasta. */
   bop: (s) => {
