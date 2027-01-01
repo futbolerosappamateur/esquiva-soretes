@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'cajon' | 'espejos' | 'pichones' | 'pinguino' | 'pelotero' | 'colados' | 'alunizaje' | 'pocima' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'tazas' | 'cajon' | 'espejos' | 'pichones' | 'pinguino' | 'pelotero' | 'colados' | 'alunizaje' | 'pocima' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -337,6 +337,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! ME PIDIERON LOS HELADOS MÁS ALTOS DEL BARRIO Y ME TIEMBLA EL PULSO. ¿LOS ARMÁS VOS? ¡OJO, QUE HAY UN SORETE DISFRAZADO DE CHOCOLATE!',
   },
   {
+    id: 'tazas',
+    barrioId: 'parque-avellaneda',
+    scene: SCENES.TAZAS,
+    name: 'LAS TAZAS LOCAS',
+    art: 'tazas',
+    caller: 'LA TACERA DEL PARQUE',
+    call: '¡HOLA! LAS TAZAS GIRATORIAS SE VOLVIERON LOCAS Y NO SÉ EN CUÁL QUEDÓ CADA CHICO. ¿ME AYUDÁS A ENCONTRARLOS? ¡OJO, QUE SE SUBIÓ UN SORETE SIN BOLETO!',
+  },
+  {
     id: 'cajon',
     barrioId: 'liniers',
     scene: SCENES.CAJON,
@@ -482,7 +491,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'liniers',
+    barrioId: 'parque-avellaneda',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 806 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 826 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre, Villa Santa Rita, Villa del Parque, Villa Devoto, Monte Castro, Villa Real y Liniers, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre, Villa Santa Rita, Villa del Parque, Villa Devoto, Monte Castro, Villa Real, Liniers y Parque Avellaneda, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -106,6 +106,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `castro.mjs` | Las de Monte Castro: los dinosaurios, el mamut, el cascarón, el volcán, la cueva y sus negocios de la prehistoria |
 | `real.mjs` | Las de Villa Real: la casa al revés, el cuadro, el ojo, la mano, la manzana, las escaleras, el bigote, el paraguas y sus negocios de lo que no existe |
 | `liniers.mjs` | Las de Liniers: el martillo, la tenaza, el destornillador, el taladro, la lata de pintura, la carretilla, el casco, la cinta métrica y sus negocios de ferretería |
+| `avellaneda.mjs` | Las de Parque Avellaneda: la vuelta al mundo, la montaña rusa, el autito chocador, la taza, el tobogán, el caballito, el pochoclo, el algodón de azúcar y sus negocios de kermés |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -345,6 +346,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `castro.mjs` | Las 6 que sólo andan por Monte Castro |
 | `real.mjs` | Las 6 que sólo andan por Villa Real |
 | `liniers.mjs` | Las 6 que sólo andan por Liniers |
+| `avellaneda.mjs` | Las 6 que sólo andan por Parque Avellaneda |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -680,6 +682,12 @@ juego. Se ve con `?prueba=espejos`.
 
 `npm run cajon` (con `--rapido`, un borrador) modela con `scripts/cajon` lo de ese nivel, en `public/assets/cajon`: la
 ferretería con el cajón abierto, las seis piezas, el sorete, el aro del taladro y la ferretera. Se ve con `?prueba=cajon`.
+
+### Las tazas locas
+
+`npm run tazas` (con `--rapido`, un borrador) modela con `scripts/tazas` lo de ese nivel, en `public/assets/tazas`: la
+kermés con la plataforma, la taza en cuatro partes (fondo, quien viaja, frente y tapa) y la tacera. Se ve con
+`?prueba=tazas`.
 
 ### La defensa del castillo
 
