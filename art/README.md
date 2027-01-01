@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 846 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 866 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre, Villa Santa Rita, Villa del Parque, Villa Devoto, Monte Castro, Villa Real, Liniers, Parque Avellaneda y Villa Riachuelo, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre, Villa Santa Rita, Villa del Parque, Villa Devoto, Monte Castro, Villa Real, Liniers, Parque Avellaneda, Villa Riachuelo y Villa Soldati, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -108,6 +108,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `liniers.mjs` | Las de Liniers: el martillo, la tenaza, el destornillador, el taladro, la lata de pintura, la carretilla, el casco, la cinta métrica y sus negocios de ferretería |
 | `avellaneda.mjs` | Las de Parque Avellaneda: la vuelta al mundo, la montaña rusa, el autito chocador, la taza, el tobogán, el caballito, el pochoclo, el algodón de azúcar y sus negocios de kermés |
 | `riachuelo.mjs` | Las de Villa Riachuelo: el bólido, la cubierta, la copa, el casco, el volante, el velocímetro, el semáforo de largada, el podio y sus negocios de carreras |
+| `soldati.mjs` | Las de Villa Soldati: el lavarropas, la tele, la tostadora, la licuadora, el ventilador, la heladera, la radio, la plancha y sus negocios de aparatos |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -349,6 +350,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `liniers.mjs` | Las 6 que sólo andan por Liniers |
 | `avellaneda.mjs` | Las 6 que sólo andan por Parque Avellaneda |
 | `riachuelo.mjs` | Las 6 que sólo andan por Villa Riachuelo |
+| `soldati.mjs` | Las 6 que sólo andan por Villa Soldati |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -696,6 +698,12 @@ kermés con la plataforma, la taza en cuatro partes (fondo, quien viaja, frente 
 `npm run pista` (con `--rapido`, un borrador) modela con `scripts/pista` lo de ese nivel, en `public/assets/pista`: los tres
 circuitos (sobre los puntos de `src/pista/circuitos.json`), el autito mirando para 32 lados, el sorete a cuerda y la dueña
 de la pista. Se ve con `?prueba=pista`.
+
+### El enredo de cables
+
+`npm run cables` (con `--rapido`, un borrador) modela con `scripts/cables` lo de ese nivel, en `public/assets/cables`: el
+taller, los siete aparatos dormidos y despiertos, sus enchufes, los tramos de cable (blancos: cada uno toma su color en el
+juego) y la que arregla todo. Se ve con `?prueba=cables`.
 
 ### La defensa del castillo
 

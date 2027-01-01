@@ -60,6 +60,7 @@ export const LOCAL_WALKERS = {
   saavedra: ['pelotera', 'arbitro', 'malabarista', 'basquetbolista', 'chupetinero', 'radioescucha'],
   coghlan: ['flippera', 'podador', 'cartero', 'flautista', 'apicultora', 'teista'],
   'villa-urquiza': ['cucuruchera', 'bailarin', 'velera', 'gallinera', 'pantuflero', 'armadora'],
+  'villa-soldati': ['arreglatodo', 'aspiradorista', 'parlantero', 'nena-robot', 'nene-linterna', 'abuela-radio'],
   'villa-riachuelo': ['autitera', 'banderillero', 'automovilista', 'gomera', 'cronometrista', 'nene-kart'],
   'parque-avellaneda': ['tacera', 'algodonero', 'forzudo', 'boletera', 'nena-molinillo', 'nene-peluche'],
   liniers: ['ferretera', 'albanil-balde', 'electricista', 'carpintera', 'nene-casco', 'nena-cinta'],

@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'pista' | 'tazas' | 'cajon' | 'espejos' | 'pichones' | 'pinguino' | 'pelotero' | 'colados' | 'alunizaje' | 'pocima' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'cables' | 'pista' | 'tazas' | 'cajon' | 'espejos' | 'pichones' | 'pinguino' | 'pelotero' | 'colados' | 'alunizaje' | 'pocima' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -337,6 +337,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! ME PIDIERON LOS HELADOS MÁS ALTOS DEL BARRIO Y ME TIEMBLA EL PULSO. ¿LOS ARMÁS VOS? ¡OJO, QUE HAY UN SORETE DISFRAZADO DE CHOCOLATE!',
   },
   {
+    id: 'cables',
+    barrioId: 'villa-soldati',
+    scene: SCENES.CABLES,
+    name: 'EL ENREDO DE CABLES',
+    art: 'cables',
+    caller: 'LA QUE ARREGLA TODO',
+    call: '¡HOLA! TENGO EL TALLER LLENO DE APARATOS Y UN ENREDO DE CABLES QUE NO ENTIENDE NADIE. ¿ME AYUDÁS A ENCHUFARLOS ANTES DE QUE SALTEN LOS FUSIBLES?',
+  },
+  {
     id: 'pista',
     barrioId: 'villa-riachuelo',
     scene: SCENES.PISTA,
@@ -500,7 +509,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'villa-riachuelo',
+    barrioId: 'villa-soldati',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

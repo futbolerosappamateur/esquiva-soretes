@@ -347,6 +347,20 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x90d2f4,
   },
+  'villa-soldati': {
+    id: 'villa-soldati',
+    name: 'VILLA SOLDATI',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 2 },
+      { variant: 1, weight: 2 },
+      { variant: 2, weight: 1 },
+    ],
+    skyColor: 0xa0d8f0,
+  },
   'villa-riachuelo': {
     id: 'villa-riachuelo',
     name: 'VILLA RIACHUELO',

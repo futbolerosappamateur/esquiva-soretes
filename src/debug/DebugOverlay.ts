@@ -45,6 +45,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=pelotas    el árbol de las pelotas de Saavedra (en desarrollo o con ?debug)
  *   ?prueba=flipper    el flipper de la estación de Coghlan (en desarrollo o con ?debug)
  *   ?prueba=helado     la torre de helado de Villa Urquiza (en desarrollo o con ?debug)
+ *   ?prueba=cables     el enredo de cables de Villa Soldati (en desarrollo o con ?debug)
  *   ?prueba=pista      la pista de autitos de Villa Riachuelo (en desarrollo o con ?debug)
  *   ?prueba=tazas      las tazas locas de Parque Avellaneda (en desarrollo o con ?debug)
  *   ?prueba=cajon      el cajón de la ferretera de Liniers (en desarrollo o con ?debug)
