@@ -1528,6 +1528,44 @@ const MONTE_CASTRO: BarrioDef = {
   ],
 };
 
+const LINIERS: BarrioDef = {
+  id: 'liniers',
+  name: 'LINIERS',
+  geoName: 'Liniers',
+  comuna: 9,
+  theme: 'liniers',
+  traits: { crowd: 1.15, pigeons: 1.2, brokenSidewalk: 0.7, background: { walker: 3, lady: 2, tourist: 1 } },
+  levels: [
+    {
+      id: 'liniers-1',
+      number: 1,
+      name: 'MANOS A LA OBRA',
+      environment: 'day',
+      blocks: route('IBARROLA', ['CARHUÉ', 'COSQUÍN', 'TIMOTEO GORDILLO', 'LAS BASES', 'EL HORNERO', 'LISANDRO DE LA TORRE']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'liniers-2',
+      number: 2,
+      name: 'EL TURNO NOCHE',
+      environment: 'night',
+      blocks: route('VENTURA BOSCH', ['MONTIEL', 'EL MIRASOL', 'CARHUÉ', 'VITO DUMAS', 'LOS RECUERDOS', 'EL RASTREADOR']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'liniers-3',
+      number: 3,
+      name: 'OTOÑO CON ASERRÍN',
+      environment: 'autumn',
+      blocks: route('CAAGUAZÚ', ['COSQUÍN', 'CAÑADA DE GÓMEZ', 'TIMOTEO GORDILLO', 'LISANDRO DE LA TORRE', 'PILAR', 'CAFAYATE']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_REAL: BarrioDef = {
   id: 'villa-real',
   name: 'VILLA REAL',
@@ -1748,7 +1786,7 @@ export const BARRIOS: BarrioDef[] = [
   VILLA_DEVOTO,
   MONTE_CASTRO,
   VILLA_REAL,
-  soon('liniers', 'LINIERS', 'Liniers', 9),
+  LINIERS,
   soon('parque-avellaneda', 'PARQUE AVELLANEDA', 'Parque Avellaneda', 9),
   soon('villa-riachuelo', 'VILLA RIACHUELO', 'Villa Riachuelo', 8),
   soon('villa-soldati', 'VILLA SOLDATI', 'Villa Soldati', 8),
