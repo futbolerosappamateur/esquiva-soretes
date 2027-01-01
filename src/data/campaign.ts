@@ -1528,6 +1528,44 @@ const MONTE_CASTRO: BarrioDef = {
   ],
 };
 
+const VILLA_SOLDATI: BarrioDef = {
+  id: 'villa-soldati',
+  name: 'VILLA SOLDATI',
+  geoName: 'Villa Soldati',
+  comuna: 8,
+  theme: 'villa-soldati',
+  traits: { crowd: 1.1, pigeons: 1.1, brokenSidewalk: 0.9, background: { walker: 3, lady: 2, tourist: 1 } },
+  levels: [
+    {
+      id: 'villa-soldati-1',
+      number: 1,
+      name: 'TODO ENCHUFADO',
+      environment: 'day',
+      blocks: route('PORTELA', ['AV. F. DE LA CRUZ', 'ITAQUI', 'RIVERA', 'R. DE TRIANA', 'CORRALES', 'TABARÉ']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'villa-soldati-2',
+      number: 2,
+      name: 'NOCHE DE APAGÓN',
+      environment: 'night',
+      blocks: route('PEDERNERA', ['AV. RABANAL', 'C. M. RAMÍREZ', 'CÓNDOR', 'TABARÉ', 'MÉNDEZ', 'CORRALES']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'villa-soldati-3',
+      number: 3,
+      name: 'PILAS PARA EL OTOÑO',
+      environment: 'autumn',
+      blocks: route('CÓNDOR', ['AV. LAFUENTE', 'SAN PEDRITO', 'CASTAÑÓN', 'CULPINA', 'AV. VARELA', 'PEDERNERA']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_RIACHUELO: BarrioDef = {
   id: 'villa-riachuelo',
   name: 'VILLA RIACHUELO',
@@ -1865,7 +1903,7 @@ export const BARRIOS: BarrioDef[] = [
   LINIERS,
   PARQUE_AVELLANEDA,
   VILLA_RIACHUELO,
-  soon('villa-soldati', 'VILLA SOLDATI', 'Villa Soldati', 8),
+  VILLA_SOLDATI,
   soon('flores', 'FLORES', 'Flores', 7),
   soon('floresta', 'FLORESTA', 'Floresta', 10),
   soon('velez-sarsfield', 'VÉLEZ SARSFIELD', 'Velez Sarsfield', 10),
