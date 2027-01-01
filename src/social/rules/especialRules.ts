@@ -5,6 +5,7 @@ import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN,
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { MAX_COINS as HELADO_COINS, MAX_POINTS as HELADO_POINTS, MIN_TIME as HELADO_MIN } from '../../helado/heladoTuning';
+import { MAX_COINS as CANTERO_COINS, MAX_POINTS as CANTERO_POINTS, MIN_TIME as CANTERO_MIN } from '../../cantero/canteroTuning';
 import { MAX_COINS as CABLES_COINS, MAX_POINTS as CABLES_POINTS, MIN_TIME as CABLES_MIN } from '../../cables/cablesTuning';
 import { MAX_COINS as PISTA_COINS, MAX_POINTS as PISTA_POINTS, MIN_TIME as PISTA_MIN } from '../../pista/pistaTuning';
 import { MAX_COINS as TAZAS_COINS, MAX_POINTS as TAZAS_POINTS, MIN_TIME as TAZAS_MIN } from '../../tazas/tazasTuning';
@@ -274,6 +275,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: HELADO_COINS,
     minTimeMs: Math.floor(HELADO_MIN * 1000) - 100,
+  }),
+  cantero: () => ({
+    // Los cuatro canteros sin gastar una regadera y con todos los soretes hechos abono.
+    basePoints: CANTERO_POINTS,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: CANTERO_COINS,
+    minTimeMs: Math.floor(CANTERO_MIN * 1000) - 100,
   }),
   cables: () => ({
     // Los siete tableros sin quemar un fusible. El apuro ya lo premian las monedas.

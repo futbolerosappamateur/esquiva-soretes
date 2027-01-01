@@ -105,6 +105,8 @@ export const SCENES = {
   ARREO: 'Arreo',
   /** Prueba del enredo de cables (?prueba=cables). */
   CABLES: 'Cables',
+  /** Prueba de el cantero mágico (?prueba=cantero). */
+  CANTERO: 'Cantero',
   /** Prueba de la pista de autitos (?prueba=pista). */
   PISTA: 'Pista',
   /** Prueba de las tazas locas (?prueba=tazas). */

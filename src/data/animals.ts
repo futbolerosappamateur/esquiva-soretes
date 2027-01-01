@@ -365,6 +365,12 @@ export const ANIMAL_MIX: Record<string, AnimalMix> = {
     night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 1.4, gato: 2.7 },
   },
   // Barrio de siesta: muchos gatos al sol, gorriones en los árboles y pocas palomas.
+  // El barrio donde todo florece: gorriones por todos lados y lagartijas entre las macetas.
+  flores: {
+    per1000: { paloma: 2.6, gorrion: 5, perro: 3.4, gato: 2.8, lagartija: 2.6, rata: 0.8 },
+    chaseChance: 0.4,
+    night: { gorrion: 0, paloma: 0.3, lagartija: 0, rata: 1.6, gato: 3 },
+  },
   // El barrio de los aparatos: gatos arriba de las heladeras tibias y palomas en los cables.
   'villa-soldati': {
     per1000: { paloma: 3.6, gorrion: 3, perro: 3.4, gato: 3.4, lagartija: 1.6, rata: 1.2 },
