@@ -51,6 +51,7 @@ import { AVELLANEDA } from './avellaneda.mjs';
 import { RIACHUELO } from './riachuelo.mjs';
 import { SOLDATI } from './soldati.mjs';
 import { FLORES } from './flores.mjs';
+import { FLORESTA } from './floresta.mjs';
 import { DEVOTO } from './devoto.mjs';
 import { PARQUE } from './parque.mjs';
 import { RITA } from './rita.mjs';
@@ -59,7 +60,7 @@ import { H, Y } from './piezas.mjs';
 import { juntar } from '../plastilina/juntar.mjs';
 
 /** Todas. Las nuevas van al final: el lugar en la lista decide el amasado de cada una. */
-const CASAS = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA, COGHLAN, URQUIZA, PUEYRREDON, AGRONOMIA, CHAS, ORTUZAR, CHACARITA, PATERNAL, MITRE, RITA, PARQUE, DEVOTO, CASTRO, REAL, LINIERS, AVELLANEDA, RIACHUELO, SOLDATI, FLORES);
+const CASAS = juntar(COMUNES, BOCA, PALERMO, LUGANO, BELGRANO, NICOLAS, RECOLETA, MATADEROS, MADERO, RETIRO, BALVANERA, CRISTOBAL, CONSTITUCION, BARRACAS, PATRICIOS, POMPEYA, BOEDO, CHACABUCO, CABALLITO, ALMAGRO, CRESPO, COLEGIALES, NUNEZ, SAAVEDRA, COGHLAN, URQUIZA, PUEYRREDON, AGRONOMIA, CHAS, ORTUZAR, CHACARITA, PATERNAL, MITRE, RITA, PARQUE, DEVOTO, CASTRO, REAL, LINIERS, AVELLANEDA, RIACHUELO, SOLDATI, FLORES, FLORESTA);
 
 /** Las casas, apenas más apagadas que lo que pasa en la vereda: que resalten el pibe y los soretes. */
 const CALM = 0.88;

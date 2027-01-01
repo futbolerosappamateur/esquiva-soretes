@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'cantero' | 'cables' | 'pista' | 'tazas' | 'cajon' | 'espejos' | 'pichones' | 'pinguino' | 'pelotero' | 'colados' | 'alunizaje' | 'pocima' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'clavados' | 'cantero' | 'cables' | 'pista' | 'tazas' | 'cajon' | 'espejos' | 'pichones' | 'pinguino' | 'pelotero' | 'colados' | 'alunizaje' | 'pocima' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -337,6 +337,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! ME PIDIERON LOS HELADOS MÁS ALTOS DEL BARRIO Y ME TIEMBLA EL PULSO. ¿LOS ARMÁS VOS? ¡OJO, QUE HAY UN SORETE DISFRAZADO DE CHOCOLATE!',
   },
   {
+    id: 'clavados',
+    barrioId: 'floresta',
+    scene: SCENES.CLAVADOS,
+    name: 'LOS CLAVADOS DE LA ABUELA',
+    art: 'clavados',
+    caller: 'LA ABUELA CLAVADISTA',
+    call: '¡HOLA! HOY ES LA FINAL DE CLAVADOS Y ME FALTAN LOS ANTEOJOS. ¿ME AVISÁS CUÁNDO GIRAR Y CUÁNDO ESTIRARME?',
+  },
+  {
     id: 'cantero',
     barrioId: 'flores',
     scene: SCENES.CANTERO,
@@ -518,7 +527,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'flores',
+    barrioId: 'floresta',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

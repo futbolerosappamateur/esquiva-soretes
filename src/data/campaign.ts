@@ -1528,6 +1528,44 @@ const MONTE_CASTRO: BarrioDef = {
   ],
 };
 
+const FLORESTA: BarrioDef = {
+  id: 'floresta',
+  name: 'FLORESTA',
+  geoName: 'Floresta',
+  comuna: 10,
+  theme: 'floresta',
+  traits: { crowd: 1.1, pigeons: 1.1, brokenSidewalk: 0.8, background: { walker: 3, lady: 1.6, tourist: 1 } },
+  levels: [
+    {
+      id: 'floresta-1',
+      number: 1,
+      name: 'CAMPEONES DEL BARRIO',
+      environment: 'day',
+      blocks: route('MERCEDES', ['GRAL. V. FLORES', 'BACACAY', 'BOGOTÁ', 'AV. AVELLANEDA', 'ARANGUREN', 'MORÓN']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'floresta-2',
+      number: 2,
+      name: 'LA ANTORCHA PRENDIDA',
+      environment: 'night',
+      blocks: route('FELIPE VALLESE', ['GUALEGUAYCHÚ', 'MERCEDES', 'CHIVILCOY', 'BAHÍA BLANCA', 'J. V. GONZÁLEZ', 'SAN NICOLÁS']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'floresta-3',
+      number: 3,
+      name: 'LA ÚLTIMA VUELTA',
+      environment: 'autumn',
+      blocks: route('EMILIO LAMARCA', ['AV. RIVADAVIA', 'YERBAL', 'GRAL. V. FLORES', 'BACACAY', 'BOGOTÁ', 'AV. AVELLANEDA']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const FLORES: BarrioDef = {
   id: 'flores',
   name: 'FLORES',
@@ -1943,7 +1981,7 @@ export const BARRIOS: BarrioDef[] = [
   VILLA_RIACHUELO,
   VILLA_SOLDATI,
   FLORES,
-  soon('floresta', 'FLORESTA', 'Floresta', 10),
+  FLORESTA,
   soon('velez-sarsfield', 'VÉLEZ SARSFIELD', 'Velez Sarsfield', 10),
   soon('villa-luro', 'VILLA LURO', 'Villa Luro', 10),
 ];
