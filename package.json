@@ -56,6 +56,7 @@
     "flipper": "node scripts/flipper/generar-flipper.mjs",
     "helado": "node scripts/helado/generar-helado.mjs",
     "metegol": "node scripts/metegol/generar-metegol.mjs",
+    "clavados": "node scripts/clavados/generar-clavados.mjs",
     "cantero": "node scripts/cantero/generar-cantero.mjs",
     "cables": "node scripts/cables/generar-cables.mjs",
     "pista": "node scripts/pista/generar-pista.mjs",

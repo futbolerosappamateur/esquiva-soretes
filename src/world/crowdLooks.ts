@@ -40,6 +40,7 @@ const NUNEZ: readonly LocalLook[] = ['imanera', 'tablista', 'guitarrista', 'nada
 const SAAVEDRA: readonly LocalLook[] = ['pelotera', 'arbitro', 'malabarista', 'basquetbolista', 'chupetinero', 'radioescucha'];
 const COGHLAN: readonly LocalLook[] = ['flippera', 'podador', 'cartero', 'flautista', 'apicultora', 'teista'];
 const URQUIZA: readonly LocalLook[] = ['cucuruchera', 'bailarin', 'velera', 'gallinera', 'pantuflero', 'armadora'];
+const FLORESTA: readonly LocalLook[] = ['entrenadora', 'abuela-clavadista', 'pesista', 'esgrimista', 'nene-medalla', 'judoca'];
 const FLORES: readonly LocalLook[] = ['viverista', 'enamorado', 'nena-flor', 'nene-regadera', 'abuela-rosas', 'perfumista'];
 const SOLDATI: readonly LocalLook[] = ['arreglatodo', 'aspiradorista', 'parlantero', 'nena-robot', 'nene-linterna', 'abuela-radio'];
 const RIACHUELO: readonly LocalLook[] = ['autitera', 'banderillero', 'automovilista', 'gomera', 'cronometrista', 'nene-kart'];
@@ -83,6 +84,7 @@ const LOCAL: Record<string, { looks: readonly LocalLook[]; own: Partial<Own> }> 
   saavedra: { looks: SAAVEDRA, own: { walker: SAAVEDRA, lady: ['lady', 'vecina'], tourist: [...SAAVEDRA, 'tourist'] } },
   coghlan: { looks: COGHLAN, own: { walker: COGHLAN, lady: ['lady', 'vecina'], tourist: [...COGHLAN, 'tourist'] } },
   'villa-urquiza': { looks: URQUIZA, own: { walker: URQUIZA, lady: ['lady', 'vecina'], tourist: [...URQUIZA, 'tourist'] } },
+  floresta: { looks: FLORESTA, own: { walker: FLORESTA, lady: ['lady', 'vecina'], tourist: [...FLORESTA, 'tourist'] } },
   flores: { looks: FLORES, own: { walker: FLORES, lady: ['lady', 'vecina'], tourist: [...FLORES, 'tourist'] } },
   'villa-soldati': { looks: SOLDATI, own: { walker: SOLDATI, lady: ['lady', 'vecina'], tourist: [...SOLDATI, 'tourist'] } },
   'villa-riachuelo': { looks: RIACHUELO, own: { walker: RIACHUELO, lady: ['lady', 'vecina'], tourist: [...RIACHUELO, 'tourist'] } },
