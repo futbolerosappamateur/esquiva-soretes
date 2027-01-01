@@ -347,6 +347,20 @@ export const THEMES: Record<string, NeighborhoodTheme> = {
     ],
     skyColor: 0x90d2f4,
   },
+  'villa-riachuelo': {
+    id: 'villa-riachuelo',
+    name: 'VILLA RIACHUELO',
+    facadeIds: FACADE_SPECS.map((s) => s.id),
+    facadeWidths: widths,
+    cornerStartId: 'esquina-inicio',
+    cornerEndId: 'esquina-final',
+    trees: [
+      { variant: 0, weight: 2 },
+      { variant: 1, weight: 1 },
+      { variant: 2, weight: 2 },
+    ],
+    skyColor: 0x9cd4f4,
+  },
   'parque-avellaneda': {
     id: 'parque-avellaneda',
     name: 'PARQUE AVELLANEDA',
