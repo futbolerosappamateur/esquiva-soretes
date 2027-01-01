@@ -1528,6 +1528,44 @@ const MONTE_CASTRO: BarrioDef = {
   ],
 };
 
+const FLORES: BarrioDef = {
+  id: 'flores',
+  name: 'FLORES',
+  geoName: 'Flores',
+  comuna: 7,
+  theme: 'flores',
+  traits: { crowd: 1.1, pigeons: 1, brokenSidewalk: 0.7, background: { walker: 3, lady: 2, tourist: 1.2 } },
+  levels: [
+    {
+      id: 'flores-1',
+      number: 1,
+      name: 'FLORES EN FLORES',
+      environment: 'day',
+      blocks: route('CNEL. BONORINO', ['AV. RIVADAVIA', 'CNEL. R. L. FALCÓN', 'AV. ALBERDI', 'JOSÉ BONIFACIO', 'AV. DIRECTORIO', 'FRANCISCO BILBAO']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'flores-2',
+      number: 2,
+      name: 'DAMA DE NOCHE',
+      environment: 'night',
+      blocks: route('BACACAY', ['AV. NAZCA', 'TERRADA', 'CONDARCO', 'BOLIVIA', 'GRAL. ARTIGAS', 'F. C. RODRÍGUEZ']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'flores-3',
+      number: 3,
+      name: 'HOJAS Y PÉTALOS',
+      environment: 'autumn',
+      blocks: route('CARACAS', ['YERBAL', 'BACACAY', 'BOGOTÁ', 'AV. AVELLANEDA', 'ARANGUREN', 'MÉNDEZ DE ANDES']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const VILLA_SOLDATI: BarrioDef = {
   id: 'villa-soldati',
   name: 'VILLA SOLDATI',
@@ -1904,7 +1942,7 @@ export const BARRIOS: BarrioDef[] = [
   PARQUE_AVELLANEDA,
   VILLA_RIACHUELO,
   VILLA_SOLDATI,
-  soon('flores', 'FLORES', 'Flores', 7),
+  FLORES,
   soon('floresta', 'FLORESTA', 'Floresta', 10),
   soon('velez-sarsfield', 'VÉLEZ SARSFIELD', 'Velez Sarsfield', 10),
   soon('villa-luro', 'VILLA LURO', 'Villa Luro', 10),
