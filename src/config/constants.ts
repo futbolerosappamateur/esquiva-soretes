@@ -111,6 +111,8 @@ export const SCENES = {
   CLAVADOS: 'Clavados',
   /** Prueba de la prueba de sonido (?prueba=recital). */
   RECITAL: 'Recital',
+  /** Prueba de la supervecina (?prueba=supervecina). */
+  SUPERVECINA: 'Supervecina',
   /** Prueba de la pista de autitos (?prueba=pista). */
   PISTA: 'Pista',
   /** Prueba de las tazas locas (?prueba=tazas). */

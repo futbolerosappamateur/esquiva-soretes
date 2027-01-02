@@ -117,7 +117,7 @@ function corcheas() {
   return casa(W, '#d0f4ec', 131, [
     cabeza(a, '#5a3ac0', '#8a6af0', 0, '#ffcf3a'), cabeza(b, '#c8307a', '#f060a0', 1, '#5ae0b0'),
     grande(rod(a + 38, 44, a + 38, 120, 7), '#6a4ad0', 36, 62, { bevel: 5, shine: 0.8 }), grande(rod(b + 38, 44, b + 38, 124, 7), '#d8408a', 36, 63, { bevel: 5, shine: 0.8 }),
-    grande(pts([a + 31, 131], [b + 45, 131], [b + 45, 110], [a + 31, 104]), mezcla('#6a4ad0', '#d8408a', (x) => Math.sin((x - 192) * 0.02)), 40, 64, { bevel: 6, shine: 0.8 }), [0, 1, 2, 3].map((k) => liso(f.star(a + 52 + k * 25, 119 + k, 5), ORO, 48, 67260 + k, { bevel: 2 })),
+    [0, 1, 2, 3].map((k) => liso(f.star(a + 52 + k * 25, 119 + k, 5), ORO, 48, 67260 + k, { bevel: 2 })), grande(pts([a + 31, 131], [b + 45, 131], [b + 45, 110], [a + 31, 104]), mezcla('#6a4ad0', '#d8408a', (x) => Math.sin((x - 192) * 0.02)), 40, 64, { bevel: 6, shine: 0.8 }),
     nota(286, 66, 0.9, '#ff8a3a', 6), ventana(358, '#2a7a6a', ['#ff8a3a', BLANCO], 20), fiesta(274, 332, 112, 5), fiesta(4, 76, 114, 1), cierre(W, 82, '#3a8a78', '#9ce0d0', 20),
   ], luces([[a - 6, 20], [b - 6, 20]], 358));
 }

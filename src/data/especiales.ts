@@ -9,7 +9,7 @@ import type { BarrioDef } from './campaign';
  * último barrio de la campaña, es la pelea final.
  */
 export interface EspecialDef {
-  id: 'moto' | 'recital' | 'clavados' | 'cantero' | 'cables' | 'pista' | 'tazas' | 'cajon' | 'espejos' | 'pichones' | 'pinguino' | 'pelotero' | 'colados' | 'alunizaje' | 'pocima' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
+  id: 'moto' | 'supervecina' | 'recital' | 'clavados' | 'cantero' | 'cables' | 'pista' | 'tazas' | 'cajon' | 'espejos' | 'pichones' | 'pinguino' | 'pelotero' | 'colados' | 'alunizaje' | 'pocima' | 'castillo' | 'tesoro' | 'barredora' | 'arreo' | 'metegol' | 'helado' | 'flipper' | 'pelotas' | 'iman' | 'pulgas' | 'atasco' | 'fronton' | 'tranvia' | 'minigolf' | 'espuma' | 'inundacion' | 'milonga' | 'galletitas' | 'tortillas' | 'limpiavidrios' | 'paseaperros' | 'carrera' | 'bote' | 'picado' | 'reina' | 'gato' | 'barrilete' | 'comparsa' | 'caminito' | 'bochas' | 'dragon' | 'mozo' | 'exposicion' | 'subte' | 'rulemanes' | 'correo' | 'sapo' | 'sortija' | 'estatua' | 'grua' | 'senales' | 'maniquies' | 'mudanza';
   barrioId: BarrioDef['id'];
   scene: string;
   name: string;
@@ -337,6 +337,15 @@ export const ESPECIALES: readonly EspecialDef[] = [
     call: '¡HOLA! ME PIDIERON LOS HELADOS MÁS ALTOS DEL BARRIO Y ME TIEMBLA EL PULSO. ¿LOS ARMÁS VOS? ¡OJO, QUE HAY UN SORETE DISFRAZADO DE CHOCOLATE!',
   },
   {
+    id: 'supervecina',
+    barrioId: 'villa-luro',
+    scene: SCENES.SUPERVECINA,
+    name: 'LA SUPERVECINA',
+    art: 'supervecina',
+    caller: 'LA SUPERVECINA',
+    call: '¡ATENCIÓN! EL DOCTOR PUAJ SE ESCAPÓ EN SU INODORO VOLADOR Y LLENÓ EL CIELO DE SORETES. ¿ME DAS UNA MANO? ¡DE PASO BAJAMOS A LOS GATOS!',
+  },
+  {
     id: 'recital',
     barrioId: 'velez-sarsfield',
     scene: SCENES.RECITAL,
@@ -536,7 +545,7 @@ export const ESPECIALES: readonly EspecialDef[] = [
   },
   {
     id: 'reina',
-    barrioId: 'velez-sarsfield',
+    barrioId: 'villa-luro',
     scene: SCENES.REINA,
     name: 'LA PALOMA REINA',
     art: 'reina',

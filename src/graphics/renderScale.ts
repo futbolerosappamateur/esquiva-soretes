@@ -129,6 +129,21 @@ function roundToCanvasPixels(): void {
 }
 
 /**
+ * Las sacudidas, en unidades del juego. Phaser las calcula con el ancho del lienzo y el zoom, y
+ * después las vuelve a agrandar al dibujar: a 1920 píxeles salían 16 veces más fuertes de lo
+ * pedido, y se veía una franja negra al costado. Así, 0,005 es lo mismo en cualquier pantalla.
+ */
+function shakeInGameUnits(): void {
+  type Shake = { isRunning: boolean; camera: Phaser.Cameras.Scene2D.Camera & { matrix: Phaser.GameObjects.Components.TransformMatrix }; _offsetX: number; _offsetY: number; preRender: () => void };
+  const shake = Phaser.Cameras.Scene2D.Effects.Shake.prototype as unknown as Shake;
+  shake.preRender = function (this: Shake) {
+    if (!this.isRunning) return;
+    const { matrix, zoom } = this.camera;
+    matrix.translate(snapToPixel(this._offsetX / zoom ** 2), snapToPixel(this._offsetY / zoom ** 2));
+  };
+}
+
+/**
  * Prepara las cámaras de todas las escenas: su zoom y el redondeo a píxeles
  * (se llama una vez, antes de crear el juego).
  */
@@ -136,6 +151,7 @@ export function installRenderScale(): void {
   if (installed) return;
   installed = true;
   roundToCanvasPixels();
+  shakeInGameUnits();
   type Add = (...args: unknown[]) => Phaser.Cameras.Scene2D.Camera;
   const proto = Phaser.Cameras.Scene2D.CameraManager.prototype as unknown as { add: Add };
   const add = proto.add;
