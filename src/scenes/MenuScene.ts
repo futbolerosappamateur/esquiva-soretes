@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { artFiles, artReady, bringArt } from '../assets/AssetLoader';
+import { fetchPeopleData } from '../assets/atlasData';
 import { prefetcher } from '../assets/prefetch';
 import { audio } from '../audio/AudioManager';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
@@ -106,7 +107,7 @@ export class MenuScene extends Phaser.Scene {
     let here = true;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (here = false));
     void prefetcher.add([...cityMapFiles(), ...artFiles('portraits'), ...characterFiles(saveStore.get().selectedCharacter), ...artFiles('level', 'especiales')]);
-    void prefetcher.add(artFiles('people')).then(() => {
+    void Promise.all([fetchPeopleData(), prefetcher.add(artFiles('people'))]).then(() => {
       if (here) bringArt(this, ['portraits', 'people'], () => this.world.addWalkers());
     });
   }

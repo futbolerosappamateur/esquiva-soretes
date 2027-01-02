@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
+import { audio } from '../audio/AudioManager';
+import { GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import { TEXTS2 } from '../config/texts';
+import { campaignDone } from '../core/especiales';
 import { formatThousands } from '../core/math';
 import { barrioStars, levelProgress } from '../core/progress';
 import { records } from '../core/records';
@@ -9,27 +11,29 @@ import { saveStore } from '../core/save';
 import { BARRIOS } from '../data/campaign';
 import { ICON_FRAMES } from '../graphics/keys';
 import { Button } from '../ui/Button';
-import { ButtonMenu } from '../ui/ButtonMenu';
+import { ButtonMenu, type MenuItem } from '../ui/ButtonMenu';
 import { addDim, addPanel } from '../ui/Panel';
 import { addText } from '../ui/text';
 import { addIcon } from '../graphics/textures/uiTextures';
 
-const PANEL_W = 400;
-/** Ancho útil del cartel (los renglones de estadísticas y la grilla de barrios). */
-const INNER_W = 360;
+const PANEL = { w: 420, h: 258, y: 135 };
+/** Ancho útil del cartel (las estadísticas y la grilla de barrios). */
+const INNER_W = 384;
 const BUTTON_H = 17;
-/** Barrios por fila y lo que mide cada columna: nivel, estrellas y puntaje. */
+/** Los barrios van de a seis por página: tres columnas de dos. */
 const GRID_COLS = 3;
-const COL_W = 108;
-const BARRIO_NAME_H = 12;
-const GRID_ROW_GAP = 6;
-/** Medidas verticales: holgadas con una sola fila de barrios, apretadas cuando hay dos. */
-const ROOMY = { pad: 10, title: 28, statRow: 13, gridGap: 12, levelRow: 11, buttonGap: 14, bottom: 11 };
-const COMPACT = { pad: 8, title: 26, statRow: 12, gridGap: 8, levelRow: 10, buttonGap: 10, bottom: 9 };
+export const RECORDS_PAGE = 6;
+const COL_W = 114;
+const BARRIO_H = 54;
+const LEVEL_H = 12;
+const TOP = { title: 12, stats: 42, pager: 88, grid: 106 };
 
 /** Récords personales y estadísticas (superpuesta al menú). */
 export class RecordsScene extends Phaser.Scene {
   private from: string = SCENES.MENU;
+  private page = 0;
+  private shown: Phaser.GameObjects.GameObject[] = [];
+  private pageText!: Phaser.GameObjects.BitmapText;
 
   constructor() {
     super(SCENES.RECORDS);
@@ -37,6 +41,7 @@ export class RecordsScene extends Phaser.Scene {
 
   init(data: { from?: string }): void {
     this.from = data?.from ?? SCENES.MENU;
+    this.shown = [];
   }
 
   create(): void {
@@ -44,61 +49,73 @@ export class RecordsScene extends Phaser.Scene {
     const t = TEXTS2.records;
     const r = records.get();
     const save = saveStore.get();
-    const playable = BARRIOS.filter((b) => b.levels.length > 0);
-    const totalStars = playable.reduce((acc, b) => acc + barrioStars(save, b).stars, 0);
+    const totalStars = BARRIOS.reduce((acc, b) => acc + barrioStars(save, b).stars, 0);
+    const maxStars = BARRIOS.reduce((acc, b) => acc + barrioStars(save, b).max, 0);
     const rows: [string, string][] = [
       [t.best, formatThousands(r.bestScore)],
       [t.coins, formatThousands(save.wallet.coins)],
       [t.levels, `${save.stats.levelsCompleted}`],
-      [t.stars, `${totalStars}/${playable.length * 9}`],
+      [t.stars, `${totalStars}/${maxStars}`],
       [t.played, formatThousands(r.gamesPlayed)],
       [t.dodged, formatThousands(r.totalDodged)],
     ];
-
-    // Los barrios van en columnas, de a tres por fila: uno debajo del otro no entran (el tercero quedaba tapado por el botón).
-    const maxLevels = Math.max(...playable.map((b) => b.levels.length));
-    const gridRows = Math.max(1, Math.ceil(playable.length / GRID_COLS));
-    const m = gridRows === 1 ? ROOMY : COMPACT;
-    const blockH = BARRIO_NAME_H + maxLevels * m.levelRow;
-    const gridH = gridRows * blockH + (gridRows - 1) * GRID_ROW_GAP;
-    // El cartel mide lo que ocupa lo que muestra y queda centrado.
-    const panelH = Math.min(GAME_HEIGHT - 8, m.pad + m.title + rows.length * m.statRow + m.gridGap + gridH + m.buttonGap + BUTTON_H + m.bottom);
-    const top = Math.round((GAME_HEIGHT - panelH) / 2);
     addDim(this, 0.6);
-    addPanel(this, cx, top + panelH / 2, PANEL_W, panelH);
-    addText(this, cx, top + m.pad, t.title, { scale: 2, color: UI_COLORS.yellow, origin: [0.5, 0] });
+    addPanel(this, cx, PANEL.y, PANEL.w, PANEL.h);
+    addText(this, cx, TOP.title, t.title, { scale: 2, color: UI_COLORS.yellow, origin: [0.5, 0] });
 
+    // Las estadísticas, en dos columnas.
     const left = cx - INNER_W / 2;
-    const right = cx + INNER_W / 2;
-    let y = top + m.pad + m.title;
+    const half = (INNER_W - 24) / 2;
     rows.forEach(([label, value], i) => {
-      addText(this, left, y, label, { color: UI_COLORS.cream });
-      addText(this, right, y, value, { color: i === 0 ? UI_COLORS.yellow : UI_COLORS.white, origin: [1, 0] });
-      y += m.statRow;
+      const x = left + (i % 2) * (half + 24);
+      const y = TOP.stats + Math.floor(i / 2) * 14;
+      addText(this, x, y, label, { color: UI_COLORS.cream });
+      addText(this, x + half, y, value, { color: i === 0 ? UI_COLORS.yellow : UI_COLORS.white, origin: [1, 0] });
     });
 
-    const gridTop = y + m.gridGap;
-    const colStep = (INNER_W - COL_W) / (GRID_COLS - 1);
-    playable.forEach((b, i) => {
-      const row = Math.floor(i / GRID_COLS);
-      // La última fila, si no está completa, queda centrada.
-      const inRow = Math.min(GRID_COLS, playable.length - row * GRID_COLS);
-      const x0 = Math.round(left + (i % GRID_COLS) * colStep + ((GRID_COLS - inRow) * colStep) / 2);
-      let by = gridTop + row * (blockH + GRID_ROW_GAP);
-      addText(this, x0, by, b.name, { color: UI_COLORS.yellow });
-      by += BARRIO_NAME_H;
-      b.levels.forEach((l) => {
+    const pages = Math.ceil(BARRIOS.length / RECORDS_PAGE);
+    const turn = (dir: number) => this.show((this.page + dir + pages) % pages);
+    this.pageText = addText(this, cx, TOP.pager, '', { color: UI_COLORS.cream, origin: [0.5, 0] });
+    const y = PANEL.y + PANEL.h / 2 - 19;
+    const done = campaignDone(save);
+    const back = new Button(this, done ? cx - 62 : cx, y, t.back, { width: 104, height: BUTTON_H, onClick: () => this.close() });
+    const prev = new Button(this, left + 24, y, '<', { width: 48, height: BUTTON_H, onClick: () => turn(-1) });
+    const next = new Button(this, left + INNER_W - 24, y, '>', { width: 48, height: BUTTON_H, onClick: () => turn(1) });
+    // Con las flechas de los costados se pasa de página desde cualquier botón.
+    const items: MenuItem[] = [back, prev, next].map((button) => ({ button, onAdjust: turn }));
+    if (done) items.splice(1, 0, { button: new Button(this, cx + 62, y, t.parade, { width: 104, height: BUTTON_H, onClick: () => this.toParade() }), onAdjust: turn });
+    new ButtonMenu(this, items, { onBack: () => this.close() });
+    // Arranca en la página del barrio en el que anda.
+    this.show(Math.max(0, Math.floor(BARRIOS.findIndex((b) => b.id === save.currentBarrio) / RECORDS_PAGE)), false);
+  }
+
+  private show(page: number, sound = true): void {
+    if (sound) audio.play('click');
+    this.page = page;
+    for (const o of this.shown) o.destroy();
+    this.shown = [];
+    const save = saveStore.get();
+    const from = page * RECORDS_PAGE;
+    this.pageText.setText(`${TEXTS2.records.barrios} ${from + 1}-${Math.min(BARRIOS.length, from + RECORDS_PAGE)}/${BARRIOS.length}`);
+    const step = (INNER_W - COL_W) / (GRID_COLS - 1);
+    BARRIOS.slice(from, from + RECORDS_PAGE).forEach((b, i) => {
+      const x = Math.round(GAME_WIDTH / 2 - INNER_W / 2 + (i % GRID_COLS) * step);
+      let y = TOP.grid + Math.floor(i / GRID_COLS) * BARRIO_H;
+      this.shown.push(addText(this, x, y, b.name, { color: UI_COLORS.yellow }));
+      for (const l of b.levels) {
+        y += LEVEL_H;
         const lp = levelProgress(save, l.id);
-        addText(this, x0, by, `${TEXTS2.barrio.level} ${l.number}`, { color: UI_COLORS.cream });
+        this.shown.push(addText(this, x, y, `${TEXTS2.barrio.level} ${l.number}`, { color: UI_COLORS.cream }));
         // Las estrellas, a la altura del medio de las letras.
-        for (let s = 0; s < 3; s++) addIcon(this, x0 + 42 + s * 10, by + 6, s < lp.stars ? ICON_FRAMES.starSmall : ICON_FRAMES.starSmallEmpty);
-        addText(this, x0 + COL_W, by, lp.bestScore > 0 ? formatThousands(lp.bestScore) : '-', { color: UI_COLORS.white, origin: [1, 0] });
-        by += m.levelRow;
-      });
+        for (let s = 0; s < 3; s++) this.shown.push(addIcon(this, x + 44 + s * 10, y + 6, s < lp.stars ? ICON_FRAMES.starSmall : ICON_FRAMES.starSmallEmpty));
+        this.shown.push(addText(this, x + COL_W, y, lp.bestScore > 0 ? formatThousands(lp.bestScore) : '-', { color: UI_COLORS.white, origin: [1, 0] }));
+      }
     });
+  }
 
-    const back = new Button(this, cx, Math.round(top + panelH - m.bottom - BUTTON_H / 2), t.back, { width: 130, height: BUTTON_H, onClick: () => this.close() });
-    new ButtonMenu(this, [{ button: back }], { onBack: () => this.close() });
+  private toParade(): void {
+    this.scene.stop(this.from);
+    this.scene.start(SCENES.DESFILE, { back: SCENES.MENU });
   }
 
   private close(): void {

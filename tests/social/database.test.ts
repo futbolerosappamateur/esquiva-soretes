@@ -621,7 +621,8 @@ describe('tienda: compras y objetos en las partidas', () => {
     }
     // Si después vuelve a subir, no se lo saca a nadie.
     expect(await charactersOf(profileId)).toEqual([{ character_id: 'player_portero', source: 'coins' }]);
-  });
+    // Arma los 144 niveles: con la PC a batería pasa los 20 segundos.
+  }, 60_000);
 });
 
 describe('rankings online', () => {

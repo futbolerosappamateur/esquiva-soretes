@@ -56,6 +56,8 @@
     "flipper": "node scripts/flipper/generar-flipper.mjs",
     "helado": "node scripts/helado/generar-helado.mjs",
     "metegol": "node scripts/metegol/generar-metegol.mjs",
+    "desfile": "node scripts/desfile/generar-desfile.mjs",
+    "desfile:gente": "node scripts/desfile/juntar.mjs",
     "supervecina": "node scripts/supervecina/generar-supervecina.mjs",
     "recital": "node scripts/recital/generar-recital.mjs",
     "clavados": "node scripts/clavados/generar-clavados.mjs",

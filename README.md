@@ -231,9 +231,16 @@ baja sólo lo que se ve ahí (unos 30 archivos, contra 119 de antes), y el resto
 - **Las medidas de cada lámina (su `.json`) viajan en el código,** para no pedirlas de a una, y cada
   dibujo se pide con la versión de su carpeta, para que el navegador lo guarde hasta que cambie
   (`scripts/vite/plugins.mjs`).
+- **El código también va por partes** (`vite.config.ts`). `inicio` es lo que usa `src/start.ts`: si quedara junto con lo
+  demás, los dibujos esperarían a que baje el motor. `comun` junta lo compartido, para no abrir con decenas de
+  archivitos. Cada nivel especial viaja en el suyo y se baja cuando suena el teléfono
+  (`src/scenes/escenasEspeciales.ts`; nadie tiene que importarlos directo). Las medidas de la gente, que son cientos,
+  llegan mientras se mira el menú (`fetchPeopleData`).
 - **`tests/loading.test.ts` cuida que siga así:** falla si lo que se baja para el menú se agranda.
 - **Medido** el 25 de diciembre de 2026 imitando la red de una casa contra el servidor de la demo:
   de 16 a 5 segundos en una compu y de 19 a 7 en un celular lento.
+- **Medido de nuevo** el 2 de enero de 2027, ya con 48 barrios y 59 especiales, sólo con la red lenta imitada: el juego había
+  pasado de 5,2 a 8 segundos, y con el código por partes volvió a 5,4.
 
 ### Perspectiva 2.5D
 

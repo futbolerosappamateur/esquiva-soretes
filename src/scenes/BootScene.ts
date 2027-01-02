@@ -4,6 +4,7 @@ import { applyArt, queueArt } from '../assets/AssetLoader';
 import { ART_GROUPS, type ArtGroup } from '../assets/manifest';
 import { prefetcher } from '../assets/prefetch';
 import { SCENES } from '../config/constants';
+import { traerEscena } from './escenasEspeciales';
 import { createRun } from '../core/RunState';
 import { saveStore } from '../core/save';
 import { BARRIOS } from '../data/campaign';
@@ -99,6 +100,11 @@ export class BootScene extends Phaser.Scene {
     // Los definitivos reemplazan a los provisionales (y pueden redefinir animaciones).
     applyArt(this, ...this.groups);
     const [key, data] = this.firstScene();
+    // Los especiales (al probarlos desde la dirección) vienen aparte.
+    void traerEscena(this, key).then(() => this.go(key, data));
+  }
+
+  private go(key: string, data?: object): void {
     // La pantalla de carga se va cuando la escena ya tiene qué mostrar (un nivel, antes: baja lo suyo y lo dice).
     if (key === SCENES.GAME) hideLoadingScreen();
     else this.scene.get(key).events.once(Phaser.Scenes.Events.CREATE, hideLoadingScreen);
@@ -164,6 +170,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'flipper' && testing) return [SCENES.FLIPPER];
     // ?prueba=helado: detrás del mostrador (ídem).
     if (debugFlags.test === 'helado' && testing) return [SCENES.HELADO];
+    // ?prueba=desfile: el final de la campaña (ídem).
+    if (debugFlags.test === 'desfile' && testing) return [SCENES.DESFILE];
     // ?prueba=supervecina: a la supervecina (ídem).
     if (debugFlags.test === 'supervecina' && testing) return [SCENES.SUPERVECINA];
     // ?prueba=recital: a la prueba de sonido (ídem).

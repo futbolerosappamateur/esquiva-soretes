@@ -1,6 +1,7 @@
 import { COIN_TUNING, ESPECIAL_TUNING } from '../config/balance';
-import { especialById } from '../data/especiales';
-import { isBarrioCompleted, type EspecialProgress, type SaveData } from './progress';
+import { BARRIOS } from '../data/campaign';
+import { ESPECIALES, especialById } from '../data/especiales';
+import { barrioStars, completedLevels, isBarrioCompleted, type EspecialProgress, type SaveData } from './progress';
 
 /** Las reglas de los niveles especiales: cuándo se abren, qué premio dan y su propio récord. */
 
@@ -50,4 +51,22 @@ export function especialRanking(profiles: readonly { id: string; nickname: strin
     .map((p) => ({ id: p.id, nickname: p.nickname, score: especialProgress(p.data, id).bestScore, stars: especialProgress(p.data, id).stars }))
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score);
+}
+
+/** ¿Ya completó los 48 barrios? Entonces la ciudad le hace un desfile. */
+export const campaignDone = (save: Readonly<SaveData>): boolean => BARRIOS.every((b) => isBarrioCompleted(save as SaveData, b.id));
+
+/** Lo que se cuenta en el desfile del final. */
+export function finalStats(saved: Readonly<SaveData>) {
+  const save = saved as SaveData;
+  const total = (f: (b: (typeof BARRIOS)[number]) => number) => BARRIOS.reduce((n, b) => n + f(b), 0);
+  return {
+    barrios: total((b) => Number(isBarrioCompleted(save, b.id))),
+    niveles: total((b) => completedLevels(save, b)),
+    estrellas: total((b) => barrioStars(save, b).stars),
+    maxEstrellas: total((b) => barrioStars(save, b).max),
+    especiales: ESPECIALES.filter((e) => especialProgress(save, e.id).won).length,
+    maxEspeciales: ESPECIALES.length,
+    monedas: save.wallet.totalEarned,
+  };
 }

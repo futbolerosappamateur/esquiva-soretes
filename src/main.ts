@@ -10,65 +10,7 @@ import { debugFlags } from './debug/DebugOverlay';
 import { BackdropTestScene } from './scenes/BackdropTestScene';
 import { AnimalTestScene } from './scenes/AnimalTestScene';
 import { LlamadaScene } from './scenes/LlamadaScene';
-import { LimpiavidriosScene } from './scenes/LimpiavidriosScene';
-import { BoteScene } from './scenes/BoteScene';
-import { PicadoScene } from './scenes/PicadoScene';
-import { GatoScene } from './scenes/GatoScene';
-import { BarrileteScene } from './scenes/BarrileteScene';
-import { ComparsaScene } from './scenes/ComparsaScene';
-import { CaminitoScene } from './scenes/CaminitoScene';
-import { BochasScene } from './scenes/BochasScene';
-import { DragonScene } from './scenes/DragonScene';
-import { MozoScene } from './scenes/MozoScene';
-import { CorreoScene } from './scenes/CorreoScene';
-import { SortijaScene } from './scenes/SortijaScene';
-import { EstatuaScene } from './scenes/EstatuaScene';
-import { GruaScene } from './scenes/GruaScene';
-import { SenalesScene } from './scenes/SenalesScene';
-import { ManiquiesScene } from './scenes/ManiquiesScene';
-import { MudanzaScene } from './scenes/MudanzaScene';
-import { TortillasScene } from './scenes/TortillasScene';
-import { GalletitasScene } from './scenes/GalletitasScene';
-import { MilongaScene } from './scenes/MilongaScene';
-import { InundacionScene } from './scenes/InundacionScene';
-import { EspumaScene } from './scenes/EspumaScene';
-import { MinigolfScene } from './scenes/MinigolfScene';
-import { AtascoScene } from './scenes/AtascoScene';
-import { PulgasScene } from './scenes/PulgasScene';
-import { ImanScene } from './scenes/ImanScene';
-import { PelotasScene } from './scenes/PelotasScene';
-import { FlipperScene } from './scenes/FlipperScene';
-import { HeladoScene } from './scenes/HeladoScene';
-import { MetegolScene } from './scenes/MetegolScene';
-import { ArreoScene } from './scenes/ArreoScene';
-import { BarredoraScene } from './scenes/BarredoraScene';
-import { TesoroScene } from './scenes/TesoroScene';
-import { CastilloScene } from './scenes/CastilloScene';
-import { PocimaScene } from './scenes/PocimaScene';
-import { AlunizajeScene } from './scenes/AlunizajeScene';
-import { ColadosScene } from './scenes/ColadosScene';
-import { PeloteroScene } from './scenes/PeloteroScene';
-import { PinguinoScene } from './scenes/PinguinoScene';
-import { PichonesScene } from './scenes/PichonesScene';
-import { EspejosScene } from './scenes/EspejosScene';
-import { CajonScene } from './scenes/CajonScene';
-import { TazasScene } from './scenes/TazasScene';
-import { PistaScene } from './scenes/PistaScene';
-import { CablesScene } from './scenes/CablesScene';
-import { CanteroScene } from './scenes/CanteroScene';
-import { ClavadosScene } from './scenes/ClavadosScene';
-import { RecitalScene } from './scenes/RecitalScene';
-import { SupervecinaScene } from './scenes/SupervecinaScene';
-import { FrontonScene } from './scenes/FrontonScene';
-import { TranviaScene } from './scenes/TranviaScene';
-import { SapoScene } from './scenes/SapoScene';
-import { RulemanesScene } from './scenes/RulemanesScene';
-import { SubteScene } from './scenes/SubteScene';
-import { ExposicionScene } from './scenes/ExposicionScene';
-import { ReinaScene } from './scenes/ReinaScene';
-import { CarreraScene } from './scenes/CarreraScene';
-import { PaseaperrosScene } from './scenes/PaseaperrosScene';
-import { MotoScene } from './scenes/MotoScene';
+import { DesfileScene } from './scenes/DesfileScene';
 import { TreeTestScene } from './scenes/TreeTestScene';
 import { MusicTestScene } from './scenes/MusicTestScene';
 import { BarrioCompleteScene } from './scenes/BarrioCompleteScene';
@@ -145,12 +87,12 @@ const game = new Phaser.Game({
     LevelCompleteScene,
     BackdropTestScene,
     AnimalTestScene,
-    MotoScene,
-    LimpiavidriosScene,
-    PaseaperrosScene,
-    CarreraScene,
-    BoteScene,
-    PicadoScene, ReinaScene, GatoScene, BarrileteScene, ComparsaScene, CaminitoScene, BochasScene, DragonScene, MozoScene, ExposicionScene, SubteScene, RulemanesScene, CorreoScene, SapoScene, SortijaScene, EstatuaScene, GruaScene, SenalesScene, ManiquiesScene, MudanzaScene, TortillasScene, GalletitasScene, MilongaScene, InundacionScene, EspumaScene, MinigolfScene, TranviaScene, FrontonScene, AtascoScene, PulgasScene, ImanScene, PelotasScene, FlipperScene, HeladoScene, MetegolScene, ArreoScene, BarredoraScene, TesoroScene, CastilloScene, PocimaScene, AlunizajeScene, ColadosScene, PeloteroScene, PinguinoScene, PichonesScene, EspejosScene, CajonScene, TazasScene, PistaScene, CablesScene, CanteroScene, ClavadosScene, RecitalScene, SupervecinaScene,
+    
+    
+    
+    
+    
+    DesfileScene,
     LlamadaScene,
     TreeTestScene,
     MusicTestScene,

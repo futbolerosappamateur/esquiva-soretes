@@ -4,7 +4,7 @@ import { audio } from '../audio/AudioManager';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import { TEXTS2 } from '../config/texts';
-import { especialProgress, especialRanking } from '../core/especiales';
+import { campaignDone, especialProgress, especialRanking } from '../core/especiales';
 import { formatThousands } from '../core/math';
 import { saveStore } from '../core/save';
 import { ESPECIALES, especialById, especialesOf, type EspecialDef } from '../data/especiales';
@@ -22,6 +22,7 @@ import { ButtonMenu } from '../ui/ButtonMenu';
 import { addPanel } from '../ui/Panel';
 import { showSlowLoading } from '../ui/slowLoading';
 import { addText } from '../ui/text';
+import { traerEscena } from './escenasEspeciales';
 
 export interface EspecialData {
   especial?: string;
@@ -36,6 +37,7 @@ export function leaveEspecial(scene: Phaser.Scene, def: EspecialDef, from: Espec
     const all = especialesOf(def.barrioId);
     const next = all[all.indexOf(def) + 1];
     if (next) scene.scene.start(SCENES.LLAMADA, { especial: next.id, from: 'llamada' });
+    else if (campaignDone(saveStore.get())) scene.scene.start(SCENES.DESFILE);
     else scene.scene.start(SCENES.WORLD_MAP, { focus: def.barrioId });
   }
 }
@@ -55,6 +57,9 @@ export class LlamadaScene extends Phaser.Scene {
   private sourceBtn: Button | null = null;
   /** Las respuestas del servidor que llegan tarde se descartan. */
   private request = 0;
+  /** Dijo que sí y se está abriendo. */
+  private going = false;
+  private failed = 0;
 
   constructor() {
     super(SCENES.LLAMADA);
@@ -66,6 +71,8 @@ export class LlamadaScene extends Phaser.Scene {
     this.global = online.viewerProfileId() !== null;
     this.rows = [];
     this.sourceBtn = null;
+    this.going = false;
+    this.failed = 0;
   }
 
   preload(): void {
@@ -75,6 +82,8 @@ export class LlamadaScene extends Phaser.Scene {
 
   create(): void {
     applyArt(this, 'especiales');
+    // Mientras suena y cuentan qué pasa, se baja el especial. Si falla, se vuelve a pedir al aceptar.
+    traerEscena(this, this.def.scene).catch(() => undefined);
     this.cameras.main.setBackgroundColor('#2a1d33');
     this.cameras.main.fadeIn(220, 18, 12, 24);
     if (this.from === 'llamada') this.ring();
@@ -87,13 +96,33 @@ export class LlamadaScene extends Phaser.Scene {
     return img.setScale(img.scaleX * size);
   }
 
+  /** Abre el especial. Ya se viene bajando desde que sonó el teléfono: casi siempre está. */
+  private accept(button: Button): void {
+    if (this.going) return;
+    this.going = true;
+    const { def, from } = this;
+    button.setText(TEXTS2.especial.fetching);
+    traerEscena(this, def.scene).then(
+      () => {
+        if (this.scene.isActive() && this.def === def && this.going) this.scene.start(def.scene, { especial: def.id, from });
+      },
+      () => {
+        if (!this.scene.isActive() || this.def !== def) return;
+        // Con internet y sin poder bajarlo dos veces, es que se publicó una versión nueva: se vuelve a entrar (lo jugado está guardado).
+        if (++this.failed > 1 && navigator.onLine) return location.reload();
+        this.going = false;
+        button.setText(TEXTS2.especial.fetchFailed);
+      },
+    );
+  }
+
   private buttons(accept: string, decline: string, y: number): void {
     const cx = GAME_WIDTH / 2;
     const leave = () => leaveEspecial(this, this.def, this.from);
     // Con el modo online, en el medio va el botón para cambiar de ranking.
     const three = this.from === 'barrio' && online.configured;
     const [side, width] = three ? [142, 128] : [84, 140];
-    const yes = new Button(this, cx - side, y, accept, { width, height: 20, onClick: () => this.scene.start(this.def.scene, { especial: this.def.id, from: this.from }) });
+    const yes = new Button(this, cx - side, y, accept, { width, height: 20, onClick: () => this.accept(yes) });
     const no = new Button(this, cx + side, y, decline, { width, height: 20, onClick: leave });
     if (three) this.sourceBtn = new Button(this, cx, y, '', { width, height: 20, onClick: () => this.toggleSource() });
     const row = this.sourceBtn ? [yes, this.sourceBtn, no] : [yes, no];

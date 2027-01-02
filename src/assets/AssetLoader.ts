@@ -52,6 +52,9 @@ export function applyArt({ textures, anims }: Phaser.Scene, ...groups: ArtGroup[
     if (textures.exists(e.key)) textures.remove(e.key);
     textures.renameTexture(tmp, e.key);
     nameFrames(textures, e);
+    // Quien está parado pide el cuadro 'idle', como en los provisionales: en los de plastilina se llama 'quieto'.
+    const { frames } = textures.get(e.key) as { frames: Record<string, Phaser.Textures.Frame> };
+    if (frames.quieto && !frames.idle) frames.idle = frames.quieto;
     applySmoothFilter(textures.get(e.key));
     if (e.smooth) textures.get(e.key).setFilter(Phaser.Textures.FilterMode.LINEAR);
     if (e.displayScale) {

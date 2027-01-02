@@ -729,6 +729,12 @@ el club con su tribuna, el agua, el trampolín, los soretes en salvavidas, las s
 `npm run recital` (con `--rapido`, un borrador) modela con `scripts/recital` lo de ese nivel, en `public/assets/recital`: el
 escenario, las cajas, la púa, la guitarra, los regalos y la banda. Se ve con `?prueba=recital`.
 
+### El desfile
+
+`npm run desfile` (con `--rapido`, un borrador) modela con `scripts/desfile` la avenida y la carroza del final de la campaña, en
+`public/assets/desfile`. `npm run desfile:gente` junta ahí a alguien de cada barrio, con los dibujos de `npm run gente`. Se ve
+con `?prueba=desfile`.
+
 ### La supervecina
 
 `npm run supervecina` (con `--rapido`, un borrador) modela con `scripts/supervecina` lo de ese nivel, en

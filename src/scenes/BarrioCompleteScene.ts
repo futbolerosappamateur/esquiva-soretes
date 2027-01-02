@@ -3,6 +3,7 @@ import { audio } from '../audio/AudioManager';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import { TEXTS2 } from '../config/texts';
+import { campaignDone } from '../core/especiales';
 import { barrioStars } from '../core/progress';
 import { saveStore } from '../core/save';
 import { getBarrio } from '../data/campaign';
@@ -10,6 +11,7 @@ import { especialesOf } from '../data/especiales';
 import { ANIM } from '../graphics/animations';
 import { FX_FRAMES, ICON_FRAMES, TEX } from '../graphics/keys';
 import { heightOf, standUp } from '../graphics/people';
+import { applyPlayerCharacter, queueCharacter } from '../graphics/characterTextures';
 import { fitToTexture } from '../graphics/renderScale';
 import { PLAYER_FEET } from '../graphics/textures/playerTextures';
 import { addShadow } from '../graphics/shadow';
@@ -32,7 +34,12 @@ export class BarrioCompleteScene extends Phaser.Scene {
     this.unlocked = data?.unlocked ?? null;
   }
 
+  preload(): void {
+    queueCharacter(this, saveStore.get().selectedCharacter);
+  }
+
   create(): void {
+    applyPlayerCharacter(this, saveStore.get().selectedCharacter);
     const cx = GAME_WIDTH / 2;
     const t = TEXTS2.barrioDone;
     const barrio = getBarrio(this.barrioId);
@@ -60,7 +67,7 @@ export class BarrioCompleteScene extends Phaser.Scene {
       addText(this, cx + 70, 146, `${stars}/${max}`, { scale: 2, color: UI_COLORS.yellow, origin: [0, 0] });
     }
     const next = this.unlocked ? getBarrio(this.unlocked) : null;
-    addText(this, cx, 190, next ? `${t.unlocked}: ${next.name}` : t.last, { color: next ? UI_COLORS.green : UI_COLORS.cream, origin: [0.5, 0], align: 'center', maxWidth: 400 });
+    addText(this, cx, 190, next ? `${t.unlocked}: ${next.name}` : campaignDone(saveStore.get()) ? t.last : '', { color: next ? UI_COLORS.green : UI_COLORS.cream, origin: [0.5, 0], align: 'center', maxWidth: 400 });
     if (next) audio.play('unlock');
 
     // Papel picado.
@@ -73,6 +80,7 @@ export class BarrioCompleteScene extends Phaser.Scene {
     const [especial] = especialesOf(this.barrioId);
     const leave = () => {
       if (especial) this.scene.start(SCENES.LLAMADA, { especial: especial.id, from: 'llamada' });
+      else if (campaignDone(saveStore.get())) this.scene.start(SCENES.DESFILE);
       else this.scene.start(SCENES.WORLD_MAP, { focus: this.barrioId });
     };
     const go = new Button(this, cx, 230, t.continue, { width: 160, height: 19, onClick: leave });
