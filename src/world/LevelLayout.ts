@@ -150,7 +150,7 @@ export interface LevelLayout {
   coins: CoinPlacement[];
   mission: MissionPlacement | null;
   waterLadies: WaterLadyPlacement[];
-  /** Charcos (sólo si llueve). */
+  /** Charcos: de agua si llueve, congelados en invierno. */
   puddles: PuddlePlacement[];
   /** Calle transversal decorativa de la esquina final (sin tránsito). */
   crossStreetX: number;

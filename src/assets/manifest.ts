@@ -50,9 +50,10 @@ export interface AnimDef {
  *  - 'level':     lo que sólo se ve jugando.
  *  - 'especiales': cómo se presentan los niveles especiales (el mapa, el barrio y la llamada).
  *  - 'lluvia':    los charcos, las gotas y los paraguas: sólo los niveles con lluvia.
+ *  - 'invierno':  los árboles pelados, el hielo y las bufandas: sólo los niveles de invierno.
  *  - 'people-…':  los vecinos que sólo andan por ese barrio (ver localPeople).
  */
-export const ART_GROUPS = ['menu', 'portraits', 'people', 'level', 'especiales', 'lluvia', 'people-la-boca', 'people-palermo', 'people-villa-lugano', 'people-belgrano', 'people-san-nicolas', 'people-recoleta', 'people-mataderos', 'people-puerto-madero', 'people-retiro', 'people-balvanera', 'people-san-cristobal', 'people-constitucion', 'people-barracas', 'people-parque-patricios', 'people-nueva-pompeya', 'people-boedo', 'people-parque-chacabuco', 'people-caballito', 'people-almagro', 'people-villa-crespo', 'people-colegiales', 'people-nunez', 'people-saavedra', 'people-coghlan', 'people-villa-urquiza', 'people-villa-pueyrredon', 'people-agronomia', 'people-parque-chas', 'people-villa-ortuzar', 'people-chacarita', 'people-la-paternal', 'people-villa-gral-mitre', 'people-villa-santa-rita', 'people-villa-del-parque', 'people-villa-devoto', 'people-monte-castro', 'people-villa-real', 'people-liniers', 'people-parque-avellaneda', 'people-villa-riachuelo', 'people-villa-soldati', 'people-flores', 'people-floresta', 'people-velez-sarsfield', 'people-villa-luro'] as const;
+export const ART_GROUPS = ['menu', 'portraits', 'people', 'level', 'especiales', 'lluvia', 'invierno', 'people-la-boca', 'people-palermo', 'people-villa-lugano', 'people-belgrano', 'people-san-nicolas', 'people-recoleta', 'people-mataderos', 'people-puerto-madero', 'people-retiro', 'people-balvanera', 'people-san-cristobal', 'people-constitucion', 'people-barracas', 'people-parque-patricios', 'people-nueva-pompeya', 'people-boedo', 'people-parque-chacabuco', 'people-caballito', 'people-almagro', 'people-villa-crespo', 'people-colegiales', 'people-nunez', 'people-saavedra', 'people-coghlan', 'people-villa-urquiza', 'people-villa-pueyrredon', 'people-agronomia', 'people-parque-chas', 'people-villa-ortuzar', 'people-chacarita', 'people-la-paternal', 'people-villa-gral-mitre', 'people-villa-santa-rita', 'people-villa-del-parque', 'people-villa-devoto', 'people-monte-castro', 'people-villa-real', 'people-liniers', 'people-parque-avellaneda', 'people-villa-riachuelo', 'people-villa-soldati', 'people-flores', 'people-floresta', 'people-velez-sarsfield', 'people-villa-luro'] as const;
 export type ArtGroup = (typeof ART_GROUPS)[number];
 
 /** El grupo de los vecinos propios de un barrio (ninguno, si no tiene). */
@@ -146,6 +147,7 @@ const objectArt = (): AssetEntry[] => {
   return [
     { ...atlas('especiales', TEX.especiales, ''), url: `assets/especiales/dibujos@${scale}.webp`, atlasUrl: `assets/especiales/dibujos@${scale}.json` } as AssetEntry,
     { ...atlas('lluvia', TEX.rain, ''), url: `assets/lluvia/cosas@${scale}.webp`, atlasUrl: `assets/lluvia/cosas@${scale}.json` } as AssetEntry,
+    { ...atlas('invierno', TEX.winter, ''), url: `assets/invierno/cosas@${scale}.webp`, atlasUrl: `assets/invierno/cosas@${scale}.json` } as AssetEntry,
     atlas('menu', TEX.clayIcons, 'iconos'),
     // Con los controles viene el botón de pantalla completa, que está en el menú del celular.
     atlas('menu', TEX.clayControls, 'controles'),

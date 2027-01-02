@@ -1642,6 +1642,19 @@ El especial propio de Vélez Sarsfield: `?prueba=recital` (en desarrollo o con `
   personas no se midió.
 - Mecánica en `src/recital`, escena en `src/scenes/RecitalScene.ts` y arte en `scripts/recital` (`npm run recital`).
 
+## El invierno (2 de enero de 2027)
+
+La quinta ambientación terminada. Falta que la vea el dueño del juego.
+
+- Está en nueve niveles: el 3 de Villa Lugano, Retiro, Constitución, Almagro, Villa Urquiza, Villa General Mitre y Villa
+  Soldati, y el 1 y el 3 de Villa Devoto, donde además nieva. Cinco cambiaron de nombre («Invierno en los monoblocks»,
+  «Escarcha en la barranca», «Helada en la plataforma», «Frío de otro planeta» y «Pilas para el invierno»).
+- Sol frío, árboles pelados, bufandas y vaho al respirar. Los charcos están congelados y patinan más que los de agua: no
+  ensucian ni sacan vidas, y nunca están pegados a un sorete. Con las botas de lluvia no se patina.
+- Números en `src/world/winter.ts`; lo que se ve, en `src/systems/WinterSystem.ts`; los charcos, en `src/systems/Puddles.ts`
+  (los mismos lugares que con lluvia); las bufandas, en `CrowdSystem`. Arte: `npm run invierno`.
+- Para probarlo en cualquier nivel: `?env=winter`. Al publicar con el modo en línea hay que aplicar la migración nueva de reglas.
+
 ## La lluvia (2 de enero de 2027)
 
 La cuarta ambientación terminada, después del día, la noche y el otoño. Falta que la vea el dueño del juego.

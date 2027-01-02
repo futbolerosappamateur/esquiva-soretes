@@ -20,12 +20,12 @@ const FOLDERS = ['animales', 'carteleras', 'cielo', 'especiales', 'lluvia', 'map
 
 /**
  * Dónde está cada dibujo dentro de su lámina: los .json que acompañan a los atlas, juntos en un
- * módulo (lo usa src/assets/atlasData.ts). Los de la gente van en otro: son cientos y en el menú
+ * módulo (lo usa src/assets/atlasData.ts). Los de la gente (y el invierno, que trae sus cuellos) van en otro: son cientos y en el menú
  * no hacen falta.
  */
 export function atlasData() {
   let publicDir = '';
-  const modules = { 'virtual:atlas-data': FOLDERS, 'virtual:atlas-gente': ['gente'] };
+  const modules = { 'virtual:atlas-data': FOLDERS, 'virtual:atlas-gente': ['gente', 'invierno'] };
   return {
     name: 'atlas-data',
     configResolved: (config) => {

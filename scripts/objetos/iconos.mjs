@@ -117,6 +117,16 @@ export function lluvia() {
   ], { seed: 585 });
 }
 
+/** Un copo de seis puntas: los niveles de invierno. */
+export function copo() {
+  const r = (a, q) => [5 + q * Math.cos(a), 5 + q * Math.sin(a)];
+  const brazo = (i) => {
+    const a = Math.PI / 6 + (i * Math.PI) / 3;
+    return [stick(5, 5, ...r(a, 4), 0.55), ...[-0.62, 0.62].map((d) => { const [x, y] = r(a, 2.5); return stick(x, y, x + 1.5 * Math.cos(a + d), y + 1.5 * Math.sin(a + d), 0.42); })];
+  };
+  return pieza(10, 10, [{ d: join(0.2, ball(5, 5, 1), ...[0, 1, 2, 3, 4, 5].flatMap(brazo)), color: baja('#ffffff', '#8fd0ff', 1, 9), tall: 1.4, bevel: 0.6, shine: 0.6, skin: 0.1 }], { seed: 586 });
+}
+
 /** Una hoja de otoño, en diagonal. */
 export function hoja() {
   const c = Math.cos(-0.72);

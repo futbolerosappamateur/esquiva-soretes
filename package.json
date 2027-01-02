@@ -59,6 +59,7 @@
     "desfile": "node scripts/desfile/generar-desfile.mjs",
     "desfile:gente": "node scripts/desfile/juntar.mjs",
     "supervecina": "node scripts/supervecina/generar-supervecina.mjs",
+    "invierno": "node scripts/invierno/generar-invierno.mjs",
     "lluvia": "node scripts/lluvia/generar-lluvia.mjs",
     "recital": "node scripts/recital/generar-recital.mjs",
     "clavados": "node scripts/clavados/generar-clavados.mjs",

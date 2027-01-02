@@ -242,6 +242,7 @@ export const TEXTS2 = {
     waterproof: '¡A MÍ EL AGUA NO ME HACE NADA!',
     crowdTip: '¡CUÁNTA GENTE! NO TE LA LLEVES PUESTA',
     rainTip: 'OJO CON LOS CHARCOS: RESBALAN',
+    iceTip: '¡CUIDADO CON EL HIELO! PATINA MUCHO',
     distractedTip: 'LOS DEL CELULAR NO TE VEN: ESQUIVALOS',
     levelDone: '¡NIVEL COMPLETADO!',
     honk: '¡BIIIP!',
