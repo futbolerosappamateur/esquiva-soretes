@@ -45,6 +45,7 @@ import { uniqueKeyEvents } from '../input/keyEvents';
  *   ?prueba=pelotas    el árbol de las pelotas de Saavedra (en desarrollo o con ?debug)
  *   ?prueba=flipper    el flipper de la estación de Coghlan (en desarrollo o con ?debug)
  *   ?prueba=helado     la torre de helado de Villa Urquiza (en desarrollo o con ?debug)
+ *   ?prueba=recital    la prueba de sonido de Vélez Sarsfield (en desarrollo o con ?debug)
  *   ?prueba=clavados   los clavados de la abuela de Floresta (en desarrollo o con ?debug)
  *   ?prueba=cantero    el cantero mágico de Flores (en desarrollo o con ?debug)
  *   ?prueba=cables     el enredo de cables de Villa Soldati (en desarrollo o con ?debug)
