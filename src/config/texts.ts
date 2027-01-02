@@ -241,6 +241,7 @@ export const TEXTS2 = {
     diagonalJumpTip: 'SI NO SALTA EN DIAGONAL, PROBÁ CON X',
     waterproof: '¡A MÍ EL AGUA NO ME HACE NADA!',
     crowdTip: '¡CUÁNTA GENTE! NO TE LA LLEVES PUESTA',
+    rainTip: 'OJO CON LOS CHARCOS: RESBALAN',
     distractedTip: 'LOS DEL CELULAR NO TE VEN: ESQUIVALOS',
     levelDone: '¡NIVEL COMPLETADO!',
     honk: '¡BIIIP!',

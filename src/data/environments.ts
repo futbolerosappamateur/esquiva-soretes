@@ -1,7 +1,7 @@
 /**
  * Ambientaciones visuales. Cada nivel elige una por id: no quedan atadas a
  * un número de nivel. Las que tienen `ready: false` están preparadas como
- * estructura (se pueden probar con ?env=rain, por ejemplo) pero todavía no
+ * estructura (se pueden probar con ?env=winter, por ejemplo) pero todavía no
  * tienen gráficos propios completos.
  */
 export type EnvironmentId = 'day' | 'night' | 'autumn' | 'winter' | 'spring' | 'summer' | 'rain';
@@ -38,7 +38,7 @@ export interface EnvironmentDef {
   camoChance: number;
   /** Multiplicador de la cantidad de autos en los cruces. */
   traffic: number;
-  /** Lluvia (estructura preparada). */
+  /** Llueve: gotas, charcos que hacen patinar, paraguas y algún trueno (systems/RainSystem). */
   rain: boolean;
   cloudAlpha: number;
 }
@@ -92,6 +92,17 @@ export const ENVIRONMENTS: Record<EnvironmentId, EnvironmentDef> = {
     leafPileWeight: 2.4,
     camoChance: 1.25,
   },
+  rain: {
+    ...BASE,
+    id: 'rain',
+    label: 'LLUVIA',
+    sky: 'overcast',
+    worldTint: 0x9ba7c0,
+    actorTint: 0xe6eaf5,
+    lampsLit: true,
+    shadowAlpha: 0.2,
+    rain: true,
+  },
   // --- Preparadas para próximas versiones ---------------------------------
   winter: {
     ...BASE,
@@ -105,18 +116,6 @@ export const ENVIRONMENTS: Record<EnvironmentId, EnvironmentDef> = {
   },
   spring: { ...BASE, id: 'spring', label: 'PRIMAVERA', ready: false, foliage: 'spring', looseLeaves: 0.8 },
   summer: { ...BASE, id: 'summer', label: 'VERANO', ready: false, worldTint: 0xfff6e6, traffic: 1.1 },
-  rain: {
-    ...BASE,
-    id: 'rain',
-    label: 'LLUVIA',
-    ready: false,
-    sky: 'overcast',
-    worldTint: 0xa9b2c6,
-    actorTint: 0xe6eaf5,
-    shadowAlpha: 0.2,
-    rain: true,
-    cloudAlpha: 1,
-  },
 };
 
 export function getEnvironment(id: string | null | undefined): EnvironmentDef {

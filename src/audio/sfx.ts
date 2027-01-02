@@ -38,6 +38,7 @@ export type SfxName =
   | 'sprint'
   | 'sweep'
   | 'water'
+  | 'thunder'
   | 'woof'
   | 'whistle'
   | 'tangle'
@@ -309,6 +310,12 @@ export const SFX: Record<SfxName, SfxFn> = {
   },
   water: (s) => {
     noise(s, { dur: 1.6, vol: 0.14, filter: 'bandpass', freq: 2600, q: 0.8 });
+  },
+  // Un trueno lejano: un golpe grave que se va rodando.
+  thunder: (s) => {
+    noise(s, { dur: 2.6, vol: 0.3, filter: 'lowpass', freq: 240, to: 60, q: 0.4, attack: 0.12 });
+    noise(s, { dur: 1.1, vol: 0.16, filter: 'lowpass', freq: 420, to: 90, q: 0.4, start: 0.35, attack: 0.1 });
+    noise(s, { dur: 1.5, vol: 0.12, filter: 'lowpass', freq: 170, to: 50, q: 0.4, start: 1.2, attack: 0.3 });
   },
   woof: (s) => {
     for (const start of [0, 0.18]) {

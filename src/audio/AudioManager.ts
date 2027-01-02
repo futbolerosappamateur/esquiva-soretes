@@ -2,9 +2,10 @@ import { settings } from '../core/settings';
 import { trackFor, type MusicKey } from './catalog';
 import { Sequencer } from './music';
 import { SFX, type SfxName } from './sfx';
-import { createNoiseBuffer, type SynthContext } from './synth';
+import { createNoiseBuffer, createRainBuffer, type SynthContext } from './synth';
 
 const MUSIC_LEVEL = 0.55;
+const RAIN_LEVEL = 0.045;
 
 /**
  * Sistema de audio modular.
@@ -25,6 +26,9 @@ class AudioManager {
   /** Desde qué segundo arranca el próximo tema que se ponga. */
   private startAt = 0;
   private ducked = false;
+  /** La lluvia de fondo: si tiene que sonar y, si está sonando, sus nodos. */
+  private raining = false;
+  private rain: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
   private initialized = false;
   private readonly lastPlayed = new Map<SfxName, number>();
 
@@ -84,6 +88,7 @@ class AudioManager {
     const musicLevel = s.music ? MUSIC_LEVEL * (this.ducked ? 0.35 : 1) : 0;
     this.musicBus.gain.setTargetAtTime(musicLevel, t, 0.05);
     this.sfxBus.gain.setTargetAtTime(s.sfx ? 1 : 0, t, 0.02);
+    this.rain?.gain.gain.setTargetAtTime(this.ducked ? 0 : RAIN_LEVEL, t, 0.1);
     this.syncMusic();
   }
 
@@ -140,7 +145,37 @@ class AudioManager {
     this.applySettings();
   }
 
+  /** La lluvia de fondo de un nivel: suena bajito, sin cortarse, hasta que se la apaga (en la pausa calla). */
+  setRain(on: boolean): void {
+    this.raining = on;
+    this.syncRain();
+  }
+
+  private syncRain(): void {
+    if (!this.ctx || !this.sfxBus) return;
+    const t = this.ctx.currentTime;
+    if (this.raining && !this.rain && this.ctx.state === 'running') {
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0;
+      gain.gain.setTargetAtTime(this.ducked ? 0 : RAIN_LEVEL, t, 0.5);
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 3400;
+      const source = this.ctx.createBufferSource();
+      source.buffer = createRainBuffer(this.ctx);
+      source.loop = true;
+      source.connect(filter).connect(gain).connect(this.sfxBus);
+      source.start();
+      this.rain = { source, gain };
+    } else if (!this.raining && this.rain) {
+      this.rain.gain.gain.setTargetAtTime(0, t, 0.15);
+      this.rain.source.stop(t + 1);
+      this.rain = null;
+    }
+  }
+
   private syncMusic(): void {
+    this.syncRain();
     const wanted = settings.get().music ? this.desiredTrack : null;
     if (!this.ctx || !this.musicBus || !this.noiseBuffer || this.ctx.state !== 'running') return;
     if (wanted === this.currentTrack && (wanted === null || this.sequencer)) return;

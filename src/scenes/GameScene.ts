@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { applyArt, queueArt } from '../assets/AssetLoader';
-import { localPeople } from '../assets/manifest';
+import { localPeople, type ArtGroup } from '../assets/manifest';
 import { audio } from '../audio/AudioManager';
 import { barrioMusicKey, styleMusicKey, type MusicKey } from '../audio/catalog';
 import { isStyleId } from '../audio/styles';
@@ -72,6 +72,7 @@ import { loadVehicleArt, TrafficSystem } from '../world/traffic/TrafficSystem';
 import { chooseLevelModels } from '../world/traffic/trafficRules';
 import { ANIMAL_ART, CHASE_TUNING, forcedVariants } from '../data/animals';
 import { AnimalSystem, loadAnimalArt } from '../systems/AnimalSystem';
+import { RainSystem } from '../systems/RainSystem';
 import type { Hideout, WallSpan } from '../world/animals/animalCore';
 import { planAnimals } from '../world/animals/animalPlan';
 
@@ -253,6 +254,9 @@ export class GameScene extends Phaser.Scene {
   private houses: PlacedHouse[] | null = null;
   /** Carteleras con avisos, en las paredes y contra las casas. */
   private billboards?: AdSystem;
+  private rain?: RainSystem;
+  /** El aviso de los charcos sale una vez por visita. */
+  private static rainTipShown = false;
   private mode: Mode = 'playing';
   private freeze = 0;
   private phraseCooldown = 0;
@@ -339,7 +343,7 @@ export class GameScene extends Phaser.Scene {
     const backdrop = getBackdrop(debugFlags.backdrop);
     if (backdrop) queueBackdrop(this, backdrop);
     // La gente, los cruces, las monedas, las carteleras... (el menú ya los fue trayendo).
-    queueArt(this, 'people', 'level', ...localPeople(this.built.barrio.id));
+    queueArt(this, 'people', 'level', ...localPeople(this.built.barrio.id), ...this.rainArt());
     // Árboles, faroles, tachos y soretes de plastilina (los autos se bajan después, sin frenar el nivel).
     queueUrbanAtlas(this, 'urbanos');
     // Las palomas del nivel ya están al empezar (el resto de los animales se baja después).
@@ -375,6 +379,16 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  /** Salió con las botas de lluvia (gastadas o no, siguen puestas): no patina en los charcos. */
+  private wearsBoots(): boolean {
+    return this.run.items.includes('botas') || this.run.itemsUsed.includes('botas');
+  }
+
+  /** Los dibujos de la lluvia, sólo si llueve. */
+  private rainArt(): ArtGroup[] {
+    return this.built.env.rain ? ['lluvia'] : [];
+  }
+
   /** ?animal=no (en desarrollo o con ?debug): sin animales nuevos (quedan las palomas provisorias). */
   private animalsDisabled(): boolean {
     return (import.meta.env.DEV || debugFlags.enabled) && debugFlags.animal === 'no';
@@ -394,7 +408,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    applyArt(this, 'people', 'level', ...localPeople(this.built.barrio.id));
+    applyArt(this, 'people', 'level', ...localPeople(this.built.barrio.id), ...this.rainArt());
     // La contrarreloj sólo existe en niveles ya completados en modo normal.
     if (this.run.mode === 'timeTrial' && !isTimeTrialUnlocked(saveStore.get(), this.built.level.id)) this.run.mode = 'normal';
     const env = this.built.env;
@@ -470,9 +484,10 @@ export class GameScene extends Phaser.Scene {
       ...layout.obstacles.map((o) => ({ x: o.x, y: o.y, fp: variantOf(o.type, o.variant).footprint })),
       ...this.solids.map((s) => ({ x: s.x, y: s.y, fp: s.fp })),
     ];
-    this.crowd = new CrowdSystem(this, layout.crowd, crowdBlockers, env.actorTint, this.built.barrio.id, {
+    this.crowd = new CrowdSystem(this, layout.crowd, crowdBlockers, env.actorTint, this.built.barrio.id, env.rain, {
       onBump: () => this.onCrowdBump(),
     });
+    if (env.rain && this.textures.exists(TEX.rain)) this.rain = new RainSystem(this, layout.puddles);
     // Primer nivel de un barrio con mucha gente: un aviso apenas se empieza a caminar y otro
     // cuando se acerca el primero que viene mirando el celular.
     this.distractedTipPending = this.built.traits.crowd >= 0.3 && this.run.levelRef.levelIndex === 0;
@@ -680,6 +695,8 @@ export class GameScene extends Phaser.Scene {
     this.animals = undefined;
     this.billboards?.destroy();
     this.billboards = undefined;
+    this.rain?.destroy();
+    this.rain = undefined;
     // Lo que se vio en este intento (sin modo online queda en el dispositivo).
     void ads.flush();
     this.coins.destroy();
@@ -806,6 +823,13 @@ export class GameScene extends Phaser.Scene {
     this.cameraCtl.update(dt, this.player.x, lookAhead);
     this.world.update(dt, this.cameraCtl.left, this.player.x, this.player.y);
     this.billboards?.update(dt, this.cameraCtl.left);
+    if (this.rain) {
+      this.rain.update(dt, this.cameraCtl.left, p.motor, this.abilities.passive.effects.waterImmune || this.wearsBoots());
+      if (!GameScene.rainTipShown && this.mode === 'playing' && this.phraseCooldown <= 0 && this.rain.puddleAhead(p.x, 130)) {
+        GameScene.rainTipShown = true;
+        this.showPhrase(TEXTS2.game.rainTip, UI_COLORS.celeste, true);
+      }
+    }
     this.animals?.update(dt, { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy }, this.cameraCtl.left, this.cameraCtl.right);
     this.traffic?.update(dt, this.cameraCtl.left, this.cameraCtl.right);
     const specialCtx = this.specials ? this.specialContext() : null;

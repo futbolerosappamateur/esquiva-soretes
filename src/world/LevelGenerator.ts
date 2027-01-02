@@ -24,6 +24,7 @@ import {
 import { DodgeMeter } from './difficultyStats';
 import { PathGrid } from './PathGrid';
 import { choosePattern, PATTERNS } from './patterns';
+import { RAIN, type PuddlePlacement } from './rain';
 import type { NeighborhoodTheme } from './themes';
 
 /** Calle transversal decorativa de la esquina final (sin tránsito). */
@@ -123,6 +124,7 @@ export function generateLevelLayout(opts: LevelGenOptions): LevelLayout {
     coins: [],
     mission: null,
     waterLadies: [],
+    puddles: [],
     crossStreetX: 0,
     finalStreet: null,
     backDecor: [],
@@ -190,6 +192,7 @@ export function generateLevelLayout(opts: LevelGenOptions): LevelLayout {
     const crowdRng = traitRng(0xc40d3d);
     layout.blocks.forEach((seg, i) => placeCrowd(layout, seg, traits, crowdRng, opts.presentsBarrio ? presentationAt(i) : null));
   }
+  if (opts.env.rain) placePuddles(layout, traitRng(0x9a1e5));
   return layout;
 }
 
@@ -702,6 +705,28 @@ function placeDecor(layout: LevelLayout, env: EnvironmentDef, rng: RNG): void {
       const y = rng.range(LAYOUT.sidewalkTop + 6, LAYOUT.sidewalkBottom - 4);
       if (inStreet(streets, x) || nearObstacle(layout, x, y, 12)) continue;
       layout.decals.push({ texture: TEX.fx, frame: FX_FRAMES.leaf, x: Math.round(x), y: Math.round(y), tint: rng.pick(DRY_LEAF_TINTS), flip: rng.chance(0.5), depth: DEPTH.groundDecal - 1 });
+    }
+  }
+}
+
+/** Charcos de la lluvia: lejos de los soretes y los árboles, y nunca en la calle ni apenas se empieza. */
+function placePuddles(layout: LevelLayout, rng: RNG): void {
+  const streets = streetRanges(layout);
+  const { clear, sizes, per1000 } = RAIN;
+  const gap = 1000 / per1000;
+  for (let x = layout.startX + 150; x < layout.length - 60; x += gap * rng.range(0.7, 1.3)) {
+    // Si el primer lugar está ocupado, prueba alguno más por ahí.
+    for (let tries = 0; tries < 8; tries++) {
+      const kind = rng.int(0, 2) as PuddlePlacement['kind'];
+      const { rx, ry } = sizes[kind];
+      const at = { x: Math.round(x + rng.range(-gap * 0.3, gap * 0.3)), y: Math.round(rng.range(LAYOUT.walkMinY + 4, LAYOUT.walkMaxY - 4)) };
+      const flip = rng.chance(0.5);
+      const near = (o: { x: number; y: number }, mx: number, my: number) => Math.abs(o.x - at.x) < rx + mx && Math.abs(o.y - at.y) < ry + my;
+      if (inStreet(streets, at.x - rx, at.x + rx)) continue;
+      if (layout.obstacles.some((o) => near(o, clear.x, clear.y))) continue;
+      if (layout.props.some((p) => near(p, 10, 5)) || layout.puddles.some((p) => near(p, 50, 20))) continue;
+      layout.puddles.push({ ...at, kind, flip });
+      break;
     }
   }
 }
