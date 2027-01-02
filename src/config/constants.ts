@@ -109,6 +109,8 @@ export const SCENES = {
   CANTERO: 'Cantero',
   /** Prueba de los clavados de la abuela (?prueba=clavados). */
   CLAVADOS: 'Clavados',
+  /** Prueba de la prueba de sonido (?prueba=recital). */
+  RECITAL: 'Recital',
   /** Prueba de la pista de autitos (?prueba=pista). */
   PISTA: 'Pista',
   /** Prueba de las tazas locas (?prueba=tazas). */

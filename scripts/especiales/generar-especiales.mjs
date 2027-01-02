@@ -38,6 +38,7 @@ import { RETRATO as PELOTAS } from '../pelotas/figuras.mjs';
 import { RETRATO as FLIPPER } from '../flipper/figuras.mjs';
 import { RETRATO as HELADO } from '../helado/figuras.mjs';
 import { RETRATO as METEGOL } from '../metegol/figuras.mjs';
+import { RETRATO as RECITAL } from '../recital/figuras.mjs';
 import { RETRATO as CLAVADOS } from '../clavados/figuras.mjs';
 import { RETRATO as CANTERO } from '../cantero/figuras.mjs';
 import { RETRATO as CABLES } from '../cables/figuras.mjs';
@@ -139,6 +140,7 @@ await generar({
       flipper: () => sculpt(62, 66, FLIPPER(), { ground: 62, cx: 28 }),
       helado: () => sculpt(62, 66, HELADO(), { ground: 62, cx: 26 }),
       metegol: () => sculpt(62, 66, METEGOL(), { ground: 62, cx: 26 }),
+      recital: () => sculpt(62, 66, RECITAL(), { ground: 63, cx: 26 }),
       clavados: () => sculpt(62, 66, CLAVADOS(), { ground: 63, cx: 26 }),
       cantero: () => sculpt(62, 66, CANTERO(), { ground: 63, cx: 26 }),
       cables: () => sculpt(62, 66, CABLES(), { ground: 63, cx: 26 }),

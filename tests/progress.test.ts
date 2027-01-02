@@ -496,13 +496,22 @@ describe('Migración del guardado', () => {
     expect(isBarrioUnlocked(s, 'floresta')).toBe(true);
   });
 
-  it('la campaña tiene San Telmo, Monserrat, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa Gral. Mitre, Villa Santa Rita, Villa del Parque, Villa Devoto, Monte Castro, Villa Real, Liniers, Parque Avellaneda, Villa Riachuelo, Villa Soldati, Flores y Floresta jugables con 3 niveles de 5 cuadras', () => {
+  it('después de Floresta viene Vélez Sarsfield', () => {
+    const s = createDefaultSave();
     for (const id of ['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera', 'san-cristobal', 'constitucion', 'barracas', 'parque-patricios', 'nueva-pompeya', 'boedo', 'parque-chacabuco', 'caballito', 'almagro', 'villa-crespo', 'colegiales', 'nunez', 'saavedra', 'coghlan', 'villa-urquiza', 'villa-pueyrredon', 'agronomia', 'parque-chas', 'villa-ortuzar', 'chacarita', 'la-paternal', 'villa-gral-mitre', 'villa-santa-rita', 'villa-del-parque', 'villa-devoto', 'monte-castro', 'villa-real', 'liniers', 'parque-avellaneda', 'villa-riachuelo', 'villa-soldati', 'flores', 'floresta']) {
+      expect(isBarrioUnlocked(s, 'velez-sarsfield')).toBe(false);
+      for (let i = 0; i < 3; i++) applyLevelResult(s, { barrioId: id, levelIndex: i }, { score: 1000, stars: 1 });
+    }
+    expect(isBarrioUnlocked(s, 'velez-sarsfield')).toBe(true);
+  });
+
+  it('la campaña tiene San Telmo, Monserrat, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa Gral. Mitre, Villa Santa Rita, Villa del Parque, Villa Devoto, Monte Castro, Villa Real, Liniers, Parque Avellaneda, Villa Riachuelo, Villa Soldati, Flores, Floresta y Vélez Sarsfield jugables con 3 niveles de 5 cuadras', () => {
+    for (const id of ['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera', 'san-cristobal', 'constitucion', 'barracas', 'parque-patricios', 'nueva-pompeya', 'boedo', 'parque-chacabuco', 'caballito', 'almagro', 'villa-crespo', 'colegiales', 'nunez', 'saavedra', 'coghlan', 'villa-urquiza', 'villa-pueyrredon', 'agronomia', 'parque-chas', 'villa-ortuzar', 'chacarita', 'la-paternal', 'villa-gral-mitre', 'villa-santa-rita', 'villa-del-parque', 'villa-devoto', 'monte-castro', 'villa-real', 'liniers', 'parque-avellaneda', 'villa-riachuelo', 'villa-soldati', 'flores', 'floresta', 'velez-sarsfield']) {
       const b = getBarrio(id)!;
       expect(b.levels).toHaveLength(3);
       for (const l of b.levels) expect(l.blocks).toHaveLength(5);
     }
-    expect(BARRIOS.filter((b) => b.levels.length > 0).map((b) => b.id)).toEqual(['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera', 'san-cristobal', 'constitucion', 'barracas', 'parque-patricios', 'nueva-pompeya', 'boedo', 'parque-chacabuco', 'caballito', 'almagro', 'villa-crespo', 'colegiales', 'nunez', 'saavedra', 'coghlan', 'villa-urquiza', 'villa-pueyrredon', 'agronomia', 'parque-chas', 'villa-ortuzar', 'chacarita', 'la-paternal', 'villa-gral-mitre', 'villa-santa-rita', 'villa-del-parque', 'villa-devoto', 'monte-castro', 'villa-real', 'liniers', 'parque-avellaneda', 'villa-riachuelo', 'villa-soldati', 'flores', 'floresta']);
+    expect(BARRIOS.filter((b) => b.levels.length > 0).map((b) => b.id)).toEqual(['san-telmo', 'monserrat', 'versalles', 'la-boca', 'palermo', 'villa-lugano', 'belgrano', 'san-nicolas', 'recoleta', 'mataderos', 'puerto-madero', 'retiro', 'balvanera', 'san-cristobal', 'constitucion', 'barracas', 'parque-patricios', 'nueva-pompeya', 'boedo', 'parque-chacabuco', 'caballito', 'almagro', 'villa-crespo', 'colegiales', 'nunez', 'saavedra', 'coghlan', 'villa-urquiza', 'villa-pueyrredon', 'agronomia', 'parque-chas', 'villa-ortuzar', 'chacarita', 'la-paternal', 'villa-gral-mitre', 'villa-santa-rita', 'villa-del-parque', 'villa-devoto', 'monte-castro', 'villa-real', 'liniers', 'parque-avellaneda', 'villa-riachuelo', 'villa-soldati', 'flores', 'floresta', 'velez-sarsfield']);
   });
 });
 

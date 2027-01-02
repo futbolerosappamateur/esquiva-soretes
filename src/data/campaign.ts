@@ -1528,6 +1528,44 @@ const MONTE_CASTRO: BarrioDef = {
   ],
 };
 
+const VELEZ_SARSFIELD: BarrioDef = {
+  id: 'velez-sarsfield',
+  name: 'VÉLEZ SARSFIELD',
+  geoName: 'Velez Sarsfield',
+  comuna: 10,
+  theme: 'velez-sarsfield',
+  traits: { crowd: 1.1, pigeons: 1.1, brokenSidewalk: 0.8, background: { walker: 3, lady: 1.6, tourist: 1 } },
+  levels: [
+    {
+      id: 'velez-sarsfield-1',
+      number: 1,
+      name: 'UN, DOS, TRES, VA',
+      environment: 'day',
+      blocks: route('BERMÚDEZ', ['YERBAL', 'BACACAY', 'SARACHAGA', 'ARANGUREN', 'EL FUERTE', 'MORÓN']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'velez-sarsfield-2',
+      number: 2,
+      name: 'LA ÚLTIMA Y NOS VAMOS',
+      environment: 'night',
+      blocks: route('YERBAL', ['CARDOSO', 'OLIVIERI', 'J. F. OLMOS', 'AV. CARRASCO', 'BELÉN', 'GOYA']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'velez-sarsfield-3',
+      number: 3,
+      name: 'HOJAS EN DO MAYOR',
+      environment: 'autumn',
+      blocks: route('S. DE LAS CARRERAS', ['ZELADA', 'CAJARAVILLA', 'CHECOSLOVAQUIA', 'RAFAELA', 'CNEL. FALCÓN', 'AV. RIVADAVIA']),
+      missionBlock: 3,
+      waterBlocks: [2, 4],
+    },
+  ],
+};
+
 const FLORESTA: BarrioDef = {
   id: 'floresta',
   name: 'FLORESTA',
@@ -1982,7 +2020,7 @@ export const BARRIOS: BarrioDef[] = [
   VILLA_SOLDATI,
   FLORES,
   FLORESTA,
-  soon('velez-sarsfield', 'VÉLEZ SARSFIELD', 'Velez Sarsfield', 10),
+  VELEZ_SARSFIELD,
   soon('villa-luro', 'VILLA LURO', 'Villa Luro', 10),
 ];
 

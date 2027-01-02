@@ -399,8 +399,8 @@ export const auriculares = (H, color = '#2d6fb8') => [
   ...[1, -1].map((s) => drum(joint(H, [-0.7, -0.3, s * 7.4], { roll: Math.PI / 2 }), [0, 0, 0], 2.5, 0.9, 0.6, { color, skin: 0.6 })),
 ];
 
-/** Anteojos: dos aros, el puente y las patillas. `glass` los hace de sol. */
-function glasses(H, skull, { color = '#2a2530', r = 2.75, glass = null }) {
+/** Anteojos: dos aros, el puente y las patillas. `glass` los hace de sol; con `grueso`, es un antifaz. */
+function glasses(H, skull, { color = '#2a2530', r = 2.75, glass = null, grueso = 0.34 }) {
   const y = 0.6;
   const out = [];
   for (const side of [1, -1]) {
@@ -408,7 +408,7 @@ function glasses(H, skull, { color = '#2a2530', r = 2.75, glass = null }) {
     const x = surface(skull, y, z) + 1.15;
     // El aro mira hacia adelante: el eje de la rosca es el de la mirada.
     const F = joint(H, [x, y, z], { lean: Math.PI / 2, yaw: side * 0.16 });
-    out.push(ring(F, [0, 0, 0], r, 0.34, { color, g: 'anteojos', k: 0.3, skin: 0.2, shine: 0.5 }));
+    out.push(ring(F, [0, 0, 0], r, grueso, { color, g: 'anteojos', k: 0.3, skin: 0.2, shine: 0.5 }));
     if (glass) out.push(drum(F, [0, 0, 0], r, 0.16, 0.1, { color: glass, skin: 0, shine: 1 }));
     out.push(roll(H, [x, y + 0.5, z + side * r * 0.95], [-0.6, y + 0.9, side * 7], 0.32, 0.32, { color, g: 'anteojos', k: 0.3, skin: 0.2, shine: 0.5 }));
   }
