@@ -87,8 +87,8 @@ Para verlo sin crear nada: `npm run online:sandbox` y, en otra terminal, `npm ru
   colectivos que circulan en profundidad, bocinas de aviso, y choques caricaturescos.
 - **Checkpoints** en cada esquina: si perdés, reintentás desde la última esquina.
 - **Ambientaciones** por nivel: día, noche (faroles, ventanas encendidas), otoño (hojas y más
-  soretes camuflados) y lluvia (charcos que hacen patinar, paraguas y algún trueno). Estructura
-  preparada para invierno, primavera y verano.
+  soretes camuflados), lluvia (charcos que hacen patinar, paraguas y algún trueno) e invierno
+  (hielo, árboles pelados, bufandas y vaho). Estructura preparada para primavera y verano.
 - **Personajes seleccionables** (El Pibe, La Piba, La Corredora, Don Tito y Roberto el portero,
   que se desbloquea con monedas). Todos tienen las mismas capacidades.
 - **Monedas** persistentes y una primera **misión**: el portero te pide juntar basura y llevarla al tacho.
@@ -438,7 +438,7 @@ scripts/                  test.mjs (lanzador de pruebas), build-geo.mjs (datos d
 - Monserrat y Versalles tienen un recorrido provisional.
 - Si a un personaje le falta una animación, se usa la de reposo sin errores.
 - Otros NPC (paseador, policía, gato...) están definidos como datos pero todavía no aparecen.
-  El invierno, la primavera y el verano están preparados como estructura.
+  La primavera y el verano están preparados como estructura.
 
 
 ## Créditos

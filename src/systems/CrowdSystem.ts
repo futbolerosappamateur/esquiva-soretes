@@ -19,6 +19,13 @@ const COMPLAINTS = ['¡EPA, NENE!', '¡MIRÁ POR DÓNDE ANDÁS!', '¡QUÉ APURO!
 const BUBBLE = { clay: 59, pixel: 46 };
 /** El paraguas: colores (cuadros `paraguas0`…), cuánta gente lleva, cuánto tapa de la cabeza y cuánto va adelantado (u). */
 const UMBRELLA = { looks: 6, share: 0.65, overHead: 11, forward: 5, tilt: 0.1 };
+/** La bufanda: colores (cuadros `bufanda0`…), cuánta gente lleva y dónde va el cuello en el dibujo (fracción). */
+const SCARF = { looks: 6, share: 0.7, origin: { x: 0.5, y: 0.25 } };
+/** Los cuadros de los que se sabe el cuello, en orden (scripts/invierno). */
+const NECK_FRAMES = ['walk0', 'walk1', 'walk2', 'walk3', 'walk4', 'walk5', 'walk6', 'walk7', 'quieto', 'queja'];
+/** Por persona: su tamaño y el cuello (x, y sobre los pies, u) en cada cuadro. */
+const necksOf = (scene: Phaser.Scene): Record<string, readonly number[] | undefined> =>
+  (scene.textures.get(TEX.winter).customData as { meta?: { cuellos?: Record<string, readonly number[]> } } | undefined)?.meta?.cuellos ?? {};
 /** Cuánto dura la cara de enojo después de un choque (s). */
 const ANGRY_TIME = 1.4;
 /** Distancia (px) a la cámara desde la que la gente esquiva con cuidado; más lejos sólo camina. */
@@ -36,6 +43,8 @@ interface Person {
   /** Con lluvia, algunos llevan paraguas: el dibujo y dónde queda su punta sobre los pies (u). */
   umbrella?: Phaser.GameObjects.Image;
   umbrellaTop: number;
+  /** En invierno, algunos llevan bufanda: el dibujo y dónde tiene el cuello en cada cuadro. */
+  scarf?: { img: Phaser.GameObjects.Image; neck: readonly number[] };
   angry: number;
 }
 
@@ -58,7 +67,7 @@ export class CrowdSystem {
     blockers: CrowdBlocker[],
     tint: number,
     barrioId: string,
-    rain: boolean,
+    weather: 'rain' | 'frost' | null,
     private readonly events: CrowdEvents,
   ) {
     this.blockers = [...blockers].sort((a, b) => a.x - b.x);
@@ -79,10 +88,16 @@ export class CrowdSystem {
       const person: Person = { logic, sprite, shadow, walking: true, anim, clay, umbrellaTop: 0, angry: 0 };
       // Quién lleva paraguas sale de su lugar en el nivel: siempre son los mismos.
       const luck = Math.floor(p.x * 7 + p.y * 13 + i * 31);
-      if (rain && clay && (luck % 100) / 100 < UMBRELLA.share && scene.textures.exists(TEX.rain)) {
+      if (weather === 'rain' && clay && (luck % 100) / 100 < UMBRELLA.share && scene.textures.exists(TEX.rain)) {
         person.umbrellaTop = (heightOf(sprite.texture, 'walk0') ?? 50) + UMBRELLA.overHead;
         person.umbrella = scene.add.image(p.x, p.y, TEX.rain, `paraguas${(luck + i) % UMBRELLA.looks}`).setOrigin(0.5, 0).setScale(displayScaleOf(scene.textures.get(TEX.rain)));
         if (tint !== 0xffffff) person.umbrella.setTint(tint);
+      }
+      const neck = weather === 'frost' && (luck % 100) / 100 < SCARF.share && scene.textures.exists(TEX.winter) ? necksOf(scene)[look] : undefined;
+      if (neck) {
+        const scarf = scene.add.image(p.x, p.y, TEX.winter, `bufanda${(luck + i) % SCARF.looks}`).setScale(neck[0] * displayScaleOf(scene.textures.get(TEX.winter)));
+        if (tint !== 0xffffff) scarf.setTint(tint);
+        person.scarf = { img: scarf, neck };
       }
       this.people.push(person);
     });
@@ -123,6 +138,7 @@ export class CrowdSystem {
       person.sprite.setVisible(onScreen);
       person.shadow.setVisible(onScreen);
       person.umbrella?.setVisible(onScreen);
+      person.scarf?.img.setVisible(onScreen);
       if (!onScreen) continue;
       person.sprite.setPosition(l.x, l.y).setDepth(l.y).setFlipX(l.dir < 0);
       person.shadow.setPosition(l.x, l.y);
@@ -141,7 +157,25 @@ export class CrowdSystem {
           paceWalk(person.sprite, l.placement.speed);
         } else person.sprite.stop().setFrame(!person.clay ? 'walk0' : person.angry > 0 ? 'queja' : 'quieto');
       }
+      this.tieScarf(person);
     }
+  }
+
+  /** Pone la bufanda en el cuello, según el cuadro que se ve. */
+  private tieScarf({ scarf, sprite, logic }: Person): void {
+    if (!scarf) return;
+    const at = 1 + 2 * Math.max(0, NECK_FRAMES.indexOf(sprite.frame.name));
+    const left = logic.dir < 0;
+    scarf.img
+      .setPosition(logic.x + scarf.neck[at] * (left ? -1 : 1), logic.y - scarf.neck[at + 1])
+      .setOrigin(left ? 1 - SCARF.origin.x : SCARF.origin.x, SCARF.origin.y)
+      .setFlipX(left)
+      .setDepth(logic.y + 0.01);
+  }
+
+  /** La boca de los que llevan bufanda y se ven (para el vaho). */
+  mouths(): (() => { x: number; y: number; dir: number; depth: number })[] {
+    return this.people.flatMap(({ scarf, logic, sprite }) => (scarf && sprite.visible ? [() => ({ x: logic.x + logic.dir * 19 * scarf.neck[0], y: logic.y - scarf.neck[2] - 5 * scarf.neck[0], dir: logic.dir, depth: logic.y })] : []));
   }
 
   /** Lo que una persona tiene cerca para esquivar: soretes, árboles y las otras personas. */
@@ -175,6 +209,7 @@ export class CrowdSystem {
       p.sprite.destroy();
       p.shadow.destroy();
       p.umbrella?.destroy();
+      p.scarf?.img.destroy();
     }
     this.people.length = 0;
   }

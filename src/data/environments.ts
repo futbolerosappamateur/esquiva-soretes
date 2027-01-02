@@ -1,7 +1,7 @@
 /**
  * Ambientaciones visuales. Cada nivel elige una por id: no quedan atadas a
  * un número de nivel. Las que tienen `ready: false` están preparadas como
- * estructura (se pueden probar con ?env=winter, por ejemplo) pero todavía no
+ * estructura (se pueden probar con ?env=spring, por ejemplo) pero todavía no
  * tienen gráficos propios completos.
  */
 export type EnvironmentId = 'day' | 'night' | 'autumn' | 'winter' | 'spring' | 'summer' | 'rain';
@@ -40,6 +40,8 @@ export interface EnvironmentDef {
   traffic: number;
   /** Llueve: gotas, charcos que hacen patinar, paraguas y algún trueno (systems/RainSystem). */
   rain: boolean;
+  /** Charcos congelados, vaho y bufandas (systems/WinterSystem). */
+  frost: boolean;
   cloudAlpha: number;
 }
 
@@ -60,6 +62,7 @@ const BASE: Omit<EnvironmentDef, 'id' | 'label'> = {
   camoChance: 1,
   traffic: 1,
   rain: false,
+  frost: false,
   cloudAlpha: 1,
 };
 
@@ -103,17 +106,9 @@ export const ENVIRONMENTS: Record<EnvironmentId, EnvironmentDef> = {
     shadowAlpha: 0.2,
     rain: true,
   },
+  // Un día de sol frío: luz clara y azulada.
+  winter: { ...BASE, id: 'winter', label: 'INVIERNO', worldTint: 0xd6e2f4, actorTint: 0xf4f8ff, foliage: 'bare', frost: true },
   // --- Preparadas para próximas versiones ---------------------------------
-  winter: {
-    ...BASE,
-    id: 'winter',
-    label: 'INVIERNO',
-    ready: false,
-    sky: 'overcast',
-    worldTint: 0xdfe6f2,
-    foliage: 'bare',
-    cloudAlpha: 1,
-  },
   spring: { ...BASE, id: 'spring', label: 'PRIMAVERA', ready: false, foliage: 'spring', looseLeaves: 0.8 },
   summer: { ...BASE, id: 'summer', label: 'VERANO', ready: false, worldTint: 0xfff6e6, traffic: 1.1 },
 };

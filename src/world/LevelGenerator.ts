@@ -192,7 +192,7 @@ export function generateLevelLayout(opts: LevelGenOptions): LevelLayout {
     const crowdRng = traitRng(0xc40d3d);
     layout.blocks.forEach((seg, i) => placeCrowd(layout, seg, traits, crowdRng, opts.presentsBarrio ? presentationAt(i) : null));
   }
-  if (opts.env.rain) placePuddles(layout, traitRng(0x9a1e5));
+  if (opts.env.rain || opts.env.frost) placePuddles(layout, traitRng(0x9a1e5));
   return layout;
 }
 
@@ -709,7 +709,7 @@ function placeDecor(layout: LevelLayout, env: EnvironmentDef, rng: RNG): void {
   }
 }
 
-/** Charcos de la lluvia: lejos de los soretes y los árboles, y nunca en la calle ni apenas se empieza. */
+/** Charcos de la lluvia o congelados: lejos de los soretes y los árboles, y nunca en la calle ni apenas se empieza. */
 function placePuddles(layout: LevelLayout, rng: RNG): void {
   const streets = streetRanges(layout);
   const { clear, sizes, per1000 } = RAIN;

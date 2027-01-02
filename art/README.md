@@ -729,6 +729,13 @@ el club con su tribuna, el agua, el trampolín, los soretes en salvavidas, las s
 `npm run recital` (con `--rapido`, un borrador) modela con `scripts/recital` lo de ese nivel, en `public/assets/recital`: el
 escenario, las cajas, la púa, la guitarra, los regalos y la banda. Se ve con `?prueba=recital`.
 
+### El invierno
+
+`npm run invierno` (con `--rapido`, un borrador) modela con `scripts/invierno` los árboles pelados, el hielo, las bufandas, el
+vaho y los copos, en `public/assets/invierno`: se bajan sólo en los niveles de invierno. Cada árbol es el mellizo sin hojas de
+uno de la vereda. El `.json` dice dónde tiene el cuello cada vecino: si se suma gente o cambia una pose, hay que volver a
+correrlo. Se ve con `?env=winter`.
+
 ### La lluvia
 
 `npm run lluvia` (con `--rapido`, un borrador) modela con `scripts/lluvia` los charcos, las gotas, las salpicaduras y los

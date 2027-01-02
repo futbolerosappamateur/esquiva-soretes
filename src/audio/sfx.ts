@@ -39,6 +39,7 @@ export type SfxName =
   | 'sweep'
   | 'water'
   | 'thunder'
+  | 'ice'
   | 'woof'
   | 'whistle'
   | 'tangle'
@@ -316,6 +317,12 @@ export const SFX: Record<SfxName, SfxFn> = {
     noise(s, { dur: 2.6, vol: 0.3, filter: 'lowpass', freq: 240, to: 60, q: 0.4, attack: 0.12 });
     noise(s, { dur: 1.1, vol: 0.16, filter: 'lowpass', freq: 420, to: 90, q: 0.4, start: 0.35, attack: 0.1 });
     noise(s, { dur: 1.5, vol: 0.12, filter: 'lowpass', freq: 170, to: 50, q: 0.4, start: 1.2, attack: 0.3 });
+  },
+  // El hielo que cruje y el zapato que se va.
+  ice: (s) => {
+    noise(s, { dur: 0.05, vol: 0.14, filter: 'highpass', freq: 3800 });
+    noise(s, { dur: 0.04, vol: 0.1, filter: 'bandpass', freq: 2600, q: 2, start: 0.07 });
+    noise(s, { dur: 0.3, vol: 0.07, filter: 'bandpass', freq: 1900, to: 3600, q: 1.5, start: 0.04, attack: 0.06 });
   },
   woof: (s) => {
     for (const start of [0, 0.18]) {

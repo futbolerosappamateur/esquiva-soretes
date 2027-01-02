@@ -292,7 +292,7 @@ export class BarrioScene extends Phaser.Scene {
     const frame = addPanelImage(this, 0, 0, CARD_W, CARD_H);
     const parts: Phaser.GameObjects.GameObject[] = [frame];
     const top = -CARD_H / 2;
-    const icon = env.id === 'night' ? ICON_FRAMES.moon : env.id === 'autumn' ? ICON_FRAMES.leaf : env.rain ? ICON_FRAMES.rain : ICON_FRAMES.sun;
+    const icon = env.id === 'night' ? ICON_FRAMES.moon : env.id === 'autumn' ? ICON_FRAMES.leaf : env.rain ? ICON_FRAMES.rain : env.frost ? ICON_FRAMES.snow : ICON_FRAMES.sun;
     const card: Card = { container: undefined as never, frame, unlocked, completed: unlocked && isTimeTrialUnlocked(save, level.id), levelId: level.id };
     parts.push(addText(this, -CARD_W / 2 + 10, top + 7, `${TEXTS2.barrio.level} ${level.number}`, { color: UI_COLORS.yellow }));
     parts.push(addIcon(this, CARD_W / 2 - 16, top + 11, icon));

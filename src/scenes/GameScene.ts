@@ -73,6 +73,8 @@ import { chooseLevelModels } from '../world/traffic/trafficRules';
 import { ANIMAL_ART, CHASE_TUNING, forcedVariants } from '../data/animals';
 import { AnimalSystem, loadAnimalArt } from '../systems/AnimalSystem';
 import { RainSystem } from '../systems/RainSystem';
+import { WinterSystem } from '../systems/WinterSystem';
+import { WINTER } from '../world/winter';
 import type { Hideout, WallSpan } from '../world/animals/animalCore';
 import { planAnimals } from '../world/animals/animalPlan';
 
@@ -255,8 +257,9 @@ export class GameScene extends Phaser.Scene {
   /** Carteleras con avisos, en las paredes y contra las casas. */
   private billboards?: AdSystem;
   private rain?: RainSystem;
-  /** El aviso de los charcos sale una vez por visita. */
-  private static rainTipShown = false;
+  private winter?: WinterSystem;
+  /** El aviso de los charcos (de agua y de hielo) sale una vez por visita. */
+  private static readonly tipsShown = new Set<string>();
   private mode: Mode = 'playing';
   private freeze = 0;
   private phraseCooldown = 0;
@@ -384,9 +387,9 @@ export class GameScene extends Phaser.Scene {
     return this.run.items.includes('botas') || this.run.itemsUsed.includes('botas');
   }
 
-  /** Los dibujos de la lluvia, sólo si llueve. */
+  /** Los dibujos de la lluvia o del invierno, sólo si hacen falta. */
   private rainArt(): ArtGroup[] {
-    return this.built.env.rain ? ['lluvia'] : [];
+    return this.built.env.rain ? ['lluvia'] : this.built.env.frost ? ['invierno'] : [];
   }
 
   /** ?animal=no (en desarrollo o con ?debug): sin animales nuevos (quedan las palomas provisorias). */
@@ -484,10 +487,11 @@ export class GameScene extends Phaser.Scene {
       ...layout.obstacles.map((o) => ({ x: o.x, y: o.y, fp: variantOf(o.type, o.variant).footprint })),
       ...this.solids.map((s) => ({ x: s.x, y: s.y, fp: s.fp })),
     ];
-    this.crowd = new CrowdSystem(this, layout.crowd, crowdBlockers, env.actorTint, this.built.barrio.id, env.rain, {
+    this.crowd = new CrowdSystem(this, layout.crowd, crowdBlockers, env.actorTint, this.built.barrio.id, env.rain ? 'rain' : env.frost ? 'frost' : null, {
       onBump: () => this.onCrowdBump(),
     });
     if (env.rain && this.textures.exists(TEX.rain)) this.rain = new RainSystem(this, layout.puddles);
+    if (env.frost && this.textures.exists(TEX.winter)) this.winter = new WinterSystem(this, layout.puddles, WINTER.snowBarrios.includes(this.built.barrio.id));
     // Primer nivel de un barrio con mucha gente: un aviso apenas se empieza a caminar y otro
     // cuando se acerca el primero que viene mirando el celular.
     this.distractedTipPending = this.built.traits.crowd >= 0.3 && this.run.levelRef.levelIndex === 0;
@@ -697,6 +701,8 @@ export class GameScene extends Phaser.Scene {
     this.billboards = undefined;
     this.rain?.destroy();
     this.rain = undefined;
+    this.winter?.destroy();
+    this.winter = undefined;
     // Lo que se vio en este intento (sin modo online queda en el dispositivo).
     void ads.flush();
     this.coins.destroy();
@@ -823,12 +829,14 @@ export class GameScene extends Phaser.Scene {
     this.cameraCtl.update(dt, this.player.x, lookAhead);
     this.world.update(dt, this.cameraCtl.left, this.player.x, this.player.y);
     this.billboards?.update(dt, this.cameraCtl.left);
-    if (this.rain) {
-      this.rain.update(dt, this.cameraCtl.left, p.motor, this.abilities.passive.effects.waterImmune || this.wearsBoots());
-      if (!GameScene.rainTipShown && this.mode === 'playing' && this.phraseCooldown <= 0 && this.rain.puddleAhead(p.x, 130)) {
-        GameScene.rainTipShown = true;
-        this.showPhrase(TEXTS2.game.rainTip, UI_COLORS.celeste, true);
-      }
+    const sure = this.abilities.passive.effects.waterImmune || this.wearsBoots();
+    this.rain?.update(dt, this.cameraCtl.left, p.motor, sure);
+    this.winter?.update(dt, this.cameraCtl.left, p.motor, sure, () => [() => ({ x: p.x + p.facing * 17, y: p.over(-18) - p.z, dir: p.facing, depth: p.y }), ...this.crowd.mouths()]);
+    const weather = this.rain ?? this.winter;
+    const tip = this.rain ? TEXTS2.game.rainTip : TEXTS2.game.iceTip;
+    if (weather && !GameScene.tipsShown.has(tip) && this.mode === 'playing' && this.phraseCooldown <= 0 && weather.puddleAhead(p.x, 130)) {
+      GameScene.tipsShown.add(tip);
+      this.showPhrase(tip, UI_COLORS.celeste, true);
     }
     this.animals?.update(dt, { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy }, this.cameraCtl.left, this.cameraCtl.right);
     this.traffic?.update(dt, this.cameraCtl.left, this.cameraCtl.right);

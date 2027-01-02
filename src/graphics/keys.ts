@@ -43,6 +43,8 @@ export const TEX = {
   claySquash: 'suelo-pisados',
   /** Charcos, gotas, salpicaduras y paraguas (scripts/lluvia): sólo en los niveles con lluvia. */
   rain: 'lluvia-cosas',
+  /** Árboles pelados, hielo, bufandas, vaho y copos (scripts/invierno): sólo en los niveles de invierno. */
+  winter: 'invierno-cosas',
   /** Sombra redonda y suave de los que están parados en la vereda (ver graphics/shadow.ts). */
   softShadow: 'fx-soft-shadow',
 
@@ -127,6 +129,7 @@ export const ICON_FRAMES = {
   moon: 'moon',
   leaf: 'leaf',
   rain: 'rain',
+  snow: 'snow',
   plus: 'plus',
   minus: 'minus',
   back: 'back',

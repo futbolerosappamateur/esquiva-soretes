@@ -12,7 +12,7 @@ import { Npc } from '../entities/Npc';
 import { Pigeon } from '../entities/Pigeon';
 import { multiplyColor } from '../graphics/color';
 import { CLAY_PROPS, FX_FRAMES, PETAL_FRAME, TEX } from '../graphics/keys';
-import { fitToTexture } from '../graphics/renderScale';
+import { displayScaleOf, fitToTexture } from '../graphics/renderScale';
 import { ensureCornerSign } from '../graphics/textures/propTextures';
 import { canopySwayAngle, swayAmplitudeFor, type BackdropSegment } from './backdrop/backdropMath';
 import { BackdropView, type BackdropTree } from './backdrop/BackdropView';
@@ -364,7 +364,10 @@ export class WorldView {
     let id: string | undefined;
     let size = 1;
     let flip = p.kind !== 'bin' && (h >>> 3) % 2 === 1;
-    if (p.kind === 'tree' && this.env.foliage !== 'bare') {
+    // Pelado: el mellizo sin hojas del que le tocaría (mismo pie y mismo tamaño; su copa no se sale de la de él).
+    const bare = p.kind === 'tree' && this.env.foliage === 'bare';
+    if (bare && !this.scene.textures.exists(TEX.winter)) return false;
+    if (p.kind === 'tree') {
       // El modelo y el tamaño que no tapen soretes, monedas ni la misión.
       const choice = chooseClayTree(p, (this.visible ??= visibleBoxes(this.layout)));
       id = choice.id;
@@ -376,11 +379,13 @@ export class WorldView {
     if (!art) return false;
     // flipX espeja dentro de la misma caja: con el apoyo corrido del centro, el origen va del otro lado.
     const img = this.scene.add
-      .image(p.x, p.y, URBAN_KEYS.urbanos, art.frame)
-      .setOrigin(flip ? 1 - art.foot.x / art.w : art.foot.x / art.w, art.foot.y / art.h)
-      .setScale(size / art.ppu)
+      .image(p.x, p.y, bare ? TEX.winter : URBAN_KEYS.urbanos, bare ? id : art.frame)
       .setFlipX(flip)
       .setDepth(p.y);
+    const unit = bare ? displayScaleOf(img.texture) : 1 / art.ppu;
+    // El pie, en píxeles del dibujo que se usa (los dos miden lo mismo en unidades).
+    const [fx, fy] = [art.foot.x / art.ppu / unit / img.width, art.foot.y / art.ppu / unit / img.height];
+    img.setOrigin(flip ? 1 - fx : fx, fy).setScale(size * unit);
     let tint = this.env.worldTint !== 0xffffff ? multiplyColor(this.env.worldTint, 0xffffff, p.kind === 'tree' ? 0.8 : 0.55) : 0xffffff;
     if (p.kind === 'tree' && this.env.foliage === 'autumn') tint = multiplyColor(tint, 0xffc488);
     if (tint !== 0xffffff) img.setTint(tint);
@@ -389,7 +394,7 @@ export class WorldView {
     if (p.kind === 'tree') {
       const drawn = this.treePlan ? this.planAnimatedTree(p, entry, tint, this.treePlan) : { id: id!, scale: size, flip };
       this.drawnTrees.push({ id: drawn.id, scale: drawn.scale, flip: drawn.flip, x: p.x, y: p.y });
-      this.fallen.push({ x: p.x, y: p.y, tints: fallenTints(drawn.id) });
+      this.fallen.push({ x: p.x, y: p.y, tints: bare ? null : fallenTints(drawn.id) });
     }
     const lamp = p.kind === 'lamp' ? lampAt(p) : null;
     if (lamp) {

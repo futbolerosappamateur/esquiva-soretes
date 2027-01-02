@@ -3,17 +3,8 @@ import { audio } from '../audio/AudioManager';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH, LAYOUT } from '../config/constants';
 import { TEX } from '../graphics/keys';
 import { displayScaleOf } from '../graphics/renderScale';
-import { DROP_LAYERS, dropAt, inPuddle, RAIN, type DropLayer, type PuddlePlacement } from '../world/rain';
-
-/** Lo que la lluvia necesita de quien juega. */
-export interface RainWalker {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  onGround: boolean;
-  slip: (seconds: number, decel: number) => void;
-}
+import { DROP_LAYERS, dropAt, RAIN, type DropLayer, type PuddlePlacement } from '../world/rain';
+import { Puddles, type PuddleWalker } from './Puddles';
 
 interface Splash {
   img: Phaser.GameObjects.Image;
@@ -36,12 +27,10 @@ export class RainSystem {
   private readonly drops: { img: Phaser.GameObjects.Image; layer: DropLayer; i: number }[] = [];
   private readonly splashes: Splash[] = [];
   private readonly steps: Splash[] = [];
-  private readonly puddles: { img: Phaser.GameObjects.Image; at: PuddlePlacement }[];
+  private readonly puddles: Puddles;
   private readonly flash: Phaser.GameObjects.Rectangle;
   private flashAt: number = RAIN.thunder.first;
   private thunderAt = Infinity;
-  private wet: PuddlePlacement | null = null;
-  private stepIn = 0;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -56,7 +45,7 @@ export class RainSystem {
         this.drops.push({ img, layer, i });
       }
     }
-    this.puddles = puddles.map((at) => ({ at, img: add(`charco${at.kind}`).setPosition(at.x, at.y).setFlipX(at.flip).setDepth(DEPTH.groundDecal - 1).setVisible(false) }));
+    this.puddles = new Puddles(scene, TEX.rain, puddles, { time: RAIN.slipTime, decel: RAIN.slipDecel }, 0.24);
     for (let i = 0; i < SPLASHES; i++) this.splashes.push({ img: add('salpica0').setVisible(false), t: -i * 0.03, life: 0, frame: 'salpica' });
     for (let i = 0; i < STEPS; i++) this.steps.push({ img: add('chapuzon0').setVisible(false), t: 1, life: 0, frame: 'chapuzon' });
     // El refusilo se ve en el cielo, detrás de las casas: aclara despacio, sin destellos.
@@ -64,18 +53,14 @@ export class RainSystem {
     audio.setRain(true);
   }
 
-  update(dt: number, left: number, walker: RainWalker, immune: boolean): void {
+  update(dt: number, left: number, walker: PuddleWalker, immune: boolean): void {
     this.clock += dt;
     for (const { img, layer, i } of this.drops) {
       const { x, y } = dropAt(layer, i, this.clock, left);
       img.setPosition(x, y);
     }
-    const near: PuddlePlacement[] = [];
-    for (const { img, at } of this.puddles) {
-      const seen = at.x > left - 40 && at.x < left + GAME_WIDTH + 40;
-      img.setVisible(seen);
-      if (seen) near.push(at);
-    }
+    const stepped = this.puddles.update(dt, left, walker, immune);
+    const { near } = this.puddles;
     this.splashes.forEach((s, i) => {
       if (this.play(s, dt)) return;
       // La mitad cae adentro de los charcos que se ven, y hace ondas.
@@ -88,31 +73,20 @@ export class RainSystem {
       s.img.setDepth(DEPTH.groundDecal + 5);
     });
     for (const s of this.steps) this.play(s, dt);
-    this.wade(dt, near, walker, immune);
+    if (stepped) this.splash(walker);
     this.storm();
   }
 
-  /** ¿Hay un charco a menos de `range` u por delante? */
   puddleAhead(x: number, range: number): boolean {
-    return this.puddles.some(({ at }) => at.x > x && at.x < x + range);
+    return this.puddles.ahead(x, range);
   }
 
-  /** Pasar por un charco: salpica y, sin botas, patina. */
-  private wade(dt: number, near: readonly PuddlePlacement[], w: RainWalker, immune: boolean): void {
-    const at = w.onGround ? (near.find((p) => inPuddle(p, w.x, w.y)) ?? null) : null;
-    this.stepIn -= dt;
-    if (at) {
-      if (!immune) w.slip(RAIN.slipTime, RAIN.slipDecel);
-      if (at !== this.wet) this.stepIn = 0;
-      if (this.stepIn <= 0 && Math.hypot(w.vx, w.vy) > 12) {
-        this.stepIn = 0.24;
-        const s = this.steps.find((k) => k.t >= k.life) ?? this.steps[0];
-        this.start(s, 'chapuzon', w.x, w.y + 1, 0.34);
-        s.img.setDepth(w.y + 0.5);
-        audio.play('splash');
-      }
-    }
-    this.wet = at;
+  /** El chapuzón de quien pisa un charco. */
+  private splash(w: PuddleWalker): void {
+    const s = this.steps.find((k) => k.t >= k.life) ?? this.steps[0];
+    this.start(s, 'chapuzon', w.x, w.y + 1, 0.34);
+    s.img.setDepth(w.y + 0.5);
+    audio.play('splash');
   }
 
   private storm(): void {
@@ -148,7 +122,8 @@ export class RainSystem {
 
   destroy(): void {
     audio.setRain(false);
-    for (const { img } of [...this.drops, ...this.splashes, ...this.steps, ...this.puddles]) img.destroy();
+    for (const { img } of [...this.drops, ...this.splashes, ...this.steps]) img.destroy();
+    this.puddles.destroy();
     this.flash.destroy();
   }
 }
