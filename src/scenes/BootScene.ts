@@ -164,6 +164,8 @@ export class BootScene extends Phaser.Scene {
     if (debugFlags.test === 'flipper' && testing) return [SCENES.FLIPPER];
     // ?prueba=helado: detrás del mostrador (ídem).
     if (debugFlags.test === 'helado' && testing) return [SCENES.HELADO];
+    // ?prueba=desfile: el final de la campaña (ídem).
+    if (debugFlags.test === 'desfile' && testing) return [SCENES.DESFILE];
     // ?prueba=supervecina: a la supervecina (ídem).
     if (debugFlags.test === 'supervecina' && testing) return [SCENES.SUPERVECINA];
     // ?prueba=recital: a la prueba de sonido (ídem).

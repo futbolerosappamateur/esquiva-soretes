@@ -292,7 +292,7 @@ export const TEXTS2 = {
   barrioDone: {
     title: '¡BARRIO COMPLETADO!',
     unlocked: 'DESBLOQUEASTE',
-    last: '¡COMPLETASTE TODOS LOS BARRIOS DISPONIBLES!',
+    last: '¡ERA EL ÚLTIMO! LA CIUDAD ENTERA TE QUIERE SALUDAR',
     continue: 'VER EL MAPA',
   },
   records: {
@@ -303,7 +303,22 @@ export const TEXTS2 = {
     stars: 'ESTRELLAS',
     played: 'PARTIDAS',
     dodged: 'SORETES ESQUIVADOS',
+    barrios: 'BARRIOS',
+    parade: 'VER EL DESFILE',
     back: 'VOLVER',
+  },
+  desfile: {
+    title: '¡LA CIUDAD ES TUYA!',
+    intro: 'DESFILAN LOS 48 BARRIOS QUE RECORRISTE SIN PISAR NI UNO. BUENO, CASI.',
+    barrios: 'BARRIOS',
+    niveles: 'NIVELES',
+    estrellas: 'ESTRELLAS',
+    especiales: 'ESPECIALES GANADOS',
+    monedas: 'MONEDAS JUNTADAS',
+    faltan: 'TODAVÍA HAY {n} ESTRELLAS ESPERÁNDOTE EN LA VEREDA',
+    todas: '¡TODAS LAS ESTRELLAS! NO QUEDA UNA SOLA EN LA VEREDA',
+    gracias: '¡GRACIAS POR JUGAR! Y MIRÁ DÓNDE PISÁS.',
+    seguir: 'SEGUIR',
   },
   profiles: {
     title: '¿QUIÉN JUEGA?',

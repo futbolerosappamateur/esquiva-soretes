@@ -1642,6 +1642,18 @@ El especial propio de Vélez Sarsfield: `?prueba=recital` (en desarrollo o con `
   personas no se midió.
 - Mecánica en `src/recital`, escena en `src/scenes/RecitalScene.ts` y arte en `scripts/recital` (`npm run recital`).
 
+## El final de la campaña: el desfile (2 de enero de 2027)
+
+Al completar los 48 barrios (y atender, o no, la última llamada), la ciudad desfila por la avenida: `?prueba=desfile`
+(en desarrollo o con `&debug`). Falta que lo vea el dueño del juego.
+
+- Con el Obelisco de fondo, pasa la carroza con el sorete de oro y quien juega festejando arriba; detrás, alguien de
+  cada barrio con su nombre, en el orden de la campaña (`src/data/desfile.ts`). Arriba se cuenta lo logrado.
+- Se vuelve a ver desde los récords, con el botón «VER EL DESFILE», que aparece sólo con los 48 completos.
+- La pantalla de récords ahora va por páginas de seis barrios: con 48 no entraba.
+- Escena en `src/scenes/DesfileScene.ts` y arte en `scripts/desfile`: `npm run desfile` y `npm run desfile:gente` (esta junta
+  dibujos de `npm run gente`: hay que volver a correrla si cambia alguno de los que desfilan).
+
 ## Nivel especial: la supervecina (1 de enero de 2027)
 
 El especial propio de Villa Luro: `?prueba=supervecina` (en desarrollo o con `&debug`) o, con la llamada,

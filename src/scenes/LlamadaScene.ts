@@ -4,7 +4,7 @@ import { audio } from '../audio/AudioManager';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../config/constants';
 import { UI_COLORS } from '../config/palette';
 import { TEXTS2 } from '../config/texts';
-import { especialProgress, especialRanking } from '../core/especiales';
+import { campaignDone, especialProgress, especialRanking } from '../core/especiales';
 import { formatThousands } from '../core/math';
 import { saveStore } from '../core/save';
 import { ESPECIALES, especialById, especialesOf, type EspecialDef } from '../data/especiales';
@@ -36,6 +36,7 @@ export function leaveEspecial(scene: Phaser.Scene, def: EspecialDef, from: Espec
     const all = especialesOf(def.barrioId);
     const next = all[all.indexOf(def) + 1];
     if (next) scene.scene.start(SCENES.LLAMADA, { especial: next.id, from: 'llamada' });
+    else if (campaignDone(saveStore.get())) scene.scene.start(SCENES.DESFILE);
     else scene.scene.start(SCENES.WORLD_MAP, { focus: def.barrioId });
   }
 }
