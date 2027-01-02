@@ -729,6 +729,12 @@ el club con su tribuna, el agua, el trampolín, los soretes en salvavidas, las s
 `npm run recital` (con `--rapido`, un borrador) modela con `scripts/recital` lo de ese nivel, en `public/assets/recital`: el
 escenario, las cajas, la púa, la guitarra, los regalos y la banda. Se ve con `?prueba=recital`.
 
+### La lluvia
+
+`npm run lluvia` (con `--rapido`, un borrador) modela con `scripts/lluvia` los charcos, las gotas, las salpicaduras y los
+paraguas, en `public/assets/lluvia`: se bajan sólo en los niveles con lluvia. El ícono de la nube está en `npm run objetos --
+iconos`. Se ve con `?env=rain`. Los charcos miden lo mismo que `RAIN.sizes` (`src/world/rain.ts`), que es donde se patina.
+
 ### El desfile
 
 `npm run desfile` (con `--rapido`, un borrador) modela con `scripts/desfile` la avenida y la carroza del final de la campaña, en

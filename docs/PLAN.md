@@ -74,7 +74,7 @@ Rumbo acordado el 22 de noviembre de 2026. Lo que ya está hecho se marca con �
      | --- | --- | --- |
      | Broche de ropa | 30 | Si pisás un sorete, el tropezón dura 0,4 segundos en vez de 1,15. Queda puesto hasta el final. |
      | Lata de espinaca | 40 | Turbo de 5 segundos, cuando se quiera: con la tecla Q o su botón. |
-     | Botas de lluvia | 50 | El primer sorete que se pisa no ensucia, no frena y no corta la racha. |
+     | Botas de lluvia | 50 | El primer sorete que se pisa no ensucia, no frena y no corta la racha. Con ellas no se patina en los charcos. |
      | Alfajor | 60 | Se sale con una cuarta zapatilla, que es la primera que se pierde. |
 
      Repetir un nivel ya completo da unas 50 monedas: alcanza para un objeto por partida.
@@ -1641,6 +1641,21 @@ El especial propio de Vélez Sarsfield: `?prueba=recital` (en desarrollo o con `
   nunca; con un error chico se gana siempre, y con uno de 12 píxeles, 8 de cada 10 veces. Dura un poco más de dos minutos. Con
   personas no se midió.
 - Mecánica en `src/recital`, escena en `src/scenes/RecitalScene.ts` y arte en `scripts/recital` (`npm run recital`).
+
+## La lluvia (2 de enero de 2027)
+
+La cuarta ambientación terminada, después del día, la noche y el otoño. Falta que la vea el dueño del juego.
+
+- Está en diez niveles, repartidos por la campaña: el 3 de La Boca, Puerto Madero, San Cristóbal, Nueva Pompeya, Núñez,
+  Villa Ortúzar, La Paternal, Villa Santa Rita y Floresta, y el 1 de Coghlan. Cuatro cambiaron de nombre («Olavarría bajo la
+  lluvia», «Goteras en el zaguán», «Se viene la creciente» y «El aguacero embrujado»).
+- Cielo nublado, faroles prendidos, gotas en tres capas, salpicaduras, charcos y gente con paraguas. Cada tanto, un
+  refusilo suave detrás de las casas (sin destellos fuertes) y un trueno lejano. La lluvia se oye bajito y calla en la pausa.
+- Los charcos hacen patinar un momento: no ensucian, no sacan vidas ni cortan la racha. Nunca están pegados a un sorete, a un
+  árbol ni en la calle. Con las botas de lluvia, o con el personaje al que el agua no le hace nada, no se patina.
+- Números y reglas en `src/world/rain.ts`; lo que se ve, en `src/systems/RainSystem.ts`; los charcos del nivel, en
+  `placePuddles` (`src/world/LevelGenerator.ts`), con su propia semilla: no mueven el resto del nivel. Arte: `npm run lluvia`.
+- Para probarla en cualquier nivel: `?env=rain`. Al publicar con el modo en línea hay que aplicar la migración nueva de reglas.
 
 ## El final de la campaña: el desfile (2 de enero de 2027)
 

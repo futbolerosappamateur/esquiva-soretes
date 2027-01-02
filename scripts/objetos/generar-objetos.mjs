@@ -344,6 +344,7 @@ const atlases = {
     sun: () => solo(ico.sol(), ICON),
     moon: () => solo(ico.luna(), ICON),
     leaf: () => solo(ico.hoja(), ICON),
+    rain: () => solo(ico.lluvia(), ICON),
     plus: () => solo(ico.boton('mas'), ICON),
     minus: () => solo(ico.boton('menos'), ICON),
     back: () => solo(ico.boton('volver'), ICON),

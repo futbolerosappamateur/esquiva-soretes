@@ -2,6 +2,7 @@ import type { StreetBlock } from '../data/campaign';
 import type { ObstacleTypeId } from '../entities/obstacles/ObstacleTypes';
 import type { Footprint } from '../systems/Collision';
 import { PROP_FRAMES, TEX } from '../graphics/keys';
+import type { PuddlePlacement } from './rain';
 
 /** Resultado del generador: todo lo que hay en un nivel, sin gráficos. */
 export interface ObstaclePlacement {
@@ -149,6 +150,8 @@ export interface LevelLayout {
   coins: CoinPlacement[];
   mission: MissionPlacement | null;
   waterLadies: WaterLadyPlacement[];
+  /** Charcos (sólo si llueve). */
+  puddles: PuddlePlacement[];
   /** Calle transversal decorativa de la esquina final (sin tránsito). */
   crossStreetX: number;
   finalStreet: string | null;

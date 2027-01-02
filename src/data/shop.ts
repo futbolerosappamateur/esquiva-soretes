@@ -51,7 +51,7 @@ export const ITEMS: ItemDef[] = [
   {
     id: 'botas',
     name: 'BOTAS DE LLUVIA',
-    effect: 'EL PRIMER SORETE QUE PISÁS NO TE ENSUCIA NI TE FRENA.',
+    effect: 'SALVAN UNA PISADA Y NO PATINÁS EN LOS CHARCOS.',
     price: 50,
     icon: 'item-botas',
     usage: 'auto',

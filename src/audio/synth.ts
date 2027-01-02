@@ -130,6 +130,21 @@ export function createNoiseBuffer(ctx: AudioContext): AudioBuffer {
   return buffer;
 }
 
+/** Cuatro segundos de lluvia que se repiten sin corte: un siseo parejo y muchas gotitas que pican encima. */
+export function createRainBuffer(ctx: AudioContext): AudioBuffer {
+  const length = ctx.sampleRate * 4;
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
+  const fade = ctx.sampleRate * 0.0025;
+  for (let d = 0; d < 360; d++) {
+    const at = Math.floor(Math.random() * length);
+    const vol = 0.3 + Math.random() * 0.9;
+    for (let i = 0; i < fade * 6; i++) data[(at + i) % length] += (Math.random() * 2 - 1) * vol * Math.min(1, i / 20) * Math.exp(-i / fade);
+  }
+  return buffer;
+}
+
 const NOTE_INDEX: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 /** Convierte "A4", "C#5" o "Bb3" a frecuencia en Hz. */

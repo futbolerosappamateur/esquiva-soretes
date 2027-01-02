@@ -107,6 +107,16 @@ export function luna() {
   ], { seed: 580 });
 }
 
+/** Una nube gris con tres gotas: los niveles con lluvia. */
+export function lluvia() {
+  const nube = join(0.6, ball(3.1, 4.3, 2.5, 2.1), ball(5.6, 3.2, 2.7, 2.5), ball(7.5, 4.6, 2, 1.8));
+  const gota = (x, y) => stick(x, y, x - 0.7, y + 1.6, 0.55);
+  return pieza(10, 10, [
+    { d: nube, color: baja('#f2f5fc', '#a9b4cb', 1, 6.5), tall: 1.6, bevel: 1.5, shine: 0.3, skin: 0.4 },
+    { d: join(0, gota(3.1, 7.4), gota(5.7, 7.6), gota(8, 7.2)), color: hex('#4fa4f0'), tall: 1, bevel: 0.5, shine: 0.7, skin: 0 },
+  ], { seed: 585 });
+}
+
 /** Una hoja de otoño, en diagonal. */
 export function hoja() {
   const c = Math.cos(-0.72);

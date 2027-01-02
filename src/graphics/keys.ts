@@ -41,6 +41,8 @@ export const TEX = {
   clayStreet: 'suelo-calle',
   /** Soretes de plastilina ya pisados (cuadros CLAY_SQUASHES), si se cargaron. */
   claySquash: 'suelo-pisados',
+  /** Charcos, gotas, salpicaduras y paraguas (scripts/lluvia): sólo en los niveles con lluvia. */
+  rain: 'lluvia-cosas',
   /** Sombra redonda y suave de los que están parados en la vereda (ver graphics/shadow.ts). */
   softShadow: 'fx-soft-shadow',
 
@@ -124,6 +126,7 @@ export const ICON_FRAMES = {
   sun: 'sun',
   moon: 'moon',
   leaf: 'leaf',
+  rain: 'rain',
   plus: 'plus',
   minus: 'minus',
   back: 'back',

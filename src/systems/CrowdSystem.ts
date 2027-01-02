@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { NPC_ANIM, TEX } from '../graphics/keys';
-import { paceWalk, personMeta, standUp } from '../graphics/people';
+import { heightOf, paceWalk, personMeta, standUp } from '../graphics/people';
+import { displayScaleOf } from '../graphics/renderScale';
 import { addShadow } from '../graphics/shadow';
 import { NPC_FRAME } from '../graphics/textures/npcTextures';
 import { SpeechBubble } from '../ui/speechBubble';
@@ -16,6 +17,8 @@ export interface CrowdEvents {
 const COMPLAINTS = ['¡EPA, NENE!', '¡MIRÁ POR DÓNDE ANDÁS!', '¡QUÉ APURO!', '¡ESTOS PIBES!', '¡PERMISO, EH!'];
 /** Altura (u) del globito sobre los pies: los de plastilina son más altos que los pixelados. */
 const BUBBLE = { clay: 59, pixel: 46 };
+/** El paraguas: colores (cuadros `paraguas0`…), cuánta gente lleva, cuánto tapa de la cabeza y cuánto va adelantado (u). */
+const UMBRELLA = { looks: 6, share: 0.65, overHead: 11, forward: 5, tilt: 0.1 };
 /** Cuánto dura la cara de enojo después de un choque (s). */
 const ANGRY_TIME = 1.4;
 /** Distancia (px) a la cámara desde la que la gente esquiva con cuidado; más lejos sólo camina. */
@@ -30,8 +33,14 @@ interface Person {
   anim: string;
   /** Es de plastilina: tiene cuadros para esperar y para quejarse. */
   clay: boolean;
+  /** Con lluvia, algunos llevan paraguas: el dibujo y dónde queda su punta sobre los pies (u). */
+  umbrella?: Phaser.GameObjects.Image;
+  umbrellaTop: number;
   angry: number;
 }
+
+/** Altura (u) del globito sobre los pies: arriba del paraguas, si lleva. */
+const bubbleHeight = (p: Person): number => (p.umbrella ? p.umbrellaTop + 6 : p.clay ? BUBBLE.clay : BUBBLE.pixel);
 
 /**
  * La gente que camina por la vereda (rasgo `crowd` del barrio). La lógica de
@@ -49,6 +58,7 @@ export class CrowdSystem {
     blockers: CrowdBlocker[],
     tint: number,
     barrioId: string,
+    rain: boolean,
     private readonly events: CrowdEvents,
   ) {
     this.blockers = [...blockers].sort((a, b) => a.x - b.x);
@@ -65,7 +75,16 @@ export class CrowdSystem {
       sprite.play({ key: anim, startFrame: Math.floor(p.x) % 2 });
       paceWalk(sprite, p.speed);
       if (tint !== 0xffffff) sprite.setTint(tint);
-      this.people.push({ logic, sprite, shadow, walking: true, anim, clay: personMeta(sprite.texture) !== null, angry: 0 });
+      const clay = personMeta(sprite.texture) !== null;
+      const person: Person = { logic, sprite, shadow, walking: true, anim, clay, umbrellaTop: 0, angry: 0 };
+      // Quién lleva paraguas sale de su lugar en el nivel: siempre son los mismos.
+      const luck = Math.floor(p.x * 7 + p.y * 13 + i * 31);
+      if (rain && clay && (luck % 100) / 100 < UMBRELLA.share && scene.textures.exists(TEX.rain)) {
+        person.umbrellaTop = (heightOf(sprite.texture, 'walk0') ?? 50) + UMBRELLA.overHead;
+        person.umbrella = scene.add.image(p.x, p.y, TEX.rain, `paraguas${(luck + i) % UMBRELLA.looks}`).setOrigin(0.5, 0).setScale(displayScaleOf(scene.textures.get(TEX.rain)));
+        if (tint !== 0xffffff) person.umbrella.setTint(tint);
+      }
+      this.people.push(person);
     });
   }
 
@@ -103,10 +122,18 @@ export class CrowdSystem {
       const onScreen = l.x > left - 40 && l.x < right + 40;
       person.sprite.setVisible(onScreen);
       person.shadow.setVisible(onScreen);
+      person.umbrella?.setVisible(onScreen);
       if (!onScreen) continue;
       person.sprite.setPosition(l.x, l.y).setDepth(l.y).setFlipX(l.dir < 0);
       person.shadow.setPosition(l.x, l.y);
-      person.bubble?.setPosition(l.x, l.y - (person.clay ? BUBBLE.clay : BUBBLE.pixel));
+      // El paraguas va adelantado, un poco inclinado para donde camina, y se mece con los pasos.
+      const bob = l.walking ? Math.sin(l.x * 0.35) : 0;
+      person.umbrella
+        ?.setPosition(l.x + l.dir * UMBRELLA.forward, l.y - person.umbrellaTop + bob * 0.5)
+        .setRotation(l.dir * UMBRELLA.tilt + bob * 0.02)
+        .setFlipX(l.dir < 0)
+        .setDepth(l.y + 0.01);
+      person.bubble?.setPosition(l.x, l.y - bubbleHeight(person));
       if (l.walking !== person.walking || (!l.walking && wasAngry && person.angry <= 0)) {
         person.walking = l.walking;
         if (l.walking) {
@@ -139,7 +166,7 @@ export class CrowdSystem {
 
   private say(person: Person, text: string): void {
     person.bubble?.destroy();
-    person.bubble = new SpeechBubble(this.scene, person.logic.x, person.logic.y - (person.clay ? BUBBLE.clay : BUBBLE.pixel), text, 1800);
+    person.bubble = new SpeechBubble(this.scene, person.logic.x, person.logic.y - bubbleHeight(person), text, 1800);
   }
 
   destroy(): void {
@@ -147,6 +174,7 @@ export class CrowdSystem {
       p.bubble?.destroy();
       p.sprite.destroy();
       p.shadow.destroy();
+      p.umbrella?.destroy();
     }
     this.people.length = 0;
   }
