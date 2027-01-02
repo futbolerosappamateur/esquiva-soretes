@@ -26,11 +26,9 @@ function block(d: number, seed: number, loadControl = true) {
 }
 
 describe('Curva de dificultad de la campaña', () => {
-  it('cada barrio con niveles ocupa el paso siguiente de la curva', () => {
+  it('los 48 barrios tienen niveles y cada uno ocupa el paso siguiente de la curva', () => {
+    expect(PLAYABLE).toHaveLength(48);
     expect(PLAYABLE.map((b) => barrioStep(b.id))).toEqual(PLAYABLE.map((_, i) => i));
-    // El primero que todavía no tiene niveles iría a continuación.
-    const next = BARRIOS.find((b) => b.levels.length === 0)!;
-    expect(barrioStep(next.id)).toBe(PLAYABLE.length);
   });
 
   it('los picos suben de barrio en barrio sin llegar nunca a 1 y cada barrio arranca con un respiro', () => {

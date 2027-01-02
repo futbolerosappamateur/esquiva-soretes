@@ -60,9 +60,9 @@ pedirlas.
 
 ### Las casas
 
-Las 926 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
+Las 946 las modela un programa (25 de diciembre de 2026): `npm run fachadas`
 (`scripts/fachadas/`), con el mismo material y la misma luz que el piso. Son frentes
-de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre, Villa Santa Rita, Villa del Parque, Villa Devoto, Monte Castro, Villa Real, Liniers, Parque Avellaneda, Villa Riachuelo, Villa Soldati, Flores, Floresta y Vélez Sarsfield, negocios, paredones y esquinas, cada uno de
+de San Telmo, el centro, Versalles, La Boca, Palermo, Villa Lugano, Belgrano, San Nicolás, Recoleta, Mataderos, Puerto Madero, Retiro, Balvanera, San Cristóbal, Constitución, Barracas, Parque Patricios, Nueva Pompeya, Boedo, Parque Chacabuco, Caballito, Almagro, Villa Crespo, Colegiales, Núñez, Saavedra, Coghlan, Villa Urquiza, Villa Pueyrredón, Agronomía, Parque Chas, Villa Ortúzar, Chacarita, La Paternal, Villa General Mitre, Villa Santa Rita, Villa del Parque, Villa Devoto, Monte Castro, Villa Real, Liniers, Parque Avellaneda, Villa Riachuelo, Villa Soldati, Flores, Floresta, Vélez Sarsfield y Villa Luro, negocios, paredones y esquinas, cada uno de
 día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fachadas/`.
 
 | Archivo de `scripts/fachadas/` | Qué tiene |
@@ -112,6 +112,7 @@ día y de noche (con las luces prendidas), a ×4 y a ×6, en `public/assets/fach
 | `flores.mjs` | Las de Flores: el girasol, la rosa, el tulipán, la margarita, la maceta, el cactus, el ramo, la campanilla y sus negocios de flores |
 | `floresta.mjs` | Las de Floresta: la medalla, la antorcha, el silbato, el guante, la raqueta, el cronómetro, la pesa, la pileta y sus negocios de deportes |
 | `velez.mjs` | Las de Vélez Sarsfield: la guitarra, la batería, la trompeta, el micrófono, el casete, las corcheas, el rockero, el xilofón y sus negocios de música |
+| `luro.mjs` | Las de Villa Luro: el antifaz, el rayo, el puño, la capa, la cabina, el ¡PAF!, la guarida, el superperro y sus negocios para héroes |
 | `piezas.mjs` | Revoque, ladrillos, puertas, ventanas, rejas y plantas |
 | `frentes.mjs` | Vidrieras con toldo y cartel, portones, tejas, balcones, afiches y murales |
 | `cosas.mjs` | La mercadería: panes, botellas, libros, herramientas, juguetes |
@@ -357,6 +358,7 @@ la ropa los acompaña. La luz y el material son los de siempre. Cada uno sale en
 | `flores.mjs` | Las 6 que sólo andan por Flores |
 | `floresta.mjs` | Las 6 que sólo andan por Floresta |
 | `velez.mjs` | Las 6 que sólo andan por Vélez Sarsfield |
+| `luro.mjs` | Las 6 que sólo andan por Villa Luro |
 | `muneco.mjs` | El esqueleto, la caminata y las prendas |
 | `cabeza.mjs` | Las caras con sus gestos, los peinados, los sombreros y los anteojos |
 | `cosas.mjs` | La escoba, la manguera, el changuito, el celular, el termo y el mate, la guitarra... |
@@ -726,6 +728,12 @@ el club con su tribuna, el agua, el trampolín, los soretes en salvavidas, las s
 
 `npm run recital` (con `--rapido`, un borrador) modela con `scripts/recital` lo de ese nivel, en `public/assets/recital`: el
 escenario, las cajas, la púa, la guitarra, los regalos y la banda. Se ve con `?prueba=recital`.
+
+### La supervecina
+
+`npm run supervecina` (con `--rapido`, un borrador) modela con `scripts/supervecina` lo de ese nivel, en
+`public/assets/supervecina`: el cielo, la ciudad y los techos que pasan de fondo, los soretes voladores, el Doctor Puaj, los
+gatos en globo y la supervecina. Se ve con `?prueba=supervecina`.
 
 ### La defensa del castillo
 

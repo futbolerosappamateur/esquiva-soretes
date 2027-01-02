@@ -5,6 +5,7 @@ import { MAX_COINS as TORTILLAS_COINS, MAX_TORTILLAS, MIN_TIME as TORTILLAS_MIN,
 import { GALLETITAS, MAX_COINS as GALLETITAS_COINS, MIN_TIME as GALLETITAS_MIN, PIGEONS, TINS } from '../../galletitas/galletitasTuning';
 import { MAX_COINS as MILONGA_COINS, MAX_SONG_POINTS, MILONGA, MIN_TIME as MILONGA_MIN } from '../../milonga/milongaTuning';
 import { MAX_COINS as HELADO_COINS, MAX_POINTS as HELADO_POINTS, MIN_TIME as HELADO_MIN } from '../../helado/heladoTuning';
+import { MAX_COINS as SUPERVECINA_COINS, MAX_POINTS as SUPERVECINA_POINTS, MIN_TIME as SUPERVECINA_MIN } from '../../supervecina/supervecinaTuning';
 import { MAX_COINS as RECITAL_COINS, MAX_POINTS as RECITAL_POINTS, MIN_TIME as RECITAL_MIN } from '../../recital/recitalTuning';
 import { MAX_COINS as CLAVADOS_COINS, MAX_POINTS as CLAVADOS_POINTS, MIN_TIME as CLAVADOS_MIN } from '../../clavados/clavadosTuning';
 import { MAX_COINS as CANTERO_COINS, MAX_POINTS as CANTERO_POINTS, MIN_TIME as CANTERO_MIN } from '../../cantero/canteroTuning';
@@ -277,6 +278,14 @@ const LIMITS: Record<EspecialDef['id'], () => Limits> = {
     pointsPerSecond: 0,
     maxCoins: HELADO_COINS,
     minTimeMs: Math.floor(HELADO_MIN * 1000) - 100,
+  }),
+  supervecina: () => ({
+    // Los tres grupos enteros y el Doctor Puaj, con todos los gatos y todos los corazones.
+    basePoints: SUPERVECINA_POINTS,
+    parMs: 0,
+    pointsPerSecond: 0,
+    maxCoins: SUPERVECINA_COINS,
+    minTimeMs: Math.floor(SUPERVECINA_MIN * 1000) - 100,
   }),
   recital: () => ({
     // Las tres pilas rotas, con todas las monedas y sin perder una púa.
@@ -586,4 +595,4 @@ export function computeEspecialRules(): EspecialRules[] {
 
 /** El puntaje más alto posible con ese tiempo y esas monedas (la misma cuenta que hace el servidor). */
 export const maxEspecialScore = (r: EspecialRules, timeMs: number, coins: number): number =>
-  r.basePoints + Math.ceil((Math.max(0, r.parMs - timeMs) / 1000) * r.pointsPerSecond) + coins * r.coinPoints + 1;
+  r.basePoints + Math.ceil((Math.max(0, r.parMs - timeMs) / 1000) * r.pointsPerSecond) + Math.min(coins, r.maxCoins) * r.coinPoints + 1;

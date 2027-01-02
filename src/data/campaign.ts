@@ -1528,6 +1528,44 @@ const MONTE_CASTRO: BarrioDef = {
   ],
 };
 
+const VILLA_LURO: BarrioDef = {
+  id: 'villa-luro',
+  name: 'VILLA LURO',
+  geoName: 'Villa Luro',
+  comuna: 10,
+  theme: 'villa-luro',
+  traits: { crowd: 1.1, pigeons: 1.2, brokenSidewalk: 0.9, background: { walker: 3, lady: 1.6, tourist: 1 } },
+  levels: [
+    {
+      id: 'villa-luro-1',
+      number: 1,
+      name: '¡AL RESCATE!',
+      environment: 'day',
+      blocks: route('VÍCTOR HUGO', ['YERBAL', 'BACACAY', 'CAMOATÍ', 'SARACHAGA', 'AV. JUAN B. JUSTO', 'MURATURE']),
+      missionBlock: 2,
+      waterBlocks: [1, 4],
+    },
+    {
+      id: 'villa-luro-2',
+      number: 2,
+      name: 'LA NOCHE DEL ANTIFAZ',
+      environment: 'night',
+      blocks: route('MIRANDA', ['IRIGOYEN', 'CORTINA', 'PORTILLO', 'VÍCTOR HUGO', 'LAGRANGE', 'MOLIERE']),
+      missionBlock: 1,
+      missionId: 'lost-dog',
+    },
+    {
+      id: 'villa-luro-3',
+      number: 3,
+      name: 'EL HÉROE SOS VOS',
+      environment: 'autumn',
+      blocks: route('ERCILLA', ['CORVALÁN', 'ARAUJO', 'BASUALDO', 'GUARDIA NACIONAL', 'ESCALADA', 'BYRON']),
+      missionBlock: 3,
+      waterBlocks: [2],
+    },
+  ],
+};
+
 const VELEZ_SARSFIELD: BarrioDef = {
   id: 'velez-sarsfield',
   name: 'VÉLEZ SARSFIELD',
@@ -1956,16 +1994,6 @@ const PARQUE_CHACABUCO: BarrioDef = {
   ],
 };
 
-/** Barrio "próximamente": aparece en el mapa pero todavía no tiene niveles. */
-const soon = (id: string, name: string, geoName: string, comuna: number): BarrioDef => ({
-  id,
-  name,
-  geoName,
-  comuna,
-  theme: 'san-telmo',
-  levels: [],
-});
-
 /**
  * Los 48 barrios en el orden de la campaña (cada uno se desbloquea al
  * completar el anterior). Se puede reordenar libremente.
@@ -1976,7 +2004,6 @@ export const BARRIOS: BarrioDef[] = [
   // El barrio de prueba del arte. Tercero para no cambiar el progreso guardado ni las
   // reglas del servidor (se prueba directo con ?level=versalles-1).
   VERSALLES,
-  // Estos van acá para que se llegue jugando: los barrios que los separaban todavía no tienen niveles.
   LA_BOCA,
   PALERMO,
   LUGANO,
@@ -2021,7 +2048,7 @@ export const BARRIOS: BarrioDef[] = [
   FLORES,
   FLORESTA,
   VELEZ_SARSFIELD,
-  soon('villa-luro', 'VILLA LURO', 'Villa Luro', 10),
+  VILLA_LURO,
 ];
 
 export const CITY_NAME = 'BUENOS AIRES';
