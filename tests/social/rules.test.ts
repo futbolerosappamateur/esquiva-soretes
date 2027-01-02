@@ -37,5 +37,6 @@ describe('reglas del servidor', () => {
     expect(data.avatars.map((a) => a.id)).toEqual(AVATARS.map((a) => a.id));
     expect(new Set(AVATARS.map((a) => a.id)).size).toBe(AVATARS.length);
     expect(computeGameRules().version).toBe(data.version);
-  });
+    // Arma dos veces los 144 niveles: con la PC a batería pasa los 20 segundos.
+  }, 60_000);
 });

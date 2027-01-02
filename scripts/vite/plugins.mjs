@@ -16,22 +16,27 @@ const virtual = (id, load) => ({
  * Las carpetas de public/assets cuyos .json viajan adentro del código. Los de los personajes y los
  * de lo que se baja durante el nivel (vehículos, árboles animados) quedan aparte: pesan más.
  */
-const FOLDERS = ['animales', 'carteleras', 'cielo', 'especiales', 'gente', 'mapa', 'objetos', 'suelo', 'ui', 'urbanos'];
+const FOLDERS = ['animales', 'carteleras', 'cielo', 'especiales', 'mapa', 'objetos', 'suelo', 'ui', 'urbanos'];
 
 /**
  * Dónde está cada dibujo dentro de su lámina: los .json que acompañan a los atlas, juntos en un
- * módulo (lo usa src/assets/atlasData.ts).
+ * módulo (lo usa src/assets/atlasData.ts). Los de la gente van en otro: son cientos y en el menú
+ * no hacen falta.
  */
 export function atlasData() {
   let publicDir = '';
+  const modules = { 'virtual:atlas-data': FOLDERS, 'virtual:atlas-gente': ['gente'] };
   return {
     name: 'atlas-data',
     configResolved: (config) => {
       publicDir = config.publicDir;
     },
-    ...virtual('virtual:atlas-data', function () {
+    resolveId: (wanted) => (wanted in modules ? `\0${wanted}` : undefined),
+    load(wanted) {
+      const folders = wanted.startsWith('\0') ? modules[wanted.slice(1)] : undefined;
+      if (!folders) return undefined;
       const data = {};
-      for (const folder of FOLDERS) {
+      for (const folder of folders) {
         const dir = path.join(publicDir, 'assets', folder);
         for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
           const file = path.join(dir, name);
@@ -41,7 +46,7 @@ export function atlasData() {
         }
       }
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});`;
-    }),
+    },
   };
 }
 
@@ -96,15 +101,40 @@ export function preloadGame() {
       handler(_html, { chunk, bundle }) {
         // En desarrollo no hay archivos armados.
         if (!chunk) return [];
+        // Lo que ya trae la página: la entrada y lo que importa directo.
+        const here = new Set();
+        const seen = (file) => {
+          if (here.has(file)) return;
+          here.add(file);
+          bundle[file].imports.forEach(seen);
+        };
+        seen(chunk.fileName);
         const files = new Set();
         const add = (file) => {
-          if (file === chunk.fileName || files.has(file)) return;
+          if (here.has(file) || files.has(file)) return;
           files.add(file);
           bundle[file].imports.forEach(add);
         };
-        chunk.dynamicImports.forEach(add);
+        for (const file of here) bundle[file].dynamicImports.forEach(add);
         return [...files].map((file) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `./${file}` }, injectTo: 'head' }));
       },
     },
   };
+}
+
+let startup = null;
+
+/** Si ese módulo es de los que hacen falta para arrancar: src/start.ts y todo lo que importa (salvo lo que pide después). */
+export function isStartup(id, ctx) {
+  if (!startup) {
+    startup = new Set();
+    const add = (module) => {
+      if (startup.has(module)) return;
+      startup.add(module);
+      ctx.getModuleInfo(module)?.importedIds.forEach(add);
+    };
+    add(path.resolve('src/start.ts').replaceAll(path.sep, '/'));
+    if (startup.size < 2) throw new Error('No encuentro lo que importa src/start.ts: revisar isStartup.');
+  }
+  return startup.has(id);
 }

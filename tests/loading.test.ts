@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import page from '../index.html?raw';
-import { atlasData } from '../src/assets/atlasData';
+import { atlasData, fetchPeopleData } from '../src/assets/atlasData';
 import { ART_GROUPS, ASSET_MANIFEST } from '../src/assets/manifest';
 import { menuFiles } from '../src/assets/menuFiles';
 import { Prefetcher } from '../src/assets/prefetch';
@@ -76,13 +76,16 @@ describe('los dibujos definitivos', () => {
     expect(new Set(ASSET_MANIFEST.map((e) => e.key)).size).toBe(ASSET_MANIFEST.length);
   });
 
-  it('las láminas traen sus medidas adentro del código: no se piden aparte', () => {
+  it('las láminas traen sus medidas adentro del código: no se piden aparte', async () => {
     const atlases = [
       ...ASSET_MANIFEST.flatMap((e) => (e.kind === 'atlas' ? [e.atlasUrl] : [])),
       ...CITY_ATLASES.map((key) => cityFiles(key, 4).atlas!),
       ...Object.values(ANIMAL_ART).map((art) => animalArtUrl(art).json),
       ...(['urbanos', 'frente'] as const).map((name) => urbanAtlasUrl(name).atlas),
     ];
+    // Las de la gente llegan después, mientras se mira el menú; hasta entonces, cada lámina pediría la suya.
+    expect(atlasData('assets/gente/vecina@4.json')).toBe('assets/gente/vecina@4.json');
+    await fetchPeopleData();
     for (const url of atlases) expect(atlasData(url), url).toHaveProperty('frames');
     // La que no está se baja por su cuenta.
     expect(atlasData('assets/otra.json')).toBe('assets/otra.json');

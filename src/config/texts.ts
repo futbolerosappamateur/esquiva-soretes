@@ -168,6 +168,8 @@ export const TEXTS2 = {
     ring: '¡RIIING!',
     accept: '¡DALE, VOY!',
     decline: 'AHORA NO',
+    fetching: 'ABRIENDO...',
+    fetchFailed: 'SIN RED: ¿OTRA VEZ?',
     optional: 'ES OPTATIVO: LO ENCONTRÁS CUANDO QUIERAS EN LA PANTALLA DEL BARRIO',
     ranking: 'LOS MEJORES',
     rankingHere: 'EN ESTE DISPOSITIVO',

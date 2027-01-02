@@ -979,7 +979,7 @@ const NUNEZ: BarrioDef = {
     {
       id: 'nunez-3',
       number: 3,
-      name: 'VIENTO DEL RÍO',
+      name: 'SUDESTADA EN LA COSTA',
       environment: 'autumn',
       blocks: route('3 DE FEBRERO', ['PICO', 'DEHEZA', 'ARIAS', 'RAMALLO', 'CORREA', 'RUIZ HUIDOBRO']),
       missionBlock: 1,
